@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Ebook Library",
+  "short_name": "Ebook",
+  "description": "A mobile-first digital reading library.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101326",
+  "theme_color": "#101326",
+  "icons": [
+    { "src": "assets/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

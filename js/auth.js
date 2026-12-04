@@ -12,7 +12,7 @@ function setAuthBusy(form,busy){const button=form.querySelector('button[type="su
 function authError(error){return error?.message||"Something went wrong. Please try again.";}
 function emailValue(form){return form.elements.email.value.trim().toLowerCase();}
 function initAuth(){
- if(!authClient){authFeedback("Authentication library could not load. Refresh and try again.",true);return;}
+ if(!authClient){authFeedback("Supabase connection library did not load. Check internet/CDN, then refresh.",true);console.error("Supabase JS CDN did not expose window.supabase. Check the script URL and browser network errors.");return;}
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const showUser=user=>{guest.hidden=!!user;signed.hidden=!user;if(user){document.getElementById("accountName").textContent=user.user_metadata?.full_name||"Reader";document.getElementById("accountEmail").textContent=user.email||"";document.getElementById("accountButton").textContent="My Account ✓";}else{document.getElementById("accountButton").innerHTML='My Account <span>↗</span>';}};
  authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));
@@ -31,4 +31,4 @@ function initAuth(){
  document.getElementById("logoutButton").addEventListener("click",async()=>{const {error}=await authClient.auth.signOut();if(error){authFeedback(authError(error),true);return;}showUser(null);authPanel("loginPanel");authFeedback("You have been logged out.");});
 }
 window.EbookAuth={open:openAuth,close:closeAuth,getClient:()=>authClient};
-document.addEventListener("DOMContentLoaded",initAuth);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();

@@ -1,0 +1,9 @@
+{
+  "appId": "com.ebooklibrary.reader",
+  "appName": "Ebook Library",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

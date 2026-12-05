@@ -83,3 +83,14 @@ footer{padding:15px 5%;font-size:8px}
 .buy-btn:disabled,.preview-link:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.55);}
 
 .reader-top-actions{display:flex;align-items:center;gap:8px}.reader-top-actions button{white-space:nowrap;font-size:10px}@media(max-width:420px){.reader-top-actions{gap:5px}.reader-top-actions button{padding:7px 8px;font-size:9px}#readerSoundToggle{max-width:90px}}
+
+/* Reader annotations and account marker manager */
+.account-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.annotation-toolbar{position:fixed;z-index:76;display:flex;gap:6px;padding:6px;background:#29283b;border:1px solid #ffffff28;border-radius:10px;box-shadow:0 8px 28px #0003}
+.annotation-toolbar[hidden],#readerAnnotationActions[hidden]{display:none!important}
+.annotation-toolbar button{border:0;border-radius:7px;padding:9px 11px;background:#fff;color:#38334c;font-size:11px;font-weight:700;min-height:38px}
+.ebook-highlight{border-radius:3px;padding:0 .03em;color:inherit}
+.highlight-yellow{background:#ffe58a}.highlight-purple{background:#ddc8ff}.highlight-blue{background:#bfe6ff}.highlight-green{background:#c9f0d4}.highlight-pink{background:#ffd0df}
+.my-marks-list{display:grid;gap:10px}.marks-empty{padding:22px 15px;border:1px dashed #dcd5eb;border-radius:12px;text-align:center;background:#fcfbfe;color:#777b8d;font-size:11px}.marks-empty strong{display:block;color:#343248}.marks-empty p{margin:7px 0 0;line-height:1.6}
+.mark-card{padding:13px;border:1px solid #ebe8f2;border-radius:11px;background:#fff}.mark-card-head{display:flex;justify-content:space-between;color:#85899b;font-size:9px;margin-bottom:8px}.mark-kind{color:#7659c2;font-weight:700}.mark-card>strong{font-size:11px;color:#29283b}.mark-quote{padding:9px 10px;margin:8px 0;background:#fff4c9;border-left:3px solid #e6bd52;border-radius:4px;color:#4a4654;font:12px/1.6 Georgia,serif}.mark-note{font-size:10px;color:#777b8d;margin:7px 0}.mark-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.mark-actions button{border:1px solid #e9e4f3;border-radius:7px;padding:7px 9px;background:#f8f5fd;color:#684db0;font-size:9px;font-weight:700;min-height:34px}
+@media(max-width:480px){.account-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.annotation-toolbar{gap:4px}.annotation-toolbar button{padding:8px 9px;font-size:10px}}

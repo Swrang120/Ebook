@@ -168,3 +168,26 @@ body{background:#f6f5fa;color:#242238}
 @media(max-width:480px){.payment-card{padding:22px 16px 18px;border-radius:17px}.payment-merchant{gap:10px;padding:10px}.payment-qr-wrap{width:92px;height:92px;flex-basis:92px}}
 
 .payment-method-label{display:grid;gap:6px;margin:12px 0 4px;color:#4c4b60;font-size:10px;font-weight:700}.payment-method-label select{min-height:42px;padding:9px 11px;border:1px solid #e6e1ef;border-radius:9px;background:#fcfbfe;color:#29283b;font-size:12px}
+/* Clear UPI payment instructions and sample receipt */
+.payment-howto{margin:16px 0 14px;padding:16px;border:1px solid #e8e1f2;border-radius:14px;background:linear-gradient(145deg,#fbf9ff,#f5f8ff);color:#302d43}
+.payment-howto-heading>span,.payment-example-label{font-size:9px;font-weight:800;letter-spacing:1.35px;color:#7652c8}
+.payment-howto-heading h3{margin:5px 0 4px;font:800 17px var(--display);color:#29263d}
+.payment-howto-heading p{margin:0;color:#777187;font-size:10px;line-height:1.5}
+.payment-howto ol{list-style:none;counter-reset:payment-step;display:grid;gap:11px;margin:15px 0;padding:0}
+.payment-howto li{counter-increment:payment-step;position:relative;padding-left:34px;display:grid;gap:3px}
+.payment-howto li:before{content:counter(payment-step);position:absolute;left:0;top:0;width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#e9e1fb;color:#6745ad;font-size:10px;font-weight:800}
+.payment-howto li>b{font-size:11px;color:#343047}
+.payment-howto li>span{font-size:10px;line-height:1.55;color:#706b80}
+.payment-howto li>span strong{color:#40375a}
+.payment-example{margin-top:15px;padding-top:13px;border-top:1px solid #e8e2f0}
+.sample-receipt{margin-top:9px;border:1px solid #e5e9e5;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 5px 16px #28233b0c}
+.sample-success{display:flex;align-items:center;gap:10px;padding:12px;background:#237c3a;color:#fff}
+.sample-success>span{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#ffffff24;font-weight:800}
+.sample-success div{display:grid;gap:2px}.sample-success b{font-size:12px}.sample-success small{font-size:9px;color:#e4f4e7}
+.sample-receipt-body{display:grid;gap:7px;padding:12px;color:#383648}
+.sample-receipt-body>small{font-size:8px;letter-spacing:1px;color:#858092}
+.sample-receipt-body>strong{font-size:12px}
+.sample-receipt-row{display:flex;justify-content:space-between;gap:10px;padding-top:7px;border-top:1px solid #f0eef3;font-size:9px}
+.sample-receipt-row span{color:#858092}.sample-receipt-row b{text-align:right;overflow-wrap:anywhere;color:#403b50}
+.payment-example>p{font-size:9px;line-height:1.55;color:#777187;margin:8px 0 0}
+@media(max-width:480px){.payment-howto{padding:13px}.payment-howto-heading h3{font-size:16px}.sample-receipt-row{font-size:8px}}

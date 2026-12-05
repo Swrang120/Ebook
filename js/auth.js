@@ -3,7 +3,7 @@ const SUPABASE_URL="https://qlavjubddlihifeenhyw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_cIyLlR7QDFk7pc6DeRWkjg_m6BlCK-Q";
 const OTP_ENDPOINT=SUPABASE_URL+"/functions/v1/email-otp";
 const authClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let pendingSignup=null,pendingSignupEmail="",pendingRecoveryEmail="";
+let pendingSignup=null,pendingSignupEmail="",pendingRecoveryEmail="",renderAuthUser=()=>{};
 const authPanels=["loginPanel","signupPanel","verifyPanel","forgotPanel","resetPanel"];
 function authFeedback(message,isError=false){const el=document.getElementById("authFeedback");el.textContent=message;el.classList.toggle("error",isError);}
 function authPanel(name){authPanels.forEach(id=>document.getElementById(id).hidden=id!==name);authFeedback("");}
@@ -16,6 +16,7 @@ async function otpRequest(action,payload={}){const response=await fetch(OTP_ENDP
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const showUser=user=>{guest.hidden=!!user;signed.hidden=!user;if(user){const name=user.user_metadata?.full_name||"Reader";document.getElementById("accountName").textContent=name;document.getElementById("accountEmail").textContent=user.email||"";document.getElementById("accountAvatar").textContent=name.trim().charAt(0).toUpperCase()||"R";document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";document.getElementById("profileMobile").value=user.user_metadata?.mobile||"";document.getElementById("profileEmail").value=user.email||"";document.getElementById("accountButton").textContent="My Account ✓";}else{document.getElementById("accountButton").innerHTML='My Account <span>↗</span>'; }};
+ renderAuthUser=showUser;
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
@@ -34,5 +35,5 @@ function initAuth(){
  document.getElementById("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,currentPassword=f.elements.currentPassword.value,newPassword=f.elements.newPassword.value,confirmPassword=f.elements.confirmPassword.value;if(newPassword.length<8){authFeedback("New password must be at least 8 characters.",true);return;}if(newPassword!==confirmPassword){authFeedback("New password and confirmation do not match.",true);return;}if(currentPassword===newPassword){authFeedback("Choose a different new password.",true);return;}const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Updating…";try{const {error}=await authClient.auth.updateUser({current_password:currentPassword,password:newPassword});if(error)throw error;f.reset();authFeedback("Password changed successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save New Password <span>→</span>";}});
  document.getElementById("logoutButton").addEventListener("click",async()=>{if(!authClient)return;const {error}=await authClient.auth.signOut();if(error){authFeedback(errorText(error),true);return;}showUser(null);authPanel("loginPanel");authFeedback("You have been logged out.");});
 }
-window.EbookAuth={open:openAuth,close:closeAuth,getClient:()=>authClient};
+window.EbookAuth={open:async()=>{openAuth();if(authClient){const {data,error}=await authClient.auth.getSession();if(!error)renderAuthUser(data.session?.user||null);}},close:closeAuth,getClient:()=>authClient};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();

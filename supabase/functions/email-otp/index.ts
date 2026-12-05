@@ -9,7 +9,7 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
-const EMAILJS_SERVICE_ID = "service_81t1h1j";
+const EMAILJS_SERVICE_ID = "service_e8av7vd";
 const EMAILJS_TEMPLATE_ID = "template_tg542qc";
 const EMAILJS_PUBLIC_KEY = "UeG_CCzG6W_JS-yQA";
 const APP_NAME = "EBOOK LIBRARY";

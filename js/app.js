@@ -133,23 +133,73 @@ function openManualPayment(){
  const guide=modal.querySelector("#paymentGuideToggle"),guideBody=modal.querySelector("#paymentGuideContent");guide.setAttribute("aria-expanded","false");guideBody.hidden=true;
  modal.classList.add("open");modal.setAttribute("aria-hidden","false");});
 }
+let ebookOcrWorkerPromise=null;
+function loadEbookOcr(){
+ if(window.Tesseract)return Promise.resolve(window.Tesseract);
+ if(ebookOcrWorkerPromise)return ebookOcrWorkerPromise;
+ ebookOcrWorkerPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error("Receipt scanner could not start."));s.onerror=()=>reject(new Error("Receipt scanner could not load. Check your internet connection and retry."));document.head.appendChild(s);});
+ return ebookOcrWorkerPromise;
+}
+function ebookTextKey(value){return String(value||"").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g,"");}
+function ebookDateMatches(text,value){
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return false;
+ const day=String(d.getDate()),year=String(d.getFullYear()),month=d.toLocaleString("en",{month:"short"}).toLowerCase();
+ const key=ebookTextKey(text),monthLong=d.toLocaleString("en",{month:"long"}).toLowerCase();
+ return key.includes(ebookTextKey(day+month+year))||key.includes(ebookTextKey(day+monthLong+year))||key.includes(ebookTextKey(month+day+year))||key.includes(ebookTextKey(monthLong+day+year));
+}
+function ebookAmountMatches(text,amount){
+ const expected=Number(amount).toFixed(2),plain=String(Number(amount));
+ const normalized=String(text).replace(/,/g,"").replace(/₹/g," ").replace(/\bINR\b/gi," ");
+ const vals=[...normalized.matchAll(/(?:^|[^0-9])([0-9]{1,7}(?:\.[0-9]{1,2})?)(?=$|[^0-9])/g)].map(x=>Number(x[1]));
+ return vals.some(v=>Math.abs(v-Number(expected))<0.005||Math.abs(v-Number(plain))<0.005);
+}
+function ebookExtractSenderUpi(text){
+ const matches=String(text).match(/[a-zA-Z0-9._-]{2,}@[a-zA-Z][a-zA-Z0-9.-]{2,}/g)||[];
+ const receiverHandles=Object.values(EBOOK_UPI_METHODS).map(x=>x.upiId.toLowerCase());
+ return matches.find(x=>!receiverHandles.includes(x.toLowerCase()))||"";
+}
+async function scanEbookReceipt(file,details,cfg){
+ const T=await loadEbookOcr(),worker=await T.createWorker("eng");
+ try{
+  const result=await worker.recognize(file),raw=String(result.data.text||""),confidence=Number(result.data.confidence||0);
+  const key=ebookTextKey(raw),utrKey=ebookTextKey(details.utr),payerKey=ebookTextKey(details.payerName);
+  const receiverName=key.includes(ebookTextKey(cfg.payeeName)),receiverUpi=key.includes(ebookTextKey(cfg.upiId));
+  const receiverMatch=receiverName||receiverUpi,amountMatch=ebookAmountMatches(raw,details.amount),utrMatch=!!utrKey&&key.includes(utrKey);
+  const payerMatch=!!payerKey&&key.includes(payerKey),dateMatch=ebookDateMatches(raw,details.transactionAt);
+  const successMatch=/transaction\s*(successful|success|completed)|payment\s*(successful|success|completed)|paid\s*successfully/i.test(raw);
+  const checks={receiver:receiverMatch,amount:amountMatch,utr:utrMatch,payer:payerMatch,date:dateMatch,success:successMatch,confidence:confidence};
+  const matched=receiverMatch&&amountMatch&&utrMatch&&payerMatch&&dateMatch&&successMatch&&confidence>=40;
+  return {raw:raw.slice(0,12000),confidence,matched,checks,senderUpi:ebookExtractSenderUpi(raw)};
+ }finally{await worker.terminate();}
+}
 async function submitManualPayment(event){
  event.preventDefault();const form=event.currentTarget,feedback=document.getElementById("paymentFeedback"),button=form.querySelector('button[type="submit"]'),user=await currentAuthUser();
  if(!user){feedback.textContent="Please login again.";return;}
- const file=form.elements.receipt.files?.[0],payerName=form.elements.payerName.value.trim(),utr=form.elements.utr.value.trim().replace(/\s+/g,""),transactionAt=form.elements.transactionAt.value;
+ const file=form.elements.receipt.files?.[0],payerName=form.elements.payerName.value.trim(),utr=form.elements.utr.value.trim().replace(/\s+/g,""),transactionAt=form.elements.transactionAt.value,cfg=getEbookUpiConfig();
  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Upload a JPG, PNG or WebP image up to 5 MB.";return;}
  if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)){feedback.textContent="Enter a valid transaction reference.";return;}
  if(!transactionAt||new Date(transactionAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Check the payment date and time.";return;}
- button.disabled=true;button.textContent="Uploading receipt…";feedback.textContent="";
- const overlay=document.getElementById("paymentSubmitOverlay");overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");document.getElementById("paymentSubmitSpinner").hidden=false;document.getElementById("paymentSubmitCheck").classList.remove("show");document.getElementById("paymentSubmitTitle").textContent="Submitting your request";document.getElementById("paymentSubmitText").textContent="Please wait while we securely upload your receipt.";
- try{const client=getAnnotationClient();if(!client)throw new Error("Payment service unavailable.");
- const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+crypto.randomUUID()+"."+ext;
- const {error:uploadError}=await client.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
- const {error}=await client.from("ebook_payments").insert({user_id:user.id,book_id:selectedBook.id,amount:selectedBook.price,payment_method:"upi_manual",payer_name:payerName,utr,transaction_at:new Date(transactionAt).toISOString(),receiver_name:getEbookUpiConfig().payeeName,screenshot_path:path,status:"pending",ocr_text:"",ocr_match:false});
- if(error)throw error;feedback.textContent="Payment request submitted. Status: Pending verification.";form.reset();notify("Payment request submitted. Access activates only after verification.");
- document.getElementById("paymentSubmitSpinner").hidden=true;document.getElementById("paymentSubmitCheck").classList.add("show");document.getElementById("paymentSubmitTitle").textContent="Request submitted";document.getElementById("paymentSubmitText").textContent="Your payment is Pending verification. The book will activate after verification.";
- await new Promise(resolve=>setTimeout(resolve,1500));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");refreshMyPurchases();
- }catch(error){console.error(error);feedback.textContent=error.message||"Payment submission failed. Please retry.";const overlay=document.getElementById("paymentSubmitOverlay");overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");}
+ if(!selectedBook||!cfg){feedback.textContent="Select a book and UPI payment option again.";return;}
+ button.disabled=true;button.textContent="Checking receipt…";feedback.textContent="";
+ const overlay=document.getElementById("paymentSubmitOverlay"),spinner=document.getElementById("paymentSubmitSpinner"),check=document.getElementById("paymentSubmitCheck"),title=document.getElementById("paymentSubmitTitle"),message=document.getElementById("paymentSubmitText");
+ overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=false;check.classList.remove("show");title.textContent="Checking your payment receipt";message.textContent="Reading the receipt and matching its transaction details.";
+ try{
+  const ocr=await scanEbookReceipt(file,{payerName,utr,transactionAt,amount:selectedBook.price},cfg);
+  const client=getAnnotationClient();if(!client)throw new Error("Payment service unavailable.");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await client.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+  const payload={user_id:user.id,book_id:selectedBook.id,amount:selectedBook.price,payment_method:"upi_manual",payer_name:payerName,utr,transaction_at:new Date(transactionAt).toISOString(),receiver_name:cfg.payeeName,screenshot_path:path,status:"pending",ocr_text:ocr.raw,ocr_match:ocr.matched,upi_app:selectedUpiMethod,receiver_upi_id:cfg.upiId,sender_upi_id:ocr.senderUpi||null,ocr_confidence:ocr.confidence,verification_details:ocr.checks};
+  const {data:payment,error}=await client.from("ebook_payments").insert(payload).select("id,status,review_note").single();if(error)throw error;
+  form.reset();spinner.hidden=true;check.classList.add("show");
+  if(payment.status==="verified"){
+   title.textContent="Payment details matched";message.textContent="The receipt checks passed. Your book access is now active.";
+   feedback.textContent="Receipt checks passed. Your book has been activated.";notify("Payment receipt matched. Book access activated.");
+  }else{
+   title.textContent="Receipt could not be matched";message.textContent=payment.review_note||"Some receipt details did not match. Please check the details and upload a clear receipt again.";
+   feedback.textContent="Automatic receipt check did not pass. Please review the receipt details and try again.";
+  }
+  await new Promise(resolve=>setTimeout(resolve,1900));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");refreshMyPurchases();
+ }catch(error){console.error(error);feedback.textContent=error.message||"Payment submission failed. Please retry.";overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");}
  finally{button.disabled=false;button.textContent="Submit payment for verification →";}
 }
 async function refreshMyPurchases(){

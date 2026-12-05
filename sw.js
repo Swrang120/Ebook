@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-account-v11";
+const CACHE_NAME = "ebook-learn-account-v12";
 const APP_FILES = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js", "./js/auth.js", "./manifest.webmanifest", "./assets/app-icon.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
@@ -9,5 +9,5 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith((/\\.(?:html|js|css)$/.test(new URL(request.url).pathname) ? fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match(request)) : caches.match(request).then(cached => cached || fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match("./index.html")))));
+  event.respondWith((/\.(?:html|js|css)$/.test(new URL(request.url).pathname) ? fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match(request)) : caches.match(request).then(cached => cached || fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match("./index.html")))));
 });

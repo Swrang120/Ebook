@@ -40,7 +40,7 @@ function initAuth(){
  document.getElementById("logoutButton").addEventListener("click",async()=>{if(!authClient)return;const {error}=await authClient.auth.signOut();if(error){authFeedback(errorText(error),true);return;}showUser(null);authPanel("loginPanel");authFeedback("You have been logged out.");});
 }
 window.EbookAuth={
- open:async()=>{openAuth();if(authClient){const {data,error}=await authClient.auth.getSession();if(!error){renderAuthUser(data.session?.user||null);if(data.session?.user){document.getElementById("sellerPanel").hidden=true;document.getElementById("signedInPanel").hidden=false;}}}},
+ open:async()=>{openAuth();if(authClient){const {data,error}=await authClient.auth.getSession();if(!error){renderAuthUser(data.session?.user||null);if(data.session?.user){document.getElementById("sellerPanel").hidden=true;document.getElementById("signedInPanel").hidden=false;window.dispatchEvent(new Event("ebook:account-open"));}}}},
  openSeller:async()=>{openAuth();if(!authClient)return;const {data,error}=await authClient.auth.getSession();if(error||!data.session?.user){document.getElementById("signedInPanel").hidden=true;document.getElementById("sellerPanel").hidden=true;authPanel("loginPanel");authFeedback("Please sign in to open Seller Studio.");return;}renderAuthUser(data.session.user);document.getElementById("signedInPanel").hidden=true;document.getElementById("sellerPanel").hidden=false;document.getElementById("sellerSection").hidden=false;window.dispatchEvent(new Event("ebook:seller-open"));},
  close:closeAuth,getClient:()=>authClient};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();

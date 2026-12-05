@@ -59,7 +59,11 @@ async function sendEmail(email: string, otp: string, recipientName: string) {
       },
     }),
   });
-  if (!response.ok) throw new Error("Email delivery failed. Check the EmailJS template and service settings.");
+  if (!response.ok) {
+    const detail = await response.text();
+    console.error("EmailJS send failed:", response.status, detail);
+    throw new Error("EmailJS error (" + response.status + "): " + detail.slice(0, 500));
+  }
 }
 async function findUser(email: string) {
   for (let page = 1; page <= 20; page++) {

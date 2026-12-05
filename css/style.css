@@ -130,3 +130,28 @@ footer{padding:15px 5%;font-size:8px}
  .book-buy-row strong{font-size:14px}
  .book-buy-row .buy-btn{padding:8px 10px;font-size:9px}
 }
+
+
+/* Unified premium lavender palette for the bookshelf */
+:root{--purple:#7652c8;--cyan:#7652c8;--accent:#7652c8;--accent-soft:#f0eaff}
+body{background:#f6f5fa;color:#242238}
+.book-section{background:#f6f5fa}
+.section-kicker,.hero-tag{color:#7652c8}
+.category-chip{background:#fff;border-color:#e5e0ee;color:#5e5b70}
+.category-chip.active,.category-chip:hover{background:#7652c8;border-color:#7652c8;color:#fff}
+.search-box{background:#fff;border-color:#e5e0ee;box-shadow:0 4px 16px rgba(40,30,75,.055);color:#7652c8}
+.book-card{background:#fff;border-color:#ece9f2;box-shadow:0 8px 24px rgba(40,30,75,.075)}
+.book-card:hover{border-color:#cfc1ee;box-shadow:0 12px 28px rgba(75,51,130,.13)}
+.book-card-info small{color:#8062c9}
+.book-buy-row strong{color:#6846b5}
+.book-buy-row .buy-btn,.modal-actions .buy-btn{background:linear-gradient(135deg,#7652c8,#9b7be0);color:#fff;box-shadow:0 5px 13px rgba(118,82,200,.2)}
+.hero-btn{background:linear-gradient(120deg,#7652c8,#a58be8);color:#fff}
+.account-btn{background:#f1ecfb;color:#6846b5;border-color:#e3daf4}
+.menu-trigger{background:#f5f1fc;border-color:#e7def5}
+.menu-trigger span{background:#7652c8}
+.mobile-bottom-nav{background:rgba(255,255,255,.97);border-top-color:#ece8f2}
+.mobile-bottom-nav a.active,.mobile-bottom-nav button.active{color:#7652c8}
+@media(max-width:760px){
+ .book-card{background:#fff}
+ .book-buy-row .buy-btn{background:linear-gradient(135deg,#7652c8,#9b7be0);color:#fff}
+}

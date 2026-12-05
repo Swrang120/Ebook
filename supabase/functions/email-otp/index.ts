@@ -14,7 +14,15 @@ const EMAILJS_TEMPLATE_ID = "template_tg542qc";
 const EMAILJS_PUBLIC_KEY = "UeG_CCzG6W_JS-yQA";
 const APP_NAME = "EBOOK LIBRARY";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY")!;
+const secretKeys = (() => {
+  try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); }
+  catch { return {}; }
+})();
+const serviceRoleKey =
+  secretKeys.default ||
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ||
+  Deno.env.get("SERVICE_ROLE_KEY") ||
+  "";
 const otpPepper = Deno.env.get("OTP_PEPPER")!;
 const encryptionKeyB64 = Deno.env.get("OTP_ENCRYPTION_KEY")!;
 const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });

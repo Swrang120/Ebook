@@ -736,3 +736,7 @@ footer{background:#fff;color:#858093;border-top:1px solid #e9e3ef}
  .account-main .account-section-title h3{font-size:20px}
 }
 @media(max-width:360px){.account-workspace{grid-template-columns:94px minmax(0,1fr);gap:6px}.account-sidebar .account-tab{font-size:8px}}
+
+/* Seller performance cards: clear commission split */
+.seller-dashboard-main .seller-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+@media(max-width:760px){.seller-dashboard-main .seller-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.seller-dashboard-main .seller-stats-grid>div:last-child{grid-column:1/-1;}}

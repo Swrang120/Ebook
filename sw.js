@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-account-v29";
+const CACHE_NAME = "ebook-learn-account-v30";
 const APP_FILES = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js", "./js/auth.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/jeet-ya-rishta.svg", "./assets/page-turn.mp3", "./books/har-jhagda-jeet-te-ho.txt", "./books/jeet-ya-rishta-assamese.txt", "./books/winning-or-relationship-english.txt", "./assets/jeet-ya-rishta-assamese.svg", "./assets/winning-or-relationship-english.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));

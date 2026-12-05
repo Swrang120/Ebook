@@ -45,12 +45,18 @@ async function decrypt(value: string) {
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
   return new TextDecoder().decode(plain);
 }
-async function sendEmail(email: string, otp: string) {
+async function sendEmail(email: string, otp: string, recipientName: string) {
   const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY,
-      template_params: { to_email: email, otp_code: otp, app_name: APP_NAME },
+      template_params: {
+        to_email: email,
+        to_name: recipientName,
+        otp_code: otp,
+        expiry_time: "5",
+        app_name: APP_NAME,
+      },
     }),
   });
   if (!response.ok) throw new Error("Email delivery failed. Check the EmailJS template and service settings.");
@@ -71,7 +77,12 @@ async function issueOtp(email: string, purpose: "signup" | "reset", payload?: st
     throw new Error("Please wait 60 seconds before requesting another code.");
   }
   const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
-  await sendEmail(email, otp);
+  let recipientName = "Reader";
+  if (payload) {
+    try { recipientName = String(JSON.parse(payload).fullName || "Reader"); }
+    catch { recipientName = "Reader"; }
+  }
+  await sendEmail(email, otp, recipientName);
   const row = {
     email, purpose, code_hash: await sha(otpPepper + ":" + otp),
     payload_ciphertext: payload ? await encrypt(payload) : null,

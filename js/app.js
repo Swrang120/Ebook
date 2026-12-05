@@ -209,7 +209,7 @@ async function refreshMyPurchases(){
  client.from("ebook_payments").select("id,book_id,amount,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(accessError){console.warn("Could not load purchases",accessError);return;}
- const active=(access||[]).filter(x=>!x.expires_at||new Date(x.expires_at)>new Date());$("purchaseCount").textContent=active.length+" books";
+ const active=(access||[]).filter(x=>!x.expires_at||new Date(x.expires_at)>new Date());$("purchaseCount").textContent=active.length+" books";const dashboardBooksCount=$("dashboardBooksCount");if(dashboardBooksCount)dashboardBooksCount.textContent=active.length;
  host.innerHTML=active.length?active.map(x=>{const b=books.find(v=>v.id===x.book_id);return '<article class="owned-book"><strong>'+esc(b?.title||x.book_id)+'</strong><span>✓ Active</span><button type="button" data-read-owned="'+esc(x.book_id)+'">Read book →</button></article>';}).join(""):'<span class="empty-book-icon">▤</span><strong>Your bookshelf is waiting</strong><p>Verified purchases will appear here, ready for you to read.</p><a href="#books" id="browseBooksLink">Explore books →</a>';
  let history=document.getElementById("paymentHistory");if(!history){history=document.createElement("div");history.id="paymentHistory";history.className="payment-history";document.getElementById("purchasesSection").appendChild(history);}
  history.innerHTML=payments?.length?'<h4>Payment requests</h4>'+payments.map(p=>'<div class="payment-history-row"><span>'+esc(books.find(b=>b.id===p.book_id)?.title||p.book_id)+'</span><b class="status-'+p.status+'">'+esc(p.status.toUpperCase())+'</b></div>').join(""):"";

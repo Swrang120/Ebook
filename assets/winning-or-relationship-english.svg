@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800" role="img" aria-labelledby="title desc">
+<title id="title">Winning or the Relationship? — English Edition</title>
+<desc id="desc">Premium Ebook Learn cover about communication, understanding, and relationships.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a32"/><stop offset=".52" stop-color="#182d48"/><stop offset="1" stop-color="#102b35"/></linearGradient>
+  <radialGradient id="glow" cx="50%" cy="38%" r="65%"><stop offset="0" stop-color="#4b8f91" stop-opacity=".32"/><stop offset="1" stop-color="#4b8f91" stop-opacity="0"/></radialGradient>
+  <linearGradient id="type" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5f1e8"/><stop offset="1" stop-color="#a8d7d1"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<rect width="600" height="800" fill="url(#bg)"/>
+<rect width="600" height="800" fill="url(#glow)"/>
+<circle cx="300" cy="365" r="190" fill="#4b8f91" opacity=".12" filter="url(#shadow)"/>
+<rect x="28" y="28" width="544" height="744" rx="22" fill="none" stroke="#a9c9c6" stroke-opacity=".45" stroke-width="2"/>
+<path d="M85 168h150a35 35 0 0 1 35 35v36a35 35 0 0 1-35 35h-62l-34 28 8-28h-62a35 35 0 0 1-35-35v-36a35 35 0 0 1 35-35z" fill="#6ca7a2" fill-opacity=".18" stroke="#a8d7d1" stroke-width="2"/>
+<path d="M365 250h115a30 30 0 0 1 30 30v34a30 30 0 0 1-30 30h-40l-29 24 6-24h-52a30 30 0 0 1-30-30v-34a30 30 0 0 1 30-30z" fill="#d7c8aa" fill-opacity=".12" stroke="#d7c8aa" stroke-opacity=".8" stroke-width="2"/>
+<path d="M120 211h115M120 230h83M365 293h112M365 312h76" stroke="#d9e8e3" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>
+<text x="300" y="95" fill="#b9d7d1" font-family="Arial,sans-serif" font-size="18" letter-spacing="5" text-anchor="middle">EBOOK LEARN</text>
+<text x="300" y="430" fill="url(#type)" font-family="Georgia,serif" font-size="56" font-weight="700" text-anchor="middle">WINNING OR</text>
+<text x="300" y="500" fill="url(#type)" font-family="Georgia,serif" font-size="56" font-weight="700" text-anchor="middle">THE</text>
+<text x="300" y="570" fill="url(#type)" font-family="Georgia,serif" font-size="56" font-weight="700" text-anchor="middle">RELATIONSHIP?</text>
+<path d="M170 608h260" stroke="#83b9b1" stroke-width="2" opacity=".8"/>
+<text x="300" y="652" fill="#e0e8e4" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.2" text-anchor="middle">THE ART OF UNDERSTANDING,</text>
+<text x="300" y="681" fill="#e0e8e4" font-family="Arial,sans-serif" font-size="19" letter-spacing="1.2" text-anchor="middle">COMMUNICATION &amp; CONNECTION</text>
+<text x="300" y="733" fill="#9bbdb8" font-family="Arial,sans-serif" font-size="15" letter-spacing="3" text-anchor="middle">ENGLISH EDITION</text>
+</svg>

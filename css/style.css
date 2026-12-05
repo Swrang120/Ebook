@@ -589,3 +589,76 @@ footer{background:#fff;color:#858093;border-top:1px solid #e9e3ef}
  .account-sidebar .account-tab{font-size:8px}
  .account-main .dashboard-welcome{padding:12px}
 }
+
+/* Reader dashboard and Seller Studio are separate workspaces */
+#signedInPanel>.section-kicker,#signedInPanel>.account-heading{display:none}
+#signedInPanel .account-workspace{grid-template-columns:205px minmax(0,1fr);min-height:600px}
+#signedInPanel .account-sidebar{background:linear-gradient(165deg,#29213d,#49366d 72%,#624b88)}
+#signedInPanel .account-main{max-height:610px}
+#signedInPanel .account-tabs{display:flex;flex-direction:column}
+#signedInPanel .account-tab[data-account-tab="removed"]:before{content:"↶"}
+#signedInPanel .account-tab[data-account-tab="purchases"]:before{content:"▤"}
+#signedInPanel .account-tab[data-account-tab="dashboard"]:before{content:"⌂"}
+#signedInPanel .account-tab[data-account-tab="highlights"]:before{content:"✧"}
+#signedInPanel .account-tab[data-account-tab="profile"]:before{content:"◎"}
+#signedInPanel .account-tab[data-account-tab="security"]:before{content:"♢"}
+#signedInPanel .account-tab[data-account-tab="admin"]:before{content:"⚙"}
+#signedInPanel .account-tab[data-account-tab="seller"]{display:none}
+#signedInPanel .dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.owned-book,.removed-book{display:flex;align-items:center;gap:12px;padding:14px;margin:9px 0;border:1px solid #eae4f0;border-radius:15px;background:#fff}
+.owned-book>div,.removed-book>div{display:grid;gap:5px;flex:1;min-width:0}
+.owned-book strong,.removed-book strong{font-size:13px;color:#302a43}
+.owned-book small,.removed-book small{font-size:10px;color:#898296}
+.owned-book button,.removed-book button{border:0;border-radius:10px;background:#7654bd;color:#fff;padding:10px 13px;font-size:10px;font-weight:700}
+.owned-book .archive-book{background:#f2eef8;color:#7654bd}
+.removed-book .restore-book{background:#e8f5ed;color:#27764d}
+.removed-book .permanent-note{color:#9a6570}
+#activeBooksList,#removedBooksList{display:grid;gap:5px}
+.seller-dashboard-panel{width:min(1120px,97vw);max-width:1120px;max-height:94dvh;overflow:auto;padding:25px;background:#f7f5fb;border-radius:24px}
+.seller-dashboard-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:5px 5px 19px}
+.seller-dashboard-header h2{font-size:27px;letter-spacing:-1px;margin:6px 0;color:#2c2440}
+.seller-dashboard-header p{margin:0;color:#81798f;font-size:12px}
+.seller-back-button{border:1px solid #e6deef;background:#fff;color:#64489d;border-radius:12px;padding:12px 15px;font-size:11px;font-weight:750}
+.seller-dashboard-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:17px;align-items:start}
+.seller-dashboard-sidebar{position:sticky;top:0;min-height:540px;display:flex;flex-direction:column;padding:17px 12px;border-radius:18px;background:linear-gradient(165deg,#29213d,#49366d 72%,#624b88);color:#fff}
+.seller-sidebar-title{padding:7px 9px 18px;border-bottom:1px solid #ffffff24;color:#d4c4ed;font-size:9px;letter-spacing:1.8px;font-weight:800}
+.seller-nav{display:flex;align-items:center;min-height:46px;margin-top:7px;padding:0 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#e8def5;text-align:left;font-size:11px;font-weight:700}
+.seller-nav.active{background:#ffffff20;border-color:#ffffff25;color:#fff;box-shadow:inset 3px 0 #cbb2f4}
+.seller-sidebar-bottom{display:grid;gap:12px;margin-top:auto;padding:14px 8px 2px;border-top:1px solid #ffffff24;color:#d4c4ed;font-size:8px;letter-spacing:1.1px}
+.seller-sidebar-bottom button{padding:10px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff10;color:#fff;text-align:left;font-size:11px}
+.seller-dashboard-main{min-width:0;max-height:calc(94dvh - 110px);overflow:auto;padding:0 3px 20px;scroll-behavior:smooth}
+.seller-dashboard-main #sellerSection{display:grid;gap:15px}
+.seller-dashboard-main #sellerWorkspace{display:grid;gap:15px}
+.seller-dashboard-main #sellerOverview,.seller-dashboard-main #sellerSubmit,.seller-dashboard-main #sellerBooks,.seller-dashboard-main #sellerWallet{margin:0;scroll-margin-top:15px}
+.seller-dashboard-main .seller-stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seller-dashboard-main .seller-card{padding:19px;border:1px solid #e9e2f0;border-radius:17px;background:#fff;box-shadow:0 5px 18px #31234b08}
+.seller-dashboard-main .seller-code-card{border-radius:17px}
+.seller-dashboard-main .seller-help{color:#816f9b;font-size:11px;line-height:1.65}
+.mobile-bottom-nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){
+ .auth-card:has(#signedInPanel:not([hidden])),.auth-card:has(#sellerPanel:not([hidden])){width:100%;max-width:none;height:calc(100dvh - 8px);max-height:calc(100dvh - 8px);padding:13px 11px calc(12px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+ #signedInPanel .account-workspace{grid-template-columns:104px minmax(0,1fr);gap:8px;min-height:calc(100dvh - 165px)}
+ #signedInPanel .account-sidebar{min-height:calc(100dvh - 175px);padding:10px 6px}
+ #signedInPanel .account-sidebar-heading strong{font-size:13px}
+ #signedInPanel .account-sidebar .account-tab{font-size:9px;min-height:46px;padding:6px 4px}
+ #signedInPanel .account-main{max-height:calc(100dvh - 175px)}
+ #signedInPanel .dashboard-actions{grid-template-columns:1fr}
+ .owned-book,.removed-book{align-items:flex-start;flex-wrap:wrap;padding:11px}
+ .owned-book>div,.removed-book>div{flex-basis:100%}
+ .owned-book button,.removed-book button{flex:1}
+ .seller-dashboard-panel{padding:13px 10px calc(15px + env(safe-area-inset-bottom));max-height:calc(100dvh - 8px);height:calc(100dvh - 8px);border-radius:21px 21px 0 0}
+ .seller-dashboard-header{align-items:flex-start;padding:6px 3px 13px}
+ .seller-dashboard-header h2{font-size:22px}
+ .seller-dashboard-header p{font-size:10px;line-height:1.5;max-width:200px}
+ .seller-back-button{padding:10px 9px;font-size:9px;white-space:nowrap}
+ .seller-dashboard-layout{grid-template-columns:100px minmax(0,1fr);gap:8px}
+ .seller-dashboard-sidebar{min-height:calc(100dvh - 130px);padding:10px 6px;border-radius:14px}
+ .seller-sidebar-title{font-size:7px;letter-spacing:.7px;padding:7px 4px 13px}
+ .seller-nav{min-height:48px;padding:6px 7px;font-size:9px;line-height:1.25}
+ .seller-sidebar-bottom{font-size:6px;letter-spacing:.4px;padding:10px 2px}
+ .seller-sidebar-bottom button{font-size:9px;padding:8px 5px}
+ .seller-dashboard-main{max-height:calc(100dvh - 130px);padding:0 1px 12px}
+ .seller-dashboard-main .seller-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seller-dashboard-main .seller-stats-grid>div:last-child{grid-column:1/-1}
+ .seller-dashboard-main .seller-card{padding:13px}
+}

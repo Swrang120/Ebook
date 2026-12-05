@@ -1,0 +1,145 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "https://swrang120.github.io",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+};
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
+  status, headers: { ...corsHeaders, "Content-Type": "application/json" },
+});
+const EMAILJS_SERVICE_ID = "service_81t1h1j";
+const EMAILJS_TEMPLATE_ID = "template_tg542qc";
+const EMAILJS_PUBLIC_KEY = "UeG_CCzG6W_JS-yQA";
+const APP_NAME = "EBOOK LIBRARY";
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const serviceRoleKey = Deno.env.get("SERVICE_ROLE_KEY")!;
+const otpPepper = Deno.env.get("OTP_PEPPER")!;
+const encryptionKeyB64 = Deno.env.get("OTP_ENCRYPTION_KEY")!;
+const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+function bytesToBase64(bytes: Uint8Array) { return btoa(String.fromCharCode(...bytes)); }
+function base64ToBytes(value: string) { return Uint8Array.from(atob(value), c => c.charCodeAt(0)); }
+async function sha(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function encrypt(value: string) {
+  const key = await crypto.subtle.importKey("raw", base64ToBytes(encryptionKeyB64), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(value));
+  return bytesToBase64(new Uint8Array([...iv, ...new Uint8Array(cipher)]));
+}
+async function decrypt(value: string) {
+  const packed = base64ToBytes(value), iv = packed.slice(0, 12), cipher = packed.slice(12);
+  const key = await crypto.subtle.importKey("raw", base64ToBytes(encryptionKeyB64), "AES-GCM", false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+  return new TextDecoder().decode(plain);
+}
+async function sendEmail(email: string, otp: string) {
+  const response = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY,
+      template_params: { to_email: email, otp_code: otp, app_name: APP_NAME },
+    }),
+  });
+  if (!response.ok) throw new Error("Email delivery failed. Check the EmailJS template and service settings.");
+}
+async function findUser(email: string) {
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 500 });
+    if (error) throw error;
+    const found = data.users.find(user => user.email?.toLowerCase() === email);
+    if (found) return found;
+    if (data.users.length < 500) break;
+  }
+  return null;
+}
+async function issueOtp(email: string, purpose: "signup" | "reset", payload?: string) {
+  const { data: old } = await admin.from("ebook_email_otps").select("last_sent_at").eq("email", email).eq("purpose", purpose).maybeSingle();
+  if (old?.last_sent_at && Date.now() - new Date(old.last_sent_at).getTime() < 60_000) {
+    throw new Error("Please wait 60 seconds before requesting another code.");
+  }
+  const otp = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1_000_000).padStart(6, "0");
+  await sendEmail(email, otp);
+  const row = {
+    email, purpose, code_hash: await sha(otpPepper + ":" + otp),
+    payload_ciphertext: payload ? await encrypt(payload) : null,
+    expires_at: new Date(Date.now() + 5 * 60_000).toISOString(),
+    attempts: 0, last_sent_at: new Date().toISOString(),
+  };
+  const { error } = await admin.from("ebook_email_otps").upsert(row, { onConflict: "email,purpose" });
+  if (error) throw error;
+}
+async function consumeOtp(email: string, purpose: "signup" | "reset", otp: string) {
+  const { data: row, error } = await admin.from("ebook_email_otps").select("*").eq("email", email).eq("purpose", purpose).maybeSingle();
+  if (error || !row) throw new Error("The code is invalid or expired. Request a new code.");
+  if (new Date(row.expires_at).getTime() < Date.now()) {
+    await admin.from("ebook_email_otps").delete().eq("email", email).eq("purpose", purpose);
+    throw new Error("The code has expired. Request a new one.");
+  }
+  if (row.attempts >= 5) throw new Error("Too many incorrect attempts. Request a new code.");
+  const matches = await sha(otpPepper + ":" + otp) === row.code_hash;
+  if (!matches) {
+    await admin.from("ebook_email_otps").update({ attempts: row.attempts + 1 }).eq("email", email).eq("purpose", purpose);
+    throw new Error("The code is incorrect. Please try again.");
+  }
+  await admin.from("ebook_email_otps").delete().eq("email", email).eq("purpose", purpose);
+  return row;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  const origin = req.headers.get("Origin");
+  if (origin && origin !== "https://swrang120.github.io") return json({ error: "Origin not allowed." }, 403);
+  try {
+    if (!serviceRoleKey || !otpPepper || !encryptionKeyB64) throw new Error("OTP backend secrets are not configured.");
+    const body = await req.json();
+    const action = String(body.action || "");
+    const email = String(body.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
+
+    if (action === "send_signup_otp") {
+      const fullName = String(body.fullName || "").trim(), mobile = String(body.mobile || "").trim(), password = String(body.password || "");
+      if (!fullName || fullName.length > 80 || !/^[+()\d\s-]{7,16}$/.test(mobile) || password.length < 8 || password.length > 128) {
+        return json({ error: "Please check your name, mobile number and password." }, 400);
+      }
+      await issueOtp(email, "signup", JSON.stringify({ fullName, mobile, password }));
+      return json({ ok: true });
+    }
+    if (action === "verify_signup_otp") {
+      const otp = String(body.otp || "");
+      if (!/^\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
+      const row = await consumeOtp(email, "signup", otp);
+      const details = JSON.parse(await decrypt(row.payload_ciphertext));
+      const { data, error } = await admin.auth.admin.createUser({
+        email, password: details.password, email_confirm: true,
+        user_metadata: { full_name: details.fullName, mobile: details.mobile },
+      });
+      if (error) throw new Error(error.message);
+      return json({ ok: true, userId: data.user.id });
+    }
+    if (action === "send_reset_otp") {
+      const user = await findUser(email);
+      if (user) await issueOtp(email, "reset");
+      return json({ ok: true });
+    }
+    if (action === "verify_reset_otp") {
+      const otp = String(body.otp || ""), newPassword = String(body.newPassword || "");
+      if (!/^\d{6}$/.test(otp) || newPassword.length < 8 || newPassword.length > 128) return json({ error: "Check the code and use a password of at least 8 characters." }, 400);
+      await consumeOtp(email, "reset", otp);
+      const user = await findUser(email);
+      if (!user) return json({ error: "The code is invalid or expired. Request a new code." }, 400);
+      const { error } = await admin.auth.admin.updateUserById(user.id, { password: newPassword });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    return json({ error: "Unknown request." }, 400);
+  } catch (error) {
+    console.error("email-otp:", error);
+    return json({ error: error instanceof Error ? error.message : "Request failed." }, 400);
+  }
+});

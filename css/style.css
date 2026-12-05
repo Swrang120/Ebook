@@ -455,3 +455,63 @@ footer{background:#fff;color:#858093;border-top:1px solid #e9e3ef}
  .seller-stats-grid>div:last-child{grid-column:1/-1}
 }
 @media(max-width:370px){.book-grid{gap:9px}.book-card{padding:8px}.book-card-info h3{font-size:11px}.book-buy-row strong{font-size:14px}}
+
+
+/* Account dashboard & dedicated creator studio */
+.account-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:7px;background:#f0ebf8;border:1px solid #e9e1f2;border-radius:17px;margin:0 0 20px}
+.account-tab{min-height:46px;padding:10px 8px;border:1px solid transparent;border-radius:12px;background:transparent;color:#716a80;font-size:11px;font-weight:750;letter-spacing:.1px}
+.account-tab.active{background:#fff;color:#62439d;border-color:#e9e1f2;box-shadow:0 4px 13px #30204710}
+.account-tab[data-account-tab="seller"]{background:linear-gradient(110deg,#7654bd,#9a79d5);color:#fff;box-shadow:0 6px 16px #7654bd30}
+.account-tab[data-account-tab="seller"].active{background:linear-gradient(110deg,#62439f,#8a69c9);color:#fff}
+.dashboard-overview{display:grid;gap:16px}
+.dashboard-welcome{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:21px;border-radius:19px;background:radial-gradient(circle at 85% 10%,#d9c9f4 0,transparent 37%),linear-gradient(120deg,#f2ecfb,#fbfaff);border:1px solid #e9e0f3}
+.dashboard-welcome h3{font-size:24px;line-height:1.2;letter-spacing:-.8px;margin:9px 0 7px;color:#29243b}
+.dashboard-welcome h3 span{color:#7654bd}
+.dashboard-welcome p{font-size:11px;line-height:1.6;color:#777186;margin:0;max-width:340px}
+.dashboard-avatar{width:58px;height:58px;flex:0 0 58px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(145deg,#7654bd,#b7a0e9);color:#fff;font-size:26px;box-shadow:0 9px 22px #7654bd38}
+.dashboard-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dashboard-metrics button{display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:10px;padding:14px;border:1px solid #ece6f2;border-radius:15px;background:#fff}
+.dashboard-metrics button>span{grid-row:1/3;width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#f1ebfa;color:#7654bd;font-size:18px}
+.dashboard-metrics b{font-size:19px;color:#29243b;line-height:1.1}
+.dashboard-metrics small{font-size:10px;color:#817b90;margin-top:4px}
+.dashboard-actions{display:grid;gap:10px}
+.dashboard-action-card{width:100%;display:flex;align-items:center;gap:12px;padding:15px;text-align:left;border:1px solid #eae4f0;border-radius:16px;background:#fff;color:#29243b;text-decoration:none;box-shadow:0 5px 16px #30204708}
+.dashboard-action-card.seller-action{background:linear-gradient(110deg,#f2ecfb,#fff);border-color:#dfd2f1}
+.dashboard-action-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#eee7f8;color:#6e4eae;font-size:24px}
+.seller-action .dashboard-action-icon{background:linear-gradient(145deg,#7654bd,#a58ae0);color:#fff}
+.dashboard-action-card>span:nth-child(2){display:grid;gap:4px;flex:1}
+.dashboard-action-card b{font-size:13px;color:#302a43}
+.dashboard-action-card small{font-size:10px;line-height:1.5;color:#817b90}
+.dashboard-action-card>strong{font-size:20px;color:#7654bd}
+.dashboard-note{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;background:#f8f6fb;border-radius:13px;color:#777186}
+.dashboard-note>span{color:#8a69c9}
+.dashboard-note p{font-size:10px;line-height:1.6;margin:0}
+.seller-section .account-section-title{align-items:center;margin-bottom:17px}
+.seller-section .account-section-title h3{font-size:24px;letter-spacing:-.7px}
+.seller-section #sellerJoinPanel{padding:21px;border:1px solid #e5dbf1;border-radius:19px;background:radial-gradient(circle at 95% 0,#e8ddf8,transparent 38%),linear-gradient(135deg,#faf7ff,#fff)}
+.seller-section #sellerJoinPanel h4{font-size:19px;color:#302743;margin:0 0 8px}
+.seller-section #sellerJoinPanel>p{font-size:11px;line-height:1.7;color:#777186;margin:0 0 17px}
+.seller-section .seller-code-card{padding:19px;border-radius:18px;background:linear-gradient(120deg,#49336f,#8060bd);color:#fff;box-shadow:0 12px 25px #49336f25}
+.seller-section .seller-code-card small,.seller-section .seller-code-card span{color:#eee5ff}
+.seller-section .seller-code-card strong{font-size:25px;letter-spacing:1.5px}
+.seller-section .seller-stats-grid{margin:13px 0 17px}
+.seller-section .seller-stats-grid>div{padding:14px 12px;border-radius:15px;background:#fff}
+.seller-section .seller-stats-grid b{font-size:16px;color:#5f429b}
+.seller-section>.seller-card,.seller-section #sellerWorkspace>.seller-card{margin-top:13px;padding:18px;border-radius:17px}
+.seller-section .seller-card h4{font-size:15px;color:#302743;margin:0 0 7px}
+.seller-section .seller-card>p{font-size:10px;line-height:1.65;color:#817b90}
+.seller-section .seller-row{padding:12px;border:1px solid #eee9f3;border-radius:13px;background:#fcfbfe}
+@media(max-width:760px){
+ .account-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:6px}
+ .account-tab{min-height:44px;font-size:10px}
+ .dashboard-welcome{padding:17px;border-radius:16px}
+ .dashboard-welcome h3{font-size:21px}
+ .dashboard-avatar{width:48px;height:48px;flex-basis:48px;border-radius:15px}
+ .dashboard-metrics button{padding:12px 10px;grid-template-columns:31px 1fr;column-gap:8px}
+ .dashboard-metrics button>span{width:31px;height:31px}
+ .dashboard-metrics b{font-size:17px}
+ .dashboard-action-card{padding:13px}
+ .seller-section #sellerJoinPanel{padding:17px}
+ .seller-section .seller-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seller-section .seller-stats-grid>div:last-child{grid-column:1/-1}
+}

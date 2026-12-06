@@ -839,3 +839,19 @@ body.seller-screen-active{overflow:hidden}
  .seller-dashboard-panel.seller-screen-open .seller-card h4{font-size:15px}
 }
 @media(max-width:390px){.seller-dashboard-panel.seller-screen-open .seller-dashboard-layout{grid-template-columns:88px minmax(0,1fr)}.seller-dashboard-panel.seller-screen-open .seller-nav{font-size:8px}.seller-dashboard-panel.seller-screen-open .seller-title-row h3{font-size:19px}}
+
+/* Mobile-first seller dashboard: keep sidebar vertical and dashboard visible */
+@media(max-width:760px){
+ #sellerPanel.seller-screen-open .seller-dashboard-layout{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;gap:9px!important;align-items:start!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-sidebar{position:sticky!important;top:8px!important;display:flex!important;flex-direction:column!important;min-height:calc(100dvh - 125px)!important;overflow:visible!important;padding:9px 5px!important;border-radius:15px!important}
+ #sellerPanel.seller-screen-open .seller-sidebar-title{display:block!important;text-align:center!important;font-size:7px!important;letter-spacing:.5px!important;padding:7px 1px 12px!important}
+ #sellerPanel.seller-screen-open .seller-sidebar-bottom{display:grid!important;grid-column:auto!important;gap:7px!important;margin-top:auto!important;padding:10px 1px 2px!important}
+ #sellerPanel.seller-screen-open .seller-sidebar-bottom>span{font-size:6px!important}
+ #sellerPanel.seller-screen-open .seller-sidebar-bottom button{font-size:8px!important;padding:8px 3px!important}
+ #sellerPanel.seller-screen-open .seller-nav{display:flex!important;justify-content:flex-start!important;gap:4px!important;min-height:48px!important;margin:4px 0!important;padding:5px 4px!important;font-size:8px!important;line-height:1.2!important;white-space:normal!important}
+ #sellerPanel.seller-screen-open .seller-nav>span{width:18px!important;height:18px!important;flex:0 0 18px!important;font-size:11px!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main{max-height:none!important;overflow:visible!important;padding:0 0 24px!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid{grid-template-columns:1fr!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid>div:last-child{grid-column:auto!important}
+}
+@media(max-width:360px){#sellerPanel.seller-screen-open .seller-dashboard-layout{grid-template-columns:82px minmax(0,1fr)!important}}

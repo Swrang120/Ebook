@@ -13,6 +13,17 @@ function setAuthBusy(form,busy){const button=form.querySelector('button[type="su
 function emailValue(form){return form.elements.email.value.trim().toLowerCase();}
 function errorText(error){return error?.message||"Something went wrong. Please try again.";}
 async function otpRequest(action,payload={}){const response=await fetch(OTP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...payload})});let data={};try{data=await response.json();}catch{}if(!response.ok||data.error)throw new Error(data.error||"OTP service is unavailable. Please try again.");return data;}
+async function performLogout(){
+ if(!authClient)return;
+ const {error}=await authClient.auth.signOut();
+ if(error){authFeedback(errorText(error),true);return;}
+ renderAuthUser(null);
+ const seller=document.getElementById("sellerPanel");
+ seller.hidden=true;seller.classList.remove("seller-screen-open");seller.setAttribute("aria-hidden","true");
+ document.body.classList.remove("seller-screen-active");
+ closeAuth();
+ authPanel("loginPanel");
+}
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const sellerPanel=document.getElementById("sellerPanel");
@@ -31,14 +42,14 @@ function initAuth(){
  document.getElementById("forgotForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,email=emailValue(f);setAuthBusy(f,true);try{await otpRequest("send_reset_otp",{email});pendingRecoveryEmail=email;authPanel("resetPanel");authFeedback("If an account exists for this Gmail, a reset code has been sent.");}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
  document.getElementById("resetForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value;if(password.length<8){authFeedback("Use at least 8 characters for your password.",true);return;}if(password!==f.elements.confirmPassword.value){authFeedback("Passwords do not match.",true);return;}setAuthBusy(f,true);try{await otpRequest("verify_reset_otp",{email:pendingRecoveryEmail,otp:f.elements.token.value.trim(),newPassword:password});authPanel("loginPanel");authFeedback("Password updated. Login with your new password.");}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
  document.querySelectorAll("[data-account-tab]").forEach(btn=>btn.addEventListener("click",()=>{const key=btn.dataset.accountTab;document.querySelectorAll("[data-account-tab]").forEach(x=>x.classList.toggle("active",x.dataset.accountTab===key));["dashboard","purchases","removed","admin","profile","security"].forEach(name=>{const el=document.getElementById(name+"Section");if(el)el.hidden=name!==key;});const main=document.querySelector(".account-main");if(main)main.scrollTo({top:0,behavior:"smooth"});}));
- document.getElementById("accountSidebarLogout").addEventListener("click",()=>document.getElementById("logoutButton").click());
+ document.getElementById("accountSidebarLogout").addEventListener("click",performLogout);
  document.getElementById("sellerBackButton").addEventListener("click",()=>{sellerPanel.hidden=true;sellerPanel.classList.remove("seller-screen-open");sellerPanel.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active");signed.hidden=false;openAuth();document.querySelector('[data-account-tab="dashboard"]')?.click();window.dispatchEvent(new Event("ebook:account-open"));});
- document.getElementById("sellerLogoutButton").addEventListener("click",()=>document.getElementById("logoutButton").click());
+ document.getElementById("sellerLogoutButton").addEventListener("click",performLogout);
  document.getElementById("browseBooksLink").addEventListener("click",()=>closeAuth());
  document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim();if(!fullName){authFeedback("Please enter your full name.",true);return;}const button=document.getElementById("saveProfileButton");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await authClient.auth.updateUser({data:{full_name:fullName}});if(error)throw error;showUser(data.user);authFeedback("Profile updated successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save Profile <span>→</span>";}});
  document.getElementById("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,currentPassword=f.elements.currentPassword.value,newPassword=f.elements.newPassword.value,confirmPassword=f.elements.confirmPassword.value;if(newPassword.length<8){authFeedback("New password must be at least 8 characters.",true);return;}if(newPassword!==confirmPassword){authFeedback("New password and confirmation do not match.",true);return;}if(currentPassword===newPassword){authFeedback("Choose a different new password.",true);return;}const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Updating…";try{const {error}=await authClient.auth.updateUser({current_password:currentPassword,password:newPassword});if(error)throw error;f.reset();authFeedback("Password changed successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save New Password <span>→</span>";}});
- document.getElementById("sidebarSignOut").addEventListener("click",()=>document.getElementById("logoutButton").click());
- document.getElementById("logoutButton").addEventListener("click",async()=>{if(!authClient)return;const {error}=await authClient.auth.signOut();if(error){authFeedback(errorText(error),true);return;}showUser(null);sellerPanel.hidden=true;sellerPanel.classList.remove("seller-screen-open");document.body.classList.remove("seller-screen-active");authPanel("loginPanel");authFeedback("You have been logged out.");});
+ document.getElementById("sidebarSignOut").addEventListener("click",performLogout);
+ 
 }
 window.EbookAuth={
  open:async()=>{openAuth();if(authClient){const {data,error}=await authClient.auth.getSession();if(!error){renderAuthUser(data.session?.user||null);if(data.session?.user){document.getElementById("sellerPanel").hidden=true;document.getElementById("signedInPanel").hidden=false;window.dispatchEvent(new Event("ebook:account-open"));}}}},

@@ -761,3 +761,9 @@ footer{background:#fff;color:#858093;border-top:1px solid #e9e3ef}
  .seller-sidebar-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
  .seller-dashboard-main{max-height:none;overflow:visible;padding:0 1px 18px}
 }
+
+
+/* GLOBAL HIDDEN STATE FIX: author display rules must never override the hidden attribute. */
+[hidden]{display:none!important}
+#sellerPanel:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important}
+#sellerPanel .seller-dashboard-layout{display:grid}

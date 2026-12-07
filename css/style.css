@@ -1487,3 +1487,12 @@ body.account-screen-active{overflow:hidden}
 #signedInPanel .account-global-nav button.active{background:linear-gradient(120deg,#eee9fb,#e8f5fb);color:#6246a2}
 #signedInPanel .account-global-nav button:focus-visible{outline:2px solid #8b70ca;outline-offset:2px}
 @media(max-width:620px){#signedInPanel .account-screen-header{align-items:flex-start;flex-direction:column;gap:12px}#signedInPanel .account-global-nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px}#signedInPanel .account-global-nav button{justify-content:center;flex-direction:column;gap:2px;min-height:48px;padding:4px 2px;font-size:10px}#signedInPanel .account-global-nav button span{font-size:9px}}
+
+
+/* Account app navigation lives in the account sidebar, never in the page header. */
+#signedInPanel .account-global-links{display:grid;gap:5px;margin:0 0 15px;padding:0 0 15px;border-bottom:1px solid #ffffff24}
+#signedInPanel .account-global-links>.account-sidebar-kicker{padding:3px 10px 7px;color:#cbb9e6;font-size:8px;font-weight:800;letter-spacing:1.5px}
+#signedInPanel .account-global-links button{display:flex;align-items:center;gap:10px;width:100%;min-height:43px;padding:0 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#e5dcef;text-align:left;font-size:11px;font-weight:750}
+#signedInPanel .account-global-links button.active{background:linear-gradient(100deg,#ffffff25,#ffffff12);border-color:#ffffff2c;color:#fff;box-shadow:inset 3px 0 #b9a1ed}
+#signedInPanel .account-global-links button:focus-visible{outline:2px solid #c9b6f1;outline-offset:2px}
+@media(max-width:760px){#signedInPanel .account-global-links{gap:4px;margin-bottom:12px;padding-bottom:12px}#signedInPanel .account-global-links button{min-height:47px;font-size:12px}}

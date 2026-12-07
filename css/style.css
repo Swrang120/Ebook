@@ -1352,3 +1352,11 @@ body.seller-screen-active{overflow:hidden}
  #sellerPanel.seller-screen-open .seller-view .seller-card{margin:0!important}
  #sellerPanel.seller-screen-open .seller-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+.seller-fee-notice{display:grid;gap:6px;padding:15px 17px;border:1px solid #d9deeb;border-radius:15px;background:#f3f5fa;color:#39445a}
+.seller-fee-notice strong{font-size:18px;color:#384e7d}.seller-fee-notice span{font-size:13px;line-height:1.55;color:#65718a}
+.seller-admin-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.seller-admin-actions button{border:1px solid #dce2ef;border-radius:10px;padding:9px 12px;background:#eef2fa;color:#354a75;font-weight:700}
+.seller-admin-actions button[data-seller-app-reject]{background:#fff1f1;color:#9a3c46;border-color:#f2d6d9}
+#sellerApplicationStatus{display:grid;gap:10px}
+#sellerApplicationStatus[hidden]{display:none!important}

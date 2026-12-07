@@ -1407,3 +1407,56 @@ body.seller-screen-active{overflow:hidden}
 
 #sellerPanel .seller-open-upi{display:flex;justify-content:center;align-items:center;text-decoration:none;text-align:center;min-height:54px;margin-top:14px;background:linear-gradient(110deg,#315c91,#587fbd);color:#fff;border-radius:14px}#sellerPanel .seller-payment-hint,#sellerPanel .seller-payment-resume{font-size:12px;line-height:1.65;color:#687990;margin:8px 0}#sellerPanel .seller-payment-resume{padding:11px 13px;border-radius:11px;background:#eef3f9;color:#3f587b}
 .payment-open-upi{display:flex;align-items:center;justify-content:center;min-height:54px;margin:14px 0 8px;padding:12px 18px;border-radius:15px;background:linear-gradient(110deg,#315c91,#587fbd);color:#fff;text-decoration:none;font-weight:800;text-align:center;box-shadow:0 10px 24px #315c9126}.payment-resume-note{margin:8px 0 14px;padding:11px 13px;border-radius:12px;background:#eef3f9;color:#435b7a;font-size:12px;line-height:1.6}
+
+/* Premium reader account workspace refresh */
+#signedInPanel .account-user-strip{position:relative;display:flex;align-items:center;gap:15px;padding:16px 18px;margin:0 0 18px;border:1px solid #e2e7f2;border-radius:20px;background:linear-gradient(110deg,#fff 0%,#f4f6fc 55%,#f5f0fb 100%);box-shadow:0 12px 30px rgba(28,39,68,.07)}
+#signedInPanel .account-user-strip>div:nth-child(2){min-width:0}
+#signedInPanel #accountName{display:block;font-family:Manrope,sans-serif;font-size:clamp(20px,3vw,27px);font-weight:800;letter-spacing:-.8px;line-height:1.2;color:#202b43}
+#signedInPanel #accountEmail{margin:5px 0 0;color:#77839a;font-size:12px;overflow-wrap:anywhere}
+#signedInPanel .account-avatar{position:relative;isolation:isolate;display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#263d68,#7452a5 58%,#9a78c4);color:#fff;font:800 25px Manrope,sans-serif;box-shadow:0 8px 22px #55447d40}
+#signedInPanel .account-avatar:before{content:"";position:absolute;inset:-4px;z-index:-1;border-radius:inherit;background:conic-gradient(from 25deg,#b5d5f6,#bba2e6,#8dc9c3,#b5d5f6);animation:accountAvatarGlow 7s linear infinite}
+#signedInPanel .account-avatar:after{content:"";position:absolute;inset:2px;border:2px solid #ffffffa8;border-radius:inherit}
+@keyframes accountAvatarGlow{to{transform:rotate(360deg)}}
+#signedInPanel .dashboard-welcome{border:1px solid #e1e7f2;border-radius:22px;background:linear-gradient(125deg,#f8faff 0%,#f0f3fb 58%,#f6f0fc 100%);box-shadow:0 12px 30px rgba(28,39,68,.055)}
+#signedInPanel .dashboard-welcome h3{font:800 clamp(23px,3vw,31px) Manrope,sans-serif;letter-spacing:-1px;color:#202b43}
+#signedInPanel .dashboard-welcome h3 span{color:#68518e}
+#signedInPanel .dashboard-avatar{position:relative;display:grid;place-items:center;width:62px;height:62px;flex:0 0 62px;border-radius:20px;background:linear-gradient(145deg,#263d68,#7452a5);color:white;font:800 27px Manrope,sans-serif;box-shadow:0 9px 24px #4d447d35}
+#signedInPanel .account-sidebar{background:linear-gradient(160deg,#172641 0%,#263b61 56%,#4b3b70 100%);border:1px solid #ffffff22;box-shadow:0 16px 36px rgba(22,35,60,.18)}
+#signedInPanel .account-sidebar-heading strong{font:800 20px Manrope,sans-serif}
+#signedInPanel .account-sidebar .account-tab{min-height:49px;font-size:12px;letter-spacing:.05px}
+#signedInPanel .account-sidebar .account-tab.active{background:linear-gradient(100deg,#ffffff25,#ffffff12);border-color:#ffffff2c;box-shadow:inset 3px 0 #b9a1ed,0 5px 14px #0e1a3024}
+#signedInPanel .account-main .account-section{padding:18px;border:1px solid #e3e8f1;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);box-shadow:0 10px 26px rgba(28,39,68,.045)}
+#signedInPanel .account-main .account-section-title h3{font:800 25px Manrope,sans-serif;letter-spacing:-.8px;color:#202b43}
+#signedInPanel .account-main .account-help{color:#68778f;font-size:13px;line-height:1.7}
+#signedInPanel .account-main .account-form label{color:#35445d;font-weight:750}
+#signedInPanel .account-main .account-form input{min-height:49px;border:1px solid #dce3ef;border-radius:13px;background:#f8faff;color:#25334a;padding:0 14px}
+#signedInPanel .owned-book,#signedInPanel .removed-book{display:flex;align-items:center;gap:10px;padding:15px;border:1px solid #e1e7f1;border-radius:15px;background:#fff;margin:9px 0;box-shadow:0 5px 16px rgba(35,49,76,.04)}
+#signedInPanel .owned-book>div,#signedInPanel .removed-book>div{flex:1;min-width:0}
+#signedInPanel .owned-book strong,#signedInPanel .removed-book strong{font-size:14px;color:#24334c}
+#signedInPanel .owned-book small,#signedInPanel .removed-book small{display:block;margin-top:5px;color:#77849a}
+#signedInPanel .owned-book button,#signedInPanel .removed-book button{min-height:38px;padding:0 13px;border:1px solid #dce3ef;border-radius:11px;background:#eef2fa;color:#405982;font-weight:750}
+#signedInPanel .owned-book .archive-book{background:#fff4f2;color:#a24d4a;border-color:#f1d8d4}
+#signedInPanel .account-menu-toggle{display:none}
+#signedInPanel .account-sidebar-scrim{display:none}
+@media(max-width:760px){
+ #signedInPanel .account-user-strip{gap:10px;padding:12px;margin-bottom:12px}
+ #signedInPanel .account-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:39px;padding:0 10px;border:1px solid #dfe5f0;border-radius:12px;background:#fff;color:#344a70;font-size:11px;font-weight:800}
+ #signedInPanel .account-avatar{width:47px;height:47px;flex-basis:47px;font-size:21px}
+ #signedInPanel #accountName{font-size:19px}
+ #signedInPanel #accountEmail{font-size:10px}
+ #signedInPanel .account-user-strip .account-status{margin-left:auto;font-size:9px}
+ #signedInPanel .account-workspace{display:block!important;min-height:0!important}
+ #signedInPanel .account-sidebar{position:fixed!important;top:0!important;bottom:0!important;left:0!important;z-index:220!important;width:min(285px,82vw)!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:calc(24px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))!important;border-radius:0 22px 22px 0!important;transform:translateX(-110%)!important;transition:transform .25s ease!important;overflow-y:auto!important}
+ #signedInPanel.account-menu-open .account-sidebar{transform:translateX(0)!important}
+ #signedInPanel .account-sidebar-scrim{position:fixed;inset:0;z-index:219;background:rgba(13,23,42,.42);backdrop-filter:blur(3px)}
+ #signedInPanel.account-menu-open .account-sidebar-scrim{display:block}
+ #signedInPanel .account-sidebar .account-tab{min-height:51px;padding:0 13px;font-size:13px}
+ #signedInPanel .account-main{max-height:calc(100dvh - 220px)!important;min-height:320px;overflow-y:auto;padding:0 1px 18px!important}
+ #signedInPanel .account-main .account-section{padding:15px;border-radius:17px}
+ #signedInPanel .account-main .account-section-title h3{font-size:22px}
+ #signedInPanel .account-main .dashboard-welcome{padding:19px}
+ #signedInPanel .account-main .dashboard-welcome h3{font-size:23px}
+ #signedInPanel .account-main .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #signedInPanel .account-main .dashboard-metrics button{min-height:82px}
+ #signedInPanel .account-main .dashboard-actions{grid-template-columns:1fr}
+}

@@ -260,19 +260,51 @@ async function loadMarketplaceBooks(){
  for(const b of data||[]){if(books.some(x=>x.id===b.id))continue;const cover=c.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl;books.push({id:b.id,title:b.title,author:b.author_name,category:b.category,price:Number(b.price),pages:b.page_count||0,level:"Creator Edition",icon:"▤",colors:["#c6b8df","#65528d"],description:b.description||"Creator-published digital book.",learn:["Creator-published digital book"],coverImage:cover,sellerBook:true,sellerFilePath:b.manuscript_path});}
  categories.splice(0,categories.length,"All",...new Set(books.map(b=>b.category)));renderChips();renderBooks();
 }
+function setSellerApplicationStep(step){
+ const form=$("sellerJoinForm");if(!form)return;
+ form.querySelectorAll("[data-seller-step]").forEach(el=>el.hidden=Number(el.dataset.sellerStep)!==step);
+ document.querySelectorAll("[data-step-indicator]").forEach(el=>{const n=Number(el.dataset.stepIndicator);el.classList.toggle("active",n===step);el.classList.toggle("complete",n<step);});
+ form.dataset.currentStep=String(step);
+}
+function sellerFeeUpiConfig(){return EBOOK_UPI_METHODS[$("sellerUpiApp")?.value||"Super Money"];}
+function updateSellerFeeQr(){
+ const cfg=sellerFeeUpiConfig();if(!cfg)return;
+ $("sellerFeeQr").src=cfg.qrImage;$("sellerFeeUpi").textContent=cfg.upiId;
+}
+function sellerStepOneNext(){
+ const f=$("sellerJoinForm"),names=["fullName","marketName","whatsapp","category"];
+ for(const name of names){const el=f.elements[name];if(!el.reportValidity())return;}
+ const phone=f.elements.whatsapp.value.trim().replace(/[\s()-]/g,"");
+ if(!/^\+?[0-9]{10,15}$/.test(phone)){f.elements.whatsapp.setCustomValidity("Enter a valid WhatsApp number.");f.elements.whatsapp.reportValidity();f.elements.whatsapp.setCustomValidity("");return;}
+ setSellerApplicationStep(2);const u=window.EbookAuth?.getUser?.();
+}
+async function sellerStepTwoNext(){
+ const u=await currentAuthUser(),feedback=$("sellerApplicationFeedback");
+ if(!u?.email||!u.email_confirmed_at){$("sellerGmailStatus").textContent="Gmail is not verified on this login. Sign in again using the existing email OTP verification.";feedback.textContent="Please verify your Gmail through your existing EBOOK LEARN login first.";return;}
+ $("sellerApplicationEmail").value=u.email;$("sellerGmailStatus").textContent="✓ Gmail verified on your existing EBOOK LEARN login.";
+ setSellerApplicationStep(3);updateSellerFeeQr();
+}
 async function createSellerProfile(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget,feedback=$("sellerApplicationFeedback");
  if(!u){window.EbookAuth?.open();return;}
- if(!u.email||!u.email_confirmed_at){feedback.textContent="Please verify your Gmail through your EBOOK LEARN login first.";return;}
- const fullName=f.elements.fullName.value.trim(),marketName=f.elements.marketName.value.trim(),whatsapp=f.elements.whatsapp.value.trim().replace(/[\s()-]/g,""),category=f.elements.category.value;
- if(fullName.length<2||marketName.length<2||!/^\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check all fields and enter a valid WhatsApp number.";return;}
- if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must manage the ₹49 fee and future payouts.";return;}
- const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Submitting…";
- const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending"});
- button.disabled=false;button.innerHTML="Submit Seller Application <span>→</span>";
- if(error){feedback.textContent=error.code==="23505"?"You already have a seller application. Check its status below.":error.message;await loadSellerStudio();return;}
- feedback.textContent="Application submitted. No Seller ID is created yet.";
- notify("Seller application submitted for review.");await loadSellerStudio();
+ if(!u.email||!u.email_confirmed_at){feedback.textContent="Please verify Gmail through your existing login OTP first.";setSellerApplicationStep(2);return;}
+ if(f.dataset.currentStep!=="3"){feedback.textContent="Complete Steps 1 and 2 first.";return;}
+ const fullName=f.elements.fullName.value.trim(),marketName=f.elements.marketName.value.trim(),whatsapp=f.elements.whatsapp.value.trim().replace(/[\s()-]/g,""),category=f.elements.category.value,utr=f.elements.sellerUtr.value.trim().replace(/\s+/g,""),paidAt=f.elements.sellerPaidAt.value,file=f.elements.sellerReceipt.files?.[0],cfg=sellerFeeUpiConfig();
+ if(fullName.length<2||marketName.length<2||!/\+?[0-9]{10,15}/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please go back and check Step 1.";setSellerApplicationStep(1);return;}
+ if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Upload a JPG, PNG or WebP payment screenshot up to 5 MB.";return;}
+ if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)||!paidAt||new Date(paidAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Enter the successful payment UTR and correct transaction date/time.";return;}
+ if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must complete this payment.";return;}
+ if(!confirm("Confirm that your parent or legal guardian has completed the ₹49 payment and the details below are accurate?"))return;
+ const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Uploading receipt…";
+ try{
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=u.id+"/seller-fee-"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await c.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
+  const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:utr,payment_transaction_at:new Date(paidAt).toISOString(),payment_screenshot_path:path,payment_upi_app:$("sellerUpiApp").value,payment_receiver_upi_id:cfg.upiId});
+  if(error)throw error;
+  feedback.textContent="Paid application submitted. Admin will verify the ₹49 payment; Seller ID is created only after approval.";
+  notify("Seller application submitted for admin payment verification.");await loadSellerStudio();
+ }catch(err){feedback.textContent=err.message||"Could not submit the application. Please try again.";}
+ finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
 }
 async function submitSellerBook(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget;if(!sellerProfile||sellerProfile.status!=="active"){sellerFeedback("An active Seller ID is required.",true);return;}
@@ -304,7 +336,7 @@ async function loadAdminMarketplace(){
 async function handleAdminAction(e){const book=e.target.closest("[data-admin-book]"),withdraw=e.target.closest("[data-admin-withdraw]");if(!book&&!withdraw)return;const c=getAnnotationClient();if(book){const note=prompt("Optional review note:")||"";const {error}=await c.rpc("ebook_admin_review_seller_book",{p_book_id:book.dataset.adminBook,p_status:book.dataset.status,p_note:note});if(error)notify(error.message);else notify("Book status updated.");}if(withdraw){const status=withdraw.dataset.status;if(status==="approved"&&!confirm("Confirm bank transfer is completed?"))return;const note=prompt("Admin note / transfer reference:")||"";const {error}=await c.rpc("ebook_admin_review_seller_withdrawal",{p_withdrawal_id:withdraw.dataset.adminWithdraw,p_status:status,p_note:note});if(error)notify(error.message);else notify("Withdrawal request updated.");}await loadAdminMarketplace();}
 
 document.querySelectorAll('[data-account-tab="purchases"],[data-account-tab="removed"]').forEach(btn=>btn.addEventListener("click",refreshMyPurchases));
-window.addEventListener("ebook:seller-open",loadSellerStudio);window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
+window.addEventListener("ebook:seller-open",loadSellerStudio);$("sellerStep1Next")?.addEventListener("click",sellerStepOneNext);$("sellerStep2Next")?.addEventListener("click",sellerStepTwoNext);document.querySelectorAll("[data-seller-back]").forEach(b=>b.addEventListener("click",()=>setSellerApplicationStep(Number(b.dataset.sellerBack))));$("sellerUpiApp")?.addEventListener("change",updateSellerFeeQr);$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:seller-open",loadSellerStudio);window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
 $("adminSellerApplications")?.addEventListener("click",async e=>{
  const approve=e.target.closest("[data-seller-app-approve]"),reject=e.target.closest("[data-seller-app-reject]");if(!approve&&!reject)return;
  const id=(approve||reject).dataset.sellerAppApprove||(approve?null:reject.dataset.sellerAppReject);

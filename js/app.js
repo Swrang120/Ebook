@@ -232,7 +232,7 @@ function sellerFeedback(message,error=false){const el=$("sellerBookFeedback");if
 async function loadSellerStudio(){
  const c=getAnnotationClient(),u=await currentAuthUser();if(!c||!u)return;
  const {data:profile,error}=await c.from("ebook_seller_profiles").select("*").eq("user_id",u.id).maybeSingle();if(error){console.warn(error);return;}
- sellerProfile=profile||null;$("sellerWorkspace").hidden=!profile;
+ sellerProfile=profile||null;$("sellerWorkspace").hidden=!profile;const sellerTitle=document.querySelector("#sellerSection .seller-title-row");if(sellerTitle)sellerTitle.hidden=!profile;
  if(!profile){
   const {data:application, error:applicationError}=await c.from("ebook_seller_applications").select("id,full_name,market_name,category,email,payment_status,application_status,review_note,submitted_at").eq("user_id",u.id).maybeSingle();
   if(applicationError)console.warn("Seller application lookup failed",applicationError);

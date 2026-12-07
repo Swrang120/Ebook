@@ -41,6 +41,50 @@
 @media(max-width:420px){.workspace-switch button{font-size:11px;padding:9px 7px}.status-tabs{gap:6px}.status-tabs button{padding:8px 10px}.seller-detail-grid{grid-template-columns:minmax(0,1fr)}}
 
 .seller-action-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #303a59}.seller-action-bar button{min-width:132px;padding:11px 15px;border-radius:11px;font-weight:800;border:1px solid #4b5575;opacity:.62;cursor:not-allowed}.seller-action-bar .approve-locked{background:#174b3b;color:#a8f0d0}.seller-action-bar .reject-locked{background:#502a38;color:#ffc0ca}.seller-action-bar small{display:block;flex-basis:100%;color:#f0d99d;line-height:1.5}
+
+/* Request dashboard inspired by the supplied reference: clear panels and compact table-like cards. */
+.request-summary .stat{min-height:112px;padding:22px 24px;border-radius:20px}
+.request-summary .stat.total{background:linear-gradient(120deg,#3420a0,#5532cf);border-color:#6651d0}
+.request-summary .stat.approved{background:linear-gradient(120deg,#075b62,#078b7d);border-color:#168e8b}
+.request-summary .stat.rejected{background:linear-gradient(120deg,#702044,#b22d61);border-color:#a63a6d}
+.request-summary .stat small{color:#e5e8ff;text-transform:uppercase;font-weight:800;letter-spacing:.5px}
+.request-summary .stat strong{font-size:30px}
+.request-panel{padding:22px 23px;background:linear-gradient(145deg,#111a36,#0d142c);border:1px solid #26365e;border-radius:22px;box-shadow:0 14px 38px #0002}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel-title h2{margin:0;font:800 19px Manrope}
+.panel-caption{font-size:11px;color:#8e9cc1}
+.request-panel .status-tabs{margin:10px 0 16px}
+.request-panel .status-tabs button{min-width:72px}
+.request-panel .status-tabs button.active{background:linear-gradient(120deg,#843cff,#5d43e7);color:#fff;box-shadow:0 5px 18px #693cf766}
+.table-head{display:grid;gap:10px;align-items:center;padding:12px 15px;margin-bottom:10px;border-radius:14px;background:linear-gradient(100deg,#312b76,#1e396a);color:#dce3ff;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.45px}
+.seller-table-head{grid-template-columns:1.1fr 1fr 1fr .7fr}
+.book-table-head{grid-template-columns:1.2fr 1fr .5fr .8fr}
+.withdrawal-table-head,.purchase-table-head{grid-template-columns:1fr .65fr 1.2fr .8fr}
+.request-panel .seller-record{margin:0;border-radius:13px;background:#141e3a;border-color:#2a3b63}
+.request-panel .seller-record+.seller-record{margin-top:9px}
+.request-panel .seller-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.request-panel .seller-action-bar{display:none}
+.section-subtitle{font:700 13px Manrope;color:#bfc9e8;margin:20px 0 10px}
+.adult-note{margin:13px 0 0;padding:10px 12px;border:1px solid #65542e;border-radius:10px;background:#282316;font-size:12px}
+.earnings-section{margin-bottom:30px}
+@media(max-width:680px){
+ .request-panel{padding:15px 12px;border-radius:17px}
+ .panel-title h2{font-size:16px}
+ .panel-caption{width:100%}
+ .request-summary .stat{min-height:90px;padding:13px 11px}
+ .request-summary .stat strong{font-size:24px}
+ .request-summary .stat small{font-size:9px;line-height:1.35}
+ .table-head{font-size:9px;padding:10px 8px;gap:5px}
+ .seller-table-head{grid-template-columns:1fr 1fr .8fr}
+ .seller-table-head span:nth-child(3){display:none}
+ .book-table-head{grid-template-columns:1fr 1fr .6fr}
+ .book-table-head span:nth-child(4){display:none}
+ .withdrawal-table-head,.purchase-table-head{grid-template-columns:1fr .65fr 1fr}
+ .withdrawal-table-head span:nth-child(3),.purchase-table-head span:nth-child(2){display:none}
+ .request-panel .seller-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){.request-summary .stat{padding:11px 8px}.request-summary .stat strong{font-size:21px}.request-summary .stat small{font-size:8px}.request-panel .seller-detail-grid{grid-template-columns:minmax(0,1fr)}}
+
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">EBOOK <span>LEARN</span> <small style="color:#9ba5c2;font:500 11px 'DM Sans'">/ OWNER</small></div><span class="badge">PRIVATE CONTROL ROOM</span></header>
@@ -49,7 +93,7 @@
 <section id="dashboardView" class="hidden">
 <div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div><button class="logout" id="logoutButton">↪ Sign out</button></div>
 <div class="notice">🔒 Access is restricted to the verified sboro3235@gmail.com account and checked again by the protected book-moderation database function. Creator book moderation is available here. Seller payment records are shown clearly for review; actual payment verification, seller activation and payouts must be handled by the responsible parent or legal guardian.</div>
-<div class="stats"><div class="card stat"><small>Pending review</small><strong id="pendingCount">—</strong></div><div class="card stat"><small>Published books</small><strong id="publishedCount">—</strong></div><div class="card stat"><small>Removed / rejected</small><strong id="removedCount">—</strong></div></div>
+<div class="stats request-summary"><div class="card stat total"><small>Total seller requests</small><strong id="sellerTotalCount">—</strong></div><div class="card stat approved"><small>Approved requests</small><strong id="sellerApprovedCount">—</strong></div><div class="card stat rejected"><small>Rejected requests</small><strong id="sellerRejectedCount">—</strong></div></div>
 <div class="workspace-switch" role="tablist" aria-label="Owner workspaces"><button type="button" class="active" data-workspace="sellers">👤 Seller Management & History</button><button type="button" data-workspace="books">📚 Book Management</button></div>
 <div id="booksWorkspace" class="workspace-hidden">
 <div class="status-tabs" id="bookStatusTabs" aria-label="Book moderation status"><button type="button" class="active" data-book-filter="pending">Pending</button><button type="button" data-book-filter="approved">Approved</button><button type="button" data-book-filter="rejected">Rejected</button><button type="button" data-book-filter="all">All</button></div>
@@ -58,11 +102,32 @@
 <div class="section"><div class="heading"><div><div class="eyebrow">MODERATION HISTORY</div><h2>Removed / rejected books</h2></div></div><div class="list" id="removedList"></div></div>
 </div>
 <div id="sellersWorkspace">
-<div class="section"><div class="heading"><div><div class="eyebrow">SELLER MANAGEMENT</div><h2>Seller accounts</h2></div></div><div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button><button type="button" data-seller-filter="approved">Approved <span id="sellerApprovedTabCount">0</span></button><button type="button" data-seller-filter="rejected">Rejected <span id="sellerRejectedTabCount">0</span></button><button type="button" data-seller-filter="all">All</button></div><div class="stats"><div class="card stat"><small>Seller applications</small><strong id="sellerAppCount">—</strong></div><div class="card stat"><small>Active sellers</small><strong id="sellerActiveCount">—</strong></div><div class="card stat"><small>Pending seller applications</small><strong id="sellerPendingCount">—</strong></div></div><div class="list" id="sellerList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">PAYMENT REVIEW QUEUE</div><h2>Seller registration payments</h2></div></div><p class="muted">Payment records are shown for the authorised adult account holder to review. A submitted UTR or screenshot is not proof of payment.</p><div class="list" id="sellerPaymentList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">COMPLETED PURCHASES</div><h2>Verified book purchase history</h2></div></div><p class="muted">Only payments marked verified appear here. Unverified submissions are not shown as completed purchases.</p><div class="list" id="purchaseHistoryList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">WITHDRAWAL REQUESTS</div><h2>Seller withdrawals</h2></div></div><p class="muted">Bank transfers and withdrawal approvals must be handled by the responsible parent or legal guardian. This screen is a record view only.</p><div class="list" id="sellerWithdrawalList"></div></div>
+<section class="request-panel section">
+ <div class="panel-title"><h2>👤 Seller Requests</h2><span class="panel-caption">Seller applications & registration review</span></div>
+ <div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button><button type="button" data-seller-filter="approved">Approved <span id="sellerApprovedTabCount">0</span></button><button type="button" data-seller-filter="rejected">Rejected <span id="sellerRejectedTabCount">0</span></button><button type="button" data-seller-filter="all">All</button></div>
+ <div class="table-head seller-table-head"><span>Seller info</span><span>Application & fee</span><span>Payment proof</span><span>Status</span></div>
+ <div class="list" id="sellerList"></div>
+ <div class="list" id="sellerPaymentList"></div>
+ <div class="section-subtitle">Active seller accounts</div><div class="list" id="activeSellerList"></div>
+</section>
+<section class="request-panel section">
+ <div class="panel-title"><h2>📚 Book Upload Requests</h2><span class="panel-caption">Review submitted books and catalogue status</span></div>
+ <div class="status-tabs" id="bookRequestStatusTabs" aria-label="Book upload status"><button type="button" class="active" data-book-request-filter="pending">Pending</button><button type="button" data-book-request-filter="approved">Approved</button><button type="button" data-book-request-filter="rejected">Rejected</button><button type="button" data-book-request-filter="all">All</button></div>
+ <div class="table-head book-table-head"><span>Book details</span><span>Author / seller</span><span>Price</span><span>Status / action</span></div>
+ <div class="list" id="bookRequestPendingList"></div><div class="list" id="bookRequestPublishedList"></div><div class="list" id="bookRequestRemovedList"></div>
+</section>
+<section class="request-panel section">
+ <div class="panel-title"><h2>💰 Withdrawal Requests</h2><span class="panel-caption">Seller payout requests · record view</span></div>
+ <div class="table-head withdrawal-table-head"><span>Seller</span><span>Amount</span><span>Request details</span><span>Status</span></div>
+ <div class="list" id="sellerWithdrawalList"></div>
+ <p class="muted adult-note">Withdrawal decisions and bank payouts must be handled by the responsible parent or legal guardian.</p>
+</section>
+<section class="request-panel section">
+ <div class="panel-title"><h2>🛍️ Book Purchase History</h2><span class="panel-caption">Verified purchases · latest first</span></div>
+ <div class="table-head purchase-table-head"><span>Buyer</span><span>Book purchased</span><span>Amount</span><span>Purchase status</span></div>
+ <div class="list" id="purchaseHistoryList"></div>
+</section>
+<div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
 </div>
 </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,9 +144,9 @@ function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
 async function bookCard(b,mode,seller){const cover=b.cover_path?db.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"";let manuscript="";if(b.manuscript_path){const x=await db.storage.from("ebook-seller-files").createSignedUrl(b.manuscript_path,600);manuscript=x.data?.signedUrl||"";}
 let buttons=mode==="pending"?'<button class="btn" data-id="'+esc(b.id)+'" data-status="approved">✓ Approve & publish</button><button class="btn danger" data-id="'+esc(b.id)+'" data-status="rejected">Reject</button>':mode==="published"?'<button class="btn danger" data-id="'+esc(b.id)+'" data-status="suspended">Remove / suspend book</button><button class="btn danger" data-id="'+esc(b.id)+'" data-status="suspended" data-copyright="1">Copyright takedown</button>':'<button class="btn" data-id="'+esc(b.id)+'" data-status="approved">Restore & publish</button>';
 return '<article class="row"><img class="cover" src="'+esc(cover)+'" alt=""><div class="info"><b>'+esc(b.title)+'</b><span class="meta">Author: '+esc(b.author_name)+' · '+esc(b.category)+' · '+inr(b.price)+'</span><span class="meta">Seller: '+esc(seller?.display_name||"Creator")+' · '+esc(seller?.seller_code||"")+' · '+esc(seller?.contact_email||"")+'</span><span class="meta">Status: '+esc(b.status)+' · '+new Date(b.created_at).toLocaleDateString()+'</span>'+(b.review_note?'<span class="meta">Note: '+esc(b.review_note)+'</span>':'')+(manuscript?'<a class="meta" target="_blank" rel="noopener" href="'+esc(manuscript)+'">Open manuscript ↗</a>':'<span class="meta">Manuscript unavailable</span>')+'<div class="actions">'+buttons+'</div></div></article>';}
-async function loadBooks(){["pendingList","publishedList","removedList"].forEach(id=>$(id).innerHTML=empty("Loading…"));try{const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;const rows=data||[],ids=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];if(ids.length){const s=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",ids);if(s.error)throw s.error;sellers=s.data||[];}const seller=id=>sellers.find(x=>x.id===id)||{};const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));$("pendingCount").textContent=pending.length;$("publishedCount").textContent=published.length;$("removedCount").textContent=removed.length;for(const [arr,id,mode] of [[pending,"pendingList","pending"],[published,"publishedList","published"],[removed,"removedList","removed"]]){$(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");}}catch(e){["pendingList","publishedList","removedList"].forEach(id=>$(id).innerHTML=empty(e.message||"Could not load records."));}await loadSellerRecords();}
+async function loadBooks(){["pendingList","publishedList","removedList"].forEach(id=>$(id).innerHTML=empty("Loading…"));try{const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw error;const rows=data||[],ids=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];if(ids.length){const s=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",ids);if(s.error)throw s.error;sellers=s.data||[];}const seller=id=>sellers.find(x=>x.id===id)||{};const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));$("pendingCount").textContent=pending.length;$("publishedCount").textContent=published.length;$("removedCount").textContent=removed.length;for(const [arr,id,mode] of [[pending,"pendingList","pending"],[published,"publishedList","published"],[removed,"removedList","removed"]]){$(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");}for(const [arr,id,mode] of [[pending,"bookRequestPendingList","pending"],[published,"bookRequestPublishedList","published"],[removed,"bookRequestRemovedList","removed"]]){$(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");}}catch(e){["pendingList","publishedList","removedList"].forEach(id=>$(id).innerHTML=empty(e.message||"Could not load records."));}await loadSellerRecords();}
 async function loadSellerRecords(){
- const ids=["sellerList","sellerPaymentList","sellerEarningsList","sellerWithdrawalList"];ids.forEach(id=>$(id).innerHTML=empty("Loading seller records…"));
+ const ids=["sellerList","sellerPaymentList","activeSellerList","sellerEarningsList","sellerWithdrawalList"];ids.forEach(id=>$(id).innerHTML=empty("Loading seller records…"));
  try{
   const [apps,sellers,payments,ledger,withdrawals,bookRows]=await Promise.all([
    db.from("ebook_seller_applications").select("id,user_id,full_name,market_name,whatsapp_number,category,email,registration_fee,payment_status,application_status,review_note,submitted_at,payment_utr,payment_transaction_at,payment_screenshot_path,payment_upi_app,payment_receiver_upi_id").order("submitted_at",{ascending:false}).limit(100),
@@ -93,7 +158,7 @@ async function loadSellerRecords(){
   ]);
   for(const r of [apps,sellers,payments,ledger,withdrawals,bookRows])if(r.error)throw r.error;
   const appRows=apps.data||[],sellerRows=sellers.data||[],payRows=payments.data||[],ledgerRows=ledger.data||[],wdRows=withdrawals.data||[],bookMap=new Map((bookRows.data||[]).map(b=>[b.id,b]));
-  $("sellerAppCount").textContent=appRows.length;$("sellerActiveCount").textContent=sellerRows.filter(s=>s.status==="active").length;$("sellerPendingCount").textContent=appRows.filter(a=>a.application_status==="pending").length;$("sellerPendingTabCount").textContent=appRows.filter(a=>a.application_status==="pending").length;$("sellerApprovedTabCount").textContent=appRows.filter(a=>a.application_status==="approved").length;$("sellerRejectedTabCount").textContent=appRows.filter(a=>a.application_status==="rejected").length;
+  const pendingApps=appRows.filter(a=>a.application_status==="pending").length,approvedApps=appRows.filter(a=>a.application_status==="approved").length,rejectedApps=appRows.filter(a=>a.application_status==="rejected").length;$("sellerTotalCount").textContent=appRows.length;$("sellerApprovedCount").textContent=approvedApps;$("sellerRejectedCount").textContent=rejectedApps;$("sellerPendingTabCount").textContent=pendingApps;$("sellerApprovedTabCount").textContent=approvedApps;$("sellerRejectedTabCount").textContent=rejectedApps;
   const sellerById=id=>sellerRows.find(s=>s.id===id)||{};
   const fmtDate=v=>v?new Date(v).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
   const state=(v)=>'<span class="state-pill '+(v==="approved"||v==="active"||v==="verified"?"good":v==="rejected"||v==="suspended"?"bad":"waiting")+'">'+esc(v||"pending")+'</span>';
@@ -102,7 +167,7 @@ async function loadSellerRecords(){
    return '<article class="seller-record" data-seller-status="'+esc(a.application_status||"pending")+'"><div class="seller-record-head"><div><span class="eyebrow">SELLER APPLICATION</span><h3>'+esc(a.market_name||"Creator shop")+'</h3><p>'+esc(a.full_name||"—")+'</p></div>'+state(a.application_status)+'</div><div class="seller-detail-grid"><div><small>Verified account email</small><b>'+esc(a.email||"—")+'</b></div><div><small>WhatsApp</small><b>'+esc(a.whatsapp_number||"—")+'</b></div><div><small>Category</small><b>'+esc(a.category||"—")+'</b></div><div><small>Registration fee</small><b>'+inr(a.registration_fee)+'</b></div><div><small>Application submitted</small><b>'+esc(fmtDate(a.submitted_at))+'</b></div><div><small>Seller ID</small><b>'+(a.seller_profile_id?esc(sellerById(a.seller_profile_id).seller_code||"Created"):"Not issued yet")+'</b></div></div><div class="seller-status-line"><span>Payment: '+state(a.payment_status)+'</span><span>Application: '+state(a.application_status)+'</span></div>'+(a.review_note?'<p class="seller-note">Review note: '+esc(a.review_note)+'</p>':'')+(isPending?'<div class="guardian-review-note"><b>Pending adult payment verification</b><p>The transaction reference and receipt must be checked by the parent/legal guardian before any seller activation. Seller tools stay locked until the required adult approval is completed.</p></div><div class="seller-action-bar"><button type="button" class="approve-locked" disabled aria-disabled="true">✓ Approve — adult only</button><button type="button" class="reject-locked" disabled aria-disabled="true">✕ Reject — adult only</button><small>These controls are locked here. A parent or legal guardian must review the actual payment and make the seller decision.</small></div>':'')+'</article>';
   }).join(""):empty("No seller applications yet.");
   const activeHtml=sellerRows.map(s=>'<article class="seller-record"><div class="seller-record-head"><div><span class="eyebrow">SELLER PROFILE</span><h3>'+esc(s.display_name||"Seller")+'</h3><p>'+esc(s.contact_email||"—")+'</p></div>'+state(s.status)+'</div><div class="seller-detail-grid"><div><small>Seller ID</small><b>'+esc(s.seller_code||"—")+'</b></div><div><small>Created</small><b>'+esc(fmtDate(s.created_at))+'</b></div></div></article>').join("");
-  if(activeHtml)$("sellerList").innerHTML+=activeHtml;
+  if(activeHtml)$("activeSellerList").innerHTML=activeHtml;else $("activeSellerList").innerHTML=empty("No active seller accounts.");
   const paymentCards=await Promise.all(appRows.map(async a=>{
    let receipt="";
    if(a.payment_screenshot_path){const signed=await db.storage.from("ebook-payment-receipts").createSignedUrl(a.payment_screenshot_path,600);receipt=signed.data?.signedUrl||"";}
@@ -111,7 +176,7 @@ async function loadSellerRecords(){
   }));
   $("sellerPaymentList").innerHTML=paymentCards.length?paymentCards.join(""):empty("No seller registration payment records.");
   const completed=payRows.filter(p=>p.status==="verified").sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  $("purchaseHistoryList").innerHTML=completed.length?completed.map(p=>{const book=bookMap.get(p.book_id)||{};return '<article class="seller-record"><div class="seller-record-head"><div><span class="eyebrow">COMPLETED PURCHASE</span><h3>'+esc(book.title||p.book_id||"E-book")+'</h3><p>Buyer account: '+esc(p.user_id)+'</p></div><span class="state-pill good">Paid · Verified</span></div><div class="seller-detail-grid"><div><small>Amount received</small><b>'+inr(p.amount)+'</b></div><div><small>UTR / Reference</small><b class="utr-value">'+esc(p.utr||"—")+'</b></div><div><small>Payment method</small><b>'+esc(p.payment_method||"UPI") +'</b></div><div><small>Completed at</small><b>'+esc(fmtDate(p.reviewed_at||p.created_at))+'</b></div></div></article>';}).join(""):empty("No verified book purchases yet.");
+  $("purchaseHistoryList").innerHTML=completed.length?completed.map(p=>{const book=bookMap.get(p.book_id)||{};return '<article class="seller-record"><div class="seller-record-head"><div><span class="eyebrow">COMPLETED PURCHASE</span><h3>'+esc(p.payer_name||"Buyer") +'</h3><p>Buyer account: '+esc(p.user_id)+'</p></div><span class="state-pill good">Paid · Verified</span></div><div class="seller-detail-grid"><div><small>Book purchased</small><b>'+esc(book.title||p.book_id||"E-book")+'</b></div><div><small>Amount paid</small><b>'+inr(p.amount)+'</b></div><div><small>UTR / Reference</small><b class="utr-value">'+esc(p.utr||"—")+'</b></div><div><small>Purchase date</small><b>'+esc(fmtDate(p.reviewed_at||p.created_at))+'</b></div><div><small>Payment method</small><b>'+esc(p.payment_method||"UPI") +'</b></div></div></article>';}).join(""):empty("No verified book purchases yet.");
   $("sellerEarningsList").innerHTML=ledgerRows.length?ledgerRows.map(l=>{const s=sellerById(l.seller_id);return '<article class="seller-record"><div class="seller-record-head"><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><b>'+inr(l.seller_earning)+'</b></div><div class="seller-detail-grid"><div><small>Book record ID</small><b>'+esc(l.book_id)+'</b></div><div><small>Gross amount</small><b>'+inr(l.gross_amount)+'</b></div><div><small>Platform share</small><b>'+inr(l.platform_commission)+'</b></div><div><small>Ledger date</small><b>'+esc(fmtDate(l.created_at))+'</b></div><div><small>Reversed</small><b>'+(l.is_reversed?"Yes":"No")+'</b></div></div></article>';}).join(""):empty("No seller earnings recorded.");
   $("sellerWithdrawalList").innerHTML=wdRows.length?wdRows.map(w=>{const s=sellerById(w.seller_id);return '<article class="seller-record"><div class="seller-record-head"><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><b>'+inr(w.amount)+'</b>'+state(w.status)+'</div><div class="seller-detail-grid"><div><small>Requested</small><b>'+esc(fmtDate(w.created_at))+'</b></div><div><small>Reviewed</small><b>'+esc(fmtDate(w.reviewed_at))+'</b></div><div><small>Admin note</small><b>'+esc(w.admin_note||"—")+'</b></div></div><p class="guardian-review-note">Withdrawal decisions and bank payouts must be handled by the parent/legal guardian.</p></article>';}).join(""):empty("No withdrawal requests.");
  }catch(e){ids.forEach(id=>$(id).innerHTML=empty(e.message||"Could not load seller records."));}
@@ -122,7 +187,7 @@ $("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};
 document.addEventListener("click",e=>{
  const ws=e.target.closest("[data-workspace]");if(ws){document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x===ws));$("booksWorkspace").classList.toggle("workspace-hidden",ws.dataset.workspace!=="books");$("sellersWorkspace").classList.toggle("workspace-hidden",ws.dataset.workspace!=="sellers");}
  const sf=e.target.closest("[data-seller-filter]");if(sf){document.querySelectorAll("[data-seller-filter]").forEach(x=>x.classList.toggle("active",x===sf));document.querySelectorAll("#sellerList [data-seller-status]").forEach(x=>x.classList.toggle("filter-hidden",sf.dataset.sellerFilter!=="all"&&x.dataset.sellerStatus!==sf.dataset.sellerFilter));document.querySelectorAll("#sellerPaymentList [data-payment-status]").forEach(x=>{const p=x.dataset.paymentStatus;const match=sf.dataset.sellerFilter==="pending"?p==="pending":sf.dataset.sellerFilter==="approved"?(p==="verified"||p==="approved"):sf.dataset.sellerFilter==="rejected"?p==="rejected":true;x.classList.toggle("filter-hidden",!match);});}
- const bf=e.target.closest("[data-book-filter]");if(bf){document.querySelectorAll("[data-book-filter]").forEach(x=>x.classList.toggle("active",x===bf));const map={pending:"pendingList",approved:"publishedList",rejected:"removedList"};Object.entries(map).forEach(([k,id])=>$(id).parentElement.classList.toggle("workspace-hidden",bf.dataset.bookFilter!=="all"&&bf.dataset.bookFilter!==k));}
+ const bf=e.target.closest("[data-book-filter]");if(bf){document.querySelectorAll("[data-book-filter]").forEach(x=>x.classList.toggle("active",x===bf));const map={pending:"pendingList",approved:"publishedList",rejected:"removedList"};Object.entries(map).forEach(([k,id])=>$(id).parentElement.classList.toggle("workspace-hidden",bf.dataset.bookFilter!=="all"&&bf.dataset.bookFilter!==k));}const brf=e.target.closest("[data-book-request-filter]");if(brf){document.querySelectorAll("[data-book-request-filter]").forEach(x=>x.classList.toggle("active",x===brf));const map={pending:"bookRequestPendingList",approved:"bookRequestPublishedList",rejected:"bookRequestRemovedList"};Object.entries(map).forEach(([k,id])=>$(id).classList.toggle("workspace-hidden",brf.dataset.bookRequestFilter!=="all"&&brf.dataset.bookRequestFilter!==k));}
  const b=e.target.closest("[data-id][data-status]");if(b)moderate(b);
 });
 db.auth.onAuthStateChange((_event,session)=>{if(!session)view("loginView");});

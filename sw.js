@@ -1,13 +1,65 @@
-const CACHE_NAME = "ebook-learn-account-v43";
-const APP_FILES = ["./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js", "./js/auth.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/jeet-ya-rishta.svg", "./assets/page-turn.mp3", "./books/har-jhagda-jeet-te-ho.txt", "./books/jeet-ya-rishta-assamese.txt", "./books/winning-or-relationship-english.txt", "./assets/jeet-ya-rishta-assamese.svg", "./assets/winning-or-relationship-english.svg"];
+const CACHE_NAME = "ebook-learn-account-v44";
+const APP_FILES = [
+  "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
+  "./js/auth.js", "./manifest.webmanifest", "./assets/app-icon.svg",
+  "./assets/jeet-ya-rishta.svg", "./assets/page-turn.mp3",
+  "./books/har-jhagda-jeet-te-ho.txt", "./books/jeet-ya-rishta-assamese.txt",
+  "./books/winning-or-relationship-english.txt",
+  "./assets/jeet-ya-rishta-assamese.svg", "./assets/winning-or-relationship-english.svg"
+];
+
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache => cache.addAll(APP_FILES))
+      .then(() => self.skipWaiting())
+  );
 });
+
 self.addEventListener("activate", event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
 });
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith((/\.(?:html|js|css)$/.test(new URL(request.url).pathname) ? fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match(request)) : caches.match(request).then(cached => cached || fetch(request).then(response => { if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); } return response; }).catch(() => caches.match("./index.html")))));
+
+  const url = new URL(request.url);
+  const isNavigation = request.mode === "navigate";
+  const isUpdatableAsset = /\.(?:html|js|css)$/.test(url.pathname);
+
+  // GitHub Pages root URLs end in "/", not ".html". Treat every navigation
+  // as network-first so a cached "./" can never pin the old index.html.
+  if (isNavigation || isUpdatableAsset) {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
+        .then(response => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          return (await caches.match(request)) || (await caches.match("./index.html"));
+        })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(request).then(cached => cached || fetch(request).then(response => {
+      if (response.ok) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+      }
+      return response;
+    }).catch(() => caches.match("./index.html")))
+  );
 });

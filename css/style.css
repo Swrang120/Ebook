@@ -1283,3 +1283,11 @@ body.seller-screen-active{overflow:hidden}
   #sellerPanel.seller-screen-open .seller-menu-toggle{width:39px;padding:0}
   #sellerPanel.seller-screen-open .seller-stats-grid b{font-size:19px}
 }
+
+
+/* Seller drawer visibility hardening: never leave the scrim over the dashboard. */
+#sellerPanel.seller-screen-open .seller-menu-scrim{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#sellerPanel.seller-screen-open.seller-menu-open .seller-menu-scrim{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#sellerPanel.seller-screen-open .seller-dashboard-sidebar{z-index:202}
+#sellerPanel.seller-screen-open .seller-menu-scrim{z-index:201}
+#sellerPanel[hidden],#sellerPanel[hidden] *{display:none!important}

@@ -1565,3 +1565,15 @@ body.account-screen-active{overflow:hidden}
  #sellerPanel .seller-dashboard-sidebar .seller-nav{min-height:42px;margin-top:5px}
  #sellerPanel .mobile-bottom-nav{display:grid}
 }
+
+
+/* Clear, consistent action feedback */
+#toast{display:flex;align-items:center;gap:11px;max-width:min(92vw,440px);min-width:min(280px,92vw);padding:13px 17px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:linear-gradient(135deg,#202c3e,#293d50);color:#f8fbff;box-shadow:0 16px 42px rgba(15,24,40,.25);font-size:12px;font-weight:700;line-height:1.45;letter-spacing:.1px;backdrop-filter:blur(14px)}
+#toast .toast-mark{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#c9f4df;color:#14774d;font-size:15px;font-weight:900}
+#toast[data-kind="error"]{background:linear-gradient(135deg,#462d39,#613b48);border-color:rgba(255,190,190,.22)}
+#toast[data-kind="error"] .toast-mark{background:#ffe1e1;color:#a52e3b}
+#toast .toast-message{overflow-wrap:anywhere}
+@media(max-width:760px){
+ body.seller-screen-active .mobile-bottom-nav{display:none!important}
+ body.seller-screen-active #toast{bottom:calc(18px + env(safe-area-inset-bottom))}
+}

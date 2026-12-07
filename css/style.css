@@ -1480,3 +1480,10 @@ body.account-screen-active{overflow:hidden}
  #signedInPanel .account-main{max-height:none!important;min-height:0;overflow:visible!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
  #signedInPanel .account-workspace{min-height:0}
 }
+
+#signedInPanel .account-screen-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+#signedInPanel .account-global-nav{display:flex;align-items:center;gap:7px;padding:5px;background:#fff;border:1px solid #e5e9f2;border-radius:15px;box-shadow:0 7px 22px rgba(34,45,70,.06)}
+#signedInPanel .account-global-nav button{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border:0;border-radius:10px;background:transparent;color:#66718a;font-size:12px;font-weight:750;white-space:nowrap}
+#signedInPanel .account-global-nav button.active{background:linear-gradient(120deg,#eee9fb,#e8f5fb);color:#6246a2}
+#signedInPanel .account-global-nav button:focus-visible{outline:2px solid #8b70ca;outline-offset:2px}
+@media(max-width:620px){#signedInPanel .account-screen-header{align-items:flex-start;flex-direction:column;gap:12px}#signedInPanel .account-global-nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px}#signedInPanel .account-global-nav button{justify-content:center;flex-direction:column;gap:2px;min-height:48px;padding:4px 2px;font-size:10px}#signedInPanel .account-global-nav button span{font-size:9px}}

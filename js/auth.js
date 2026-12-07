@@ -72,7 +72,7 @@ window.EbookAuth={
   // Reveal the Seller workspace first; delayed session checks must not make the tap appear frozen.
   seller.hidden=false;seller.setAttribute("aria-hidden","false");seller.classList.remove("seller-menu-open");seller.classList.add("seller-screen-open");
   menu?.setAttribute("aria-expanded","false");account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
-  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");document.getElementById("authGuest").hidden=true;openAuth();
+  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");closeAuth();
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
   if(greeting)greeting.textContent="Checking your signed-in account…";if(status)status.textContent="Connecting…";
   try{

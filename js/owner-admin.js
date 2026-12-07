@@ -1,0 +1,86 @@
+/* EBOOK LEARN owner-only content moderation. Authorization is enforced again by Supabase RLS/RPC. */
+(()=>{
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const ownerUser=async()=>{
+  const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Login service unavailable.");
+  const {data,error}=await client.auth.getSession();if(error)throw error;
+  const user=data.session?.user;
+  if(!user||user.app_metadata?.role!=="admin"||!(user.app_metadata?.owner===true||user.app_metadata?.owner==="true"))throw new Error("Owner-only access. This account is not authorised.");
+  return {client,user};
+ };
+ const showPanel=()=>{
+  const panel=$("adminSection");if(!panel)return;
+  ["dashboard","purchases","removed","admin","profile","security"].forEach(key=>{const el=$(key+"Section");if(el)el.hidden=key!=="admin";});
+  document.querySelectorAll("[data-account-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.accountTab==="admin"));
+  panel.hidden=false;
+ };
+ const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ async function load(){
+  const pendingHost=$("ownerAdminPending"),publishedHost=$("ownerAdminPublished"),removedHost=$("ownerAdminRemoved");
+  [pendingHost,publishedHost,removedHost].forEach(el=>{if(el)el.textContent="Loading…";});
+  try{
+   const {client}=await ownerUser();
+   const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
+   if(error)throw error;
+   const rows=data||[],sellerIds=[...new Set(rows.map(b=>b.seller_id).filter(Boolean))];let sellers=[];
+   if(sellerIds.length){const result=await client.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
+   const sellerFor=id=>sellers.find(s=>s.id===id)||{};
+   const render=async(book,mode)=>{
+    const seller=sellerFor(book.seller_id);
+    const cover=client.storage.from("ebook-seller-covers").getPublicUrl(book.cover_path).data.publicUrl;
+    const signed=await client.storage.from("ebook-seller-files").createSignedUrl(book.manuscript_path,600);
+    const manuscript=signed.data?.signedUrl||"";
+    let actions="";
+    if(mode==="pending")actions='<button type="button" data-owner-book="'+escapeHtml(book.id)+'" data-owner-status="approved">✓ Approve & Publish</button><button type="button" class="danger" data-owner-book="'+escapeHtml(book.id)+'" data-owner-status="rejected">Reject</button>';
+    else if(mode==="published")actions='<button type="button" class="danger" data-owner-book="'+escapeHtml(book.id)+'" data-owner-status="suspended" data-owner-copyright="true">Copyright Takedown</button><button type="button" class="danger" data-owner-book="'+escapeHtml(book.id)+'" data-owner-status="suspended">Remove Book</button>';
+    else actions='<button type="button" data-owner-book="'+escapeHtml(book.id)+'" data-owner-status="approved">Restore & Publish</button>';
+    return '<article class="owner-book-row"><img class="owner-book-cover" src="'+escapeHtml(cover)+'" alt="'+escapeHtml(book.title)+' cover"><div class="owner-book-info"><b>'+escapeHtml(book.title)+'</b><small>'+escapeHtml(book.author_name)+' · '+escapeHtml(book.category)+' · '+inr(book.price)+'</small><small>Seller: '+escapeHtml(seller.display_name||"Creator")+' · '+escapeHtml(seller.seller_code||"")+' · '+escapeHtml(seller.contact_email||"")+'</small><small>Status: '+escapeHtml(book.status)+' · '+new Date(book.created_at).toLocaleDateString()+'</small>'+(book.review_note?'<small class="owner-review-note">Note: '+escapeHtml(book.review_note)+'</small>':'')+(manuscript?'<a class="owner-manuscript-link" href="'+escapeHtml(manuscript)+'" target="_blank" rel="noopener">Open manuscript ↗</a>':'<small>Manuscript file unavailable</small>')+'<div class="owner-book-actions">'+actions+'</div></div></article>';
+   };
+   const pending=rows.filter(b=>b.status==="pending"),published=rows.filter(b=>b.status==="approved"),removed=rows.filter(b=>["rejected","suspended"].includes(b.status));
+   $("ownerPendingCount").textContent=String(pending.length);$("ownerPublishedCount").textContent=String(published.length);$("ownerRemovedCount").textContent=String(removed.length);
+   $("ownerPendingBadge").textContent=String(pending.length);$("ownerPublishedBadge").textContent=String(published.length);$("ownerRemovedBadge").textContent=String(removed.length);
+   const rendered=await Promise.all([Promise.all(pending.map(b=>render(b,"pending"))),Promise.all(published.map(b=>render(b,"published"))),Promise.all(removed.map(b=>render(b,"removed")))]);
+   pendingHost.innerHTML=rendered[0].join("")||'<div class="owner-empty">No books waiting for review.</div>';
+   publishedHost.innerHTML=rendered[1].join("")||'<div class="owner-empty">No published creator books.</div>';
+   removedHost.innerHTML=rendered[2].join("")||'<div class="owner-empty">No removed or rejected books.</div>';
+  }catch(error){
+   [pendingHost,publishedHost,removedHost].forEach(el=>{if(el)el.textContent=error.message||"Could not load the owner panel.";});
+   console.error("Owner admin load failed:",error);
+  }
+ }
+ async function moderate(button){
+  const status=button.dataset.ownerStatus,id=button.dataset.ownerBook,isCopyright=button.dataset.ownerCopyright==="true";
+  const note=prompt(isCopyright?"Copyright takedown reason / notice reference (required):":"Optional review note:",isCopyright?"Copyright concern reported: ":"");
+  if(note===null)return;
+  if(isCopyright&&!note.trim()){alert("Add the copyright notice or reason before taking the book down.");return;}
+  const message=status==="approved"?"Approve and publish this book?":isCopyright?"Confirm copyright takedown? This removes the book from the public catalogue and revokes existing access.":"Remove this book from the public catalogue and revoke existing access?";
+  if(!confirm(message))return;
+  button.disabled=true;
+  try{
+   const {client}=await ownerUser();
+   const {error}=await client.rpc("ebook_admin_review_seller_book",{p_book_id:id,p_status:status,p_note:note.trim()});
+   if(error)throw error;
+   alert(status==="approved"?"Book approved and published.":isCopyright?"Copyright takedown completed.":"Book removed from the catalogue.");
+   await load();
+  }catch(error){alert(error.message||"Could not update this book.");}
+  finally{button.disabled=false;}
+ }
+ document.addEventListener("click",event=>{
+  const target=event.target instanceof Element?event.target:event.target?.parentElement;
+  if(!target)return;
+  const adminTab=target.closest('[data-account-tab="admin"]');
+  if(adminTab){event.preventDefault();event.stopImmediatePropagation();showPanel();load();return;}
+  const refresh=target.closest("#adminRefresh");
+  if(refresh){event.preventDefault();event.stopImmediatePropagation();load();return;}
+  if(target.closest("#adminSection")){
+   const action=target.closest("[data-owner-book]");
+   if(action){event.preventDefault();event.stopImmediatePropagation();moderate(action);}
+  }
+ },true);
+ window.addEventListener("ebook:account-open",()=>{
+  const tab=$("adminAccountTab");
+  if(tab){const user=window.EbookAuth?.getClient?.();if(!user)tab.hidden=true;}
+ });
+})();

@@ -1404,3 +1404,5 @@ body.seller-screen-active{overflow:hidden}
 #sellerPanel .seller-consent{display:grid;grid-template-columns:19px minmax(0,1fr);gap:10px;align-items:start;padding:13px;border:1px solid #e1e8f1;border-radius:12px;background:#f7f9fc;font-size:12px;line-height:1.55;color:#58677d}
 #sellerPanel .seller-consent input{width:18px;height:18px;min-height:18px;margin:1px 0;accent-color:#405b89}
 @media(max-width:600px){#sellerPanel .seller-payment-qr img{width:105px;height:105px}#sellerPanel .seller-payment-qr{gap:11px}}
+
+#sellerPanel .seller-open-upi{display:flex;justify-content:center;align-items:center;text-decoration:none;text-align:center;min-height:54px;margin-top:14px;background:linear-gradient(110deg,#315c91,#587fbd);color:#fff;border-radius:14px}#sellerPanel .seller-payment-hint,#sellerPanel .seller-payment-resume{font-size:12px;line-height:1.65;color:#687990;margin:8px 0}#sellerPanel .seller-payment-resume{padding:11px 13px;border-radius:11px;background:#eef3f9;color:#3f587b}

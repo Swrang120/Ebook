@@ -256,8 +256,14 @@ async function loadSellerStudio(){
   $("sellerJoinPanel").hidden=!!application;
   $("sellerApplicationStatus").hidden=!application;
   if(application){
-   $("sellerApplicationBadge").textContent=application.application_status==="rejected"?"Rejected":application.payment_status==="verified"?"Payment verified · Awaiting approval":"Payment pending · Review pending";
-   $("sellerApplicationStatusText").textContent=application.application_status==="rejected"?(application.review_note||"Your application was not approved. Contact support for details."):"Your application is submitted. Your parent / legal guardian must handle the ₹49 fee. Seller ID will be created only after admin confirms payment and approves your application.";
+   const rejected=application.application_status==="rejected";
+   const paymentChecked=application.payment_status==="verified";
+   $("sellerApplicationBadge").textContent=rejected?"Application not approved":paymentChecked?"Payment checked · Awaiting owner approval":"Pending · UTR and receipt review";
+   $("sellerApplicationStatus").dataset.reviewState=rejected?"rejected":"pending";
+   $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please contact the EBOOK LEARN support team for details."):"Your application has been received. The EBOOK LEARN review team is checking the transaction reference for duplicates and reviewing the uploaded receipt image. The receipt image is checked by the authorised adult review team; it is not auto-approved. Your Seller ID, Add New Book and seller dashboard will remain locked until the owner approves the application.";
+   const progress=$("sellerReviewProgress");
+   if(progress){progress.innerHTML='<span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="'+(paymentChecked?"done":"active")+'"><i>'+(paymentChecked?"✓":"2")+'</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span>';}
+  }
   }else{
    const userEmail=u.email||"";
    $("sellerApplicationEmail").value=userEmail;
@@ -323,6 +329,19 @@ async function sellerStepTwoNext(){
  $("sellerApplicationEmail").value=u.email;$("sellerGmailStatus").textContent="✓ Gmail verified on your existing EBOOK LEARN login.";
  setSellerApplicationStep(3);updateSellerFeeQr();
 }
+function sellerReviewOverlay(stage="upload"){
+ let el=$("sellerReviewOverlay");
+ if(!el){
+  el=document.createElement("div");el.id="sellerReviewOverlay";el.className="seller-review-overlay";el.innerHTML='<section class="seller-review-dialog" role="status" aria-live="polite"><div class="seller-review-spinner"><span></span><i>✓</i></div><span class="section-kicker">EBOOK LEARN · SECURE SUBMISSION</span><h3 id="sellerReviewOverlayTitle">Submitting your application</h3><p id="sellerReviewOverlayText">Please keep this page open while the receipt is uploaded and the UTR is checked for duplicate submissions.</p><div class="seller-review-mini-steps"><span class="active" data-review-step="upload">Receipt upload</span><span data-review-step="utr">UTR uniqueness</span><span data-review-step="queue">Owner review queue</span></div></section>';
+  document.body.appendChild(el);
+ }
+ el.hidden=false;el.classList.add("visible");
+ const labels={upload:["Uploading receipt securely","Your receipt is being uploaded to private storage."],utr:["Checking UTR reference","The database prevents a transaction reference from being submitted more than once."],queue:["Sending for owner review","Your application is being saved as pending. A real person must review the payment receipt and approve access."]};
+ const data=labels[stage]||labels.upload;
+ $("sellerReviewOverlayTitle").textContent=data[0];$("sellerReviewOverlayText").textContent=data[1];
+ el.querySelectorAll("[data-review-step]").forEach((node,i)=>{const order=["upload","utr","queue"].indexOf(node.dataset.reviewStep),current=["upload","utr","queue"].indexOf(stage);node.classList.toggle("done",order<current);node.classList.toggle("active",order===current);});
+}
+function hideSellerReviewOverlay(){const el=$("sellerReviewOverlay");if(el){el.classList.remove("visible");el.hidden=true;}}
 async function createSellerProfile(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget,feedback=$("sellerApplicationFeedback");
  if(!u){window.EbookAuth?.open();return;}
@@ -333,17 +352,26 @@ async function createSellerProfile(e){
  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Upload a JPG, PNG or WebP payment screenshot up to 5 MB.";return;}
  if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)||!paidAt||new Date(paidAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Enter the successful payment UTR and correct transaction date/time.";return;}
  if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must complete this payment.";return;}
- if(!confirm("Confirm that your parent or legal guardian has completed the ₹49 payment and the details below are accurate?"))return;
- saveSellerDraft();const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Uploading receipt…";
+ saveSellerDraft();const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Submitting securely…";feedback.textContent="Submitting your application for manual review…";
+ let uploadedPath="";
  try{
-  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=u.id+"/seller-fee-"+crypto.randomUUID()+"."+ext;
+  sellerReviewOverlay("upload");
+  const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=u.id+"/seller-fee-"+crypto.randomUUID()+"."+ext;uploadedPath=path;
   const {error:uploadError}=await c.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
-  const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:utr,payment_transaction_at:new Date(paidAt).toISOString(),payment_screenshot_path:path,payment_upi_app:$("sellerUpiApp").value,payment_receiver_upi_id:cfg.upiId});
+  sellerReviewOverlay("utr");
+  const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:utr.toUpperCase(),payment_transaction_at:new Date(paidAt).toISOString(),payment_screenshot_path:path,payment_upi_app:$("sellerUpiApp").value,payment_receiver_upi_id:cfg.upiId});
   if(error)throw error;
-  feedback.textContent="Paid application submitted. Admin will verify the ₹49 payment; Seller ID is created only after approval.";
-  clearSellerDraft();notify("Seller application submitted for admin payment verification.");await loadSellerStudio();
- }catch(err){feedback.textContent=err.message||"Could not submit the application. Please try again.";}
- finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
+  sellerReviewOverlay("queue");
+  feedback.textContent="Application submitted. Status: Pending owner review. The UTR and receipt image must be checked by the authorised adult review team. Seller ID and dashboard unlock only after owner approval.";
+  clearSellerDraft();notify("Application submitted · Pending owner review.");
+  setTimeout(hideSellerReviewOverlay,1600);
+  await loadSellerStudio();
+ }catch(err){
+  if(uploadedPath){try{await c.storage.from("ebook-payment-receipts").remove([uploadedPath]);}catch(cleanupError){console.warn("Receipt cleanup failed",cleanupError);}}
+  const duplicate=err?.code==="23505"||/duplicate key|unique constraint/i.test(err?.message||"");
+  feedback.textContent=duplicate?"This UTR has already been submitted. Please check the transaction reference with your parent or legal guardian.":(err.message||"Could not submit the application. Please try again.");
+  feedback.classList.add("error");hideSellerReviewOverlay();
+ }finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
 }
 async function submitSellerBook(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget;if(!sellerProfile||sellerProfile.status!=="active"){sellerFeedback("An active Seller ID is required.",true);return;}

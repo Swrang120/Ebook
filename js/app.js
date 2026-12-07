@@ -264,8 +264,8 @@ async function createSellerProfile(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget,feedback=$("sellerApplicationFeedback");
  if(!u){window.EbookAuth?.open();return;}
  if(!u.email||!u.email_confirmed_at){feedback.textContent="Please verify your Gmail through your EBOOK LEARN login first.";return;}
- const fullName=f.elements.fullName.value.trim(),marketName=f.elements.marketName.value.trim(),whatsapp=f.elements.whatsapp.value.trim().replace(/[\\s()-]/g,""),category=f.elements.category.value;
- if(fullName.length<2||marketName.length<2||!/^\\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check all fields and enter a valid WhatsApp number.";return;}
+ const fullName=f.elements.fullName.value.trim(),marketName=f.elements.marketName.value.trim(),whatsapp=f.elements.whatsapp.value.trim().replace(/[\s()-]/g,""),category=f.elements.category.value;
+ if(fullName.length<2||marketName.length<2||!/^\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check all fields and enter a valid WhatsApp number.";return;}
  if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must manage the ₹49 fee and future payouts.";return;}
  const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Submitting…";
  const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending"});

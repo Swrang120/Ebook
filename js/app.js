@@ -239,7 +239,7 @@ async function loadSellerStudio(){
   $("sellerJoinPanel").hidden=!!application;
   $("sellerApplicationStatus").hidden=!application;
   if(application){
-   $("sellerApplicationBadge").textContent=application.application_status==="rejected"?"Rejected":application.payment_status==="verified"?"Payment verified · Awaiting approval":"Pending review";
+   $("sellerApplicationBadge").textContent=application.application_status==="rejected"?"Rejected":application.payment_status==="verified"?"Payment verified · Awaiting approval":"Payment pending · Review pending";
    $("sellerApplicationStatusText").textContent=application.application_status==="rejected"?(application.review_note||"Your application was not approved. Contact support for details."):"Your application is submitted. Your parent / legal guardian must handle the ₹49 fee. Seller ID will be created only after admin confirms payment and approves your application.";
   }else{
    const userEmail=u.email||"";

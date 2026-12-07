@@ -1291,3 +1291,34 @@ body.seller-screen-active{overflow:hidden}
 #sellerPanel.seller-screen-open .seller-dashboard-sidebar{z-index:202}
 #sellerPanel.seller-screen-open .seller-menu-scrim{z-index:201}
 #sellerPanel[hidden],#sellerPanel[hidden] *{display:none!important}
+
+
+/* FINAL MOBILE SELLER DRAWER OVERRIDES: beat legacy !important horizontal-nav rules */
+@media(max-width:760px){
+  #sellerPanel.seller-screen-open:not(.seller-menu-open) .seller-dashboard-sidebar,
+  #sellerPanel.seller-screen-open.seller-menu-open .seller-dashboard-sidebar{
+    position:fixed!important;top:0!important;right:auto!important;bottom:0!important;left:0!important;
+    z-index:1002!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;
+    justify-content:flex-start!important;width:min(290px,82vw)!important;height:100dvh!important;
+    min-height:0!important;margin:0!important;padding:calc(24px + env(safe-area-inset-top)) 15px calc(22px + env(safe-area-inset-bottom))!important;
+    overflow-x:hidden!important;overflow-y:auto!important;border-radius:0 22px 22px 0!important;
+    transition:transform .26s ease!important;
+  }
+  #sellerPanel.seller-screen-open:not(.seller-menu-open) .seller-dashboard-sidebar{transform:translateX(-110%)!important}
+  #sellerPanel.seller-screen-open.seller-menu-open .seller-dashboard-sidebar{transform:translateX(0)!important}
+  #sellerPanel.seller-screen-open .seller-sidebar-title,
+  #sellerPanel.seller-screen-open .seller-sidebar-bottom{display:grid!important}
+  #sellerPanel.seller-screen-open .seller-nav{
+    display:flex!important;flex:0 0 auto!important;justify-content:flex-start!important;align-items:center!important;
+    width:100%!important;min-width:0!important;min-height:53px!important;margin:5px 0!important;
+    padding:0 13px!important;white-space:normal!important;font-size:13px!important;
+  }
+  #sellerPanel.seller-screen-open .seller-menu-scrim{
+    position:fixed!important;inset:0!important;z-index:1001!important;
+    background:rgba(10,17,32,.32)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    pointer-events:none!important;display:none!important;visibility:hidden!important;opacity:0!important;
+  }
+  #sellerPanel.seller-screen-open.seller-menu-open .seller-menu-scrim{
+    display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
+  }
+}

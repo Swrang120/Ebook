@@ -1376,3 +1376,31 @@ body.seller-screen-active{overflow:hidden}
 #sellerPanel #sellerJoinForm>button{grid-column:1/-1;width:100%;min-height:52px!important;margin-top:2px;border-radius:13px!important;background:linear-gradient(110deg,#263b5d,#536c98)!important;box-shadow:0 10px 22px rgba(38,59,93,.16)!important}
 #sellerPanel #sellerApplicationFeedback{margin-top:12px}
 @media(max-width:600px){#sellerPanel #sellerJoinPanel{padding:18px!important;border-radius:18px!important}#sellerPanel #sellerJoinForm{grid-template-columns:1fr!important;gap:13px!important}#sellerPanel #sellerJoinForm .seller-fee-notice,#sellerPanel #sellerJoinForm .seller-consent,#sellerPanel #sellerJoinForm>button{grid-column:1}}
+
+/* Three-step seller registration */
+#sellerPanel .seller-stepper{display:flex;align-items:center;gap:9px;margin:22px 0;padding:13px 15px;border:1px solid #e2e8f2;border-radius:15px;background:#f5f8fc}
+#sellerPanel .seller-stepper span{display:grid;place-items:center;gap:3px;width:48px;height:48px;flex:none;border-radius:13px;background:#e8edf5;color:#62718a;font-weight:800}
+#sellerPanel .seller-stepper span small{font-size:9px;font-weight:700}
+#sellerPanel .seller-stepper span.active{background:linear-gradient(145deg,#243a5c,#627ba7);color:white;box-shadow:0 7px 17px #334b7028}
+#sellerPanel .seller-stepper span.complete{background:#e2f2ea;color:#26724b}
+#sellerPanel .seller-stepper i{height:2px;flex:1;background:#d8e0eb}
+#sellerPanel .seller-form-step h5{font-size:17px;color:#24334b;margin:6px 0}
+#sellerPanel .seller-form-step>p{color:#738096;font-size:13px;line-height:1.6;margin:0 0 16px}
+#sellerPanel .seller-form-step[hidden]{display:none!important}
+#sellerPanel .seller-form-step{display:grid;gap:14px}
+#sellerPanel .seller-form-step>label:not(.seller-consent){display:grid;gap:7px;font-size:12px;font-weight:750;color:#35445d}
+#sellerPanel .seller-form-step input,#sellerPanel .seller-form-step select{width:100%;min-height:48px;padding:0 13px;border:1px solid #dce4ef;border-radius:12px;background:#f9fbfe;color:#25334a;box-sizing:border-box}
+#sellerPanel .seller-fee-notice{display:grid;gap:7px;padding:15px;border-radius:14px;background:#f0f4fb;border:1px solid #dce5f0}
+#sellerPanel .seller-fee-notice strong{font-size:17px;color:#2e4264}
+#sellerPanel .seller-fee-notice span{font-size:12px;line-height:1.6;color:#65748b}
+#sellerPanel .seller-verified-note{padding:12px 14px;border-radius:12px;background:#eaf5ef;color:#286847;font-size:13px}
+#sellerPanel .seller-payment-qr{display:flex;align-items:center;gap:16px;padding:14px;border:1px solid #e0e7f1;border-radius:15px;background:#fff}
+#sellerPanel .seller-payment-qr img{width:124px;height:124px;object-fit:contain;border-radius:9px;background:white}
+#sellerPanel .seller-payment-qr div{display:grid;gap:7px;min-width:0}
+#sellerPanel .seller-payment-qr small{font-size:10px;letter-spacing:1px;color:#8793a5}
+#sellerPanel .seller-payment-qr b{font-size:13px;color:#283851}
+#sellerPanel .seller-payment-qr code{overflow-wrap:anywhere;color:#536c96;font-size:12px}
+#sellerPanel .seller-step-back{justify-self:start;border:0;background:transparent;color:#566b8e;font-weight:700;padding:10px 2px}
+#sellerPanel .seller-consent{display:grid;grid-template-columns:19px minmax(0,1fr);gap:10px;align-items:start;padding:13px;border:1px solid #e1e8f1;border-radius:12px;background:#f7f9fc;font-size:12px;line-height:1.55;color:#58677d}
+#sellerPanel .seller-consent input{width:18px;height:18px;min-height:18px;margin:1px 0;accent-color:#405b89}
+@media(max-width:600px){#sellerPanel .seller-payment-qr img{width:105px;height:105px}#sellerPanel .seller-payment-qr{gap:11px}}

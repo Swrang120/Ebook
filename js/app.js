@@ -263,7 +263,6 @@ async function loadSellerStudio(){
    $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please contact the EBOOK LEARN support team for details."):"Your application has been received. The EBOOK LEARN review team is checking the transaction reference for duplicates and reviewing the uploaded receipt image. The receipt image is checked by the authorised adult review team; it is not auto-approved. Your Seller ID, Add New Book and seller dashboard will remain locked until the owner approves the application.";
    const progress=$("sellerReviewProgress");
    if(progress){progress.innerHTML='<span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="'+(paymentChecked?"done":"active")+'"><i>'+(paymentChecked?"✓":"2")+'</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span>';}
-  }
   }else{
    const userEmail=u.email||"";
    $("sellerApplicationEmail").value=userEmail;

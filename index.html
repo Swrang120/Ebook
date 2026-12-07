@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/app-icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=41"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
+<link rel="stylesheet" href="css/style.css?v=42"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 </head>
 <body>
 <header class="topbar"><a class="brand" href="#home"><span class="brand-mark">e</span><span>EBOOK<span class="brand-light"> LEARN</span></span></a><nav class="desktop-nav"><a class="active" href="#home">Home</a><a href="#books">Books</a></nav><div class="top-actions"><button class="icon-btn" id="searchToggle" aria-label="Search">⌕</button><button class="menu-trigger" id="menuTrigger" type="button" aria-label="Open navigation menu" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
@@ -46,18 +46,37 @@
  <div class="seller-dashboard-header"><div class="seller-header-copy"><span class="section-kicker">EBOOK LEARN · CREATOR SPACE</span><h2>Seller Dashboard</h2><p id="sellerGreeting">Manage your books, sales and wallet.</p></div><div class="seller-header-actions"><button type="button" class="seller-menu-toggle" id="sellerMenuToggle" aria-expanded="false" aria-controls="sellerSidebar">☰ <span>Seller Menu</span></button></div></div>
  <div class="seller-menu-scrim" aria-hidden="true"></div><div class="seller-dashboard-layout"><aside class="seller-dashboard-sidebar" id="sellerSidebar"><div class="seller-sidebar-title">SELLER MENU</div><button type="button" class="seller-nav active" data-seller-jump="sellerOverview"><span>▦</span> Overview</button><button type="button" class="seller-nav" data-seller-jump="sellerBooks"><span>▤</span> My Books</button><button type="button" class="seller-nav" data-seller-jump="sellerSubmit"><span>＋</span> Add New Book</button><button type="button" class="seller-nav" data-seller-jump="sellerWallet"><span>₹</span> Wallet</button><div class="seller-sidebar-bottom"><span>SELLER WORKSPACE</span><button type="button" id="sellerLogoutButton">↪ Log out</button></div></aside><main class="seller-dashboard-main"><section class="seller-section" id="sellerSection">
 <div class="account-section-title seller-title-row"><div><span class="section-kicker">CREATOR MARKETPLACE</span><h3>Creator Dashboard</h3><p class="seller-title-sub">Your books, sales and earnings — all in one workspace.</p></div><span class="seller-status-pill" id="sellerStatus">Dashboard preview</span></div>
-<div id="sellerJoinPanel" class="seller-card" hidden>
- <span class="section-kicker">SELLER APPLICATION</span><h4>Apply for a Seller Account</h4>
- <p>Complete the details below. The one-time registration fee is ₹49 and must be handled by your parent or legal guardian. Your application will be reviewed by the EBOOK LEARN admin.</p>
- <form id="sellerJoinForm" class="account-form seller-form">
-  <label>Full Name<input name="fullName" maxlength="100" autocomplete="name" required></label>
-  <label>Market Name<input name="marketName" maxlength="80" placeholder="Your shop / creator name" required></label>
-  <label>WhatsApp Number<input name="whatsapp" type="tel" inputmode="tel" maxlength="16" placeholder="+91..." required></label>
-  <label>Category<select name="category" required><option value="">Select category</option><option value="ebook">eBook</option><option value="poetry">Poetry</option><option value="music lyrics">Music Lyrics</option></select></label>
-  <label>Verified Gmail<input id="sellerApplicationEmail" name="email" type="email" readonly></label>
-  <div class="seller-fee-notice"><strong>One-time fee · ₹49</strong><span>Payment must be completed by your parent / legal guardian. The admin will confirm it before approving the application.</span></div>
-  <label class="seller-consent"><input name="guardianConsent" type="checkbox" required><span>My parent / legal guardian will manage the registration payment and any future seller payouts.</span></label>
-  <button class="auth-submit" type="submit">Submit Seller Application <span>→</span></button>
+<div id="sellerJoinPanel" class="seller-card seller-application-wizard" hidden>
+ <span class="section-kicker">SELLER APPLICATION · 3 STEPS</span><h4>Apply for a Seller Account</h4>
+ <div class="seller-stepper" aria-label="Application progress"><span class="active" data-step-indicator="1">1 <small>Details</small></span><i></i><span data-step-indicator="2">2 <small>Gmail</small></span><i></i><span data-step-indicator="3">3 <small>Payment</small></span></div>
+ <form id="sellerJoinForm" class="account-form seller-form" novalidate>
+  <section class="seller-form-step" data-seller-step="1">
+   <h5>Step 1 · Your details</h5><p>Tell us about your creator profile.</p>
+   <label>Full Name<input name="fullName" maxlength="100" autocomplete="name" required></label>
+   <label>Market Name<input name="marketName" maxlength="80" placeholder="Your shop / creator name" required></label>
+   <label>WhatsApp Number<input name="whatsapp" type="tel" inputmode="tel" maxlength="16" placeholder="+91..." required></label>
+   <label>Category<select name="category" required><option value="">Select category</option><option value="ebook">eBook</option><option value="poetry">Poetry</option><option value="music lyrics">Music Lyrics</option></select></label>
+   <button class="auth-submit" type="button" id="sellerStep1Next">Next · Verify Gmail →</button>
+  </section>
+  <section class="seller-form-step" data-seller-step="2" hidden>
+   <h5>Step 2 · Verify your Gmail</h5><p>Use the Gmail already verified through your EBOOK LEARN login OTP. No new OTP/account form is needed here.</p>
+   <label>Verified Gmail<input id="sellerApplicationEmail" name="email" type="email" readonly></label>
+   <div class="seller-verified-note" id="sellerGmailStatus">Checking your existing login verification…</div>
+   <button class="auth-submit" type="button" id="sellerStep2Next">Next · Registration Fee →</button>
+   <button class="seller-step-back" type="button" data-seller-back="1">← Back</button>
+  </section>
+  <section class="seller-form-step" data-seller-step="3" hidden>
+   <h5>Step 3 · Registration fee</h5><p>₹49 one-time fee. Payment must be completed by your parent or legal guardian.</p>
+   <div class="seller-fee-notice"><strong>Pay ₹49 to SANTIRAM SWARGIARY</strong><span>Choose the UPI app, scan its QR, and confirm the receiver and amount in the guardian-managed UPI app before paying.</span></div>
+   <label>UPI App<select name="sellerUpiApp" id="sellerUpiApp"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label>
+   <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR"><div><small>PAY TO</small><b>SANTIRAM SWARGIARY</b><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div>
+   <label>UTR / Transaction Reference<input name="sellerUtr" maxlength="40" required placeholder="Enter UTR after successful payment"></label>
+   <label>Transaction Date & Time<input name="sellerPaidAt" type="datetime-local" required></label>
+   <label>Payment Screenshot<input name="sellerReceipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <label class="seller-consent"><input name="guardianConsent" type="checkbox" required><span>My parent / legal guardian completed this ₹49 payment and will manage future seller payouts.</span></label>
+   <button class="auth-submit" type="submit">Submit Paid Seller Application <span>→</span></button>
+   <button class="seller-step-back" type="button" data-seller-back="2">← Back</button>
+  </section>
  </form><p id="sellerApplicationFeedback" class="auth-feedback" role="status"></p>
 </div>
 <div id="sellerApplicationStatus" class="seller-card" hidden><span class="section-kicker">APPLICATION STATUS</span><h4>Your application has been received</h4><p id="sellerApplicationStatusText">Waiting for admin review.</p><span class="seller-status-pill" id="sellerApplicationBadge">Pending Review</span></div>
@@ -76,5 +95,5 @@
 </section></main></div>
 <nav class="seller-bottom-nav" aria-label="Main navigation"><button type="button" data-seller-global="home"><span>⌂</span>Home</button><button type="button" data-seller-global="books"><span>▤</span>Books</button><button type="button" data-seller-global="account"><span>◎</span>Account</button><button type="button" class="active" data-seller-global="seller"><span>♙</span>Seller</button></nav>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js"></script><script src="js/auth.js?v=19"></script><script src="js/app.js?v=41"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js"></script><script src="js/auth.js?v=19"></script><script src="js/app.js?v=42"></script>
 </body></html>

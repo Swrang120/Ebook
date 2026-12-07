@@ -1,7 +1,7 @@
-const CACHE_NAME = "ebook-learn-owner-admin-v64";
+const CACHE_NAME = "ebook-learn-owner-admin-v65";
 const APP_FILES = [
   "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
-  "./js/auth.js", "./manifest.webmanifest", "./assets/app-icon.svg",
+  "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg",
   "./assets/jeet-ya-rishta.svg", "./assets/page-turn.mp3",
   "./books/har-jhagda-jeet-te-ho.txt", "./books/jeet-ya-rishta-assamese.txt",
   "./books/winning-or-relationship-english.txt",

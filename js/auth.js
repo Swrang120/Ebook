@@ -69,7 +69,20 @@ window.EbookAuth={
  close:closeAuth,getClient:()=>authClient};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();
 document.addEventListener("click",event=>{
- const trigger=event.target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
+ const target=event.target;
+ const sellerTrigger=target.closest("#mobileSellButton,[data-account-global=seller],[data-seller-open]");
+ if(sellerTrigger){
+  event.preventDefault();event.stopImmediatePropagation();
+  if(window.EbookAuth&&window.EbookAuth.openSeller){
+   Promise.resolve(window.EbookAuth.openSeller()).catch(error=>{
+    console.error("Seller Studio navigation failed:",error);
+    const feedback=document.getElementById("authFeedback");
+    if(feedback){feedback.textContent="Could not open Seller Studio: "+(error?.message||"Please try again.");feedback.classList.add("error");}
+   });
+  }
+  return;
+ }
+ const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
  if(!trigger)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(window.EbookAuth&&window.EbookAuth.open)window.EbookAuth.open();

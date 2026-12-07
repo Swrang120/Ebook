@@ -267,9 +267,31 @@ function setSellerApplicationStep(step){
  form.dataset.currentStep=String(step);
 }
 function sellerFeeUpiConfig(){return EBOOK_UPI_METHODS[$("sellerUpiApp")?.value||"Super Money"];}
+const SELLER_DRAFT_KEY="ebook-seller-application-draft-v1";
 function updateSellerFeeQr(){
  const cfg=sellerFeeUpiConfig();if(!cfg)return;
  $("sellerFeeQr").src=cfg.qrImage;$("sellerFeeUpi").textContent=cfg.upiId;
+ const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:"49.00",cu:"INR",tn:"EBOOK LEARN Seller Registration"});
+ $("sellerOpenUpi").href="upi://pay?"+params.toString();
+}
+function saveSellerDraft(){
+ const f=$("sellerJoinForm");if(!f)return;
+ const d={fullName:f.elements.fullName.value,marketName:f.elements.marketName.value,whatsapp:f.elements.whatsapp.value,category:f.elements.category.value,utr:f.elements.sellerUtr.value,paidAt:f.elements.sellerPaidAt.value,upiApp:$("sellerUpiApp").value,step:Number(f.dataset.currentStep||1)};
+ try{localStorage.setItem(SELLER_DRAFT_KEY,JSON.stringify(d));}catch(e){}
+}
+function restoreSellerDraft(){
+ const f=$("sellerJoinForm");if(!f)return;
+ try{const d=JSON.parse(localStorage.getItem(SELLER_DRAFT_KEY)||"null");if(!d)return;
+ for(const pair of [["fullName","fullName"],["marketName","marketName"],["whatsapp","whatsapp"],["category","category"],["utr","sellerUtr"],["paidAt","sellerPaidAt"]])if(d[pair[0]]!==undefined)f.elements[pair[1]].value=d[pair[0]];
+ if(d.upiApp&&EBOOK_UPI_METHODS[d.upiApp])$("sellerUpiApp").value=d.upiApp;
+ setSellerApplicationStep([1,2,3].includes(d.step)?d.step:1);updateSellerFeeQr();
+ $("sellerPaymentResume").textContent="Saved details restored. After refresh, please select the payment screenshot again.";
+ }catch(e){}
+}
+function clearSellerDraft(){
+ try{localStorage.removeItem(SELLER_DRAFT_KEY);}catch(e){}
+ const f=$("sellerJoinForm");if(f){f.reset();setSellerApplicationStep(1);}
+ updateSellerFeeQr();
 }
 function sellerStepOneNext(){
  const f=$("sellerJoinForm"),names=["fullName","marketName","whatsapp","category"];
@@ -295,14 +317,14 @@ async function createSellerProfile(e){
  if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)||!paidAt||new Date(paidAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Enter the successful payment UTR and correct transaction date/time.";return;}
  if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must complete this payment.";return;}
  if(!confirm("Confirm that your parent or legal guardian has completed the ₹49 payment and the details below are accurate?"))return;
- const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Uploading receipt…";
+ saveSellerDraft();const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Uploading receipt…";
  try{
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=u.id+"/seller-fee-"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await c.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
   const {error}=await c.from("ebook_seller_applications").insert({user_id:u.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:u.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:utr,payment_transaction_at:new Date(paidAt).toISOString(),payment_screenshot_path:path,payment_upi_app:$("sellerUpiApp").value,payment_receiver_upi_id:cfg.upiId});
   if(error)throw error;
   feedback.textContent="Paid application submitted. Admin will verify the ₹49 payment; Seller ID is created only after approval.";
-  notify("Seller application submitted for admin payment verification.");await loadSellerStudio();
+  clearSellerDraft();notify("Seller application submitted for admin payment verification.");await loadSellerStudio();
  }catch(err){feedback.textContent=err.message||"Could not submit the application. Please try again.";}
  finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
 }
@@ -337,7 +359,7 @@ async function loadAdminMarketplace(){
 async function handleAdminAction(e){const book=e.target.closest("[data-admin-book]"),withdraw=e.target.closest("[data-admin-withdraw]");if(!book&&!withdraw)return;const c=getAnnotationClient();if(book){const note=prompt("Optional review note:")||"";const {error}=await c.rpc("ebook_admin_review_seller_book",{p_book_id:book.dataset.adminBook,p_status:book.dataset.status,p_note:note});if(error)notify(error.message);else notify("Book status updated.");}if(withdraw){const status=withdraw.dataset.status;if(status==="approved"&&!confirm("Confirm bank transfer is completed?"))return;const note=prompt("Admin note / transfer reference:")||"";const {error}=await c.rpc("ebook_admin_review_seller_withdrawal",{p_withdrawal_id:withdraw.dataset.adminWithdraw,p_status:status,p_note:note});if(error)notify(error.message);else notify("Withdrawal request updated.");}await loadAdminMarketplace();}
 
 document.querySelectorAll('[data-account-tab="purchases"],[data-account-tab="removed"]').forEach(btn=>btn.addEventListener("click",refreshMyPurchases));
-window.addEventListener("ebook:seller-open",loadSellerStudio);$("sellerStep1Next")?.addEventListener("click",sellerStepOneNext);$("sellerStep2Next")?.addEventListener("click",sellerStepTwoNext);document.querySelectorAll("[data-seller-back]").forEach(b=>b.addEventListener("click",()=>setSellerApplicationStep(Number(b.dataset.sellerBack))));$("sellerUpiApp")?.addEventListener("change",updateSellerFeeQr);$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:seller-open",loadSellerStudio);window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
+window.addEventListener("ebook:seller-open",()=>{restoreSellerDraft();loadSellerStudio();});$("sellerStep1Next")?.addEventListener("click",sellerStepOneNext);$("sellerStep2Next")?.addEventListener("click",sellerStepTwoNext);document.querySelectorAll("[data-seller-back]").forEach(b=>b.addEventListener("click",()=>setSellerApplicationStep(Number(b.dataset.sellerBack))));$("sellerUpiApp")?.addEventListener("change",updateSellerFeeQr);$("sellerJoinForm")?.addEventListener("input",saveSellerDraft);$("sellerJoinForm")?.addEventListener("change",saveSellerDraft);$("sellerOpenUpi")?.addEventListener("click",saveSellerDraft);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("sellerPanel")?.classList.contains("seller-screen-open"))$("sellerPaymentResume").textContent="Back on EBOOK LEARN. If payment is complete, add UTR and receipt. Otherwise open UPI again or cancel.";});$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:seller-open",loadSellerStudio);window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
 $("adminSellerApplications")?.addEventListener("click",async e=>{
  const approve=e.target.closest("[data-seller-app-approve]"),reject=e.target.closest("[data-seller-app-reject]");if(!approve&&!reject)return;
  const id=(approve||reject).dataset.sellerAppApprove||(approve?null:reject.dataset.sellerAppReject);

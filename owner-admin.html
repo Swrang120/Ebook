@@ -43,6 +43,7 @@
 .seller-action-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #303a59}.seller-action-bar button{min-width:132px;padding:11px 15px;border-radius:11px;font-weight:800;border:1px solid #4b5575;opacity:.62;cursor:not-allowed}.seller-action-bar .approve-locked{background:#174b3b;color:#a8f0d0}.seller-action-bar .reject-locked{background:#502a38;color:#ffc0ca}.seller-action-bar small{display:block;flex-basis:100%;color:#f0d99d;line-height:1.5}
 
 /* Request dashboard inspired by the supplied reference: clear panels and compact table-like cards. */
+.workspace-hidden{display:none!important}
 .request-summary .stat{min-height:112px;padding:22px 24px;border-radius:20px}
 .request-summary .stat.total{background:linear-gradient(120deg,#3420a0,#5532cf);border-color:#6651d0}
 .request-summary .stat.approved{background:linear-gradient(120deg,#075b62,#078b7d);border-color:#168e8b}
@@ -116,6 +117,7 @@
  <div class="table-head book-table-head"><span>Book details</span><span>Author / seller</span><span>Price</span><span>Status / action</span></div>
  <div class="list" id="bookRequestPendingList"></div><div class="list" id="bookRequestPublishedList"></div><div class="list" id="bookRequestRemovedList"></div>
 </section>
+<div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
 <section class="request-panel section">
  <div class="panel-title"><h2>💰 Withdrawal Requests</h2><span class="panel-caption">Seller payout requests · record view</span></div>
  <div class="table-head withdrawal-table-head"><span>Seller</span><span>Amount</span><span>Request details</span><span>Status</span></div>
@@ -127,7 +129,6 @@
  <div class="table-head purchase-table-head"><span>Buyer</span><span>Book purchased</span><span>Amount</span><span>Purchase status</span></div>
  <div class="list" id="purchaseHistoryList"></div>
 </section>
-<div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
 </div>
 </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

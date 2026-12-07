@@ -1460,3 +1460,23 @@ body.seller-screen-active{overflow:hidden}
  #signedInPanel .account-main .dashboard-metrics button{min-height:82px}
  #signedInPanel .account-main .dashboard-actions{grid-template-columns:1fr}
 }
+
+
+/* Account Dashboard as a dedicated full-screen app page, matching Seller Studio */
+#signedInPanel.account-screen-open{display:block!important;position:fixed!important;inset:0!important;z-index:151!important;width:100%!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow:auto!important;margin:0!important;padding:clamp(16px,3vw,30px)!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 90% 0%,#e8e0ff 0,transparent 32%),linear-gradient(145deg,#f7f8fd 0%,#f0f3fa 52%,#f8f5fc 100%)!important;box-shadow:none!important;overscroll-behavior:contain}
+#signedInPanel .account-screen-header{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:1400px;margin:0 auto 14px;padding:8px 2px 15px;border-bottom:1px solid #dfe5f0}
+#signedInPanel .account-screen-header .account-heading{margin:3px 0 0;font-size:clamp(25px,4vw,34px);font-weight:850;letter-spacing:-1.1px;color:#202b43}
+#signedInPanel .account-back-button{min-height:44px;padding:0 16px;border:1px solid #dce3ef;border-radius:14px;background:#fff;color:#3e557a;font-weight:800;box-shadow:0 7px 20px #1d2d490d;white-space:nowrap}
+#signedInPanel .account-user-strip,#signedInPanel .account-workspace{max-width:1400px;margin-left:auto;margin-right:auto}
+#signedInPanel .account-workspace{min-height:calc(100dvh - 185px)}
+body.account-screen-active{overflow:hidden}
+@media(max-width:760px){
+ #signedInPanel.account-screen-open{padding:calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))!important}
+ #signedInPanel .account-screen-header{position:sticky;top:0;z-index:5;padding:7px 3px 11px;background:linear-gradient(145deg,#f7f8fd,#f2f2fa);margin-bottom:10px}
+ #signedInPanel .account-screen-header .section-kicker{font-size:9px;letter-spacing:1.8px}
+ #signedInPanel .account-screen-header .account-heading{font-size:24px}
+ #signedInPanel .account-back-button{min-height:39px;padding:0 11px;font-size:11px}
+ #signedInPanel .account-user-strip{margin-bottom:12px}
+ #signedInPanel .account-main{max-height:none!important;min-height:0;overflow:visible!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))!important}
+ #signedInPanel .account-workspace{min-height:0}
+}

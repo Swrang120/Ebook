@@ -1763,3 +1763,36 @@ body.seller-screen-active #sellerPanel{display:block!important;}
  #sellerPanel .withdrawal-history-top{align-items:flex-start}
  #sellerPanel .withdrawal-status{max-width:58%;line-height:1.35}
 }
+
+
+/* Seller navigation: compact three-line trigger and premium drawer */
+#sellerPanel .seller-header-actions{display:flex;align-items:center;justify-content:flex-end}
+#sellerPanel .seller-menu-toggle{display:grid;place-content:center;gap:5px;width:48px;height:48px;padding:0;border:1px solid #e8e2f0;border-radius:15px;background:linear-gradient(145deg,#fff,#f4f0fa);box-shadow:0 8px 22px rgba(53,40,83,.09);cursor:pointer}
+#sellerPanel .seller-menu-toggle span{display:block;width:19px;height:2px;border-radius:3px;background:#51416f;transition:transform .2s,opacity .2s}
+#sellerPanel.seller-menu-open .seller-menu-toggle span:first-child{transform:translateY(7px) rotate(45deg)}
+#sellerPanel.seller-menu-open .seller-menu-toggle span:nth-child(2){opacity:0}
+#sellerPanel.seller-menu-open .seller-menu-toggle span:last-child{transform:translateY(-7px) rotate(-45deg)}
+#sellerPanel .seller-sidebar-title{font-size:9px;letter-spacing:1.7px;color:#cbbbe2}
+#sellerPanel .seller-nav{min-height:48px;border-radius:13px;font-size:12px;letter-spacing:.05px}
+#sellerPanel .seller-nav>span{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:9px;background:#ffffff12;color:#dac9f2;font-size:14px}
+#sellerPanel .seller-nav.active{background:linear-gradient(110deg,#7655ae,#5c438c);box-shadow:0 7px 18px rgba(18,12,31,.2),inset 3px 0 #e7d9ff}
+#sellerPanel .history-page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
+#sellerPanel .history-page-heading h4{margin:5px 0;font-size:22px}
+#sellerPanel .history-page-heading p{margin:0;color:#828092;font-size:12px;line-height:1.5}
+#sellerPanel .earning-history-summary{display:grid;gap:6px;margin:0 0 16px;padding:17px;border-radius:15px;background:linear-gradient(125deg,#28233e,#69518e);color:#fff}
+#sellerPanel .earning-history-summary small{font-size:9px;letter-spacing:1.5px;color:#e1d6f0;font-weight:800}
+#sellerPanel .earning-history-summary strong{font-size:27px}
+#sellerPanel .earning-history-list{gap:12px}
+#sellerPanel .earning-history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border:1px solid #ece8f2;border-radius:13px;background:#fff}
+#sellerPanel .earning-history-item>div{min-width:0}
+#sellerPanel .earning-history-item>div b{display:block;color:#39334b;font-size:12px;overflow-wrap:anywhere}
+#sellerPanel .earning-history-item>div small{display:block;margin-top:5px;color:#898496;font-size:9px}
+#sellerPanel .earning-history-item>strong{flex:0 0 auto;color:#238052;font-size:15px}
+#sellerPanel .earning-history-item>strong.earning-reversed{color:#b14c4c}
+#sellerPanel .earning-history-item>p{flex-basis:100%;margin:0;color:#a15b5b;font-size:10px}
+@media(max-width:600px){
+ #sellerPanel .seller-menu-toggle{width:44px;height:44px;border-radius:14px}
+ #sellerPanel .history-page-heading h4{font-size:19px}
+ #sellerPanel .history-page-heading p{font-size:11px}
+ #sellerPanel .earning-history-summary strong{font-size:24px}
+}

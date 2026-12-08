@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-seller-certificate-v78";
+const CACHE_NAME = "ebook-learn-seller-wallet-v79";
 const APP_FILES = [
   "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
   "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg",

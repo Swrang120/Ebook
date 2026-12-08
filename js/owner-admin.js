@@ -5,9 +5,10 @@
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const ownerUser=async()=>{
   const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Login service unavailable.");
-  const {data,error}=await client.auth.getSession();if(error)throw error;
+  let {data,error}=await client.auth.refreshSession();
+  if(error||!data?.session){const fallback=await client.auth.getSession();if(fallback.error)throw fallback.error;data=fallback.data;}
   const user=data.session?.user;
-  if(!user||user.app_metadata?.role!=="admin"||!(user.app_metadata?.owner===true||user.app_metadata?.owner==="true"))throw new Error("Owner-only access. This account is not authorised.");
+  if(!user||user.app_metadata?.role!=="admin"||!(user.app_metadata?.owner===true||user.app_metadata?.owner==="true"))throw new Error("Owner permission is missing from the refreshed login token. Sign out and sign in again.");
   return {client,user};
  };
  const showPanel=()=>{

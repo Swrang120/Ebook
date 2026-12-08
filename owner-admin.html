@@ -315,7 +315,7 @@ async function loadSellerRecords(){
     .filter(el=>el.classList.contains("activated-seller-item"))
     .map(el=>{
      const status=el.querySelector(".state-pill")?.textContent?.trim().toLowerCase()||"";
-     return status?'<div data-home-seller-status="'+esc(status)+'">'+el.outerHTML+'</div>':"";
+     return status?'<div data-home-seller-status="'+esc(status)+'" class="'+(status==="pending"?"":"workspace-hidden")+'">'+el.outerHTML+'</div>':"";
     }).join("");
    $("homeSellerRequestList").innerHTML=$("sellerList").innerHTML+historyHome;
    if(!$("homeSellerRequestList").children.length)$("homeSellerRequestList").innerHTML=empty("No seller applications yet.");

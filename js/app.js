@@ -682,13 +682,53 @@ async function createSellerProfile(e){
   feedback.classList.add("error");hideSellerReviewOverlay();
  }finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
 }
+async function getSellerCoverDimensions(file){
+ if("createImageBitmap" in window){
+  const bitmap=await createImageBitmap(file);
+  const size={width:bitmap.width,height:bitmap.height};bitmap.close?.();return size;
+ }
+ return await new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const size={width:img.naturalWidth,height:img.naturalHeight};URL.revokeObjectURL(url);resolve(size);};
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Invalid image"));};
+  img.src=url;
+ });
+}
+function setupSellerCoverPreview(){
+ const input=$("sellerBookForm")?.elements.cover,preview=$("sellerCoverPreview");
+ if(!input||!preview||input.dataset.previewBound)return;
+ input.dataset.previewBound="true";
+ input.addEventListener("change",async()=>{
+  preview.replaceChildren();
+  const file=input.files?.[0];if(!file)return;
+  const meta=document.createElement("small");
+  meta.textContent="Checking thumbnail…";preview.appendChild(meta);
+  try{
+   const dim=await getSellerCoverDimensions(file);
+   meta.textContent=dim.width+" × "+dim.height+" px · "+(file.size/1048576).toFixed(2)+" MB";
+   const img=document.createElement("img");img.alt="Selected book thumbnail preview";
+   img.src=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(img.src);
+   preview.prepend(img);
+  }catch(error){meta.textContent="Image could not be previewed.";}
+ });
+}
 async function submitSellerBook(e){
  e.preventDefault();const c=getAnnotationClient(),u=await currentAuthUser(),f=e.currentTarget;if(!sellerProfile||sellerProfile.status!=="active"){sellerFeedback("An active Seller ID is required.",true);return;}
  const title=f.elements.title.value.trim(),author=f.elements.author.value.trim(),category=f.elements.category.value.trim(),description=f.elements.description.value.trim(),price=Number(f.elements.price.value),pages=Number(f.elements.pages.value),cover=f.elements.cover.files?.[0],manuscript=f.elements.manuscript.files?.[0];
  if(!["Poetry","E-Book","Lyrics"].includes(category)){sellerFeedback("Choose Poetry, E-Book or Lyrics.",true);return;}if(description.length>250){sellerFeedback("Short description must be 250 characters or fewer.",true);return;}
  if(!title||!author||!category||!description||price<=0||price>100000||!Number.isInteger(pages)||pages<1){sellerFeedback("Check the book details, price and page count.",true);return;}
- if(!cover||!["image/jpeg","image/png","image/webp"].includes(cover.type)||cover.size>5*1024*1024){sellerFeedback("Thumbnail must be JPG, PNG or WebP up to 5 MB.",true);return;}
- if(!manuscript||(!/\.txt$/i.test(manuscript.name)&&manuscript.type!=="text/plain")||manuscript.size>10*1024*1024){sellerFeedback("Upload a TXT manuscript up to 10 MB.",true);return;}
+ const MAX_COVER_BYTES=2*1024*1024,MAX_MANUSCRIPT_BYTES=8*1024*1024,MAX_TOTAL_BYTES=10*1024*1024;
+ if(!cover||!["image/jpeg","image/png","image/webp"].includes(cover.type)){sellerFeedback("Book cover must be JPG, PNG or WebP.",true);return;}
+ if(cover.size>MAX_COVER_BYTES){sellerFeedback("Thumbnail limit is 2 MB. Please choose a smaller image.",true);return;}
+ if(!manuscript||(!/\.txt$/i.test(manuscript.name)&&manuscript.type!=="text/plain")){sellerFeedback("Please upload a TXT manuscript.",true);return;}
+ if(manuscript.size>MAX_MANUSCRIPT_BYTES){sellerFeedback("Manuscript limit is 8 MB. Please reduce the TXT file size.",true);return;}
+ if(cover.size+manuscript.size>MAX_TOTAL_BYTES){sellerFeedback("Total book upload must stay within 10 MB (cover + manuscript).",true);return;}
+ let coverDimensions;
+ try{coverDimensions=await getSellerCoverDimensions(cover);}catch(error){sellerFeedback("Could not read the thumbnail. Please choose a valid JPG, PNG or WebP image.",true);return;}
+ const coverRatio=coverDimensions.width/coverDimensions.height;
+ if(coverDimensions.width<600||coverDimensions.height<800||coverDimensions.width>2400||coverDimensions.height>3200||Math.abs(coverRatio-0.75)>0.02){
+  sellerFeedback("Thumbnail frame must be portrait 3:4 (recommended 1200 × 1600 px). Allowed: 600 × 800 to 2400 × 3200 px.",true);return;
+ }
  const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Uploading files…";sellerFeedback("");
  const id="seller-"+crypto.randomUUID().replace(/-/g,""),ext=cover.type==="image/png"?"png":cover.type==="image/webp"?"webp":"jpg",coverPath=u.id+"/"+id+"/cover."+ext,filePath=u.id+"/"+id+"/manuscript.txt";
  try{const a=await c.storage.from("ebook-seller-covers").upload(coverPath,cover,{contentType:cover.type,upsert:false});if(a.error)throw a.error;const b=await c.storage.from("ebook-seller-files").upload(filePath,manuscript,{contentType:"text/plain",upsert:false});if(b.error)throw b.error;const {error}=await c.from("ebook_seller_books").insert({id,seller_id:sellerProfile.id,title,author_name:author,category,description,price,page_count:pages,cover_path:coverPath,manuscript_path:filePath,manuscript_type:"txt",status:"pending"});if(error)throw error;f.reset();sellerFeedback("Submitted. Your eBook will appear after admin approval.");notify("eBook submitted for review.");await loadSellerStudio();}catch(err){console.error(err);sellerFeedback(err.message||"Upload failed.",true);}finally{button.disabled=false;button.textContent="Submit eBook for Review →";}
@@ -727,7 +767,7 @@ $("adminSellerApplications")?.addEventListener("click",async e=>{
  notify(decision==="approved"?"Seller approved. Unique ID generated.":"Seller application rejected.");
  await loadSellerApplications();if(approve&&data?.seller_code)notify("Approved Seller ID: "+data.seller_code);
 });
-$("sellerBookForm").addEventListener("submit",submitSellerBook);$("sellerPayoutForm").addEventListener("submit",saveSellerPayout);$("sellerWithdrawForm").addEventListener("submit",requestSellerWithdrawal);$("sellerWithdrawForm")?.elements.amount?.addEventListener("input",()=>{const input=$("sellerWithdrawForm").elements.amount,available=Number(String($("walletAvailableBalance")?.textContent||"").replace(/[^0-9.]/g,"")),button=$("sellerWithdrawForm").querySelector("button[type=submit]");if(button)button.disabled=!sellerPayout||available<100||Number(input.value)<100||Number(input.value)>available;});$("sellerProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!sellerProfile)return;const form=e.currentTarget,button=form.querySelector("button[type=submit]"),name=form.elements.displayName.value.trim(),feedback=$("sellerProfileFeedback");if(name.length<2){notify("Enter a seller name with at least 2 characters.","error");return;}button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Saving…";try{const {error}=await getAnnotationClient().rpc("ebook_update_seller_display_name",{p_display_name:name});if(error)throw error;feedback.textContent="Seller name updated successfully.";feedback.classList.remove("error");await loadSellerStudio();notify("Seller name saved successfully.");}catch(error){feedback.textContent=error.message||"Could not save seller name.";feedback.classList.add("error");notify(feedback.textContent,"error");}finally{button.disabled=false;button.textContent="Save Seller Name →";}});const desc=$("sellerBookForm").elements.description;desc?.addEventListener("input",()=>{$("sellerDescriptionCount").textContent=desc.value.length+" / 250";});
+setupSellerCoverPreview();$("sellerBookForm").addEventListener("submit",submitSellerBook);$("sellerPayoutForm").addEventListener("submit",saveSellerPayout);$("sellerWithdrawForm").addEventListener("submit",requestSellerWithdrawal);$("sellerWithdrawForm")?.elements.amount?.addEventListener("input",()=>{const input=$("sellerWithdrawForm").elements.amount,available=Number(String($("walletAvailableBalance")?.textContent||"").replace(/[^0-9.]/g,"")),button=$("sellerWithdrawForm").querySelector("button[type=submit]");if(button)button.disabled=!sellerPayout||available<100||Number(input.value)<100||Number(input.value)>available;});$("sellerProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!sellerProfile)return;const form=e.currentTarget,button=form.querySelector("button[type=submit]"),name=form.elements.displayName.value.trim(),feedback=$("sellerProfileFeedback");if(name.length<2){notify("Enter a seller name with at least 2 characters.","error");return;}button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Saving…";try{const {error}=await getAnnotationClient().rpc("ebook_update_seller_display_name",{p_display_name:name});if(error)throw error;feedback.textContent="Seller name updated successfully.";feedback.classList.remove("error");await loadSellerStudio();notify("Seller name saved successfully.");}catch(error){feedback.textContent=error.message||"Could not save seller name.";feedback.classList.add("error");notify(feedback.textContent,"error");}finally{button.disabled=false;button.textContent="Save Seller Name →";}});const desc=$("sellerBookForm").elements.description;desc?.addEventListener("input",()=>{$("sellerDescriptionCount").textContent=desc.value.length+" / 250";});
 const sellerPanelEl=$("sellerPanel"),sellerMenuToggle=$("sellerMenuToggle");function closeSellerMenu(){sellerPanelEl?.classList.remove("seller-menu-open");sellerMenuToggle?.setAttribute("aria-expanded","false");}sellerMenuToggle?.addEventListener("click",()=>{const open=!sellerPanelEl.classList.contains("seller-menu-open");sellerPanelEl.classList.toggle("seller-menu-open",open);sellerMenuToggle.setAttribute("aria-expanded",String(open));});sellerPanelEl?.addEventListener("click",e=>{if(e.target.matches(".seller-menu-scrim"))closeSellerMenu();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSellerMenu();});function showSellerView(view){const map={sellerOverview:"overview",sellerProfile:"profile",sellerSubmit:"submit",sellerBooks:"books",sellerWallet:"wallet",sellerWithdrawalHistory:"withdrawalHistory",sellerEarnings:"earnings",sellerCertificate:"certificate"};const key=map[view]||view;document.querySelectorAll("#sellerPanel [data-seller-view]").forEach(panel=>{const active=panel.dataset.sellerView===key;panel.hidden=!active;panel.classList.toggle("seller-view-active",active);});document.querySelectorAll("#sellerPanel .seller-nav[data-seller-jump]").forEach(btn=>btn.classList.toggle("active",(map[btn.dataset.sellerJump]||btn.dataset.sellerJump)===key));closeSellerMenu();if(key==="certificate")loadSellerCertificate();document.getElementById("sellerPanel")?.scrollTo?.({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll("#sellerPanel [data-seller-jump]").forEach(btn=>btn.addEventListener("click",()=>showSellerView(btn.dataset.sellerJump)));
 document.querySelectorAll("#sellerPanel [data-seller-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.sellerGlobal;if(dest==="seller"){showSellerView("overview");return;}const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel");seller.classList.remove("seller-screen-open","seller-menu-open");seller.removeAttribute("style");seller.hidden=true;seller.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active","account-screen-active");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}closeSellerMenu();if(dest==="account"){window.EbookAuth?.open();document.querySelector('[data-account-tab="dashboard"]')?.click();return;}setSidebar(false);const target=document.getElementById(dest==="home"?"home":"books");requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});target?.scrollIntoView({behavior:"auto",block:"start"});});}));

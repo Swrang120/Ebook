@@ -1648,7 +1648,6 @@ body.seller-screen-active #sellerPanel{display:block!important;}
  #sellerPanel .seller-menu-toggle{min-width:44px!important;padding:10px!important}
  #sellerPanel .seller-menu-toggle span{font-size:10px!important}
  #sellerPanel .seller-dashboard-layout{display:block!important}
- #sellerPanel .seller-dashboard-sidebar{display:none!important}
  #sellerPanel .seller-content-area{width:100%!important}
  #sellerPanel .seller-premium-hero{padding:23px 19px!important}
  #sellerPanel .seller-stats-grid{gap:10px!important}

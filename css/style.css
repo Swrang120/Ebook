@@ -1863,3 +1863,20 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 .account-sidebar .account-whatsapp-link:after{content:""}
 #paymentSection .payment-history{margin-top:0}
 #dashboardSection .dashboard-metrics{grid-template-columns:minmax(0,220px)}
+
+/* Account sidebar: consistent icon-label alignment and mobile drawer sizing */
+#signedInPanel .account-sidebar .account-tab{justify-content:flex-start!important;text-align:left!important;gap:11px!important}
+#signedInPanel .account-sidebar .account-tab[data-account-global="seller"]:before{content:"＋";width:22px;flex:0 0 22px;text-align:center;font-size:16px}
+#signedInPanel .account-sidebar .account-tab[data-account-tab="removed"]:before{content:"↶";width:22px;flex:0 0 22px;text-align:center;font-size:16px}
+#signedInPanel .account-sidebar .account-tab[data-account-tab="payments"]:before{content:"₹";width:22px;flex:0 0 22px;text-align:center;font-size:15px}
+#signedInPanel .account-sidebar .account-tab[data-account-tab="profile"]:before{content:"◎"}
+#signedInPanel .account-sidebar .account-tab[data-account-tab="security"]:before{content:"♢"}
+#signedInPanel .account-sidebar .account-tab[data-account-tab="purchases"]{justify-content:flex-start!important}
+#signedInPanel .account-sidebar .account-tab .sidebar-count{margin-left:auto}
+.dashboard-library-preview{margin-top:18px;padding:17px;border:1px solid #e7e4ef;border-radius:17px;background:#fff}
+.dashboard-library-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.dashboard-library-heading h4{margin:0;color:#28344d;font-size:15px}
+.dashboard-library-heading button{border:0;background:transparent;color:#7354b8;font-size:11px;font-weight:800}
+.dashboard-bookshelf{display:grid;gap:12px}
+.dashboard-bookshelf .owned-book-card{margin:0}
+@media(max-width:760px){#signedInPanel .account-sidebar{width:min(300px,86vw)!important}#signedInPanel .account-sidebar .account-tab{justify-content:flex-start!important}}

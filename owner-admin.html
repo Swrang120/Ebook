@@ -308,7 +308,7 @@ if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut()
 const menuButton=$("adminMenuToggle"),drawerBackdrop=$("adminDrawerBackdrop");
 window.ownerAdminToggle=(event)=>{event?.preventDefault();document.body.classList.toggle("admin-menu-open");$("adminMenuToggle")?.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");};
 const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menuButton?.setAttribute("aria-expanded","false");};
-menuButton?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();document.body.classList.toggle("admin-menu-open");menuButton.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");});
+
 drawerBackdrop?.addEventListener("click",closeAdminMenu);
 
 document.addEventListener("click",e=>{

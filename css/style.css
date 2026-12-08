@@ -1587,3 +1587,8 @@ body.account-screen-active{overflow:hidden}
 /* Seller Studio must be a top-level mobile screen, independent of account modal visibility. */
 #sellerPanel.seller-screen-open:not([hidden]){display:block!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow-y:auto!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;}
 body.seller-screen-active .mobile-bottom-nav{display:none!important;}
+
+/* Seller navigation reliability: keep the selected workspace visible during auth checks. */
+#sellerPanel.seller-screen-open:not([hidden]){display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;z-index:99999!important;}
+#authModal.open{z-index:100001!important;}
+body.seller-screen-active #sellerPanel{display:block!important;}

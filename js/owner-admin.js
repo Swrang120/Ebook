@@ -23,6 +23,8 @@
   try{
    const {client}=await ownerUser();
    const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
+   const sellerTitleResult=await client.from("ebook_seller_books").select("id,title").limit(300);
+   const sellerTitleMap=new Map((sellerTitleResult.data||[]).map(book=>[String(book.id),book.title]));
    if(paymentResult.error){if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
    else{
     const paymentRows=paymentResult.data||[];
@@ -30,7 +32,8 @@
     const safeDate=value=>value?new Date(value).toLocaleString():"—";
     paymentsHost.innerHTML=paymentRows.length?paymentRows.map(p=>{
      const state=String(p.status||"pending").toLowerCase();
-     return '<article class="owner-payment-row"><div class="owner-payment-main"><b>Book ID: '+escapeHtml(p.book_id)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small>'+(p.review_note?'<small>Review note: '+escapeHtml(p.review_note)+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
+     const bookTitle=(window.EBOOK_BOOKS||[]).find(book=>String(book.id)===String(p.book_id))?.title||sellerTitleMap.get(String(p.book_id))||("Book ID: "+p.book_id);
+     return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small>'+(p.review_note?'<small>Review note: '+escapeHtml(p.review_note)+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }
    const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);

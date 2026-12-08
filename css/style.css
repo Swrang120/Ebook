@@ -1806,8 +1806,3 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #sellerPanel.seller-screen-open{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow-y:auto!important;background:radial-gradient(ellipse at 88% 0%,#e7ddff 0,transparent 34%),linear-gradient(145deg,#f7f5fc,#f1eff9 48%,#f8f7fc)!important}
 #sellerPanel[hidden]{display:none!important}
 
-/* EBOOK MARKETPLACE official uploaded brand logo */
-.brand{width:68px;height:68px;min-width:68px;display:block;position:relative;flex:0 0 68px;overflow:visible}
-.brand .brand-mark{display:block;width:68px;height:68px;border:0;border-radius:0;background:transparent url("data:image/jpeg;base64,__B64__") center/contain no-repeat;color:transparent;font-size:0;box-shadow:none}
-.brand>span:last-child{display:none}
-@media(max-width:760px){.brand{width:62px;height:62px;min-width:62px;flex-basis:62px}.brand .brand-mark{width:62px;height:62px}}

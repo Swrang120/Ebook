@@ -1708,3 +1708,58 @@ body.seller-screen-active #sellerPanel{display:block!important;}
  #sellerPanel .certificate-validity{max-width:120px}
  #sellerPanel .certificate-validity b{font-size:7px}
 }
+
+
+/* Seller wallet: clear balance, masked bank and dated withdrawal ledger */
+#sellerPanel .seller-wallet-card{display:grid;gap:16px}
+#sellerPanel .wallet-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#sellerPanel .wallet-heading h4{font-size:21px;margin:5px 0 4px}
+#sellerPanel .wallet-heading p{margin:0;color:#7c8293;font-size:12px;line-height:1.55}
+#sellerPanel .wallet-balance-card{padding:20px;border-radius:18px;background:linear-gradient(125deg,#25213c,#59417f 62%,#8d6ac1);color:#fff;box-shadow:0 12px 28px rgba(73,54,115,.18)}
+#sellerPanel .wallet-balance-card small{display:block;color:#e2d9f3;font-size:9px;font-weight:800;letter-spacing:1.8px}
+#sellerPanel .wallet-balance-card strong{display:block;margin:8px 0 5px;font-size:32px;letter-spacing:-.8px}
+#sellerPanel .wallet-balance-card p{margin:0;color:#eee8f8;font-size:11px;line-height:1.5}
+#sellerPanel .wallet-bank-card{padding:16px;border:1px solid #e6e0ef;border-radius:16px;background:linear-gradient(145deg,#fff,#f8f6fc)}
+#sellerPanel .wallet-bank-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+#sellerPanel .wallet-bank-top span{font-size:9px;font-weight:800;letter-spacing:1.3px;color:#827795}
+#sellerPanel .wallet-bank-top b{font-size:9px;color:#247a55;background:#e9f7ef;padding:5px 8px;border-radius:20px}
+#sellerPanel .wallet-bank-card>strong{display:block;font-size:16px;color:#2c2b42}
+#sellerPanel .wallet-bank-card>p{margin:4px 0 12px;color:#7b788a;font-size:11px}
+#sellerPanel .wallet-bank-meta{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:11px;border-top:1px solid #ece8f1}
+#sellerPanel .wallet-bank-meta span{font-size:10px;color:#858093}
+#sellerPanel .wallet-bank-meta b{color:#403a56;letter-spacing:.5px}
+#sellerPanel .wallet-privacy-note{display:block;margin-top:10px;color:#928da0;font-size:9px}
+#sellerPanel .wallet-locked-note{padding:10px 12px;border-radius:11px;background:#f3f0f8}
+#sellerPanel .wallet-no-funds{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #f1d9d9;border-radius:14px;background:#fff7f7;color:#9a4545}
+#sellerPanel .wallet-no-funds>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ffe8e8;font-size:20px;font-weight:800}
+#sellerPanel .wallet-no-funds b{display:block;font-size:12px}
+#sellerPanel .wallet-no-funds p{margin:3px 0 0;color:#986d6d;font-size:10px;line-height:1.5}
+#sellerPanel .wallet-withdraw-form{padding:15px;border:1px solid #ece8f2;border-radius:15px;background:#fbfaff}
+#sellerPanel .wallet-withdraw-form small{color:#888397;font-size:10px;line-height:1.5}
+#sellerPanel .wallet-history-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:7px;border-top:1px solid #efedf3}
+#sellerPanel .wallet-history-head h5{margin:0;color:#302b43;font-size:14px}
+#sellerPanel .wallet-history-head p{margin:3px 0 0;color:#8b8697;font-size:10px}
+#sellerPanel .wallet-history-head button{border:1px solid #e5def0;border-radius:10px;padding:9px 11px;background:#f5f1fb;color:#644b91;font-size:10px;font-weight:800;white-space:nowrap}
+#sellerPanel .wallet-history-head button:disabled{opacity:.55}
+#sellerPanel .wallet-history-list{gap:12px}
+#sellerPanel .withdrawal-day-group{display:grid;gap:8px}
+#sellerPanel .withdrawal-day-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 2px}
+#sellerPanel .withdrawal-day-heading b{font-size:11px;color:#514b63}
+#sellerPanel .withdrawal-day-heading small{font-size:9px;color:#898496}
+#sellerPanel .withdrawal-history-item{padding:13px;border:1px solid #ece8f2;border-radius:13px;background:#fff}
+#sellerPanel .withdrawal-history-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px}
+#sellerPanel .withdrawal-history-top>b{font-size:16px;color:#302a43}
+#sellerPanel .withdrawal-history-item>small{display:block;margin-top:4px;color:#888396;font-size:9px;overflow-wrap:anywhere}
+#sellerPanel .withdrawal-status{padding:5px 8px;border-radius:20px;font-size:8px;font-weight:900;letter-spacing:.4px;text-align:center}
+#sellerPanel .withdrawal-status-pending{background:#fff5df;color:#9b6b12}
+#sellerPanel .withdrawal-status-success{background:#e8f7ef;color:#24794e}
+#sellerPanel .withdrawal-status-rejected{background:#fff0f0;color:#b14c4c}
+#sellerPanel .withdrawal-refund-note{margin:7px 0 0;padding:8px;border-radius:8px;background:#eef8f1;color:#34734f;font-size:9px;line-height:1.5}
+@media(max-width:520px){
+ #sellerPanel .wallet-heading h4{font-size:19px}
+ #sellerPanel .wallet-balance-card{padding:17px}
+ #sellerPanel .wallet-balance-card strong{font-size:29px}
+ #sellerPanel .wallet-history-head{align-items:flex-start}
+ #sellerPanel .withdrawal-history-top{align-items:flex-start}
+ #sellerPanel .withdrawal-status{max-width:58%;line-height:1.35}
+}

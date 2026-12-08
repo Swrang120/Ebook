@@ -111,7 +111,7 @@ async function openReader(book,options={}){
  const token=++readerOpenToken;
  if(pageFlip){try{pageFlip.destroy()}catch(e){console.warn("Previous reader cleanup:",e)}pageFlip=null;}
  const host=$("flipBook");
- host.replaceChildren();host.style.width="";host.style.height="";host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");
+ host.replaceChildren();host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");
  selectedBook=book;annotationBook=book;annotationAllowed=false;selectionRange=null;selectionToolbar(false);
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
  $("readerOverlay").classList.add("open");$("readerOverlay").setAttribute("aria-hidden","false");
@@ -181,7 +181,7 @@ async function openReader(book,options={}){
    const pageHeight=Math.max(320,Math.floor(pageWidth/aspect));
    // Give PageFlip a page-sized parent. Its portrait test compares parent width
    // with twice the configured page width; matching these guarantees one page.
-   host.style.width=pageWidth+"px";host.style.height=pageHeight+"px";
+   host.style.setProperty("--reader-page-width",pageWidth+"px");host.style.setProperty("--reader-page-height",pageHeight+"px");
    pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"fixed",showCover:true,drawShadow:true,maxShadowOpacity:.34,flippingTime:620,usePortrait:true,autoSize:false,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:22,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
   }else{
    const pageWidth=Math.min(410,Math.max(300,Math.floor(stageWidth/2)));

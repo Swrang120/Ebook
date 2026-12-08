@@ -1910,3 +1910,12 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #readerOverlay #highlightSelection{background:#f3e9ff;color:#4f2d8b;border:1px solid #d8c3f2;font-weight:800;min-width:104px}
 #readerOverlay .ebook-highlight{cursor:pointer;-webkit-tap-highlight-color:transparent;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #readerOverlay .ebook-highlight:active{outline:2px solid #8c63c9;outline-offset:1px}
+
+/* Creator book details and community like control */
+.creator-book-byline{font-size:12px!important;color:#74658b!important;margin:7px 0 3px!important;font-weight:650}
+.creator-book-description{font-size:12px!important;line-height:1.55!important;color:#625d6c!important;margin:4px 0 8px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.creator-book-category{font-size:11px;color:#78658f;margin:5px 0 9px}
+.book-like-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:54px;min-height:38px;padding:7px 10px;border:1px solid #e4d8ef;border-radius:12px;background:#fbf8ff;color:#75528f;font-weight:800;cursor:pointer;touch-action:manipulation}
+.book-like-btn.liked{background:#fcecf2;border-color:#f2c4d5;color:#c13d70}
+.book-like-btn:disabled{opacity:.6;cursor:wait}
+.book-card-info .book-buy-row{gap:8px;flex-wrap:wrap}

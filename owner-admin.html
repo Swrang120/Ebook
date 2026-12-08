@@ -150,7 +150,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
    <button type="button" class="dashboard-quick-link" data-admin-view="sellerRequests"><span>👤</span><b>Seller Requests</b><small>Review new seller applications</small><i>Open →</i></button>
    <button type="button" class="dashboard-quick-link" data-admin-view="bookRequests"><span>📚</span><b>Book Upload Requests</b><small>Review and publish submitted books</small><i>Open →</i></button>
    <button type="button" class="dashboard-quick-link" data-admin-view="activeSellers"><span>🟢</span><b>Active Seller Accounts</b><small>View approved seller accounts</small><i>Open →</i></button>
-   <button type="button" class="dashboard-quick-link" data-admin-view="purchaseHistory"><span>🧾</span><b>Book Purchase History</b><small>Review book payment records</small><i>Open →</i></button>
+   <button type="button" class="dashboard-quick-link" data-admin-view="purchases"><span>🧾</span><b>Book Purchase History</b><small>Review book payment records</small><i>Open →</i></button>
   </div>
  </section>
 </div>
@@ -209,7 +209,7 @@ async function loadBooks(){
   if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
   const seller=id=>sellers.find(x=>x.id===id)||{};
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
-  $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;$("homeBookPending").textContent=pending.length;$("homeBookApproved").textContent=published.length;$("homeBookRejected").textContent=removed.filter(x=>x.status==="rejected").length;
+  $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;if($("homeBookPending"))$("homeBookPending").textContent=pending.length;if($("homeBookApproved"))$("homeBookApproved").textContent=published.length;if($("homeBookRejected"))$("homeBookRejected").textContent=removed.filter(x=>x.status==="rejected").length;
   for(const [arr,id,mode] of [[pending,"bookRequestPendingList","pending"],[published,"bookRequestPublishedList","published"],[removed,"bookRequestRemovedList","removed"]]){
    $(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");
   }
@@ -230,7 +230,7 @@ async function loadSellerRecords(){
   ]);
   for(const r of [apps,sellers,payments,ledger,withdrawals,bookRows])if(r.error)throw r.error;
   const appRows=apps.data||[],sellerRows=sellers.data||[],payRows=payments.data||[],ledgerRows=ledger.data||[],wdRows=withdrawals.data||[],bookMap=new Map((bookRows.data||[]).map(b=>[b.id,b]));
-  const pendingApps=appRows.filter(a=>a.application_status==="pending").length,approvedApps=appRows.filter(a=>a.application_status==="approved").length,rejectedApps=appRows.filter(a=>a.application_status==="rejected").length;$("sellerPendingNavCount").textContent=pendingApps;$("homeSellerPending").textContent=pendingApps;$("homeSellerApproved").textContent=approvedApps;$("homeSellerRejected").textContent=rejectedApps;$("sellerTotalCount").textContent=appRows.length;$("sellerApprovedCount").textContent=approvedApps;$("sellerRejectedCount").textContent=rejectedApps;$("sellerPendingTabCount").textContent=pendingApps;$("sellerApprovedTabCount").textContent=approvedApps;$("sellerRejectedTabCount").textContent=rejectedApps;
+  const pendingApps=appRows.filter(a=>a.application_status==="pending").length,approvedApps=appRows.filter(a=>a.application_status==="approved").length,rejectedApps=appRows.filter(a=>a.application_status==="rejected").length;$("sellerPendingNavCount").textContent=pendingApps;if($("homeSellerPending"))$("homeSellerPending").textContent=pendingApps;if($("homeSellerApproved"))$("homeSellerApproved").textContent=approvedApps;if($("homeSellerRejected"))$("homeSellerRejected").textContent=rejectedApps;$("sellerTotalCount").textContent=appRows.length;$("sellerApprovedCount").textContent=approvedApps;$("sellerRejectedCount").textContent=rejectedApps;$("sellerPendingTabCount").textContent=pendingApps;$("sellerApprovedTabCount").textContent=approvedApps;$("sellerRejectedTabCount").textContent=rejectedApps;
   const sellerById=id=>sellerRows.find(s=>s.id===id)||{};
   const fmtDate=v=>v?new Date(v).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
   const state=(v)=>'<span class="state-pill '+(v==="approved"||v==="active"||v==="verified"?"good":v==="rejected"||v==="suspended"?"bad":"waiting")+'">'+esc(v||"pending")+'</span>';

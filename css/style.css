@@ -2247,3 +2247,8 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 .auth-brand .brand-logo{width:46px;height:46px;flex-basis:46px}
 @media(max-width:480px){.topbar .brand-logo{width:42px;height:42px;flex-basis:42px}}
+
+/* Compact creator description; full text stays in Book Details */
+.creator-book-description{-webkit-line-clamp:2!important;line-clamp:2!important;margin-bottom:3px!important}
+.creator-description-open{display:inline-flex;align-items:center;border:0;background:transparent;padding:2px 0 7px;color:#168bd1;font-size:11px;font-weight:750;cursor:pointer}
+.creator-description-open:focus-visible{outline:2px solid #36b9ee;outline-offset:3px;border-radius:4px}

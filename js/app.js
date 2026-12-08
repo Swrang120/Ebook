@@ -250,6 +250,7 @@ async function openReader(book,options={}){
  } $("pageCounter").textContent="1 / "+pages.length;
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
+ try{if(localStorage.getItem("ebook_reader_guide_seen")!=="1")setTimeout(()=>{if(token===readerOpenToken&&$("readerOverlay").classList.contains("open"))openReaderGuide("all");},650);}catch(e){}
  accessCheck.then(async allowed=>{
   if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;
   annotationAllowed=!!allowed;

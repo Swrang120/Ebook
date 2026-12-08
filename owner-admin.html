@@ -86,7 +86,7 @@
 }
 @media(max-width:390px){.request-summary .stat{padding:11px 8px}.request-summary .stat strong{font-size:21px}.request-summary .stat small{font-size:8px}.request-panel .seller-detail-grid{grid-template-columns:minmax(0,1fr)}}
 
-</style></head>
+.admin-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.admin-sidebar{position:sticky;top:14px;display:grid;gap:8px;padding:13px;background:linear-gradient(160deg,#171e37,#10172b);border:1px solid #303a59;border-radius:18px}.sidebar-label{padding:5px 8px;color:#929fc2;font-size:10px;font-weight:800;letter-spacing:1.5px}.admin-nav{display:flex;align-items:center;gap:9px;width:100%;padding:13px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:#cbd4ef;text-align:left;font-weight:800;font-size:13px}.admin-nav span{flex:1}.admin-nav b{padding:3px 7px;border-radius:20px;background:#273354;font-size:10px}.admin-nav.active{background:linear-gradient(110deg,#7045dc,#397d9b);color:white}.admin-main{min-width:0}.admin-view>.request-panel:first-child{margin-top:0}@media(max-width:760px){.admin-layout{grid-template-columns:1fr;gap:12px}.admin-sidebar{position:sticky;top:0;z-index:8;display:flex;overflow-x:auto;padding:8px;background:#0d1020ed;backdrop-filter:blur(12px)}.sidebar-label{display:none}.admin-nav{flex:0 0 auto;width:auto;white-space:nowrap;padding:10px;font-size:11px}.admin-nav b{display:none}}</style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">EBOOK <span>LEARN</span> <small style="color:#9ba5c2;font:500 11px 'DM Sans'">/ OWNER</small></div><span class="badge">PRIVATE CONTROL ROOM</span></header>
 <section id="loginView" class="card login"><div class="eyebrow">OWNER AUTHENTICATION</div><h1 class="title">Owner sign in</h1><p class="muted">This private control room is restricted to the single account authorised by the project owner. Use your existing EBOOK LEARN owner login.</p><form id="loginForm"><label class="field"><span>Owner Gmail</span><input id="email" type="email" autocomplete="username" required placeholder="Owner Gmail"></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn" id="loginButton">Unlock Owner Panel →</button></form><div class="msg" id="loginMsg" role="status"></div></section>
@@ -102,8 +102,12 @@
 <div class="section"><div class="heading"><div><div class="eyebrow">LIVE CATALOGUE</div><h2>Published books</h2></div></div><div class="list" id="publishedList"></div></div>
 <div class="section"><div class="heading"><div><div class="eyebrow">MODERATION HISTORY</div><h2>Removed / rejected books</h2></div></div><div class="list" id="removedList"></div></div>
 </div>
-<div id="sellersWorkspace">
-<section class="request-panel section">
+<div id="sellersWorkspace"><div class="admin-layout">
+<aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
+<button type="button" class="admin-nav active" data-admin-view="sellers">👤 <span>Seller Management</span></button>
+<button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button></aside>
+<main class="admin-main"><div class="admin-view" id="adminViewSellers"><section class="request-panel section">
  <div class="panel-title"><h2>👤 Seller Requests</h2><span class="panel-caption">Seller applications & registration review</span></div>
  <div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button><button type="button" data-seller-filter="approved">Approved <span id="sellerApprovedTabCount">0</span></button><button type="button" data-seller-filter="rejected">Rejected <span id="sellerRejectedTabCount">0</span></button><button type="button" data-seller-filter="all">All</button></div>
  <div class="table-head seller-table-head"><span>Seller info</span><span>Application & fee</span><span>Payment proof</span><span>Status</span></div>
@@ -118,17 +122,19 @@
  <div class="list" id="bookRequestPendingList"></div><div class="list" id="bookRequestPublishedList"></div><div class="list" id="bookRequestRemovedList"></div>
 </section>
 <div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
-<section class="request-panel section">
+</div>
+<div class="admin-view workspace-hidden" id="adminViewPurchases"><section class="request-panel section">
+ <div class="panel-title"><h2>🛍️ Book Purchase History</h2><span class="panel-caption">Successful payments · verified purchases · latest first</span></div>
+ <div class="table-head purchase-table-head"><span>Buyer</span><span>Book purchased</span><span>Amount</span><span>Purchase status</span></div>
+ <div class="list" id="purchaseHistoryList"></div>
+</section></div>
+<div class="admin-view workspace-hidden" id="adminViewWithdrawals"><section class="request-panel section">
  <div class="panel-title"><h2>💰 Withdrawal Requests</h2><span class="panel-caption">Seller payout requests · record view</span></div>
- <div class="table-head withdrawal-table-head"><span>Seller</span><span>Amount</span><span>Request details</span><span>Status</span></div>
+ <div class="status-tabs" id="withdrawalStatusTabs"><button type="button" class="active" data-withdrawal-filter="pending">Pending</button><button type="button" data-withdrawal-filter="approved">Approved</button><button type="button" data-withdrawal-filter="rejected">Rejected</button><button type="button" data-withdrawal-filter="all">All</button></div><div class="table-head withdrawal-table-head"><span>Seller</span><span>Amount</span><span>Request details</span><span>Status</span></div>
  <div class="list" id="sellerWithdrawalList"></div>
  <p class="muted adult-note">Withdrawal decisions and bank payouts must be handled by the responsible parent or legal guardian.</p>
 </section>
-<section class="request-panel section">
- <div class="panel-title"><h2>🛍️ Book Purchase History</h2><span class="panel-caption">All payment records · pending, verified & rejected · latest first</span></div>
- <div class="table-head purchase-table-head"><span>Buyer</span><span>Book purchased</span><span>Amount</span><span>Purchase status</span></div>
- <div class="list" id="purchaseHistoryList"></div>
-</section>
+</div></main></div>
 </div>
 </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

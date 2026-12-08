@@ -102,6 +102,18 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 .admin-sidebar .admin-nav b{display:inline-block!important}
 @media(min-width:761px){.hamburger-toggle{margin-top:10px}}
 
+
+/* Reliable tap targets for the owner drawer on mobile browsers */
+.hamburger-toggle{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:14px!important;z-index:10002!important;pointer-events:auto!important;touch-action:manipulation!important}
+.admin-drawer-backdrop{z-index:10000!important;pointer-events:none!important}
+body.admin-menu-open .admin-drawer-backdrop{pointer-events:auto!important}
+.admin-sidebar{z-index:10001!important;pointer-events:auto!important}
+.dashboard-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
+.dashboard-quick-link{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;min-height:105px;padding:16px;text-align:left;border:1px solid #344264;border-radius:16px;background:linear-gradient(145deg,#1b2440,#111a30);color:#f4f6ff;cursor:pointer;touch-action:manipulation}
+.dashboard-quick-link>span{grid-row:1/4;font-size:27px}.dashboard-quick-link b{font:800 14px Manrope}.dashboard-quick-link small{margin-top:4px;color:#aab5d1;font-size:11px;line-height:1.4}.dashboard-quick-link i{margin-top:8px;color:#b9adff;font-size:12px;font-style:normal;font-weight:800}
+.dashboard-quick-link:active{transform:scale(.985);border-color:#9b8cff}
+@media(max-width:520px){.dashboard-quick-links{grid-template-columns:1fr}.dashboard-quick-link{min-height:88px}}
+
 /* Compact top hamburger and full-height drawer */
 .hamburger-toggle{position:relative;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:5px;width:48px;height:46px;padding:10px 11px;margin:0 0 12px;border:1px solid #424d73;border-radius:13px;background:linear-gradient(145deg,#20294a,#141b32);box-shadow:0 8px 24px #0004}
 .admin-sidebar{position:fixed!important;z-index:40!important;left:0;top:0!important;bottom:0;width:min(300px,84vw);height:100dvh;overflow-y:auto;padding:22px 16px!important;border-radius:0 22px 22px 0!important;transform:translateX(-105%);transition:transform .25s ease;display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important;background:linear-gradient(160deg,#1a2140,#0d1428)!important;box-shadow:18px 0 55px #0008}
@@ -119,7 +131,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <section id="loginView" class="card login"><div class="eyebrow">OWNER AUTHENTICATION</div><h1 class="title">Owner sign in</h1><p class="muted">This private control room is restricted to the single account authorised by the project owner. Use your existing EBOOK LEARN owner login.</p><form id="loginForm"><label class="field"><span>Owner Gmail</span><input id="email" type="email" autocomplete="username" required placeholder="Owner Gmail"></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn" id="loginButton">Unlock Owner Panel →</button></form><div class="msg" id="loginMsg" role="status"></div></section>
 <section id="deniedView" class="card login hidden"><div class="eyebrow">ACCESS DENIED</div><h1 class="title">Owner access required</h1><p class="muted" id="deniedMsg">This account is not authorised for the Owner Control Room.</p><button class="btn secondary" id="deniedLogout">Sign out</button></section>
 <section id="dashboardView" class="hidden">
-<button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
+<button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false" onclick="window.ownerAdminToggle(event)"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
 <button type="button" class="admin-nav active" data-admin-view="home">🏠 <span>Dashboard Home</span></button>
 <button type="button" class="admin-nav" data-admin-view="sellerRequests">👤 <span>Seller Requests</span><b id="sellerPendingNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="bookRequests">📚 <span>Book Upload Requests</span><b id="bookPendingNavCount">0</b></button>
@@ -133,20 +145,13 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <div class="admin-layout"><main class="admin-main">
 <div class="admin-view" id="adminViewHome">
  <section class="request-panel section">
-  <div class="panel-title"><h2>📊 Dashboard Overview</h2><span class="panel-caption">Live status of seller applications and book publishing requests</span></div>
-  <h3 class="dashboard-group-title">👤 Seller applications</h3>
-  <div class="dashboard-status-grid">
-   <button type="button" class="dashboard-status pending" data-dashboard-go="sellerRequests"><small>Pending</small><strong id="homeSellerPending">0</strong><span>Open requests →</span></button>
-   <div class="dashboard-status approved"><small>Approved</small><strong id="homeSellerApproved">0</strong><span>In Seller Decision History</span></div>
-   <div class="dashboard-status rejected"><small>Rejected</small><strong id="homeSellerRejected">0</strong><span>In Seller Decision History</span></div>
+  <div class="panel-title"><h2>🏠 Dashboard Home</h2><span class="panel-caption">Choose a section to manage</span></div>
+  <div class="dashboard-quick-links">
+   <button type="button" class="dashboard-quick-link" data-admin-view="sellerRequests"><span>👤</span><b>Seller Requests</b><small>Review new seller applications</small><i>Open →</i></button>
+   <button type="button" class="dashboard-quick-link" data-admin-view="bookRequests"><span>📚</span><b>Book Upload Requests</b><small>Review and publish submitted books</small><i>Open →</i></button>
+   <button type="button" class="dashboard-quick-link" data-admin-view="activeSellers"><span>🟢</span><b>Active Seller Accounts</b><small>View approved seller accounts</small><i>Open →</i></button>
+   <button type="button" class="dashboard-quick-link" data-admin-view="purchaseHistory"><span>🧾</span><b>Book Purchase History</b><small>Review book payment records</small><i>Open →</i></button>
   </div>
-  <h3 class="dashboard-group-title">📚 Book publishing requests</h3>
-  <div class="dashboard-status-grid">
-   <button type="button" class="dashboard-status pending" data-dashboard-go="bookRequests"><small>Pending</small><strong id="homeBookPending">0</strong><span>Review book uploads →</span></button>
-   <div class="dashboard-status approved"><small>Approved / Published</small><strong id="homeBookApproved">0</strong><span>In Book Decision History</span></div>
-   <div class="dashboard-status rejected"><small>Rejected / Removed</small><strong id="homeBookRejected">0</strong><span>In Book Decision History</span></div>
-  </div>
-  <p class="dashboard-footnote">Approved and rejected records stay in the sidebar history. New requests appear in the Pending counts above.</p>
  </section>
 </div>
 <div class="admin-view workspace-hidden" id="adminViewSellerRequests"><section class="request-panel section">
@@ -301,10 +306,11 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$(
 if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};$("refreshButton").onclick=()=>loadBooks();
 // Reliable direct drawer and navigation handlers.
 const menuButton=$("adminMenuToggle"),drawerBackdrop=$("adminDrawerBackdrop");
+window.ownerAdminToggle=(event)=>{event?.preventDefault();document.body.classList.toggle("admin-menu-open");$("adminMenuToggle")?.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");};
 const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menuButton?.setAttribute("aria-expanded","false");};
 menuButton?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();document.body.classList.toggle("admin-menu-open");menuButton.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");});
 drawerBackdrop?.addEventListener("click",closeAdminMenu);
-document.querySelectorAll(".admin-sidebar [data-admin-view]").forEach(button=>button.addEventListener("click",e=>{e.preventDefault();const key=button.dataset.adminView;const target=document.getElementById("adminView"+key.charAt(0).toUpperCase()+key.slice(1));if(!target)return;document.querySelectorAll(".admin-sidebar [data-admin-view]").forEach(x=>x.classList.toggle("active",x===button));document.querySelectorAll(".admin-main .admin-view").forEach(x=>x.classList.toggle("workspace-hidden",x!==target));closeAdminMenu();window.scrollTo({top:0,behavior:"auto"});}));
+
 document.addEventListener("click",e=>{
  const sideLogout=e.target.closest("#sidebarLogout");if(sideLogout){db.auth.signOut().then(()=>view("loginView"));return;}
 const av=e.target.closest("[data-admin-view]");if(av){document.body.classList.remove("admin-menu-open");$("adminMenuToggle").setAttribute("aria-expanded","false");document.querySelectorAll("[data-admin-view]").forEach(x=>x.classList.toggle("active",x===av));document.querySelectorAll(".admin-view").forEach(x=>x.classList.toggle("workspace-hidden",x.id!=="adminView"+av.dataset.adminView[0].toUpperCase()+av.dataset.adminView.slice(1)));window.scrollTo({top:0,behavior:"smooth"});return;}

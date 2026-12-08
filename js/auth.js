@@ -28,7 +28,7 @@ async function performLogout(){
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const sellerPanel=document.getElementById("sellerPanel");
-  document.getElementById("mobileSellButton")?.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();window.EbookAuth?.openSeller?.();});
+
  const showUser=user=>{guest.hidden=!!user;if(!user){signed.hidden=true;signed.classList.remove("account-screen-open","account-menu-open");signed.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");}if(user){const name=user.user_metadata?.full_name||"Reader";const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=!(user.app_metadata?.role==="admin"&&user.app_metadata?.owner===true);document.getElementById("accountName").textContent=name;const dashboardName=document.getElementById("dashboardName");if(dashboardName)dashboardName.textContent=name.split(" ")[0];document.getElementById("accountEmail").textContent=user.email||"";document.getElementById("accountAvatar").textContent=name.trim().charAt(0).toUpperCase()||"R";const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)dashAvatar.textContent=name.trim().charAt(0).toUpperCase()||"R";document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";document.getElementById("profileEmail").value=user.email||"";document.getElementById("sidebarUserName").textContent=name;document.getElementById("sidebarUserEmail").textContent=user.email||"";document.getElementById("sidebarSignOut").hidden=false;}else{document.getElementById("sidebarUserName").textContent="Welcome";document.getElementById("sidebarUserEmail").textContent="Explore your library";document.getElementById("sidebarSignOut").hidden=true; }};
  renderAuthUser=showUser;
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
@@ -92,7 +92,9 @@ window.EbookAuth={
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();
 document.addEventListener("click",event=>{
  const target=event.target;
-  const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
+  const sellerTrigger=target.closest("#mobileSellButton,[data-account-global=seller]");
+ if(sellerTrigger){event.preventDefault();event.stopImmediatePropagation();if(typeof window.EbookAuth?.openSeller==="function"){window.EbookAuth.openSeller();}else{console.error("Seller navigation is not initialized yet.");}return;}
+ const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
  if(!trigger)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(window.EbookAuth&&window.EbookAuth.open)window.EbookAuth.open();

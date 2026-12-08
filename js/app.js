@@ -245,6 +245,50 @@ document.addEventListener("click",async e=>{
 });
 
 let sellerProfile=null,sellerPayout=null;
+let sellerCertificateData=null;
+function sellerCertificateText(id,value){const el=$(id);if(el)el.textContent=value||"—";}
+async function loadSellerCertificate(){
+ const notice=$("certificateNotice"),badge=$("certificateStatus"),card=$("sellerCertificateCard"),download=$("downloadSellerCertificate");
+ if(!notice||!badge||!card||!download)return;
+ notice.hidden=false;card.hidden=true;download.disabled=true;badge.textContent="Checking status…";notice.textContent="Loading your verified seller details…";
+ try{
+  const c=getAnnotationClient(),u=await currentAuthUser();if(!c||!u)throw new Error("Please sign in again to view your certificate.");
+  const [{data:profile,error:profileError},{data:application,error:applicationError}]=await Promise.all([
+   c.from("ebook_seller_profiles").select("id,seller_code,display_name,status,created_at,contact_email").eq("user_id",u.id).maybeSingle(),
+   c.from("ebook_seller_applications").select("full_name,market_name,whatsapp_number,category,email,registration_fee,payment_status,application_status,submitted_at").eq("user_id",u.id).maybeSingle()
+  ]);
+  if(profileError)throw profileError;if(applicationError)throw applicationError;
+  if(!profile||!application||profile.status!=="active"||application.application_status!=="approved"||application.payment_status!=="verified"){
+   badge.textContent="Not available";notice.textContent="Your Seller Certificate becomes available after your registration payment is verified and your seller application is approved with an active Seller ID.";return;
+  }
+  const category=({ebook:"eBook Creator",poetry:"Poetry Creator","music lyrics":"Music Lyrics Creator"})[application.category]||application.category;
+  const fee=moneyINR(application.registration_fee);
+  const date=new Date(application.submitted_at||profile.created_at).toLocaleDateString("en-IN",{day:"2-digit",month:"long",year:"numeric"});
+  sellerCertificateText("certificateName",application.full_name||u.user_metadata?.full_name||"Seller");
+  sellerCertificateText("certificateSellerId",profile.seller_code);
+  sellerCertificateText("certificateStore",profile.display_name||application.market_name||"Creator Store");
+  sellerCertificateText("certificateEmail",application.email||u.email);
+  sellerCertificateText("certificatePhone",application.whatsapp_number);
+  sellerCertificateText("certificateCategory",category);
+  sellerCertificateText("certificateDate",date);
+  sellerCertificateText("certificateFee",fee+" · PAID");
+  sellerCertificateText("certificatePayment","VERIFIED");
+  sellerCertificateText("certificateValidity","VALID WHILE SELLER STATUS IS ACTIVE");
+  sellerCertificateData={sellerCode:profile.seller_code};badge.textContent="Active · Verified";notice.hidden=true;card.hidden=false;download.disabled=false;
+ }catch(error){badge.textContent="Unable to load";notice.textContent=error?.message||"Could not load certificate details. Please retry.";console.error("Seller certificate load failed:",error);}
+}
+async function downloadSellerCertificate(){
+ const button=$("downloadSellerCertificate"),card=$("sellerCertificateCard");if(!sellerCertificateData||!card||card.hidden)return;
+ button.disabled=true;button.textContent="Preparing certificate…";
+ try{
+  if(!window.html2canvas)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("Certificate image library could not load. Check your connection and retry."));document.head.appendChild(s);});
+  const canvas=await html2canvas(card,{scale:2,backgroundColor:"#f8f7fc",useCORS:true,logging:false});
+  const link=document.createElement("a");link.download="EBOOK-LEARN-Seller-Certificate-"+sellerCertificateData.sellerCode+".png";link.href=canvas.toDataURL("image/png");link.click();notify("Seller certificate downloaded successfully.");
+ }catch(error){console.error(error);notify(error.message||"Could not download certificate.","error");}
+ finally{button.disabled=false;button.textContent="↓ Download Certificate (PNG)";}
+}
+$("downloadSellerCertificate")?.addEventListener("click",downloadSellerCertificate);
+
 function moneyINR(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function sellerFeedback(message,error=false){const el=$("sellerBookFeedback");if(el){el.textContent=message;el.classList.toggle("error",error);}}
 async function loadSellerStudio(){
@@ -422,7 +466,7 @@ $("adminSellerApplications")?.addEventListener("click",async e=>{
  await loadSellerApplications();if(approve&&data?.seller_code)notify("Approved Seller ID: "+data.seller_code);
 });
 $("sellerBookForm").addEventListener("submit",submitSellerBook);$("sellerPayoutForm").addEventListener("submit",saveSellerPayout);$("sellerWithdrawForm").addEventListener("submit",requestSellerWithdrawal);$("sellerProfileForm").addEventListener("submit",async e=>{e.preventDefault();if(!sellerProfile)return;const form=e.currentTarget,button=form.querySelector("button[type=submit]"),name=form.elements.displayName.value.trim(),feedback=$("sellerProfileFeedback");if(name.length<2){notify("Enter a seller name with at least 2 characters.","error");return;}button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Saving…";try{const {error}=await getAnnotationClient().rpc("ebook_update_seller_display_name",{p_display_name:name});if(error)throw error;feedback.textContent="Seller name updated successfully.";feedback.classList.remove("error");await loadSellerStudio();notify("Seller name saved successfully.");}catch(error){feedback.textContent=error.message||"Could not save seller name.";feedback.classList.add("error");notify(feedback.textContent,"error");}finally{button.disabled=false;button.textContent="Save Seller Name →";}});const desc=$("sellerBookForm").elements.description;desc?.addEventListener("input",()=>{$("sellerDescriptionCount").textContent=desc.value.length+" / 250";});
-const sellerPanelEl=$("sellerPanel"),sellerMenuToggle=$("sellerMenuToggle");function closeSellerMenu(){sellerPanelEl?.classList.remove("seller-menu-open");sellerMenuToggle?.setAttribute("aria-expanded","false");}sellerMenuToggle?.addEventListener("click",()=>{const open=!sellerPanelEl.classList.contains("seller-menu-open");sellerPanelEl.classList.toggle("seller-menu-open",open);sellerMenuToggle.setAttribute("aria-expanded",String(open));});sellerPanelEl?.addEventListener("click",e=>{if(e.target.matches(".seller-menu-scrim"))closeSellerMenu();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSellerMenu();});function showSellerView(view){const map={sellerOverview:"overview",sellerProfile:"profile",sellerSubmit:"submit",sellerBooks:"books",sellerWallet:"wallet"};const key=map[view]||view;document.querySelectorAll("#sellerPanel [data-seller-view]").forEach(panel=>{const active=panel.dataset.sellerView===key;panel.hidden=!active;panel.classList.toggle("seller-view-active",active);});document.querySelectorAll("#sellerPanel .seller-nav[data-seller-jump]").forEach(btn=>btn.classList.toggle("active",(map[btn.dataset.sellerJump]||btn.dataset.sellerJump)===key));closeSellerMenu();document.getElementById("sellerPanel")?.scrollTo?.({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});}
+const sellerPanelEl=$("sellerPanel"),sellerMenuToggle=$("sellerMenuToggle");function closeSellerMenu(){sellerPanelEl?.classList.remove("seller-menu-open");sellerMenuToggle?.setAttribute("aria-expanded","false");}sellerMenuToggle?.addEventListener("click",()=>{const open=!sellerPanelEl.classList.contains("seller-menu-open");sellerPanelEl.classList.toggle("seller-menu-open",open);sellerMenuToggle.setAttribute("aria-expanded",String(open));});sellerPanelEl?.addEventListener("click",e=>{if(e.target.matches(".seller-menu-scrim"))closeSellerMenu();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSellerMenu();});function showSellerView(view){const map={sellerOverview:"overview",sellerProfile:"profile",sellerSubmit:"submit",sellerBooks:"books",sellerWallet:"wallet",sellerCertificate:"certificate"};const key=map[view]||view;document.querySelectorAll("#sellerPanel [data-seller-view]").forEach(panel=>{const active=panel.dataset.sellerView===key;panel.hidden=!active;panel.classList.toggle("seller-view-active",active);});document.querySelectorAll("#sellerPanel .seller-nav[data-seller-jump]").forEach(btn=>btn.classList.toggle("active",(map[btn.dataset.sellerJump]||btn.dataset.sellerJump)===key));closeSellerMenu();if(key==="certificate")loadSellerCertificate();document.getElementById("sellerPanel")?.scrollTo?.({top:0,behavior:"smooth"});window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll("#sellerPanel [data-seller-jump]").forEach(btn=>btn.addEventListener("click",()=>showSellerView(btn.dataset.sellerJump)));
 document.querySelectorAll("#sellerPanel [data-seller-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.sellerGlobal;if(dest==="seller"){showSellerView("overview");return;}const seller=document.getElementById("sellerPanel");seller.classList.remove("seller-screen-open","seller-menu-open");seller.hidden=true;seller.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active");if(dest==="account"){window.EbookAuth?.open();document.querySelector('[data-account-tab="dashboard"]')?.click();}else{document.getElementById(dest==="home"?"home":"books")?.scrollIntoView({behavior:"smooth",block:"start"});}}));
 $("adminRefresh")?.addEventListener("click",loadAdminMarketplace);$("adminSection").addEventListener("click",handleAdminAction);$("sidebarSellBook").addEventListener("click",()=>{setSidebar(false);window.EbookAuth?.openSeller();});window.EbookAuth?.getClient?.()?.auth.onAuthStateChange((_event,session)=>{if(session?.user){loadMarketplaceBooks();const t=$("adminAccountTab");if(t)t.hidden=!(session.user.app_metadata?.role==="admin"&&session.user.app_metadata?.owner===true);}else{sellerProfile=null;sellerPayout=null;}});

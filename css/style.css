@@ -1577,3 +1577,9 @@ body.account-screen-active{overflow:hidden}
  body.seller-screen-active .mobile-bottom-nav{display:none!important}
  body.seller-screen-active #toast{bottom:calc(18px + env(safe-area-inset-bottom))}
 }
+
+/* Mobile category filters: preserve tap responsiveness and prevent sticky hover states. */
+.category-row{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;touch-action:pan-y;}
+.category-chip{flex:0 0 auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
+.category-chip:focus-visible{outline:3px solid rgba(118,84,189,.28);outline-offset:3px;}
+@media(hover:none){.category-chip:hover:not(.active){background:#fff;border-color:#e5dfeb;color:#696477;box-shadow:none;}}

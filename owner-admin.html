@@ -120,37 +120,36 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <section id="deniedView" class="card login hidden"><div class="eyebrow">ACCESS DENIED</div><h1 class="title">Owner access required</h1><p class="muted" id="deniedMsg">This account is not authorised for the Owner Control Room.</p><button class="btn secondary" id="deniedLogout">Sign out</button></section>
 <section id="dashboardView" class="hidden">
 <button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
-<button type="button" class="admin-nav active" data-admin-view="sellers">👤 <span>Seller Management</span></button>
-<button type="button" class="admin-nav" data-admin-view="activated">✅ <span>Activated Sellers</span><b id="activatedSellerNavCount">0</b></button>
+<button type="button" class="admin-nav active" data-admin-view="home">🏠 <span>Dashboard Home</span></button>
+<button type="button" class="admin-nav" data-admin-view="sellerRequests">👤 <span>Seller Requests</span><b id="sellerPendingNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="bookRequests">📚 <span>Book Upload Requests</span><b id="bookPendingNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="activeSellers">🟢 <span>Active Seller Accounts</span><b id="activeSellerNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="activated">🗂️ <span>Seller Decision History</span><b id="sellerHistoryNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="bookHistory">📖 <span>Book Decision History</span><b id="bookHistoryNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="earnings">💰 <span>Seller Earnings</span></button>
 <button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div></div>
 <div class="stats request-summary"><div class="card stat total"><small>Total seller requests</small><strong id="sellerTotalCount">—</strong></div><div class="card stat approved"><small>Approved requests</small><strong id="sellerApprovedCount">—</strong></div><div class="card stat rejected"><small>Rejected requests</small><strong id="sellerRejectedCount">—</strong></div></div>
-<div class="workspace-switch" role="tablist" aria-label="Owner workspaces"><button type="button" class="active" data-workspace="sellers">👤 Seller Management & History</button><button type="button" data-workspace="books">📚 Book Management</button></div>
-<div id="booksWorkspace" class="workspace-hidden">
-<div class="status-tabs" id="bookStatusTabs" aria-label="Book moderation status"><button type="button" class="active" data-book-filter="pending">Pending</button><button type="button" data-book-filter="approved">Approved</button><button type="button" data-book-filter="rejected">Rejected</button><button type="button" data-book-filter="all">All</button></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">REVIEW QUEUE</div><h2>Pending submissions</h2></div><button class="btn secondary" id="refreshButton">↻ Refresh</button></div><div class="list" id="pendingList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">LIVE CATALOGUE</div><h2>Published books</h2></div></div><div class="list" id="publishedList"></div></div>
-<div class="section"><div class="heading"><div><div class="eyebrow">MODERATION HISTORY</div><h2>Removed / rejected books</h2></div></div><div class="list" id="removedList"></div></div>
-</div>
-<div id="sellersWorkspace"><div class="admin-layout">
-
-<main class="admin-main"><div class="admin-view" id="adminViewSellers"><section class="request-panel section">
+<div class="admin-layout"><main class="admin-main">
+<div class="admin-view" id="adminViewHome"><section class="request-panel section"><div class="panel-title"><h2>Control Room Overview</h2><span class="panel-caption">Choose a section from the ☰ menu to review requests and history.</span></div></section></div>
+<div class="admin-view workspace-hidden" id="adminViewSellerRequests"><section class="request-panel section">
  <div class="panel-title"><h2>👤 Seller Requests</h2><span class="panel-caption">Seller applications & registration review</span></div>
  <div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button><button type="button" data-seller-filter="approved">Approved <span id="sellerApprovedTabCount">0</span></button><button type="button" data-seller-filter="rejected">Rejected <span id="sellerRejectedTabCount">0</span></button><button type="button" data-seller-filter="all">All</button></div>
  <div class="table-head seller-table-head"><span>Seller info</span><span>Application & fee</span><span>Payment proof</span><span>Status</span></div>
  <div class="list" id="sellerList"></div>
  <div class="list" id="sellerPaymentList"></div>
  <div class="section-subtitle">Active seller accounts</div><div class="list" id="activeSellerList"></div>
-</section>
-<section class="request-panel section">
+</section></div>
+<div class="admin-view workspace-hidden" id="adminViewBookRequests"><section class="request-panel section">
  <div class="panel-title"><h2>📚 Book Upload Requests</h2><span class="panel-caption">Review submitted books and catalogue status</span></div>
  <div class="status-tabs" id="bookRequestStatusTabs" aria-label="Book upload status"><button type="button" class="active" data-book-request-filter="pending">Pending</button><button type="button" data-book-request-filter="approved">Approved</button><button type="button" data-book-request-filter="rejected">Rejected</button><button type="button" data-book-request-filter="all">All</button></div>
  <div class="table-head book-table-head"><span>Book details</span><span>Author / seller</span><span>Price</span><span>Status / action</span></div>
  <div class="list" id="bookRequestPendingList"></div><div class="list" id="bookRequestPublishedList"></div><div class="list" id="bookRequestRemovedList"></div>
-</section>
-<div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
-</div>
-<div class="admin-view workspace-hidden" id="adminViewActivated"><section class="request-panel section"><div class="panel-title"><h2>✅ Activated Seller History</h2><span class="panel-caption">Approved seller applications · newest first</span></div><div class="list" id="activatedSellerHistoryList"></div></section></div>
+</section><div class="list" id="bookRequestApprovedHistory" hidden></div></div>
+<div class="admin-view workspace-hidden" id="adminViewActiveSellers"><section class="request-panel section"><div class="panel-title"><h2>Active Seller Accounts</h2><span class="panel-caption">Currently active seller profiles</span></div><div class="list" id="activeSellerList"></div></section></div>
+<div class="admin-view workspace-hidden" id="adminViewActivated"><section class="request-panel section"><div class="panel-title"><h2>Seller Decision History</h2><span class="panel-caption">Approved and rejected seller applications · latest first</span></div><div class="list" id="activatedSellerHistoryList"></div></section></div>
+<div class="admin-view workspace-hidden" id="adminViewBookHistory"><section class="request-panel section"><div class="panel-title"><h2>Book Moderation History</h2><span class="panel-caption">Approved, published and rejected book submissions</span></div><div class="status-tabs" id="bookHistoryTabs"><button class="active" type="button" data-book-history-filter="approved">Approved</button><button type="button" data-book-history-filter="rejected">Rejected</button><button type="button" data-book-history-filter="all">All</button></div><div class="list" id="bookHistoryApprovedList"></div><div class="list" id="bookHistoryRejectedList"></div></section></div>
+<div class="admin-view workspace-hidden" id="adminViewEarnings"><div class="section earnings-section"><div class="heading"><div><div class="eyebrow">SELLER FINANCIAL RECORDS</div><h2>Book sale earnings</h2></div></div><div class="list" id="sellerEarningsList"></div></div>
 <div class="admin-view workspace-hidden" id="adminViewPurchases"><section class="request-panel section">
  <div class="panel-title"><h2>🛍️ Book Purchase History</h2><span class="panel-caption">Successful payments · verified purchases · latest first</span></div>
  <div class="table-head purchase-table-head"><span>Buyer</span><span>Book purchased</span><span>Amount</span><span>Purchase status</span></div>
@@ -162,9 +161,8 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
  <div class="list" id="sellerWithdrawalList"></div>
  <p class="muted adult-note">Withdrawal decisions and bank payouts must be handled by the responsible parent or legal guardian.</p>
 </section>
-</div></main></div>
 </div>
-</section></div>
+</main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{"use strict";

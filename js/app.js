@@ -159,23 +159,32 @@ async function openReader(book,options={}){
   el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':'<div style="font-size:9px;letter-spacing:2px;color:#8c7aa8;margin-bottom:18px">'+esc(book.category.toUpperCase())+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p><div style="position:absolute;bottom:14px;right:18px;font-size:10px">'+(i+1)+'</div>';
   host.appendChild(el);
  });
- // Wait for entitlement before enabling any annotation controls; restore marks before PageFlip takes ownership of the pages.
- annotationAllowed=!!(await accessCheck);
- if(token!==readerOpenToken)return;
- $("readerAnnotationActions").hidden=!annotationAllowed;$("highlightSelection").textContent="✎ Select lines";
- if(annotationAllowed){try{await restoreBookHighlights(book)}catch(error){console.warn("Could not restore saved lines:",error);notify("Saved lines could not be restored right now.","error");}}
- if(token!==readerOpenToken)return;
+ // Initialise the reader immediately. Annotation permission is checked in the background;
+ // a slow Supabase session check must never leave the book stuck on "Loading book…".
+ $("readerAnnotationActions").hidden=true;
+ $("highlightSelection").textContent="✎ Select lines";
  let readerFallback=false;
  try{
   if(!window.St?.PageFlip)throw new Error("Page-turn library unavailable");
   const stage=$("readerOverlay").querySelector(".reader-stage");
-  const stageWidth=Math.max(280,Math.floor(stage.getBoundingClientRect().width-16));
-  const mobileReader=window.matchMedia("(max-width: 760px)").matches;
-  // On phones use one full-width portrait page. A fixed 410px page creates an
-  // 820px two-page spread, which gets clipped by narrow screens.
-  const pageWidth=mobileReader?Math.min(560,stageWidth):410;
-  const pageHeight=mobileReader?Math.min(740,Math.max(420,Math.round(pageWidth*1.35))):540;
-  pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
+  const stageRect=stage.getBoundingClientRect();
+  const stageWidth=Math.max(260,Math.floor(stageRect.width-16));
+  const stageHeight=Math.max(360,Math.floor(stageRect.height-16));
+  const mobileReader=window.matchMedia("(max-width: 900px)").matches ||
+    (navigator.maxTouchPoints>0 && window.innerWidth<=1100);
+  if(mobileReader){
+   // Fixed-size + portrait threshold forces a true single page even when
+   // Android reports a desktop-sized CSS viewport. The page is fitted to
+   // BOTH available width and height, not a fixed 410px two-page spread.
+   const aspect=410/540;
+   const pageWidth=Math.max(240,Math.floor(Math.min(stageWidth,stageHeight*aspect)));
+   const pageHeight=Math.max(320,Math.floor(pageWidth/aspect));
+   pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"fixed",showCover:true,drawShadow:true,maxShadowOpacity:.34,flippingTime:620,usePortrait:true,autoSize:false,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:22,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
+  }else{
+   const pageWidth=Math.min(410,Math.max(300,Math.floor(stageWidth/2)));
+   const pageHeight=Math.min(540,Math.max(400,Math.floor(stageHeight)));
+   pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
+  }
   pageFlip.loadFromHTML(host.querySelectorAll(".page"));
   if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
   pageFlip.on("flip",e=>{$("pageCounter").textContent=e.data+1+" / "+pages.length;});
@@ -183,6 +192,15 @@ async function openReader(book,options={}){
  $("pageCounter").textContent="1 / "+pages.length;
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
+ accessCheck.then(async allowed=>{
+  if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;
+  annotationAllowed=!!allowed;
+  $("readerAnnotationActions").hidden=!annotationAllowed;
+  if(annotationAllowed){
+   try{await restoreBookHighlights(book);}
+   catch(error){console.warn("Could not restore saved lines:",error);notify("Saved lines could not be restored right now.","error");}
+  }
+ }).catch(error=>console.warn("Reader annotation access check failed:",error));
 }function closeReader(){
  const shouldRestoreHistory=readerHistoryState&&history.state?.ebookReader===true;
  readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);
@@ -192,12 +210,10 @@ async function openReader(book,options={}){
  $("readerAnnotationActions").hidden=true;$("highlightSelection").textContent="✎ Select lines";
  document.body.style.overflow="";document.documentElement.style.overflow="";
  const oldFlip=pageFlip;pageFlip=null;
- const closingToken=readerOpenToken;
- requestAnimationFrame(()=>{if(oldFlip){try{oldFlip.destroy()}catch(e){console.warn("Reader cleanup:",e);}}
-  // A fast reopen must never let an old close callback erase the new book.
-  if(readerOpenToken!==closingToken||overlay.classList.contains("open"))return;
-  host.replaceChildren();host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");
- });
+ // The overlay is already hidden, so destroy the old PageFlip instance now.
+ // Do not leave its resize/touch handlers alive for the next open.
+ if(oldFlip){try{oldFlip.destroy()}catch(e){console.warn("Reader cleanup:",e);}}
+ host.replaceChildren();host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");
  if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}
  if(shouldRestoreHistory)history.back();
 }

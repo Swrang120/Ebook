@@ -25,8 +25,6 @@
   try{
    const {client}=await ownerUser();
    const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
-   const sellerTitleResult=await client.from("ebook_seller_books").select("id,title").limit(300);
-   const sellerTitleMap=new Map((sellerTitleResult.data||[]).map(book=>[String(book.id),book.title]));
    if(paymentResult.error){paymentPanelHandled=true;if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
    else{
     paymentPanelHandled=true;
@@ -35,7 +33,7 @@
     const safeDate=value=>value?new Date(value).toLocaleString():"—";
     paymentsHost.innerHTML=paymentRows.length?paymentRows.map(p=>{
      const state=String(p.status||"pending").toLowerCase();
-     const bookTitle=(window.EBOOK_BOOKS||[]).find(book=>String(book.id)===String(p.book_id))?.title||sellerTitleMap.get(String(p.book_id))||("Book ID: "+p.book_id);
+     const bookTitle=(window.EBOOK_BOOKS||[]).find(book=>String(book.id)===String(p.book_id))?.title||("Book ID: "+p.book_id);
      const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · Receipt checks</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending review":state==="verified"?"Verified":"Rejected")+'</span></div>'+(p.review_note?'<small class="owner-pay-reason"><b>'+(state==="rejected"?"Rejection reason: ":"Review update: ")+'</b>'+escapeHtml(p.review_note)+'</small>':'')+(state==="rejected"&&failed.length?'<small class="owner-pay-reason">Unmatched details: '+escapeHtml(failed.join(", "))+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }

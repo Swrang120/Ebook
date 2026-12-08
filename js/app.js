@@ -111,7 +111,7 @@ async function openReader(book,options={}){
  const token=++readerOpenToken;
  if(pageFlip){try{pageFlip.destroy()}catch(e){console.warn("Previous reader cleanup:",e)}pageFlip=null;}
  const host=$("flipBook");
- host.replaceChildren();host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader");host.removeAttribute("data-reader-page");readerPageIndex=0;
+ host.replaceChildren();host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader","mobile-pageflip");host.removeAttribute("data-reader-page");readerPageIndex=0;
  selectedBook=book;annotationBook=book;annotationAllowed=false;selectionRange=null;selectionToolbar(false);
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
  $("readerOverlay").classList.add("open");$("readerOverlay").setAttribute("aria-hidden","false");
@@ -171,30 +171,49 @@ async function openReader(book,options={}){
  const mobileReader=window.matchMedia("(max-width: 900px)").matches ||
    (navigator.maxTouchPoints>0 && window.innerWidth<=1100);
  if(mobileReader){
-  // Mobile uses a native single-page reader, not PageFlip's spread engine.
-  // This guarantees one centered page and avoids PageFlip's delayed destroy/
-  // gesture handlers, which caused the next quick-open to close or freeze.
-  const pageWidth=Math.floor(Math.min(stageWidth,520,stageHeight*0.74));
-  const pageHeight=Math.floor(Math.min(stageHeight,720,pageWidth/0.74));
-  host.classList.add("mobile-simple-reader");
-  // Apply a hard pixel cap inline as well as CSS: Android browsers may expose
-  // a wider layout viewport than their actual visual viewport.
-  const visualWidth=Math.floor(window.visualViewport?.width||window.innerWidth||stageWidth);
-  const safePageWidth=Math.max(240,Math.min(pageWidth,visualWidth-28,520));
-  const safePageHeight=Math.max(320,Math.min(pageHeight,(window.visualViewport?.height||window.innerHeight)-150,740));
-  host.style.setProperty("--reader-page-width",safePageWidth+"px");
-  host.style.setProperty("--reader-page-height",safePageHeight+"px");
-  host.style.width=safePageWidth+"px";host.style.height=safePageHeight+"px";
-  host.style.maxWidth="calc(100vw - 28px)";host.style.margin="0 auto";
-  Array.from(host.children).forEach((page,index)=>{
-   page.style.position="absolute";page.style.inset="0";
-   page.style.width="100%";page.style.height="100%";
-   page.style.maxWidth="100%";page.style.minWidth="0";
-   page.style.boxSizing="border-box";
-   page.style.display=index===0?(page.classList.contains("cover-page")?"flex":"block"):"none";
-   page.setAttribute("aria-hidden",String(index!==0));
-  });
-  readerPageIndex=0;
+  // Keep the real PageFlip engine on phones, but force portrait single-page mode.
+  // Width/height are the dimensions of ONE page, not a two-page spread.
+  try{
+   if(!window.St?.PageFlip)throw new Error("PageFlip library unavailable");
+   const visualWidth=Math.floor(window.visualViewport?.width||window.innerWidth||stageWidth);
+   const visualHeight=Math.floor(window.visualViewport?.height||window.innerHeight||stageHeight);
+   const pageWidth=Math.max(240,Math.min(visualWidth-32,520));
+   const pageHeight=Math.max(340,Math.min(visualHeight-158,740));
+   host.classList.add("mobile-pageflip");
+   host.style.width=pageWidth+"px";host.style.height=pageHeight+"px";
+   host.style.maxWidth="calc(100vw - 32px)";host.style.margin="0 auto";
+   host.querySelectorAll(".page").forEach(page=>{
+    page.style.position="";page.style.inset="";page.style.width="";
+    page.style.height="";page.style.display="";page.style.maxWidth="";
+    page.style.minWidth="";page.style.boxSizing="";
+   });
+   pageFlip=new St.PageFlip(host,{
+    width:pageWidth,height:pageHeight,size:"fixed",
+    minWidth:pageWidth,maxWidth:pageWidth,
+    minHeight:pageHeight,maxHeight:pageHeight,
+    showCover:true,drawShadow:true,maxShadowOpacity:.5,
+    flippingTime:680,usePortrait:true,autoSize:false,
+    mobileScrollSupport:false,useMouseEvents:true,
+    swipeDistance:24,clickEventForward:true,
+    showPageCorners:true,disableFlipByClick:false
+   });
+   pageFlip.loadFromHTML(host.querySelectorAll(".page"));
+   if(!readerSoundBound){
+    const startPageSound=()=>playPageTurnSound();
+    host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});
+    host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});
+    readerSoundBound=true;
+   }
+   pageFlip.on("flip",e=>{$("pageCounter").textContent=(e.data+1)+" / "+pages.length;});
+  }catch(error){
+   console.error("Mobile PageFlip initialization failed:",error);
+   if(pageFlip){try{pageFlip.destroy()}catch(e){}pageFlip=null;}
+   readerFallback=true;host.classList.add("reader-fallback");
+   host.style.width="min(520px, calc(100vw - 32px))";
+   host.style.height="min(740px, calc(100dvh - 158px))";
+   host.scrollTop=0;host.dataset.readerPage="1";
+   notify("Page-turn animation could not start. Showing readable fallback.","error");
+  }
  }else{
   try{
    if(!window.St?.PageFlip)throw new Error("Page-turn library unavailable");
@@ -235,7 +254,7 @@ async function openReader(book,options={}){
  // The overlay is already hidden, so destroy the old PageFlip instance now.
  // Do not leave its resize/touch handlers alive for the next open.
  if(oldFlip){try{oldFlip.destroy()}catch(e){console.warn("Reader cleanup:",e);}}
- host.replaceChildren();host.style.width="";host.style.height="";host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader");host.removeAttribute("data-reader-page");
+ host.replaceChildren();host.style.width="";host.style.height="";host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader","mobile-pageflip");host.removeAttribute("data-reader-page");
  if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}
  if(shouldRestoreHistory){
   // Do not call history.back(): its delayed popstate can arrive after a rapid

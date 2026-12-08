@@ -168,7 +168,14 @@ async function openReader(book,options={}){
  let readerFallback=false;
  try{
   if(!window.St?.PageFlip)throw new Error("Page-turn library unavailable");
-  pageFlip=new St.PageFlip(host,{width:410,height:540,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
+  const stage=$("readerOverlay").querySelector(".reader-stage");
+  const stageWidth=Math.max(280,Math.floor(stage.getBoundingClientRect().width-16));
+  const mobileReader=window.matchMedia("(max-width: 760px)").matches;
+  // On phones use one full-width portrait page. A fixed 410px page creates an
+  // 820px two-page spread, which gets clipped by narrow screens.
+  const pageWidth=mobileReader?Math.min(560,stageWidth):410;
+  const pageHeight=mobileReader?Math.min(740,Math.max(420,Math.round(pageWidth*1.35))):540;
+  pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
   pageFlip.loadFromHTML(host.querySelectorAll(".page"));
   if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
   pageFlip.on("flip",e=>{$("pageCounter").textContent=e.data+1+" / "+pages.length;});

@@ -1880,3 +1880,8 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 .dashboard-bookshelf{display:grid;gap:12px}
 .dashboard-bookshelf .owned-book-card{margin:0}
 @media(max-width:760px){#signedInPanel .account-sidebar{width:min(300px,86vw)!important}#signedInPanel .account-sidebar .account-tab{justify-content:flex-start!important}}
+
+/* Accessible fallback book reader when PageFlip CDN is unavailable */
+#flipBook.reader-fallback{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;max-height:min(72dvh,720px)!important;scroll-snap-type:y mandatory!important;padding:12px!important;background:#f1edf7!important}
+#flipBook.reader-fallback .page{display:block!important;position:relative!important;width:100%!important;min-height:520px!important;height:auto!important;margin:0 auto 14px!important;padding:32px 26px 48px!important;overflow:visible!important;transform:none!important;box-shadow:0 5px 20px #24203a18!important;scroll-snap-align:start!important}
+#flipBook.reader-fallback .page p{white-space:normal;line-height:1.8}

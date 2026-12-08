@@ -1796,3 +1796,8 @@ body.seller-screen-active #sellerPanel{display:block!important;}
  #sellerPanel .history-page-heading p{font-size:11px}
  #sellerPanel .earning-history-summary strong{font-size:24px}
 }
+
+/* Homepage shortcut in seller workspace */
+#sellerPanel .seller-home-nav{margin-bottom:12px;background:linear-gradient(110deg,#f0ebf8,#fff);border:1px solid #e5dced;color:#554273;font-weight:700}
+#sellerPanel .seller-home-nav>span{background:#e8e0f2;color:#604a83}
+#sellerPanel .seller-home-nav:hover{background:linear-gradient(110deg,#e8def5,#f8f5fc)}

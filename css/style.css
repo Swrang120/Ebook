@@ -2203,3 +2203,18 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #sellerSubcategoryWrap[hidden]{display:none!important}
 #sellerSubcategoryWrap select{width:100%}
 #sellerSubcategoryHint{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}
+
+/* First-time reader tutorial and always-available reading help */
+.reader-guide-backdrop{position:absolute;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,12,28,.72);backdrop-filter:blur(8px)}
+.reader-guide-backdrop[hidden]{display:none!important}
+.reader-guide-card{position:relative;width:min(440px,100%);max-height:min(82dvh,720px);overflow:auto;padding:24px 20px 18px;border:1px solid rgba(190,169,255,.32);border-radius:22px;background:linear-gradient(155deg,#1d2038,#111426);color:#f7f4ff;box-shadow:0 24px 80px #0008}
+.reader-guide-card h2{font-size:23px;margin:8px 36px 18px 0}
+.reader-guide-close{position:absolute;right:14px;top:12px;width:38px;height:38px;border:0;border-radius:12px;background:#ffffff18;color:white;font-size:25px}
+.reader-guide-step{padding:14px;margin:0 0 11px;border:1px solid #ffffff1c;border-radius:15px;background:#ffffff09}
+.reader-guide-step h3{font-size:15px;margin:7px 0}
+.reader-guide-step p{font-size:13px;line-height:1.65;color:#d8d6e6;margin:6px 0}
+.reader-guide-icon{font-size:25px}
+.reader-guide-demo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;margin-top:10px;border-radius:10px;background:#a88cf51a;color:#e7ddff;font-size:11px}
+.reader-guide-demo b{font-size:24px}
+.reader-guide-done{width:100%;padding:13px;margin-top:5px;border:0;border-radius:13px;background:#cbb7ff;color:#211a38;font-weight:800}
+#readerHelp{white-space:nowrap}

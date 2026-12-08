@@ -1583,3 +1583,7 @@ body.account-screen-active{overflow:hidden}
 .category-chip{flex:0 0 auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}
 .category-chip:focus-visible{outline:3px solid rgba(118,84,189,.28);outline-offset:3px;}
 @media(hover:none){.category-chip:hover:not(.active){background:#fff;border-color:#e5dfeb;color:#696477;box-shadow:none;}}
+
+/* Seller Studio must be a top-level mobile screen, independent of account modal visibility. */
+#sellerPanel.seller-screen-open:not([hidden]){display:block!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;overflow-y:auto!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;}
+body.seller-screen-active .mobile-bottom-nav{display:none!important;}

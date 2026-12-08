@@ -103,6 +103,18 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 @media(min-width:761px){.hamburger-toggle{margin-top:10px}}
 
 
+/* Dashboard inline moderation queues */
+.dashboard-queue-panel{margin-bottom:16px}
+.dashboard-queue-panel .panel-title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.dashboard-queue-panel .panel-title h2{font-size:17px}
+.dashboard-third-option{padding:18px}
+.dashboard-third-option .btn{min-height:44px;touch-action:manipulation}
+#homeSellerRequestList .seller-record,#homeBookRequestList .row{margin-bottom:12px}
+#homeSellerRequestList .seller-action-bar{display:flex;flex-wrap:wrap;gap:10px}
+#homeSellerRequestList .seller-action-bar .btn,#homeBookRequestList .actions .btn{min-height:44px;touch-action:manipulation}
+#homeBookRequestList .row{align-items:flex-start}
+@media(max-width:600px){.dashboard-queue-panel{padding:14px!important}.dashboard-queue-panel .panel-title h2{font-size:16px}#homeSellerRequestList .seller-action-bar .btn,#homeBookRequestList .actions .btn{width:100%}}
+
 /* Reliable tap targets for the owner drawer on mobile browsers */
 .hamburger-toggle{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:14px!important;z-index:10002!important;pointer-events:auto!important;touch-action:manipulation!important}
 .admin-drawer-backdrop{z-index:10000!important;pointer-events:none!important}
@@ -144,14 +156,17 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <div class="stats request-summary"><div class="card stat total"><small>Total seller requests</small><strong id="sellerTotalCount">—</strong></div><div class="card stat approved"><small>Approved requests</small><strong id="sellerApprovedCount">—</strong></div><div class="card stat rejected"><small>Rejected requests</small><strong id="sellerRejectedCount">—</strong></div></div>
 <div class="admin-layout"><main class="admin-main">
 <div class="admin-view" id="adminViewHome">
- <section class="request-panel section">
-  <div class="panel-title"><h2>🏠 Dashboard Home</h2><span class="panel-caption">Choose a section to manage</span></div>
-  <div class="dashboard-quick-links">
-   <button type="button" class="dashboard-quick-link" data-admin-view="sellerRequests"><span>👤</span><b>Seller Requests</b><small>Review new seller applications</small><i>Open →</i></button>
-   <button type="button" class="dashboard-quick-link" data-admin-view="bookRequests"><span>📚</span><b>Book Upload Requests</b><small>Review and publish submitted books</small><i>Open →</i></button>
-   <button type="button" class="dashboard-quick-link" data-admin-view="activeSellers"><span>🟢</span><b>Active Seller Accounts</b><small>View approved seller accounts</small><i>Open →</i></button>
-   <button type="button" class="dashboard-quick-link" data-admin-view="purchases"><span>🧾</span><b>Book Purchase History</b><small>Review book payment records</small><i>Open →</i></button>
-  </div>
+ <section class="request-panel section dashboard-queue-panel">
+  <div class="panel-title"><h2>👤 Seller ID Requests</h2><span class="panel-caption">Review each seller application here</span></div>
+  <div class="list" id="homeSellerRequestList"><div class="empty">Loading seller requests…</div></div>
+ </section>
+ <section class="request-panel section dashboard-queue-panel">
+  <div class="panel-title"><h2>📚 Book Publishing Requests</h2><span class="panel-caption">Approve to publish or reject the submitted book</span></div>
+  <div class="list" id="homeBookRequestList"><div class="empty">Loading book requests…</div></div>
+ </section>
+ <section class="request-panel section dashboard-queue-panel dashboard-third-option">
+  <div class="panel-title"><h2>🟢 Active Seller Accounts</h2><span class="panel-caption">View sellers who have received an approved Seller ID</span></div>
+  <button type="button" class="btn" data-admin-view="activeSellers">Open Active Seller Accounts →</button>
  </section>
 </div>
 <div class="admin-view workspace-hidden" id="adminViewSellerRequests"><section class="request-panel section">
@@ -214,6 +229,7 @@ async function loadBooks(){
    $(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");
   }
   $("bookRequestPublishedList").classList.add("workspace-hidden");$("bookRequestRemovedList").classList.add("workspace-hidden");
+  if($("homeBookRequestList"))$("homeBookRequestList").innerHTML=$("bookRequestPendingList").innerHTML;
  }catch(e){ids.forEach(id=>$(id).innerHTML=empty(e.message||"Could not load book submissions."));}
  await loadSellerRecords();
 }
@@ -240,6 +256,7 @@ async function loadSellerRecords(){
    return '<article class="seller-record compact-seller-record" data-seller-status="'+esc(a.application_status||"pending")+'"><details class="seller-expand"><summary><span><b>'+esc(a.market_name||"Creator shop")+'</b><small>'+esc(a.full_name||"—")+' · '+esc(a.email||"—")+'</small></span><span class="seller-summary-status">'+state(a.application_status)+'</span></summary><div class="seller-expanded-content"><div class="seller-detail-grid"><div><small>Verified account email</small><b>'+esc(a.email||"—")+'</b></div><div><small>WhatsApp</small><b>'+esc(a.whatsapp_number||"—")+'</b></div><div><small>Category</small><b>'+esc(a.category||"—")+'</b></div><div><small>Registration fee</small><b>'+inr(a.registration_fee)+'</b></div><div><small>Application submitted</small><b>'+esc(fmtDate(a.submitted_at))+'</b></div><div><small>Seller ID</small><b>'+(a.seller_profile_id?esc(sellerById(a.seller_profile_id).seller_code||"Created"):"Not issued yet")+'</b></div></div><div class="seller-status-line"><span>Payment: '+state(a.payment_status)+'</span><span>Application: '+state(a.application_status)+'</span></div>'+(a.review_note?'<p class="seller-note">Review note: '+esc(a.review_note)+'</p>':'')+(isPending?'<div class="guardian-review-note"><b>Guardian review required</b><p>Open the receipt and compare the ₹49 amount, UTR and transaction date with the actual bank/UPI account. Only the parent/legal guardian should use these review controls. A screenshot by itself is not proof of received payment.</p></div><div class="seller-action-bar"><button type="button" class="btn" data-seller-review="approve" data-app-id="'+esc(a.id)+'">✓ Guardian: Verify & Approve</button><button type="button" class="btn danger" data-seller-review="reject" data-app-id="'+esc(a.id)+'">✕ Reject application</button><small>Approval verifies the registration fee, activates the seller profile and creates a unique Seller ID. Rejection requires a reason. The guardian must personally make this decision.</small></div>':'')+'</div></details></article>';
   }).join(""):empty("No seller applications yet.");
   document.querySelectorAll("#sellerList [data-seller-status]").forEach(x=>x.classList.toggle("filter-hidden",x.dataset.sellerStatus!=="pending"));
+  if($("homeSellerRequestList"))$("homeSellerRequestList").innerHTML=$("sellerList").innerHTML;
   const activeRows=sellerRows.filter(s=>String(s.status||"").toLowerCase()==="active");
   $("activeSellerNavCount").textContent=activeRows.length;
   const activeHtml=activeRows.map(s=>'<article class="seller-record"><div class="seller-record-head"><div><span class="eyebrow">ACTIVE SELLER ACCOUNT</span><h3>'+esc(s.display_name||"Seller")+'</h3><p>'+esc(s.contact_email||"—")+'</p></div>'+state(s.status)+'</div><div class="seller-detail-grid"><div><small>Seller ID</small><b>'+esc(s.seller_code||"—")+'</b></div><div><small>Activated / profile created</small><b>'+esc(fmtDate(s.created_at))+'</b></div></div></article>').join("");

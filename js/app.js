@@ -105,6 +105,23 @@ async function refreshMyMarks(){
 function notify(t,type){const el=$("toast");if(!el)return;const message=String(t||"");const isError=type==="error"||/error|failed|invalid|could not|unable|not found|check /i.test(message);el.dataset.kind=isError?"error":"success";el.innerHTML=`<span class="toast-mark" aria-hidden="true">${isError?"!":"✓"}</span><span class="toast-message"></span>`;el.querySelector(".toast-message").textContent=message;el.setAttribute("role",isError?"alert":"status");el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
 function showBook(id){selectedBook=books.find(b=>b.id===id);if(!selectedBook)return;$("modalCover").style.background=`linear-gradient(145deg,${selectedBook.colors[0]},${selectedBook.colors[1]})`;$("modalCover").innerHTML=coverMarkup(selectedBook);$("modalCategory").textContent=selectedBook.category;$("modalTitle").textContent=selectedBook.title;$("modalDescription").textContent=selectedBook.description;$("modalMeta").innerHTML=`<span>📖 ${selectedBook.pages} pages</span><span>✦ ${esc(selectedBook.level)}</span>`;$("modalPrice").textContent="₹"+selectedBook.price;$("buyBook").disabled=!!selectedBook.comingSoon;$("buyBook").textContent=selectedBook.comingSoon?"Coming soon":"Buy book →";$("previewBook").disabled=!!selectedBook.comingSoon;$("bookModal").classList.add("open");$("bookModal").setAttribute("aria-hidden","false");}
 function closeModal(){$("bookModal").classList.remove("open");$("bookModal").setAttribute("aria-hidden","true");}
+
+function openReaderGuide(mode="all"){
+ const panel=$("readerGuide");if(!panel)return;
+ const title=$("readerGuideTitle"),pages=$("readerGuidePages");
+ if(mode==="lines"){
+  title.textContent="लाइन कैसे चुनें और Save करें?";
+  pages.innerHTML='<article class="reader-guide-step"><div class="reader-guide-icon">🖍️</div><h3>1. Selection ON करें</h3><p>ऊपर <b>✎ Select lines</b> दबाएँ। इससे पन्ना पलटना थोड़ी देर के लिए रुक जाएगा।</p></article><article class="reader-guide-step"><div class="reader-guide-icon">👆</div><h3>2. लाइन चुनें</h3><p>किताब के टेक्स्ट पर उँगली थोड़ी देर रखें और चुने हुए टेक्स्ट को खींचें। फिर <b>Save yellow line</b> दबाएँ।</p></article><article class="reader-guide-step"><div class="reader-guide-icon">↩️</div><h3>3. Highlight हटाएँ</h3><p>Selection ON रहते हुए पीली Highlight की गई लाइन पर टैप करें और Remove की पुष्टि करें। पन्ने पलटने के लिए Selection OFF कर दें।</p></article>';
+ }else{
+  title.textContent="किताब कैसे पढ़ें?";
+  pages.innerHTML='<article class="reader-guide-step"><div class="reader-guide-icon">📖</div><h3>अगला पन्ना पलटें</h3><p>दाएँ किनारे को पकड़कर बाईं ओर खींचें। नीचे <b>→</b> दबाने से भी अगला पन्ना खुलेगा।</p><div class="reader-guide-demo"><span>दायाँ पन्ना</span><b>←</b><span>अगला</span></div></article><article class="reader-guide-step"><div class="reader-guide-icon">↩️</div><h3>पिछला पन्ना वापस लाएँ</h3><p>बाएँ किनारे को पकड़कर दाईं ओर खींचें। या नीचे <b>←</b> बटन दबाएँ।</p><div class="reader-guide-demo"><span>पिछला</span><b>→</b><span>वापस</span></div></article><article class="reader-guide-step"><div class="reader-guide-icon">🖍️</div><h3>लाइन Highlight करें</h3><p><b>Select lines</b> दबाएँ, टेक्स्ट पर उँगली थोड़ी देर रखें और खींचकर चुनें। फिर <b>Save yellow line</b> दबाएँ। पीली लाइन हटाने के लिए उस पर टैप करें।</p></article>';
+ }
+ panel.hidden=false;
+}
+function closeReaderGuide(){
+ const panel=$("readerGuide");if(panel)panel.hidden=true;
+ try{localStorage.setItem("ebook_reader_guide_seen","1");}catch(e){}
+}
 let readerOpenToken=0,readerHistoryState=false,readerSoundBound=false,readerPageIndex=0;
 async function openReader(book,options={}){
  if(!book)return;
@@ -247,7 +264,7 @@ async function openReader(book,options={}){
  readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);
  const overlay=$("readerOverlay"),host=$("flipBook");
  // Hide the reader immediately; destroy PageFlip only after it is no longer visible.
- overlay.classList.remove("open","selection-mode");overlay.setAttribute("aria-hidden","true");
+ overlay.classList.remove("open","selection-mode");closeReaderGuide();overlay.setAttribute("aria-hidden","true");
  $("readerAnnotationActions").hidden=true;$("highlightSelection").textContent="✎ Select lines";
  document.body.style.overflow="";document.documentElement.style.overflow="";
  const oldFlip=pageFlip;pageFlip=null;
@@ -796,7 +813,7 @@ $("highlightSelection").addEventListener("click",()=>{
  const overlay=$("readerOverlay"),active=overlay.classList.toggle("selection-mode");
  $("highlightSelection").textContent=active?"✓ Selection ON":"✎ Select lines";
  $("annotationToolbar").hidden=true;
- if(active)notify("Ab text par long-press karke finger drag karein. Page turn band rahega.");
+ if(active)openReaderGuide("lines");
 });
 $("saveHighlight").addEventListener("pointerdown",e=>e.preventDefault());
 $("saveHighlight").addEventListener("click",async()=>{
@@ -809,6 +826,10 @@ $("cancelHighlight").addEventListener("click",()=>{selectionRange=null;window.ge
 $("highlightNote").addEventListener("pointerdown",e=>e.preventDefault());
 $("highlightNote").addEventListener("click",async()=>{const note=prompt("Add a short note for this line (optional):");if(note===null)return;await saveSelectedHighlight("yellow",note.trim());});
 $("readerBookmark").addEventListener("click",saveCurrentBookmark);
+$("readerHelp").addEventListener("click",()=>openReaderGuide("all"));
+$("readerGuideClose").addEventListener("click",closeReaderGuide);
+$("readerGuideDone").addEventListener("click",closeReaderGuide);
+$("readerGuide").addEventListener("click",e=>{if(e.target===$("readerGuide"))closeReaderGuide();});
 document.addEventListener("selectionchange",()=>{
  if(!annotationAllowed||!$("readerOverlay").classList.contains("open")||!$("readerOverlay").classList.contains("selection-mode"))return;
  const sel=window.getSelection();if(!sel||!sel.toString().trim()||!sel.rangeCount){selectionRange=null;selectionToolbar(false);return;}

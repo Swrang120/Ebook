@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-owner-admin-v75";
+const CACHE_NAME = "ebook-learn-premium-nav-v76";
 const APP_FILES = [
   "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
   "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg",

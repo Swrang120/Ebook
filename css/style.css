@@ -1806,3 +1806,6 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #sellerPanel.seller-screen-open{display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;overflow-y:auto!important;background:radial-gradient(ellipse at 88% 0%,#e7ddff 0,transparent 34%),linear-gradient(145deg,#f7f5fc,#f1eff9 48%,#f8f7fc)!important}
 #sellerPanel[hidden]{display:none!important}
 
+
+/* Owner-only buyer payment status history */
+.owner-payment-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:13px;border:1px solid #ece7f3;border-radius:13px;background:#fff;margin:8px 0}.owner-payment-main{display:grid;gap:5px;min-width:0}.owner-payment-main b{font-size:12px;color:#302b40}.owner-payment-main small{font-size:10px;color:#777186;overflow-wrap:anywhere}.owner-payment-status{flex:0 0 auto;padding:6px 9px;border-radius:20px;font-size:9px;font-weight:850}.owner-payment-status.status-pending{background:#fff5df;color:#9b6b12}.owner-payment-status.status-verified{background:#e8f7ef;color:#24794e}.owner-payment-status.status-rejected{background:#fff0f0;color:#b14c4c}

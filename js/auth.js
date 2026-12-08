@@ -68,23 +68,39 @@ window.EbookAuth={
  open:async()=>{if(!authClient){openAuth();authPanel("loginPanel");authFeedback("Login service is unavailable. Refresh and try again.",true);return;}try{const {data,error}=await authClient.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");return;}renderAuthUser(user);const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");document.body.classList.remove("seller-screen-active");closeAuth();document.getElementById("authModal")?.classList.remove("open");account.hidden=false;account.classList.add("account-screen-open");account.setAttribute("aria-hidden","false");document.body.classList.add("account-screen-active");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){openAuth();authPanel("loginPanel");authFeedback("Could not open your Account: "+errorText(error),true);}},
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");
-  if(!seller||!account){openAuth();authPanel("loginPanel");authFeedback("Seller page is not available. Please refresh and try again.",true);return;}
-  if(!authClient){openAuth();authPanel("loginPanel");authFeedback("Login service is unavailable. Refresh and try again.",true);return;}
-  // Reveal the Seller workspace first; delayed session checks must not make the tap appear frozen.
-  seller.hidden=false;seller.setAttribute("aria-hidden","false");seller.classList.remove("seller-menu-open");seller.classList.add("seller-screen-open");Object.assign(seller.style,{display:"block",position:"fixed",inset:"0",zIndex:"99999",width:"100vw",height:"100dvh",maxWidth:"none",maxHeight:"none",overflowY:"auto",visibility:"visible",opacity:"1"});
-  menu?.setAttribute("aria-expanded","false");account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
-  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");closeAuth();
+  if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
+  // Always enter Seller Studio first. Auth/network checks must never silently send the user back Home.
+  seller.hidden=false;seller.removeAttribute("hidden");seller.setAttribute("aria-hidden","false");
+  seller.classList.add("seller-screen-open");seller.classList.remove("seller-menu-open");
+  Object.assign(seller.style,{display:"block",position:"fixed",inset:"0",zIndex:"99999",width:"100vw",height:"100dvh",maxWidth:"none",maxHeight:"none",overflowY:"auto",visibility:"visible",opacity:"1",pointerEvents:"auto"});
+  account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
+  menu?.setAttribute("aria-expanded","false");
+  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
-  if(greeting)greeting.textContent="Checking your signed-in account…";if(status)status.textContent="Connecting…";
+  if(greeting)greeting.textContent="Opening your Seller Dashboard…";
+  if(status)status.textContent="Checking account";
+  if(!authClient){
+   if(greeting)greeting.textContent="Seller Dashboard opened. Login service could not load.";
+   if(status)status.textContent="Login service unavailable";
+   console.error("Seller Studio opened without Supabase auth client.");
+   return;
+  }
+  closeAuth();
   try{
    const sessionResult=await Promise.race([authClient.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Login check timed out. Check your connection and try again.")),7000))]);
    const {data,error}=sessionResult;if(error)throw error;const user=data.session?.user;
-   if(!user){seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");seller.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active");openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");pendingSellerAfterLogin=true;authFeedback("Please sign in to open Seller Studio. After login, Seller Studio will open automatically.");return;}
-   renderAuthUser(user);if(status)status.textContent="Loading workspace…";
+   if(!user){
+    if(greeting)greeting.textContent="Sign in to continue to your Seller Dashboard.";
+    if(status)status.textContent="Login required";
+    pendingSellerAfterLogin=true;openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");
+    authFeedback("Please sign in. Your Seller Dashboard will remain selected and open automatically after login.");
+    return;
+   }
+   renderAuthUser(user);if(greeting)greeting.textContent="Loading your Seller Dashboard…";if(status)status.textContent="Loading workspace";
    window.dispatchEvent(new Event("ebook:seller-open"));
   }catch(error){
    console.error("Seller session check failed:",error);
-   if(greeting)greeting.textContent="Seller workspace opened, but your login could not be checked. Check your internet connection, then tap Seller Account again.";
+   if(greeting)greeting.textContent="Seller Dashboard is open, but the login check failed: "+errorText(error);
    if(status)status.textContent="Connection issue";
   }
  },

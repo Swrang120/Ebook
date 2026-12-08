@@ -69,10 +69,12 @@ window.EbookAuth={
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");
   if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
-  // Always enter Seller Studio first. Auth/network checks must never silently send the user back Home.
+  // Mount Seller Studio directly under <body> so a hidden wrapper cannot conceal it.
   seller.hidden=false;seller.removeAttribute("hidden");seller.setAttribute("aria-hidden","false");
+  if(seller.parentElement!==document.body)document.body.appendChild(seller);
   seller.classList.add("seller-screen-open");seller.classList.remove("seller-menu-open");
-  Object.assign(seller.style,{display:"block",position:"fixed",inset:"0",zIndex:"99999",width:"100vw",height:"100dvh",maxWidth:"none",maxHeight:"none",overflowY:"auto",visibility:"visible",opacity:"1",pointerEvents:"auto"});
+  for(const [key,value] of Object.entries({display:"block",position:"fixed",inset:"0",zIndex:"99999",width:"100vw",height:"100dvh",maxWidth:"none",maxHeight:"none",overflowY:"auto",visibility:"visible",opacity:"1",pointerEvents:"auto"}))seller.style.setProperty(key,value,"important");
+  seller.scrollTop=0;window.scrollTo({top:0,behavior:"instant"});
   account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
   menu?.setAttribute("aria-expanded","false");
   document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");

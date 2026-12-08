@@ -1927,3 +1927,11 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #highlightSelection{background:#e7dcff!important;color:#382568!important;font-weight:800!important}
 .reader-overlay.selection-mode .reader-top{z-index:100}
 .reader-overlay.selection-mode .flip-book .page{cursor:text}
+
+/* Text selection mode: native long-press selection without page-turn gestures */
+.reader-overlay.selection-mode .flip-book .stf__parent,.reader-overlay.selection-mode .flip-book .stf__wrapper,.reader-overlay.selection-mode .flip-book .page{touch-action:pan-y!important;-webkit-user-select:text!important;user-select:text!important}
+.reader-overlay.selection-mode .flip-book{cursor:text!important}
+#annotationToolbar{position:fixed;left:50%;bottom:72px;top:auto!important;transform:translateX(-50%);z-index:110;display:flex;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 16px)}
+#annotationToolbar button{min-height:42px;padding:10px 12px;font-size:12px}
+#saveHighlight{background:#ffe58a!important;color:#30263c!important;font-weight:900!important}
+#cancelHighlight{background:#eceaf3!important;color:#403b51!important}

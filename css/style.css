@@ -2015,3 +2015,33 @@ body.seller-screen-active #sellerPanel{display:block!important;}
     line-height:1.68!important;
   }
 }
+
+/* Final mobile book frame: constrain the generated PageFlip DOM to the centered page box. */
+@media(max-width:1100px){
+  #readerOverlay .reader-stage{display:grid!important;place-items:center!important;overflow:hidden!important}
+  #readerOverlay #flipBook.flip-book{
+    width:auto!important;height:auto!important;
+    max-width:100%!important;max-height:100%!important;
+    min-width:0!important;min-height:0!important;
+    margin:0 auto!important;
+  }
+  #readerOverlay #flipBook .stf__parent{
+    position:relative!important;display:block!important;
+    max-width:100%!important;max-height:100%!important;
+    margin:0 auto!important;overflow:visible!important;
+  }
+  #readerOverlay #flipBook .stf__wrapper{
+    position:relative!important;width:100%!important;height:100%!important;
+    max-width:100%!important;box-sizing:border-box!important;
+  }
+  #readerOverlay #flipBook .stf__block{
+    position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  }
+  #readerOverlay #flipBook .page{
+    box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain;
+    overflow-wrap:anywhere!important;
+  }
+  #readerOverlay #flipBook .page h3{font-size:clamp(17px,2.5vw,21px)!important;line-height:1.32!important}
+  #readerOverlay #flipBook .page p{font-size:clamp(13px,1.9vw,15px)!important;line-height:1.68!important;padding-bottom:42px!important}
+}

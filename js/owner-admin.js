@@ -60,7 +60,9 @@
    publishedHost.innerHTML=rendered[1].join("")||'<div class="owner-empty">No published creator books.</div>';
    removedHost.innerHTML=rendered[2].join("")||'<div class="owner-empty">No removed or rejected books.</div>';
   }catch(error){
-   [pendingHost,publishedHost,removedHost].forEach(el=>{if(el)el.textContent=error.message||"Could not load the owner panel.";});
+   const message=error?.message||"Could not load the owner panel.";
+   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent=message;});
+   if($("ownerPaymentBadge"))$("ownerPaymentBadge").textContent="!";
    console.error("Owner admin load failed:",error);
   }
  }

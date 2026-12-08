@@ -1894,3 +1894,7 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #signedInPanel .account-sidebar .account-whatsapp-link{color:#287b55!important}
 #signedInPanel .dashboard-bookshelf .library-load-error,#signedInPanel #activeBooksList .library-load-error{padding:18px;border:1px solid #eadff2;border-radius:14px;background:#faf8fd;text-align:center}
 .library-load-error button{margin-top:8px;padding:10px 16px;border:0;border-radius:10px;background:#7050b5;color:#fff;font-weight:800}
+
+/* Reader must sit above the fullscreen account workspace (z-index 151). */
+#readerOverlay.reader-overlay{z-index:320!important}
+#readerOverlay.reader-overlay.open{display:grid!important;visibility:visible!important;pointer-events:auto!important}

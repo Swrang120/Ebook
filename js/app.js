@@ -29,8 +29,17 @@ function getAnnotationClient(){return window.EbookAuth?.getClient?.();}
 async function currentAuthUser(){const c=getAnnotationClient();if(!c)throw new Error("Supabase client is unavailable.");const result=await Promise.race([c.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Supabase login check timed out. Check your connection and retry.")),8000))]);if(result.error)throw result.error;return result.data?.session?.user||null;}
 async function checkAnnotationAccess(book){
  const c=getAnnotationClient(),u=await currentAuthUser();if(!c||!u)return false;
- const {data,error}=await c.from("ebook_book_entitlements").select("id,status,expires_at").eq("user_id",u.id).eq("book_id",book.id).eq("status","active").limit(1);
- return !error&&!!data?.some(x=>!x.expires_at||new Date(x.expires_at)>new Date());
+ const {data:entitlements,error:entitlementError}=await c.from("ebook_book_entitlements").select("id,status,expires_at").eq("user_id",u.id).eq("book_id",book.id).eq("status","active").limit(1);
+ if(!entitlementError&&entitlements?.some(x=>!x.expires_at||new Date(x.expires_at)>new Date()))return true;
+ // A creator can annotate their own approved book without purchasing it from themselves.
+ if(book.sellerBook){
+  const {data:bookRow,error:bookError}=await c.from("ebook_seller_books").select("seller_id").eq("id",book.id).maybeSingle();
+  if(!bookError&&bookRow?.seller_id){
+   const {data:profile,error:profileError}=await c.from("ebook_seller_profiles").select("user_id").eq("id",bookRow.seller_id).maybeSingle();
+   if(!profileError&&profile?.user_id===u.id)return true;
+  }
+ }
+ return false;
 }
 function selectionToolbar(show){const el=$("annotationToolbar");if(el)el.hidden=!show;}
 function selectedPageElement(range){let n=range?.commonAncestorContainer;return (n?.nodeType===1?n:n?.parentElement)?.closest(".page");}
@@ -153,7 +162,7 @@ async function openReader(book,options={}){
  // Wait for entitlement before enabling any annotation controls; restore marks before PageFlip takes ownership of the pages.
  annotationAllowed=!!(await accessCheck);
  if(token!==readerOpenToken)return;
- $("readerAnnotationActions").hidden=!annotationAllowed;
+ $("readerAnnotationActions").hidden=!annotationAllowed;$("highlightSelection").textContent="✎ Select a line";
  if(annotationAllowed){try{await restoreBookHighlights(book)}catch(error){console.warn("Could not restore saved lines:",error);notify("Saved lines could not be restored right now.","error");}}
  if(token!==readerOpenToken)return;
  let readerFallback=false;
@@ -167,7 +176,7 @@ async function openReader(book,options={}){
  $("pageCounter").textContent="1 / "+pages.length;
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
-}function closeReader(){const shouldRestoreHistory=readerHistoryState&&history.state?.ebookReader===true;readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);if(pageFlip){try{pageFlip.destroy()}catch(e){console.warn("Reader cleanup:",e)}pageFlip=null;}const host=$("flipBook");host.replaceChildren();host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");const overlay=$("readerOverlay");overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");$("readerAnnotationActions").hidden=true;document.body.style.overflow="";document.documentElement.style.overflow="";if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}if(shouldRestoreHistory)history.back();}
+}function closeReader(){const shouldRestoreHistory=readerHistoryState&&history.state?.ebookReader===true;readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);$("highlightSelection").textContent="✎ Select a line";if(pageFlip){try{pageFlip.destroy()}catch(e){console.warn("Reader cleanup:",e)}pageFlip=null;}const host=$("flipBook");host.replaceChildren();host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");const overlay=$("readerOverlay");overlay.classList.remove("open","selection-mode");overlay.setAttribute("aria-hidden","true");$("readerAnnotationActions").hidden=true;document.body.style.overflow="";document.documentElement.style.overflow="";if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}if(shouldRestoreHistory)history.back();}
 $("categoryChips").addEventListener("click",e=>{const chip=e.target.closest("button[data-category]");if(!chip||!$("categoryChips").contains(chip))return;e.preventDefault();const next=chip.dataset.category;if(!categories.includes(next))return;activeCategory=next;$("categoryChips").querySelectorAll("button[data-category]").forEach(button=>{const active=button.dataset.category===activeCategory;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});renderBooks();});
 document.addEventListener("click",async e=>{const like=e.target.closest("[data-book-like]");if(!like)return;e.preventDefault();e.stopPropagation();const id=String(like.dataset.bookLike),c=getAnnotationClient(),u=await currentAuthUser().catch(()=>null);if(!u){notify("Please sign in to like a book.","error");return;}like.disabled=true;const wasLiked=myBookLikes.has(id);const result=wasLiked?await c.from("ebook_book_likes").delete().eq("book_id",id).eq("user_id",u.id):await c.from("ebook_book_likes").insert({book_id:id,user_id:u.id});like.disabled=false;if(result.error){console.error("Book like update failed:",result.error);notify("Like update nahi hua. Dobara try karein.","error");return;}if(wasLiked){myBookLikes.delete(id);bookLikeCounts[id]=Math.max(0,(bookLikeCounts[id]||0)-1);}else{myBookLikes.add(id);bookLikeCounts[id]=(bookLikeCounts[id]||0)+1;}renderBooks();});
 document.addEventListener("click",e=>{const card=e.target.closest("[data-open-book]");if(card)showBook(card.dataset.openBook);if(e.target.closest("[data-close]"))closeModal();});
@@ -638,10 +647,23 @@ document.querySelectorAll("#sellerPanel [data-seller-global]").forEach(btn=>btn.
 $("adminRefresh")?.addEventListener("click",loadAdminMarketplace);$("adminSection").addEventListener("click",handleAdminAction);$("sidebarSellBook").addEventListener("click",()=>{setSidebar(false);window.EbookAuth?.openSeller();});window.EbookAuth?.getClient?.()?.auth.onAuthStateChange((_event,session)=>{if(session?.user){loadMarketplaceBooks();const t=$("adminAccountTab");if(t)t.hidden=!(session.user.app_metadata?.role==="admin"&&session.user.app_metadata?.owner===true);}else{sellerProfile=null;sellerPayout=null;}});
 $("buyBook").addEventListener("click",()=>{if(selectedBook?.comingSoon){notify("This language edition is still being translated.");return;}openManualPayment();});$("previewBook").addEventListener("click",()=>{closeModal();openReader(selectedBook);});$("closeReader").addEventListener("click",closeReader);window.addEventListener("popstate",()=>{if($("readerOverlay").classList.contains("open"))closeReader();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("readerOverlay").classList.contains("open")){e.preventDefault();closeReader();}});$("readerSoundToggle").addEventListener("click",()=>{readerSoundEnabled=!readerSoundEnabled;localStorage.setItem("ebook-page-sound",readerSoundEnabled?"on":"off");updateReaderSoundButton();if(readerSoundEnabled)playPageTurnSound(true);});updateReaderSoundButton();$("prevPage").addEventListener("click",()=>{if(pageFlip){playPageTurnSound();pageFlip.flipPrev();}else{const host=$("flipBook");host.scrollBy({top:-Math.max(300,host.clientHeight),behavior:"smooth"});}});$("nextPage").addEventListener("click",()=>{if(pageFlip){playPageTurnSound();pageFlip.flipNext();}else{const host=$("flipBook");host.scrollBy({top:Math.max(300,host.clientHeight),behavior:"smooth"});}});$("fullscreenReader").addEventListener("click",()=>{if(!document.fullscreenElement)$("readerOverlay").requestFullscreen?.();else document.exitFullscreen?.();});$("searchToggle").addEventListener("click",()=>{$("bookSearch").focus();$("books").scrollIntoView({behavior:"smooth"});});$("mobileAccountButton")?.addEventListener("click",()=>window.EbookAuth?.open());
 const sidebar=$("appSidebar"),scrim=$("sidebarScrim");function setSidebar(open){sidebar.classList.toggle("open",open);scrim.classList.toggle("open",open);sidebar.setAttribute("aria-hidden",String(!open));$("menuTrigger").setAttribute("aria-expanded",String(open));document.body.classList.toggle("sidebar-open",open);}$("menuTrigger").addEventListener("click",()=>setSidebar(true));$("sidebarClose").addEventListener("click",()=>setSidebar(false));scrim.addEventListener("click",()=>setSidebar(false));document.querySelectorAll(".sidebar-link[href]").forEach(link=>link.addEventListener("click",()=>setSidebar(false)));$("sidebarAccount").addEventListener("click",()=>{setSidebar(false);window.EbookAuth?.open();});
-$("highlightSelection").textContent="✎ Save line";
-$("highlightSelection").setAttribute("aria-label","Save selected line");
+$("highlightSelection").textContent="✎ Select a line";
+$("highlightSelection").setAttribute("aria-label","Select a line to highlight");
 $("highlightSelection").addEventListener("pointerdown",e=>e.preventDefault());
-$("highlightSelection").addEventListener("click",()=>saveSelectedHighlight("yellow"));
+$("highlightSelection").addEventListener("click",async()=>{
+ const overlay=$("readerOverlay");
+ if(!overlay.classList.contains("selection-mode")){
+  overlay.classList.add("selection-mode");
+  $("highlightSelection").textContent="✓ Save selected line";
+  notify("Book ke text par finger rakhkar line select karein, phir Save selected line dabayein.");
+  return;
+ }
+ const sel=window.getSelection();
+ if(!selectionRange&&!sel?.toString().trim()){notify("Pehle book ke andar line select karein.","error");return;}
+ await saveSelectedHighlight("yellow");
+ overlay.classList.remove("selection-mode");
+ $("highlightSelection").textContent="✎ Select a line";
+});
 $("highlightNote").addEventListener("pointerdown",e=>e.preventDefault());
 $("highlightNote").addEventListener("click",async()=>{const note=prompt("Add a short note for this line (optional):");if(note===null)return;await saveSelectedHighlight("yellow",note.trim());});
 $("readerBookmark").addEventListener("click",saveCurrentBookmark);

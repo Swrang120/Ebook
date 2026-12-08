@@ -71,7 +71,11 @@ window.EbookAuth={
   if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
   // Use the stylesheet for fullscreen layout. Avoid persistent inline !important styles:
   // those can override the hidden attribute and leave a blank overlay after navigation.
-  seller.removeAttribute("style");seller.hidden=false;seller.removeAttribute("hidden");seller.setAttribute("aria-hidden","false");
+  seller.removeAttribute("style");
+  // Detach the Seller workspace from any transformed/hidden account wrapper. A parent
+  // stacking context can otherwise keep the fixed dashboard behind the Home page.
+  if(seller.parentElement!==document.body)document.body.appendChild(seller);
+  seller.hidden=false;seller.removeAttribute("hidden");seller.setAttribute("aria-hidden","false");
   seller.classList.add("seller-screen-open");seller.classList.remove("seller-menu-open");
   seller.scrollTop=0;window.scrollTo({top:0,behavior:"instant"});
   account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");

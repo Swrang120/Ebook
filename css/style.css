@@ -1898,3 +1898,9 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 /* Reader must sit above the fullscreen account workspace (z-index 151). */
 #readerOverlay.reader-overlay{z-index:320!important}
 #readerOverlay.reader-overlay.open{display:grid!important;visibility:visible!important;pointer-events:auto!important}
+
+/* Reader close control stays visible and tappable on small screens */
+#readerOverlay .reader-top{position:relative;z-index:5;min-height:60px;gap:8px}
+#readerOverlay #closeReader{display:inline-flex!important;align-items:center;justify-content:center;min-height:42px;min-width:104px;padding:9px 14px!important;border-radius:12px!important;background:#fff!important;color:#352b50!important;border:1px solid #ddd5eb!important;font-size:13px!important;font-weight:800!important;white-space:nowrap;cursor:pointer;pointer-events:auto!important;touch-action:manipulation}
+#readerOverlay .reader-top-actions{display:flex;align-items:center;gap:6px}
+@media(max-width:520px){#readerOverlay .reader-top{padding:0 10px}#readerOverlay #readerTitle{font-size:11px;max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#readerOverlay #closeReader{min-width:96px;font-size:12px!important;padding:8px 10px!important}}

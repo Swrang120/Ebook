@@ -1657,3 +1657,54 @@ body.seller-screen-active #sellerPanel{display:block!important;}
  #signedInPanel .account-bottom-nav button,#sellerPanel .seller-bottom-nav button{transition:background .18s ease,color .18s ease,transform .18s ease}
  #signedInPanel .account-bottom-nav button:active,#sellerPanel .seller-bottom-nav button:active{transform:scale(.97)}
 }
+
+
+/* Premium seller certificate */
+#sellerPanel .seller-certificate-view .seller-card{border:1px solid #e8e8f1;border-radius:22px;background:linear-gradient(145deg,#fff,#faf9ff);box-shadow:0 14px 36px rgba(34,40,70,.06);padding:22px}
+#sellerPanel .certificate-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+#sellerPanel .certificate-panel-head h4{font:800 23px/1.2 "Manrope",sans-serif;color:#252c42;margin:6px 0}
+#sellerPanel .certificate-panel-head p{color:#7b8498;font-size:13px}
+#sellerPanel .certificate-notice{padding:15px;border-radius:14px;background:#f2effa;color:#65558a;font-size:13px;line-height:1.6}
+#sellerPanel .seller-certificate-card{width:100%;max-width:900px;margin:0 auto;padding:13px;background:linear-gradient(135deg,#182642,#314a70 48%,#5b4a80);border-radius:22px;box-shadow:0 18px 42px rgba(28,37,68,.2);color:#202943}
+#sellerPanel .certificate-inner{position:relative;overflow:hidden;padding:27px 30px 22px;border:1px solid rgba(226,205,151,.9);border-radius:13px;background:radial-gradient(circle at 85% 5%,#fff 0,#fbfaf6 48%,#f2f0e8 100%)}
+#sellerPanel .certificate-inner:before{content:"";position:absolute;inset:9px;border:1px solid rgba(191,161,100,.6);border-radius:8px;pointer-events:none}
+#sellerPanel .certificate-brand{display:flex;align-items:center;justify-content:center;gap:10px;color:#243653}
+#sellerPanel .certificate-brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:11px;background:#243653;color:#fff;font:800 25px "Manrope"}
+#sellerPanel .certificate-brand b{display:block;font:800 18px "Manrope";letter-spacing:2px}
+#sellerPanel .certificate-brand small{display:block;margin-top:2px;color:#907a50;font-size:8px;letter-spacing:2px}
+#sellerPanel .certificate-ribbon{margin:23px auto 7px;text-align:center;color:#8b7448;font-size:9px;font-weight:800;letter-spacing:2.4px}
+#sellerPanel .certificate-title{text-align:center;color:#203653;font:800 clamp(22px,4vw,34px)/1.2 "Manrope";letter-spacing:2px}
+#sellerPanel .certificate-intro{text-align:center;margin-top:17px;color:#70788a;font-size:9px;letter-spacing:2px}
+#sellerPanel .certificate-inner h3{text-align:center;margin:5px 0 12px;color:#17253e;font:700 clamp(21px,4vw,29px) "Manrope";overflow-wrap:anywhere}
+#sellerPanel .certificate-id{display:table;margin:0 auto 14px;padding:7px 17px;border:1px solid #c7b27f;border-radius:30px;background:#f4efdf;color:#76623b;font-size:9px;letter-spacing:1.5px}
+#sellerPanel .certificate-id strong{margin-left:6px;color:#253b5c;font-size:13px;letter-spacing:1px}
+#sellerPanel .certificate-store-label{text-align:center;color:#88764f;font-size:8px;letter-spacing:1.7px}
+#sellerPanel .certificate-inner h4{text-align:center;margin:3px 0 18px;color:#293b59;font:700 17px "Manrope";overflow-wrap:anywhere}
+#sellerPanel .certificate-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px;padding:14px 16px;border:1px solid #d8c99f;border-radius:11px;background:rgba(255,255,255,.68)}
+#sellerPanel .certificate-details>div{padding:9px 3px;border-bottom:1px solid #ece7da;min-width:0}
+#sellerPanel .certificate-details small{display:block;color:#8a805f;font-size:8px;letter-spacing:1px;margin-bottom:4px}
+#sellerPanel .certificate-details b{display:block;color:#273650;font-size:11px;overflow-wrap:anywhere}
+#sellerPanel .certificate-agreement{margin-top:13px;padding:13px;border:1px solid #d8c99f;border-radius:11px;text-align:center;background:#fffdf7}
+#sellerPanel .certificate-agreement>b{display:block;color:#8b7448;font-size:8px;letter-spacing:1.5px}
+#sellerPanel .certificate-agreement strong{display:block;margin:5px 0;color:#243b5d;font:800 16px "Manrope"}
+#sellerPanel .certificate-agreement strong span{color:#b49a62}
+#sellerPanel .certificate-agreement p{color:#74798a;font-size:9px;line-height:1.5}
+#sellerPanel .certificate-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:17px;color:#283c5c}
+#sellerPanel .certificate-footer>div:first-child b{display:block;font:800 12px "Manrope";letter-spacing:1px}
+#sellerPanel .certificate-footer small{display:block;margin-top:3px;color:#81775e;font-size:7px;letter-spacing:.8px}
+#sellerPanel .certificate-seal{display:grid;place-content:center;width:62px;height:62px;flex:0 0 62px;border:2px dashed #ad945c;border-radius:50%;color:#8b7448;text-align:center;font-size:8px;font-weight:800;line-height:1.4;transform:rotate(-8deg)}
+#sellerPanel .certificate-validity{text-align:right;max-width:180px}
+#sellerPanel .certificate-validity b{display:block;font-size:8px;line-height:1.4}
+#sellerPanel .certificate-actions{display:grid;gap:9px;max-width:900px;margin:18px auto 0}
+#sellerPanel .certificate-actions .auth-submit{margin:0}
+#sellerPanel .certificate-actions small{color:#858da0;font-size:11px;line-height:1.5}
+@media(max-width:600px){
+ #sellerPanel .seller-certificate-view .seller-card{padding:15px}
+ #sellerPanel .certificate-inner{padding:22px 15px 17px}
+ #sellerPanel .certificate-details{gap:0 8px;padding:10px}
+ #sellerPanel .certificate-details b{font-size:10px}
+ #sellerPanel .certificate-footer{gap:7px}
+ #sellerPanel .certificate-seal{width:52px;height:52px;flex-basis:52px;font-size:7px}
+ #sellerPanel .certificate-validity{max-width:120px}
+ #sellerPanel .certificate-validity b{font-size:7px}
+}

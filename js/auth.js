@@ -83,7 +83,11 @@ window.EbookAuth={
   document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
   if(greeting)greeting.textContent="Opening your Seller Dashboard…";
-  if(status)status.textContent="Checking account";
+  if(status)status.textContent="Opening workspace";
+  // Activate the Overview and start the seller workspace immediately. Do not wait
+  // for getSession() to resolve before rendering the dashboard on slower mobile networks.
+  document.querySelector('#sellerPanel [data-seller-jump="sellerOverview"]')?.click();
+  window.dispatchEvent(new Event("ebook:seller-open"));
   if(!authClient){
    if(greeting)greeting.textContent="Seller Dashboard opened. Login service could not load.";
    if(status)status.textContent="Login service unavailable";
@@ -101,8 +105,7 @@ window.EbookAuth={
     authFeedback("Please sign in. Your Seller Dashboard will remain selected and open automatically after login.");
     return;
    }
-   renderAuthUser(user);if(greeting)greeting.textContent="Loading your Seller Dashboard…";if(status)status.textContent="Loading workspace";
-   window.dispatchEvent(new Event("ebook:seller-open"));
+   renderAuthUser(user);if(greeting)greeting.textContent="Seller Dashboard is ready.";if(status)status.textContent="Workspace";
   }catch(error){
    console.error("Seller session check failed:",error);
    if(greeting)greeting.textContent="Seller Dashboard is open, but the login check failed: "+errorText(error);

@@ -191,7 +191,7 @@ async function openReader(book,options={}){
    page.style.width="100%";page.style.height="100%";
    page.style.maxWidth="100%";page.style.minWidth="0";
    page.style.boxSizing="border-box";
-   page.style.display=index===0?"flex":"none";
+   page.style.display=index===0?(page.classList.contains("cover-page")?"flex":"block"):"none";
    page.setAttribute("aria-hidden",String(index!==0));
   });
   readerPageIndex=0;

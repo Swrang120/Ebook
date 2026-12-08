@@ -257,7 +257,7 @@ async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
 $("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};$("refreshButton").onclick=()=>loadBooks();
 document.addEventListener("click",e=>{
- const sideLogout=e.target.closest("#sidebarLogout");if(sideLogout){document.getElementById("logoutButton")?.click();return;}
+ const sideLogout=e.target.closest("#sidebarLogout");if(sideLogout){db.auth.signOut().then(()=>view("loginView"));return;}
 
  const menuToggle=e.target.closest("#adminMenuToggle");if(menuToggle){document.body.classList.toggle("admin-menu-open");menuToggle.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");return;}
  if(e.target.closest("#adminDrawerBackdrop")){document.body.classList.remove("admin-menu-open");$("adminMenuToggle").setAttribute("aria-expanded","false");return;}

@@ -2188,3 +2188,13 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #readerOverlay #flipBook.mobile-pageflip .page p{
  line-height:1.65!important;padding-bottom:36px!important;
 }
+
+/* Seller book cover requirements and live preview */
+.seller-cover-preview{display:flex;align-items:center;gap:12px;margin:-4px 0 14px;padding:10px;border:1px dashed rgba(169,140,255,.38);border-radius:12px;background:rgba(169,140,255,.06);min-height:48px}
+.seller-cover-preview:empty{display:none}
+.seller-cover-preview img{width:72px;height:96px;object-fit:cover;border-radius:7px;box-shadow:0 5px 16px #0003}
+.seller-cover-preview small{font-size:12px;color:var(--muted)}
+.seller-upload-limit{display:grid;gap:5px;padding:13px 14px;margin:4px 0 14px;border:1px solid rgba(114,216,232,.3);border-radius:11px;background:rgba(114,216,232,.07)}
+.seller-upload-limit b{font-size:13px;color:#d9faff}
+.seller-upload-limit span{font-size:11px;line-height:1.5;color:var(--muted)}
+#sellerBookForm label small{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:var(--muted)}

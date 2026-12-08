@@ -2220,3 +2220,11 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #readerHelp{white-space:nowrap}
 
 #sellerOtherLanguageWrap[hidden]{display:none!important}
+
+/* Book cards open their complete metadata when any non-action area is tapped. */
+.book-card[data-open-book]{cursor:pointer}
+.book-card[data-open-book]:focus-visible{outline:2px solid #bda8ff;outline-offset:4px}
+.book-detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px}
+.book-detail-row:last-child{border-bottom:0}
+.book-detail-row span{color:var(--muted);flex:0 0 112px}
+.book-detail-row strong{text-align:right;color:#f5f2ff;overflow-wrap:anywhere}

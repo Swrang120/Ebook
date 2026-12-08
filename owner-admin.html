@@ -131,7 +131,24 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div></div>
 <div class="stats request-summary"><div class="card stat total"><small>Total seller requests</small><strong id="sellerTotalCount">—</strong></div><div class="card stat approved"><small>Approved requests</small><strong id="sellerApprovedCount">—</strong></div><div class="card stat rejected"><small>Rejected requests</small><strong id="sellerRejectedCount">—</strong></div></div>
 <div class="admin-layout"><main class="admin-main">
-<div class="admin-view" id="adminViewHome"><section class="request-panel section"><div class="panel-title"><h2>Control Room Overview</h2><span class="panel-caption">Choose a section from the ☰ menu to review requests and history.</span></div></section></div>
+<div class="admin-view" id="adminViewHome">
+ <section class="request-panel section">
+  <div class="panel-title"><h2>📊 Dashboard Overview</h2><span class="panel-caption">Live status of seller applications and book publishing requests</span></div>
+  <h3 class="dashboard-group-title">👤 Seller applications</h3>
+  <div class="dashboard-status-grid">
+   <button type="button" class="dashboard-status pending" data-dashboard-go="sellerRequests"><small>Pending</small><strong id="homeSellerPending">0</strong><span>Open requests →</span></button>
+   <div class="dashboard-status approved"><small>Approved</small><strong id="homeSellerApproved">0</strong><span>In Seller Decision History</span></div>
+   <div class="dashboard-status rejected"><small>Rejected</small><strong id="homeSellerRejected">0</strong><span>In Seller Decision History</span></div>
+  </div>
+  <h3 class="dashboard-group-title">📚 Book publishing requests</h3>
+  <div class="dashboard-status-grid">
+   <button type="button" class="dashboard-status pending" data-dashboard-go="bookRequests"><small>Pending</small><strong id="homeBookPending">0</strong><span>Review book uploads →</span></button>
+   <div class="dashboard-status approved"><small>Approved / Published</small><strong id="homeBookApproved">0</strong><span>In Book Decision History</span></div>
+   <div class="dashboard-status rejected"><small>Rejected / Removed</small><strong id="homeBookRejected">0</strong><span>In Book Decision History</span></div>
+  </div>
+  <p class="dashboard-footnote">Approved and rejected records stay in the sidebar history. New requests appear in the Pending counts above.</p>
+ </section>
+</div>
 <div class="admin-view workspace-hidden" id="adminViewSellerRequests"><section class="request-panel section">
  <div class="panel-title"><h2>👤 Seller Requests</h2><span class="panel-caption">Seller applications & registration review</span></div>
  <div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button></div>
@@ -187,7 +204,7 @@ async function loadBooks(){
   if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
   const seller=id=>sellers.find(x=>x.id===id)||{};
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
-  $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;
+  $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;$("homeBookPending").textContent=pending.length;$("homeBookApproved").textContent=published.length;$("homeBookRejected").textContent=removed.filter(x=>x.status==="rejected").length;
   for(const [arr,id,mode] of [[pending,"bookRequestPendingList","pending"],[published,"bookRequestPublishedList","published"],[removed,"bookRequestRemovedList","removed"]]){
    $(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");
   }
@@ -208,7 +225,7 @@ async function loadSellerRecords(){
   ]);
   for(const r of [apps,sellers,payments,ledger,withdrawals,bookRows])if(r.error)throw r.error;
   const appRows=apps.data||[],sellerRows=sellers.data||[],payRows=payments.data||[],ledgerRows=ledger.data||[],wdRows=withdrawals.data||[],bookMap=new Map((bookRows.data||[]).map(b=>[b.id,b]));
-  const pendingApps=appRows.filter(a=>a.application_status==="pending").length,approvedApps=appRows.filter(a=>a.application_status==="approved").length,rejectedApps=appRows.filter(a=>a.application_status==="rejected").length;$("sellerPendingNavCount").textContent=pendingApps;$("sellerTotalCount").textContent=appRows.length;$("sellerApprovedCount").textContent=approvedApps;$("sellerRejectedCount").textContent=rejectedApps;$("sellerPendingTabCount").textContent=pendingApps;$("sellerApprovedTabCount").textContent=approvedApps;$("sellerRejectedTabCount").textContent=rejectedApps;
+  const pendingApps=appRows.filter(a=>a.application_status==="pending").length,approvedApps=appRows.filter(a=>a.application_status==="approved").length,rejectedApps=appRows.filter(a=>a.application_status==="rejected").length;$("sellerPendingNavCount").textContent=pendingApps;$("homeSellerPending").textContent=pendingApps;$("homeSellerApproved").textContent=approvedApps;$("homeSellerRejected").textContent=rejectedApps;$("sellerTotalCount").textContent=appRows.length;$("sellerApprovedCount").textContent=approvedApps;$("sellerRejectedCount").textContent=rejectedApps;$("sellerPendingTabCount").textContent=pendingApps;$("sellerApprovedTabCount").textContent=approvedApps;$("sellerRejectedTabCount").textContent=rejectedApps;
   const sellerById=id=>sellerRows.find(s=>s.id===id)||{};
   const fmtDate=v=>v?new Date(v).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"—";
   const state=(v)=>'<span class="state-pill '+(v==="approved"||v==="active"||v==="verified"?"good":v==="rejected"||v==="suspended"?"bad":"waiting")+'">'+esc(v||"pending")+'</span>';

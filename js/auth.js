@@ -107,11 +107,13 @@ window.EbookAuth={
  },
  close:closeAuth,getClient:()=>authClient};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();
-document.getElementById("mobileSellButton")?.addEventListener("click",event=>{
- event.preventDefault();
- if(typeof window.EbookAuth?.openSeller==="function")window.EbookAuth.openSeller();
+document.addEventListener("click",event=>{
+ const button=event.target.closest("#mobileSellButton");if(!button)return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+ const open=window.EbookAuth?.openSeller;
+ if(typeof open==="function"){Promise.resolve(open()).catch(error=>{console.error("Seller Dashboard could not open:",error);const panel=document.getElementById("sellerPanel");if(panel){panel.hidden=false;panel.classList.add("seller-screen-open");panel.setAttribute("aria-hidden","false");document.body.classList.add("seller-screen-active");}authFeedback("Seller Dashboard could not open: "+errorText(error),true);});}
  else{console.error("Seller navigation is not initialized yet.");openAuth();authPanel("loginPanel");authFeedback("Seller Studio is still loading. Refresh the page and try again.",true);}
-});
+},true);
 document.addEventListener("click",event=>{
  const target=event.target;
  const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");

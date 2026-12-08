@@ -70,19 +70,19 @@
  }
  async function moderate(button){
   const status=button.dataset.ownerStatus,id=button.dataset.ownerBook,isCopyright=button.dataset.ownerCopyright==="true";
-  const note=prompt(isCopyright?"Copyright takedown reason / notice reference (required):":"Optional review note:",isCopyright?"Copyright concern reported: ":"");
+  const note=await window.EbookDialog.prompt(isCopyright?"Copyright takedown reason / notice reference (required):":"Optional review note:",isCopyright?"Copyright concern reported: ":"");
   if(note===null)return;
-  if(isCopyright&&!note.trim()){alert("Add the copyright notice or reason before taking the book down.");return;}
+  if(isCopyright&&!note.trim()){await window.EbookDialog.alert("Add the copyright notice or reason before taking the book down.");return;}
   const message=status==="approved"?"Approve and publish this book?":isCopyright?"Confirm copyright takedown? This removes the book from the public catalogue and revokes existing access.":"Remove this book from the public catalogue and revoke existing access?";
-  if(!confirm(message))return;
+  if(!await window.EbookDialog.confirm(message))return;
   button.disabled=true;
   try{
    const {client}=await ownerUser();
    const {error}=await client.rpc("ebook_admin_review_seller_book",{p_book_id:id,p_status:status,p_note:note.trim()});
    if(error)throw error;
-   alert(status==="approved"?"Book approved and published.":isCopyright?"Copyright takedown completed.":"Book removed from the catalogue.");
+   await window.EbookDialog.alert(status==="approved"?"Book approved and published.":isCopyright?"Copyright takedown completed.":"Book removed from the catalogue.");
    await load();
-  }catch(error){alert(error.message||"Could not update this book.");}
+  }catch(error){await window.EbookDialog.alert(error.message||"Could not update this book.");}
   finally{button.disabled=false;}
  }
  document.addEventListener("click",event=>{

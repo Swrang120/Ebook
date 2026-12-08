@@ -239,26 +239,72 @@ async function hydrateOwnedSellerBooks(ids){
   books.push({id:b.id,title:b.title,author:b.author_name,category:b.category,price:Number(b.price),pages:b.page_count||0,level:"Creator Edition",icon:"▤",colors:["#c6b8df","#65528d"],description:b.description||"Creator-published digital book.",learn:["Creator-published digital book"],coverImage:cover,sellerBook:true,sellerFilePath:b.manuscript_path});
  }
 }
+let libraryRefreshPromise=null;
 async function refreshMyPurchases(){
- const client=getAnnotationClient(),user=await currentAuthUser();if(!client||!user)return;
- const activeHost=$("activeBooksList"),removedHost=$("removedBooksList");if(!activeHost||!removedHost)return;
- await client.rpc("ebook_purge_expired_entitlements");
- const [{data:rows,error},{data:payments}]=await Promise.all([
-  client.from("ebook_book_entitlements").select("id,book_id,status,expires_at,granted_at,archived_at,purge_after").eq("user_id",user.id),
-  client.from("ebook_payments").select("id,book_id,amount,status,review_note,verification_details,ocr_confidence,ocr_match,utr,upi_app,created_at,reviewed_at").eq("user_id",user.id).order("created_at",{ascending:false})
- ]);
- if(error){console.warn("Could not load library",error);return;}
- await hydrateOwnedSellerBooks((rows||[]).filter(x=>x.status==="active").map(x=>x.book_id));
- const now=Date.now(),active=(rows||[]).filter(x=>x.status==="active"&&(!x.expires_at||new Date(x.expires_at).getTime()>now)),removed=(rows||[]).filter(x=>x.status==="revoked"&&x.archived_at&&x.purge_after&&new Date(x.purge_after).getTime()>now);
- $("purchaseCount").textContent=active.length+" books";$("removedCount").textContent=removed.length+" books";
- $("dashboardBooksCount").textContent=active.length;const removedDashboardCount=$("dashboardRemovedCount");if(removedDashboardCount)removedDashboardCount.textContent=removed.length;const sideCount=$("sidebarActiveBooksCount");if(sideCount)sideCount.textContent=active.length;
- const activeBooksMarkup=active.length?active.map(x=>{const b=books.find(v=>String(v.id)===String(x.book_id))||{id:x.book_id,title:"E-book",category:"Digital edition",colors:["#c6b8df","#65528d"],icon:"▤"};const cover=coverMarkup(b);return '<article class="owned-book-card"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">' +cover+'<span class="owned-cover-open">OPEN BOOK ↗</span></button><div class="owned-book-info"><span class="owned-active-label"><i></i> ACTIVE IN YOUR LIBRARY</span><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p><div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read book <span>→</span></button><button type="button" class="archive-book" data-archive-book="'+esc(x.id)+'">Remove</button></div></div></article>';}).join(""):'<div class="library-empty-state"><span>▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a></div>';activeHost.innerHTML=activeBooksMarkup;const overviewShelf=$("dashboardBookshelf");if(overviewShelf)overviewShelf.innerHTML=activeBooksMarkup;
- removedHost.innerHTML=removed.length?removed.map(x=>{const b=books.find(v=>String(v.id)===String(x.book_id))||{title:"E-book",colors:["#c6b8df","#65528d"],icon:"▤"},days=Math.max(0,Math.ceil((new Date(x.purge_after).getTime()-now)/86400000));return '<article class="removed-book-card"><div class="removed-cover-mini" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">' +coverMarkup(b)+'</div><div class="removed-book-info"><strong>'+esc(b.title||x.book_id)+'</strong><small class="permanent-note">Auto-delete in '+days+' day'+(days===1?"":"s")+'</small><button type="button" class="restore-book" data-restore-book="'+esc(x.id)+'">Restore to library</button></div></article>';}).join(""):'<div class="marks-empty"><strong>No recently removed books</strong><p>Books you remove will stay here for 30 days.</p></div>';
- let history=document.getElementById("paymentHistory");if(!history){history=document.createElement("div");history.id="paymentHistory";history.className="payment-history";document.getElementById("paymentSection")?.appendChild(history);}
- history.innerHTML=payments?.length?'<h4>Payment tracking</h4>'+payments.map(p=>{const state=String(p.status||"pending").toLowerCase(),checks=p.verification_details||{},failed=paymentCheckSummary(checks),labels={receiver:"Receiver name / UPI ID",amount:"Book amount",utr:"Transaction reference",payer:"Payer name",date:"Payment date & time",success:"Successful transaction status"},title=books.find(b=>b.id===p.book_id)?.title||p.book_id,submitted=new Date(p.created_at).toLocaleString(),reviewed=p.reviewed_at?new Date(p.reviewed_at).toLocaleString():"";const detail=state==="rejected"?(p.review_note||("Receipt checks did not pass: "+(failed.join(", ")||"Review required."))):state==="verified"?(p.review_note||"All required receipt checks passed. Access was activated."):"Your receipt is saved and awaiting review.";const stages=[["Request submitted",submitted,true],["Receipt checks",p.ocr_match?"All automatic checks matched":failed.length?"Some receipt details did not match":"Receipt check recorded",!!p.ocr_match||failed.length>0],["Final decision",state==="pending"?"Waiting for review":state==="verified"?"Payment verified":"Payment rejected",state!=="pending"]];return '<article class="payment-track-card state-'+esc(state)+'"><div class="payment-track-head"><div><small>BOOK PURCHASE</small><strong>'+esc(title)+'</strong><span>₹'+Number(p.amount||0).toFixed(2)+' · '+esc(p.upi_app||"UPI")+'</span></div><b class="payment-track-badge">'+esc(state.toUpperCase())+'</b></div><div class="payment-track-steps">'+stages.map((s,i)=>'<div class="payment-track-step '+(s[2]?"complete":i===2?"waiting":"")+'"><i>'+(s[2]?"✓":i+1)+'</i><span><b>'+s[0]+'</b><small>'+esc(s[1])+'</small></span></div>').join("")+'</div><div class="payment-track-reason '+(state==="rejected"?"is-problem":"")+'"><b>'+(state==="rejected"?"Why it was rejected":state==="verified"?"Verification result":"Current update")+'</b><p>'+esc(detail)+'</p>'+(state==="rejected"&&failed.length?'<small>Details to correct: '+esc(failed.map(k=>labels[k]||k).join(", "))+'</small>':'')+(reviewed?'<small>Reviewed: '+esc(reviewed)+'</small>':'')+'</div></article>';}).join(""):"";
+ if(libraryRefreshPromise)return libraryRefreshPromise;
+ libraryRefreshPromise=(async()=>{
+  const activeHost=$("activeBooksList"),removedHost=$("removedBooksList"),overviewShelf=$("dashboardBookshelf");
+  const showLibraryError=message=>{
+   const markup='<div class="marks-empty library-load-error"><strong>Library could not load</strong><p>'+esc(message)+'</p><button type="button" data-retry-library>Try again</button></div>';
+   if(activeHost)activeHost.innerHTML=markup;
+   if(overviewShelf)overviewShelf.innerHTML=markup;
+  };
+  try{
+   const client=getAnnotationClient();
+   if(!client)throw new Error("Login service is not ready. Refresh the page and sign in again.");
+   const user=await currentAuthUser();
+   if(!user)throw new Error("Your login session has expired. Please sign in again.");
+   if(!activeHost||!removedHost)throw new Error("Library screen is unavailable. Reload the page.");
+   const {data:rows,error}=await client.from("ebook_book_entitlements")
+    .select("id,book_id,status,expires_at,granted_at,archived_at,purge_after")
+    .eq("user_id",user.id).order("granted_at",{ascending:false});
+   if(error)throw error;
+   const allRows=rows||[];
+   await hydrateOwnedSellerBooks(allRows.filter(x=>x.status==="active").map(x=>x.book_id));
+   const now=Date.now();
+   const active=allRows.filter(x=>x.status==="active"&&(!x.expires_at||new Date(x.expires_at).getTime()>now));
+   const removed=allRows.filter(x=>x.status==="revoked"&&x.archived_at&&x.purge_after&&new Date(x.purge_after).getTime()>now);
+   const count=$("purchaseCount"),removedCount=$("removedCount"),dashboardCount=$("dashboardBooksCount"),sideCount=$("sidebarActiveBooksCount");
+   if(count)count.textContent=active.length+" books";
+   if(removedCount)removedCount.textContent=removed.length+" books";
+   if(dashboardCount)dashboardCount.textContent=active.length;
+   if(sideCount)sideCount.textContent=active.length;
+   const activeBooksMarkup=active.length?active.map(x=>{
+    const b=books.find(v=>String(v.id)===String(x.book_id))||{id:x.book_id,title:"E-book",author:"EBOOK LEARN Edition",category:"Digital edition",colors:["#c6b8df","#65528d"],icon:"▤"};
+    const cover=coverMarkup(b);
+    return '<article class="owned-book-card"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+cover+'<span class="owned-cover-open">OPEN BOOK ↗</span></button><div class="owned-book-info"><span class="owned-active-label"><i></i> ACTIVE IN YOUR LIBRARY</span><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p><div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read book <span>→</span></button><button type="button" class="archive-book" data-archive-book="'+esc(x.id)+'">Remove</button></div></div></article>';
+   }).join(""):'<div class="library-empty-state"><span>▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a></div>';
+   activeHost.innerHTML=activeBooksMarkup;
+   if(overviewShelf)overviewShelf.innerHTML=activeBooksMarkup;
+   if(removedHost)removedHost.innerHTML=removed.length?removed.map(x=>{
+    const b=books.find(v=>String(v.id)===String(x.book_id))||{title:"E-book",colors:["#c6b8df","#65528d"],icon:"▤"};
+    const days=Math.max(0,Math.ceil((new Date(x.purge_after).getTime()-now)/86400000));
+    return '<article class="removed-book-card"><div class="removed-cover-mini" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+coverMarkup(b)+'</div><div class="removed-book-info"><strong>'+esc(b.title||x.book_id)+'</strong><small class="permanent-note">Auto-delete in '+days+' day'+(days===1?"":"s")+'</small><button type="button" class="restore-book" data-restore-book="'+esc(x.id)+'">Restore to library</button></div></article>';
+   }).join(""):'<div class="marks-empty"><strong>No recently removed books</strong><p>Books you remove will stay here for 30 days.</p></div>';
+   try{
+    const {data:payments,error:paymentError}=await client.from("ebook_payments")
+     .select("id,book_id,amount,status,review_note,verification_details,ocr_confidence,ocr_match,utr,upi_app,created_at,reviewed_at")
+     .eq("user_id",user.id).order("created_at",{ascending:false});
+    if(paymentError)throw paymentError;
+    let history=document.getElementById("paymentHistory");
+    if(!history){history=document.createElement("div");history.id="paymentHistory";history.className="payment-history";document.getElementById("paymentSection")?.appendChild(history);}
+    if(history)history.innerHTML=payments?.length?'<h4>Payment tracking</h4>'+payments.map(p=>{
+     const state=String(p.status||"pending").toLowerCase(),checks=p.verification_details||{},failed=paymentCheckSummary(checks),labels={receiver:"Receiver name / UPI ID",amount:"Book amount",utr:"Transaction reference",payer:"Payer name",date:"Payment date & time",success:"Successful transaction status"},title=books.find(b=>b.id===p.book_id)?.title||p.book_id,submitted=new Date(p.created_at).toLocaleString(),reviewed=p.reviewed_at?new Date(p.reviewed_at).toLocaleString():"";
+     const detail=state==="rejected"?(p.review_note||("Receipt checks did not pass: "+(failed.join(", ")||"Review required."))):state==="verified"?(p.review_note||"Payment verified and book access activated."):"Your receipt is saved and awaiting review.";
+     const stages=[["Request submitted",submitted,true],["Receipt checks",p.ocr_match?"All automatic checks matched":failed.length?"Some receipt details did not match":"Receipt check recorded",!!p.ocr_match||failed.length>0],["Final decision",state==="pending"?"Waiting for review":state==="verified"?"Payment verified":"Payment rejected",state!=="pending"]];
+     return '<article class="payment-track-card state-'+esc(state)+'"><div class="payment-track-head"><div><small>BOOK PURCHASE</small><strong>'+esc(title)+'</strong><span>₹'+Number(p.amount||0).toFixed(2)+' · '+esc(p.upi_app||"UPI")+'</span></div><b class="payment-track-badge">'+esc(state.toUpperCase())+'</b></div><div class="payment-track-steps">'+stages.map((s,i)=>'<div class="payment-track-step '+(s[2]?"complete":i===2?"waiting":"")+'"><i>'+(s[2]?"✓":i+1)+'</i><span><b>'+s[0]+'</b><small>'+esc(s[1])+'</small></span></div>').join("")+'</div><div class="payment-track-reason '+(state==="rejected"?"is-problem":"")+'"><b>'+(state==="rejected"?"Why it was rejected":state==="verified"?"Verification result":"Current update")+'</b><p>'+esc(detail)+'</p>'+(state==="rejected"&&failed.length?'<small>Details to correct: '+esc(failed.map(k=>labels[k]||k).join(", "))+'</small>':'')+(reviewed?'<small>Reviewed: '+esc(reviewed)+'</small>':'')+'</div></article>';
+    }).join(""):'<div class="marks-empty"><strong>No payment records yet</strong></div>';
+   }catch(paymentError){console.warn("Payment history could not load:",paymentError);const history=document.getElementById("paymentHistory");if(history)history.innerHTML='<div class="marks-empty"><strong>Payment history is temporarily unavailable.</strong></div>';}
+  }catch(error){
+   console.error("Library refresh failed:",error);
+   showLibraryError(error?.message||"Please check your connection and try again.");
+   notify("Library load nahi hui. Try Again par tap karein.","error");
+  }
+ })();
+ try{return await libraryRefreshPromise;}finally{libraryRefreshPromise=null;}
 }
-
 document.addEventListener("click",async e=>{
+ if(e.target.closest("[data-retry-library]")){await refreshMyPurchases();return;}
  const read=e.target.closest("[data-read-owned]");if(read){const id=read.dataset.readOwned;try{let b=books.find(v=>String(v.id)===String(id));if(!b){await hydrateOwnedSellerBooks([id]);b=books.find(v=>String(v.id)===String(id));}if(!b){notify("This book file is not available yet. Please contact support.");return;}await openReader(b,{requireAccess:true});}catch(err){console.error("Could not open owned book:",err);notify("Book open nahi hui: "+(err?.message||"Please try again."),"error");}return;}
  const archive=e.target.closest("[data-archive-book]");if(archive){if(!confirm("Remove this book from Active Books? You can restore it for 30 days."))return;const c=getAnnotationClient(),{error}=await c.rpc("ebook_archive_entitlement",{p_entitlement_id:archive.dataset.archiveBook});if(error)notify(error.message);else{notify("Book moved to Recently Removed for 30 days.");await refreshMyPurchases();}return;}
  const restore=e.target.closest("[data-restore-book]");if(restore){const c=getAnnotationClient(),{error}=await c.rpc("ebook_restore_entitlement",{p_entitlement_id:restore.dataset.restoreBook});if(error)notify(error.message);else{notify("Book restored to Active Books.");await refreshMyPurchases();}}

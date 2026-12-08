@@ -19,6 +19,7 @@
  };
  const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  async function load(){
+  let paymentPanelHandled=false;
   const pendingHost=$("ownerAdminPending"),publishedHost=$("ownerAdminPublished"),removedHost=$("ownerAdminRemoved"),paymentsHost=$("ownerAdminPayments");
   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent="Loading…";});
   try{
@@ -26,8 +27,9 @@
    const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
    const sellerTitleResult=await client.from("ebook_seller_books").select("id,title").limit(300);
    const sellerTitleMap=new Map((sellerTitleResult.data||[]).map(book=>[String(book.id),book.title]));
-   if(paymentResult.error){if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
+   if(paymentResult.error){paymentPanelHandled=true;if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
    else{
+    paymentPanelHandled=true;
     const paymentRows=paymentResult.data||[];
     if($("ownerPaymentBadge"))$("ownerPaymentBadge").textContent=String(paymentRows.length);
     const safeDate=value=>value?new Date(value).toLocaleString():"—";
@@ -62,7 +64,8 @@
    removedHost.innerHTML=rendered[2].join("")||'<div class="owner-empty">No removed or rejected books.</div>';
   }catch(error){
    const message=error?.message||"Could not load the owner panel.";
-   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent=message;});
+   [pendingHost,publishedHost,removedHost].forEach(el=>{if(el)el.textContent=message;});
+   if(!paymentPanelHandled&&paymentsHost)paymentsHost.textContent=message;
    if($("ownerPaymentBadge"))$("ownerPaymentBadge").textContent="!";
    console.error("Owner admin load failed:",error);
   }

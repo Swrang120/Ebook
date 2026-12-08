@@ -103,6 +103,13 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 @media(min-width:761px){.hamburger-toggle{margin-top:10px}}
 
 
+/* Owner toolbar and stable mobile menu interactions */
+.owner-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.owner-top-actions{display:flex;align-items:center;gap:9px}
+.owner-top-actions button{min-height:42px;touch-action:manipulation}
+#adminMenuToggle{cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media(max-width:520px){.owner-topbar{padding-left:60px;align-items:flex-start}.owner-top-actions{width:100%}.owner-top-actions button{flex:1}}
+
 /* Smart Money-style dashboard controls */
 .dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .dashboard-queue-panel{margin:16px 0;padding:18px;border:1px solid #29375c;border-radius:18px;background:linear-gradient(145deg,#101a35,#0d142a)}
@@ -174,7 +181,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <button type="button" class="admin-nav" data-admin-view="bookHistory">📖 <span>Book Decision History</span><b id="bookHistoryNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="earnings">💰 <span>Seller Earnings</span></button>
 <button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
-<button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div></div>
+<button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading owner-topbar"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div><div class="owner-top-actions"><button type="button" class="btn secondary" id="refreshButton">↻ Refresh</button><button type="button" class="logout" id="logoutButton">Logout</button></div></div>
 <div class="stats request-summary dashboard-stats"><div class="card stat total"><small>Total Requests</small><strong id="dashboardTotalRequests">0</strong></div><div class="card stat approved"><small>Approved Requests</small><strong id="dashboardApprovedRequests">0</strong></div><div class="card stat rejected"><small>Rejected Requests</small><strong id="dashboardRejectedRequests">0</strong></div><span id="sellerTotalCount" hidden></span><span id="sellerApprovedCount" hidden></span><span id="sellerRejectedCount" hidden></span><span id="sellerApprovedTabCount" hidden></span><span id="sellerRejectedTabCount" hidden></span></div>
 <div class="admin-layout"><main class="admin-main">
 <div class="admin-view" id="adminViewHome">
@@ -259,7 +266,7 @@ async function loadBooks(){
   $("bookRequestPublishedList").classList.add("workspace-hidden");$("bookRequestRemovedList").classList.add("workspace-hidden");
   if($("homeBookRequestList"))$("homeBookRequestList").innerHTML='<div data-home-book-status="pending">'+$("bookRequestPendingList").innerHTML+'</div><div data-home-book-status="approved" class="workspace-hidden">'+$("bookRequestPublishedList").innerHTML+'</div><div data-home-book-status="rejected" class="workspace-hidden">'+$("bookRequestRemovedList").innerHTML+'</div>';
   window.__ebookBookCounts={total:rows.length,approved:published.length,rejected:removed.filter(x=>x.status==="rejected").length};updateDashboardStats();
- }catch(e){ids.forEach(id=>$(id).innerHTML=empty(e.message||"Could not load book submissions."));}
+ }catch(e){const message=e?.message||"Could not load book submissions.";ids.forEach(id=>$(id).innerHTML=empty(message));if($("homeBookRequestList"))$("homeBookRequestList").innerHTML=empty("Book requests could not load: "+message);window.__ebookBookCounts={total:0,approved:0,rejected:0};updateDashboardStats();$("bookPendingNavCount").textContent="!";}
  await loadSellerRecords();
 }
 async function loadSellerRecords(){
@@ -304,11 +311,14 @@ async function loadSellerRecords(){
   const paymentCardByApp=new Map(appRows.map((a,i)=>[a.id,paymentCards[i]]));
   $("activatedSellerHistoryList").innerHTML=decidedApps.length?decidedApps.map(a=>{const seller=a.seller_profile_id?sellerById(a.seller_profile_id):{},payment=paymentCardByApp.get(a.id)||"",approved=a.application_status==="approved";return '<details class="activated-seller-item"><summary><span><b>'+esc(a.market_name||a.full_name||"Seller")+'</b><small>'+esc(a.email||"—")+' · Reviewed '+esc(fmtDate(a.reviewed_at||a.submitted_at))+'</small></span>'+state(a.application_status)+'</summary><div class="activated-seller-details"><div class="seller-detail-grid"><div><small>Seller name</small><b>'+esc(a.full_name||"—")+'</b></div><div><small>Verified account email</small><b>'+esc(a.email||"—")+'</b></div><div><small>WhatsApp</small><b>'+esc(a.whatsapp_number||"—")+'</b></div><div><small>Category</small><b>'+esc(a.category||"—")+'</b></div><div><small>Registration fee</small><b>'+inr(a.registration_fee)+'</b></div><div><small>Application submitted</small><b>'+esc(fmtDate(a.submitted_at))+'</b></div><div><small>Seller ID</small><b>'+esc(seller.seller_code||"—")+'</b></div><div><small>Decision date</small><b>'+esc(fmtDate(a.reviewed_at))+'</b></div><div><small>Payment</small><b>'+esc(a.payment_status||"—")+'</b></div><div><small>Application</small><b>'+esc(a.application_status)+'</b></div></div>'+(a.review_note?'<p class="seller-note">Review note: '+esc(a.review_note)+'</p>':'')+(approved?'<h3 class="history-proof-title">Registration Payment Record</h3>'+payment:'')+'</div></details>';}).join(""):empty("No seller decision history yet.");
   if($("homeSellerRequestList")){
-   const historyHome=[...$("activatedSellerHistoryList").children].map(el=>{
-    const status=el.querySelector(".state-pill")?.textContent?.trim().toLowerCase()||"approved";
-    return '<div data-home-seller-status="'+status+'">'+el.outerHTML+'</div>';
-   }).join("");
+   const historyHome=[...$("activatedSellerHistoryList").children]
+    .filter(el=>el.classList.contains("activated-seller-item"))
+    .map(el=>{
+     const status=el.querySelector(".state-pill")?.textContent?.trim().toLowerCase()||"";
+     return status?'<div data-home-seller-status="'+esc(status)+'">'+el.outerHTML+'</div>':"";
+    }).join("");
    $("homeSellerRequestList").innerHTML=$("sellerList").innerHTML+historyHome;
+   if(!$("homeSellerRequestList").children.length)$("homeSellerRequestList").innerHTML=empty("No seller applications yet.");
   }
   const purchaseRows=payRows.filter(p=>String(p.status||"").toLowerCase()==="verified").sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   $("purchaseNavCount").textContent=purchaseRows.length;
@@ -316,7 +326,7 @@ async function loadSellerRecords(){
   $("sellerEarningsList").innerHTML=ledgerRows.length?ledgerRows.map(l=>{const s=sellerById(l.seller_id);return '<article class="seller-record"><div class="seller-record-head"><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><b>'+inr(l.seller_earning)+'</b></div><div class="seller-detail-grid"><div><small>Book record ID</small><b>'+esc(l.book_id)+'</b></div><div><small>Gross amount</small><b>'+inr(l.gross_amount)+'</b></div><div><small>Platform share</small><b>'+inr(l.platform_commission)+'</b></div><div><small>Ledger date</small><b>'+esc(fmtDate(l.created_at))+'</b></div><div><small>Reversed</small><b>'+(l.is_reversed?"Yes":"No")+'</b></div></div></article>';}).join(""):empty("No seller earnings recorded.");
   $("withdrawalNavCount").textContent=wdRows.length;
   $("sellerWithdrawalList").innerHTML=wdRows.length?wdRows.map(w=>{const s=sellerById(w.seller_id);return '<article class="seller-record" data-withdrawal-status="'+esc(String(w.status||"pending").toLowerCase())+'"><div class="seller-record-head"><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><b>'+inr(w.amount)+'</b>'+state(w.status)+'</div><div class="seller-detail-grid"><div><small>Requested</small><b>'+esc(fmtDate(w.created_at))+'</b></div><div><small>Reviewed</small><b>'+esc(fmtDate(w.reviewed_at))+'</b></div><div><small>Admin note</small><b>'+esc(w.admin_note||"—")+'</b></div></div><p class="guardian-review-note">Withdrawal decisions and bank payouts must be handled by the parent/legal guardian.</p></article>';}).join(""):empty("No withdrawal requests.");
- }catch(e){ids.forEach(id=>$(id).innerHTML=empty(e.message||"Could not load seller records."));}
+ }catch(e){const message=e?.message||"Could not load seller records.";ids.forEach(id=>$(id).innerHTML=empty(message));if($("homeSellerRequestList"))$("homeSellerRequestList").innerHTML=empty("Seller requests could not load: "+message);window.__ebookSellerCounts={total:0,approved:0,rejected:0};updateDashboardStats();$("sellerPendingNavCount").textContent="!";}
 }
 async function reviewSeller(btn){
  const decision=btn.dataset.sellerReview;
@@ -356,12 +366,12 @@ async function reviewSeller(btn){
 }
 async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=btn.dataset.status;const note=prompt(copyright?"Enter copyright claim / notice reference (required):":"Optional moderation note:",copyright?"Copyright claim: ":"");if(note===null)return;if(copyright&&!note.trim()){alert("A copyright reason is required.");return;}const question=status==="approved"?"Approve and publish this book?":copyright?"Confirm copyright takedown? This revokes access to the book.":"Remove this book from the public catalogue and revoke access?";if(!confirm(question))return;btn.disabled=true;try{const {data,error}=await db.rpc("ebook_admin_review_seller_book",{p_book_id:btn.dataset.id,p_status:status,p_note:note.trim()});if(error)throw error;alert(status==="approved"?"Book published.":"Book moderation completed.");await loadBooks();}catch(e){alert(e.message||"Moderation failed.");}finally{btn.disabled=false;}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
-if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};$("refreshButton").onclick=()=>loadBooks();
+if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};if($("refreshButton"))$("refreshButton").addEventListener("click",()=>loadBooks());
 // Reliable direct drawer and navigation handlers.
 const menuButton=$("adminMenuToggle"),drawerBackdrop=$("adminDrawerBackdrop");
 const toggleAdminMenu=(event)=>{event?.preventDefault();event?.stopPropagation();const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);menuButton?.setAttribute("aria-expanded",open?"true":"false");};
 menuButton?.addEventListener("click",toggleAdminMenu,{passive:false});
-menuButton?.addEventListener("pointerup",event=>{if(event.pointerType==="touch"&&event.cancelable)event.preventDefault();},{passive:false});
+// Keep the native click event intact on touch devices; preventDefault on pointerup can cancel it.
 
 
 const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menuButton?.setAttribute("aria-expanded","false");};
@@ -378,7 +388,7 @@ document.addEventListener("click",e=>{
 const av=e.target.closest("[data-admin-view]");if(av){document.body.classList.remove("admin-menu-open");$("adminMenuToggle").setAttribute("aria-expanded","false");document.querySelectorAll("[data-admin-view]").forEach(x=>x.classList.toggle("active",x===av));document.querySelectorAll(".admin-view").forEach(x=>x.classList.toggle("workspace-hidden",x.id!=="adminView"+av.dataset.adminView[0].toUpperCase()+av.dataset.adminView.slice(1)));window.scrollTo({top:0,behavior:"smooth"});return;}
  const wf=e.target.closest("[data-withdrawal-filter]");if(wf){document.querySelectorAll("[data-withdrawal-filter]").forEach(x=>x.classList.toggle("active",x===wf));document.querySelectorAll("#sellerWithdrawalList [data-withdrawal-status]").forEach(x=>{const st=x.dataset.withdrawalStatus,filter=wf.dataset.withdrawalFilter,approved=["approved","paid","completed"].includes(st),rejected=["rejected","declined"].includes(st);x.classList.toggle("filter-hidden",filter!=="all"&&(filter==="pending"?(approved||rejected):filter==="approved"?!approved:!rejected));});return;}
 
- const ws=e.target.closest("[data-workspace]");if(ws){document.querySelectorAll("[data-workspace]").forEach(x=>x.classList.toggle("active",x===ws));$("booksWorkspace").classList.toggle("workspace-hidden",ws.dataset.workspace!=="books");$("sellersWorkspace").classList.toggle("workspace-hidden",ws.dataset.workspace!=="sellers");}
+
  const sf=e.target.closest("[data-seller-filter]");if(sf){document.querySelectorAll("[data-seller-filter]").forEach(x=>x.classList.toggle("active",x===sf));document.querySelectorAll("#sellerList [data-seller-status]").forEach(x=>x.classList.toggle("filter-hidden",sf.dataset.sellerFilter!=="all"&&x.dataset.sellerStatus!==sf.dataset.sellerFilter));document.querySelectorAll("#sellerPaymentList [data-payment-status]").forEach(x=>{const p=x.dataset.paymentStatus;const match=sf.dataset.sellerFilter==="pending"?p==="pending":sf.dataset.sellerFilter==="approved"?(p==="verified"||p==="approved"):sf.dataset.sellerFilter==="rejected"?p==="rejected":true;x.classList.toggle("filter-hidden",!match);});}
  const bf=e.target.closest("[data-book-filter]");if(bf){document.querySelectorAll("[data-book-filter]").forEach(x=>x.classList.toggle("active",x===bf));const map={pending:"pendingList",approved:"publishedList",rejected:"removedList"};Object.entries(map).forEach(([k,id])=>$(id).parentElement.classList.toggle("workspace-hidden",bf.dataset.bookFilter!=="all"&&bf.dataset.bookFilter!==k));}const bhf=e.target.closest("[data-book-history-filter]");if(bhf){document.querySelectorAll("[data-book-history-filter]").forEach(x=>x.classList.toggle("active",x===bhf));$("bookRequestPublishedList").classList.toggle("workspace-hidden",bhf.dataset.bookHistoryFilter==="rejected");$("bookRequestRemovedList").classList.toggle("workspace-hidden",bhf.dataset.bookHistoryFilter==="approved");return;}
  const brf=e.target.closest("[data-book-request-filter]");if(brf){document.querySelectorAll("[data-book-request-filter]").forEach(x=>x.classList.toggle("active",x===brf));const map={pending:"bookRequestPendingList",approved:"bookRequestPublishedList",rejected:"bookRequestRemovedList"};Object.entries(map).forEach(([k,id])=>$(id).classList.toggle("workspace-hidden",brf.dataset.bookRequestFilter!=="all"&&brf.dataset.bookRequestFilter!==k));}

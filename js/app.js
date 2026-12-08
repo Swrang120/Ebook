@@ -716,12 +716,20 @@ document.addEventListener("selectionchange",()=>{
  const range=sel.getRangeAt(0);if(!$("flipBook").contains(range.commonAncestorContainer)){selectionRange=null;selectionToolbar(false);return;}
  selectionRange=range.cloneRange();$("annotationToolbar").hidden=false;
 });
-/* Stop PageFlip from receiving gestures while the reader is in text-selection mode.
-   Do not preventDefault: the browser still performs its native long-press text selection. */
-document.addEventListener("pointerdown",e=>{if($("readerOverlay").classList.contains("selection-mode")&&e.target.closest("#flipBook .page"))e.stopImmediatePropagation();},true);
-document.addEventListener("pointermove",e=>{if($("readerOverlay").classList.contains("selection-mode")&&e.target.closest("#flipBook .page"))e.stopImmediatePropagation();},true);
-document.addEventListener("pointerup",e=>{if($("readerOverlay").classList.contains("selection-mode")&&e.target.closest("#flipBook .page"))e.stopImmediatePropagation();},true);
-document.addEventListener("contextmenu",e=>{if($("readerOverlay").classList.contains("selection-mode")&&e.target.closest("#flipBook .page")){e.preventDefault();e.stopImmediatePropagation();}},true);
+/* PageFlip 2.x listens to mouse/touch events (not just Pointer Events).
+   Intercept every gesture before it reaches PageFlip, without preventDefault,
+   so native long-press and drag text selection continue to work. */
+const stopReaderPageTurnDuringSelection=e=>{
+ const target=e.target;
+ if(!$("readerOverlay").classList.contains("selection-mode")||
+    !(target instanceof Element)||!target.closest("#flipBook .page"))return;
+ e.stopImmediatePropagation();
+};
+["pointerdown","pointermove","pointerup","mousedown","mousemove","mouseup",
+ "touchstart","touchmove","touchend","touchcancel"].forEach(type=>{
+ document.addEventListener(type,stopReaderPageTurnDuringSelection,{capture:true,passive:type.startsWith("touch")});
+});
+document.addEventListener("contextmenu",e=>{if($("readerOverlay").classList.contains("selection-mode")&&e.target instanceof Element&&e.target.closest("#flipBook .page")){e.preventDefault();e.stopImmediatePropagation();}},true);
 $("annotationToolbar").addEventListener("pointerdown",e=>e.preventDefault());
 $("annotationToolbar").addEventListener("mousedown",e=>e.preventDefault());
 document.addEventListener("click",async e=>{

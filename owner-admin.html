@@ -130,6 +130,13 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 #homeBookRequestList .row{align-items:flex-start}
 @media(max-width:600px){.dashboard-queue-panel{padding:14px!important}.dashboard-queue-panel .panel-title h2{font-size:16px}#homeSellerRequestList .seller-action-bar .btn,#homeBookRequestList .actions .btn{width:100%}}
 
+/* Final owner menu hit-area and touch fixes */
+#adminMenuToggle{position:relative!important;z-index:10003!important;pointer-events:auto!important;touch-action:manipulation!important;isolation:isolate}
+#adminDrawerBackdrop{z-index:10000!important;pointer-events:none!important}
+body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}
+.admin-sidebar{z-index:10001!important}
+.admin-sidebar .admin-nav{touch-action:manipulation!important}
+
 /* Reliable tap targets for the owner drawer on mobile browsers */
 .hamburger-toggle{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:14px!important;z-index:10002!important;pointer-events:auto!important;touch-action:manipulation!important}
 .admin-drawer-backdrop{z-index:10000!important;pointer-events:none!important}
@@ -158,7 +165,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <section id="loginView" class="card login"><div class="eyebrow">OWNER AUTHENTICATION</div><h1 class="title">Owner sign in</h1><p class="muted">This private control room is restricted to the single account authorised by the project owner. Use your existing EBOOK LEARN owner login.</p><form id="loginForm"><label class="field"><span>Owner Gmail</span><input id="email" type="email" autocomplete="username" required placeholder="Owner Gmail"></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn" id="loginButton">Unlock Owner Panel →</button></form><div class="msg" id="loginMsg" role="status"></div></section>
 <section id="deniedView" class="card login hidden"><div class="eyebrow">ACCESS DENIED</div><h1 class="title">Owner access required</h1><p class="muted" id="deniedMsg">This account is not authorised for the Owner Control Room.</p><button class="btn secondary" id="deniedLogout">Sign out</button></section>
 <section id="dashboardView" class="hidden">
-<button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false" onclick="window.ownerAdminToggle(event)"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
+<button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
 <button type="button" class="admin-nav active" data-admin-view="home">🏠 <span>Dashboard Home</span></button>
 <button type="button" class="admin-nav" data-admin-view="sellerRequests">👤 <span>Seller Requests</span><b id="sellerPendingNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="bookRequests">📚 <span>Book Upload Requests</span><b id="bookPendingNavCount">0</b></button>
@@ -168,7 +175,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <button type="button" class="admin-nav" data-admin-view="earnings">💰 <span>Seller Earnings</span></button>
 <button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div></div>
-<div class="stats request-summary dashboard-stats"><div class="card stat total"><small>Total Requests</small><strong id="dashboardTotalRequests">0</strong></div><div class="card stat approved"><small>Approved Requests</small><strong id="dashboardApprovedRequests">0</strong></div><div class="card stat rejected"><small>Rejected Requests</small><strong id="dashboardRejectedRequests">0</strong></div></div>
+<div class="stats request-summary dashboard-stats"><div class="card stat total"><small>Total Requests</small><strong id="dashboardTotalRequests">0</strong></div><div class="card stat approved"><small>Approved Requests</small><strong id="dashboardApprovedRequests">0</strong></div><div class="card stat rejected"><small>Rejected Requests</small><strong id="dashboardRejectedRequests">0</strong></div><span id="sellerTotalCount" hidden></span><span id="sellerApprovedCount" hidden></span><span id="sellerRejectedCount" hidden></span><span id="sellerApprovedTabCount" hidden></span><span id="sellerRejectedTabCount" hidden></span></div>
 <div class="admin-layout"><main class="admin-main">
 <div class="admin-view" id="adminViewHome">
  <section class="request-panel section dashboard-queue-panel">
@@ -352,7 +359,11 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$(
 if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};$("refreshButton").onclick=()=>loadBooks();
 // Reliable direct drawer and navigation handlers.
 const menuButton=$("adminMenuToggle"),drawerBackdrop=$("adminDrawerBackdrop");
-window.ownerAdminToggle=(event)=>{event?.preventDefault();document.body.classList.toggle("admin-menu-open");$("adminMenuToggle")?.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");};
+const toggleAdminMenu=(event)=>{event?.preventDefault();event?.stopPropagation();const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);menuButton?.setAttribute("aria-expanded",open?"true":"false");};
+menuButton?.addEventListener("click",toggleAdminMenu,{passive:false});
+menuButton?.addEventListener("pointerup",event=>{if(event.pointerType==="touch"&&event.cancelable)event.preventDefault();},{passive:false});
+
+
 const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menuButton?.setAttribute("aria-expanded","false");};
 
 drawerBackdrop?.addEventListener("click",closeAdminMenu);

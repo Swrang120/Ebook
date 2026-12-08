@@ -1997,3 +1997,21 @@ body.seller-screen-active #sellerPanel{display:block!important;}
   #readerOverlay .reader-controls{min-height:52px!important}
   #annotationToolbar{bottom:calc(60px + env(safe-area-inset-bottom,0px))!important;max-width:calc(100vw - 12px)!important}
 }
+
+/* Mobile reader: constrain PageFlip's generated frame and keep one portrait page visible. */
+@media(max-width:760px){
+  #readerOverlay #flipBook .stf__parent,
+  #readerOverlay #flipBook .stf__wrapper{
+    max-width:100%!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+  }
+  #readerOverlay #flipBook .page h3{
+    font-size:clamp(17px,4.6vw,20px)!important;
+    line-height:1.32!important;
+  }
+  #readerOverlay #flipBook .page p{
+    font-size:clamp(13px,3.5vw,15px)!important;
+    line-height:1.68!important;
+  }
+}

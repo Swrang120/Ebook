@@ -101,13 +101,28 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 .admin-sidebar .admin-nav{width:100%!important;flex:0 0 auto!important;white-space:normal!important;padding:15px 13px!important;font-size:13px!important}
 .admin-sidebar .admin-nav b{display:inline-block!important}
 @media(min-width:761px){.hamburger-toggle{margin-top:10px}}
+
+/* Compact top hamburger and full-height drawer */
+.hamburger-toggle{position:relative;z-index:25;display:flex;flex-direction:column;justify-content:center;gap:5px;width:48px;height:46px;padding:10px 11px;margin:0 0 12px;border:1px solid #424d73;border-radius:13px;background:linear-gradient(145deg,#20294a,#141b32);box-shadow:0 8px 24px #0004}
+.admin-sidebar{position:fixed!important;z-index:40!important;left:0;top:0!important;bottom:0;width:min(300px,84vw);height:100dvh;overflow-y:auto;padding:22px 16px!important;border-radius:0 22px 22px 0!important;transform:translateX(-105%);transition:transform .25s ease;display:flex!important;flex-direction:column;align-items:stretch;gap:10px!important;background:linear-gradient(160deg,#1a2140,#0d1428)!important;box-shadow:18px 0 55px #0008}
+.admin-signout{margin-top:auto!important;border-top:1px solid #3a4568!important;padding-top:18px!important;color:#ffb6c0!important}
+.admin-drawer-backdrop{position:fixed;inset:0;z-index:39;background:#050817a8;backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+body.admin-menu-open{overflow:hidden}
+body.admin-menu-open .admin-sidebar{transform:translateX(0)}
+body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
+.admin-layout{display:block!important;margin-top:0!important}
+.admin-main{width:100%;min-width:0}
+#dashboardView>.heading{margin-top:0}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">EBOOK <span>LEARN</span> <small style="color:#9ba5c2;font:500 11px 'DM Sans'">/ OWNER</small></div><span class="badge">PRIVATE CONTROL ROOM</span></header>
 <section id="loginView" class="card login"><div class="eyebrow">OWNER AUTHENTICATION</div><h1 class="title">Owner sign in</h1><p class="muted">This private control room is restricted to the single account authorised by the project owner. Use your existing EBOOK LEARN owner login.</p><form id="loginForm"><label class="field"><span>Owner Gmail</span><input id="email" type="email" autocomplete="username" required placeholder="Owner Gmail"></label><label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label><button class="btn" id="loginButton">Unlock Owner Panel →</button></form><div class="msg" id="loginMsg" role="status"></div></section>
 <section id="deniedView" class="card login hidden"><div class="eyebrow">ACCESS DENIED</div><h1 class="title">Owner access required</h1><p class="muted" id="deniedMsg">This account is not authorised for the Owner Control Room.</p><button class="btn secondary" id="deniedLogout">Sign out</button></section>
 <section id="dashboardView" class="hidden">
-<div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div><button class="logout" id="logoutButton">↪ Sign out</button></div>
+<button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
+<button type="button" class="admin-nav active" data-admin-view="sellers">👤 <span>Seller Management</span></button>
+<button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div></div>
 <div class="notice">🔒 Access is restricted to the verified sboro3235@gmail.com owner account. The parent/legal guardian uses this same Control Room to personally review seller payment proof and make seller approval decisions. Never approve from a screenshot alone: compare the UTR and amount with the actual bank/UPI transaction. Payout decisions must also be made by the responsible adult.</div>
 <div class="stats request-summary"><div class="card stat total"><small>Total seller requests</small><strong id="sellerTotalCount">—</strong></div><div class="card stat approved"><small>Approved requests</small><strong id="sellerApprovedCount">—</strong></div><div class="card stat rejected"><small>Rejected requests</small><strong id="sellerRejectedCount">—</strong></div></div>
 <div class="workspace-switch" role="tablist" aria-label="Owner workspaces"><button type="button" class="active" data-workspace="sellers">👤 Seller Management & History</button><button type="button" data-workspace="books">📚 Book Management</button></div>
@@ -117,11 +132,8 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 <div class="section"><div class="heading"><div><div class="eyebrow">LIVE CATALOGUE</div><h2>Published books</h2></div></div><div class="list" id="publishedList"></div></div>
 <div class="section"><div class="heading"><div><div class="eyebrow">MODERATION HISTORY</div><h2>Removed / rejected books</h2></div></div><div class="list" id="removedList"></div></div>
 </div>
-<div id="sellersWorkspace"><button type="button" class="hamburger-toggle" id="adminMenuToggle" aria-label="Open admin menu" aria-expanded="false"><i></i><i></i><i></i></button><div class="admin-drawer-backdrop" id="adminDrawerBackdrop"></div><div class="admin-layout">
-<aside class="admin-sidebar"><div class="sidebar-label">ADMIN MENU</div>
-<button type="button" class="admin-nav active" data-admin-view="sellers">👤 <span>Seller Management</span></button>
-<button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Book Purchase History</span><b id="purchaseNavCount">0</b></button>
-<button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Requests</span><b id="withdrawalNavCount">0</b></button></aside>
+<div id="sellersWorkspace"><div class="admin-layout">
+
 <main class="admin-main"><div class="admin-view" id="adminViewSellers"><section class="request-panel section">
  <div class="panel-title"><h2>👤 Seller Requests</h2><span class="panel-caption">Seller applications & registration review</span></div>
  <div class="status-tabs" id="sellerStatusTabs" aria-label="Seller application status"><button type="button" class="active" data-seller-filter="pending">Pending <span id="sellerPendingTabCount">0</span></button><button type="button" data-seller-filter="approved">Approved <span id="sellerApprovedTabCount">0</span></button><button type="button" data-seller-filter="rejected">Rejected <span id="sellerRejectedTabCount">0</span></button><button type="button" data-seller-filter="all">All</button></div>
@@ -245,6 +257,8 @@ async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
 $("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};$("refreshButton").onclick=()=>loadBooks();
 document.addEventListener("click",e=>{
+ const sideLogout=e.target.closest("#sidebarLogout");if(sideLogout){document.getElementById("logoutButton")?.click();return;}
+
  const menuToggle=e.target.closest("#adminMenuToggle");if(menuToggle){document.body.classList.toggle("admin-menu-open");menuToggle.setAttribute("aria-expanded",document.body.classList.contains("admin-menu-open")?"true":"false");return;}
  if(e.target.closest("#adminDrawerBackdrop")){document.body.classList.remove("admin-menu-open");$("adminMenuToggle").setAttribute("aria-expanded","false");return;}
 

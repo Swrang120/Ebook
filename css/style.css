@@ -1885,3 +1885,12 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 #flipBook.reader-fallback{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;max-height:min(72dvh,720px)!important;scroll-snap-type:y mandatory!important;padding:12px!important;background:#f1edf7!important}
 #flipBook.reader-fallback .page{display:block!important;position:relative!important;width:100%!important;min-height:520px!important;height:auto!important;margin:0 auto 14px!important;padding:32px 26px 48px!important;overflow:visible!important;transform:none!important;box-shadow:0 5px 20px #24203a18!important;scroll-snap-align:start!important}
 #flipBook.reader-fallback .page p{white-space:normal;line-height:1.8}
+
+/* Final account navigation and library error-state cleanup */
+#signedInPanel .account-sidebar .account-tab{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important;min-height:48px!important}
+#signedInPanel .account-sidebar .account-nav-label{display:inline-block!important;flex:1 1 auto!important;min-width:0!important;white-space:normal!important;text-align:left!important}
+#signedInPanel .account-sidebar .sidebar-count{margin-left:auto!important;flex:0 0 auto!important}
+#signedInPanel .account-sidebar .account-tab:before{content:none!important;display:none!important}
+#signedInPanel .account-sidebar .account-whatsapp-link{color:#287b55!important}
+#signedInPanel .dashboard-bookshelf .library-load-error,#signedInPanel #activeBooksList .library-load-error{padding:18px;border:1px solid #eadff2;border-radius:14px;background:#faf8fd;text-align:center}
+.library-load-error button{margin-top:8px;padding:10px 16px;border:0;border-radius:10px;background:#7050b5;color:#fff;font-weight:800}

@@ -1816,3 +1816,42 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 .payment-history{display:grid;gap:11px;margin-top:20px}.payment-history h4{font-size:13px;color:#39354b}.payment-track-card{padding:14px;border:1px solid #e9e5f1;border-radius:16px;background:linear-gradient(145deg,#fff,#faf9fe);box-shadow:0 7px 22px #25203b0a;animation:payCardIn .35s ease both}@keyframes payCardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.payment-track-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.payment-track-head>div{display:grid;gap:4px;min-width:0}.payment-track-head small{font-size:8px;letter-spacing:1.3px;color:#81768f;font-weight:800}.payment-track-head strong{font-size:12px;color:#302b40;overflow-wrap:anywhere}.payment-track-head span{font-size:10px;color:#817b8f}.payment-track-badge{flex:0 0 auto;padding:6px 9px;border-radius:20px;background:#fff4df;color:#9a6a15;font-size:9px}.state-verified .payment-track-badge{background:#e8f7ef;color:#24794e}.state-rejected .payment-track-badge{background:#fff0f0;color:#b14c4c}.payment-track-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0}.payment-track-step{display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;min-width:0}.payment-track-step i{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#eeeaf5;color:#8c8499;font-style:normal;font-size:10px;font-weight:900}.payment-track-step.complete i{background:#e4f6ec;color:#248557}.state-pending .payment-track-step:last-child i{background:#fff2d9;color:#9a6a15;animation:payPulse 1.5s infinite}.state-rejected .payment-track-step:last-child i{background:#fff0f0;color:#b14c4c}.payment-track-step span{display:grid;gap:3px}.payment-track-step b{font-size:9px;color:#514b60}.payment-track-step small{font-size:8px;line-height:1.4;color:#8b8598;overflow-wrap:anywhere}.payment-track-reason{padding:10px 11px;border-radius:11px;background:#f2f8f4;border:1px solid #e0f0e6}.payment-track-reason.is-problem{background:#fff5f4;border-color:#f4dedd}.payment-track-reason>b{font-size:10px;color:#3d7456}.payment-track-reason.is-problem>b{color:#ad4545}.payment-track-reason p{margin:4px 0 0;font-size:10px;line-height:1.55;color:#655f70}.payment-track-reason>small{display:block;margin-top:6px;font-size:9px;line-height:1.45;color:#a34a4a}
 .owner-pay-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}.owner-pay-track span{padding:6px 5px;border-radius:7px;background:#f1eef7;color:#797184;font-size:8px;text-align:center}.owner-pay-track .done{background:#e8f7ef;color:#24794e}.owner-pay-track .problem{background:#fff0f0;color:#b14c4c}.owner-pay-track .waiting{background:#fff5df;color:#9b6b12;animation:payPulse 1.5s infinite}.owner-pay-reason{display:block!important;padding:8px;border-radius:8px;background:#fff5f4;color:#a34a4a!important;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.payment-progress-track>[data-payment-step].is-active i,.state-pending .payment-track-step:last-child i,.payment-track-card,.owner-pay-track .waiting{animation:none}}@media(max-width:420px){.payment-track-card{padding:12px}.payment-track-steps{gap:3px}.payment-track-step small{font-size:7.5px}}
+
+
+/* Premium personal bookshelf cards */
+#activeBooksList{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch;gap:16px}
+.owned-book-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:15px;align-items:center;padding:15px;border:1px solid #e8e0f2;border-radius:19px;background:linear-gradient(145deg,#fff,#faf8ff);box-shadow:0 8px 26px #39245b0c;min-width:0}
+.owned-book-cover{position:relative;display:flex;align-items:stretch;justify-content:center;width:112px;height:154px;padding:9px;border:0;border-radius:7px 13px 13px 7px;overflow:hidden;box-shadow:5px 8px 14px #21163b2b,inset 5px 0 0 #ffffff32;cursor:pointer;text-align:left}
+.owned-book-cover:before{content:"";position:absolute;inset:0 auto 0 7px;width:2px;background:#ffffff65;z-index:2}
+.owned-book-cover .book-cover-image{width:100%;height:100%;object-fit:cover;border-radius:3px 7px 7px 3px}
+.owned-book-cover>.cover-kicker,.owned-book-cover>.cover-art,.owned-book-cover>div{position:relative;z-index:1}
+.owned-book-cover .cover-kicker{align-self:flex-start;color:#fff;font-size:7px;letter-spacing:1.5px;font-weight:900}
+.owned-book-cover .cover-art{position:absolute;top:38%;left:0;right:0;text-align:center;color:#fff;font-size:26px}
+.owned-book-cover .cover-name{position:absolute;left:10px;right:7px;bottom:23px;color:#fff;font:800 12px var(--display);line-height:1.2;overflow-wrap:anywhere}
+.owned-book-cover .cover-author{position:absolute;left:10px;bottom:9px;color:#ffffffc9;font-size:6px;letter-spacing:1px}
+.owned-cover-open{position:absolute;inset:auto 5px 6px;padding:5px 2px;border-radius:5px;background:#17112cba;color:#fff;font-size:7px;font-weight:900;letter-spacing:1px;text-align:center;opacity:0;transform:translateY(4px);transition:.2s}
+.owned-book-cover:hover .owned-cover-open,.owned-book-cover:focus-visible .owned-cover-open{opacity:1;transform:none}
+.owned-book-info{display:grid;gap:7px;min-width:0}
+.owned-active-label{display:flex;align-items:center;gap:6px;color:#23845a;font-size:8px;font-weight:900;letter-spacing:.8px}
+.owned-active-label i{width:7px;height:7px;border-radius:50%;background:#2ca56b;box-shadow:0 0 0 3px #2ca56b20}
+.owned-book-info h4{margin:0;color:#302a43;font:800 15px var(--display);line-height:1.25;overflow-wrap:anywhere}
+.owned-book-info>p{margin:0;color:#898296;font-size:10px}
+.owned-book-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+.owned-book-actions button{min-height:38px;padding:9px 11px;border:0;border-radius:10px;font-size:10px;font-weight:800;cursor:pointer}
+.owned-book-actions .owned-read-btn{background:#6846ad;color:#fff;box-shadow:0 5px 12px #6846ad26}
+.owned-book-actions .owned-read-btn span{margin-left:5px}
+.owned-book-actions .archive-book{background:#f3eff8;color:#77678f}
+.owned-book-actions button:focus-visible,.owned-book-cover:focus-visible{outline:3px solid #9b7bd0;outline-offset:3px}
+.library-empty-state{grid-column:1/-1;display:grid;justify-items:center;gap:8px;padding:35px 18px;border:1px dashed #d9cfe8;border-radius:18px;background:#fbf9ff;text-align:center;color:#827891}
+.library-empty-state>span{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:#eee7f8;color:#7654bd;font-size:26px}
+.library-empty-state strong{color:#3b3150;font-size:14px}
+.library-empty-state p{margin:0;font-size:11px}
+.library-empty-state a{margin-top:6px;color:#6846ad;font-size:11px;font-weight:800;text-decoration:none}
+#removedBooksList{gap:10px}
+.removed-book-card{display:flex;align-items:center;gap:13px;padding:12px;border:1px solid #eee6ef;border-radius:15px;background:#fff}
+.removed-cover-mini{width:48px;height:66px;flex:0 0 48px;display:grid;place-items:center;overflow:hidden;border-radius:4px 8px 8px 4px;box-shadow:3px 4px 8px #21163b24}
+.removed-cover-mini .book-cover-image{width:100%;height:100%;object-fit:cover}
+.removed-book-info{display:grid;gap:5px;min-width:0;flex:1}
+.removed-book-info strong{font-size:12px;color:#302a43}
+.removed-book-info .restore-book{justify-self:start;min-height:36px;padding:8px 11px;border:0;border-radius:9px;background:#e8f5ed;color:#27764d;font-size:10px;font-weight:800}
+@media(max-width:560px){#activeBooksList{grid-template-columns:1fr}.owned-book-card{grid-template-columns:100px minmax(0,1fr);gap:12px;padding:12px}.owned-book-cover{width:100px;height:142px}.owned-book-info h4{font-size:14px}.owned-book-actions button{min-height:40px}}

@@ -190,6 +190,14 @@ async function scanEbookReceipt(file,details,cfg){
   return {raw:raw.slice(0,12000),confidence,matched,checks,senderUpi:ebookExtractSenderUpi(raw)};
  }finally{await worker.terminate();}
 }
+function paymentCheckSummary(details){
+ const labels={receiver:"Receiver name / UPI ID",amount:"Book amount",utr:"Transaction reference (UTR)",payer:"Payer name",date:"Payment date & time",success:"Successful payment status"};
+ return Object.entries(labels).filter(([key])=>details?.[key]!==true).map(([,label])=>label);
+}
+function setPaymentProgress(root,active,done,message){
+ [...root.querySelectorAll("[data-payment-step]")].forEach((node,index)=>{node.classList.toggle("is-done",index<done);node.classList.toggle("is-active",index===active);});
+ const note=root.querySelector("#paymentProgressNote");if(note&&message)note.textContent=message;
+}
 async function submitManualPayment(event){
  event.preventDefault();const form=event.currentTarget,feedback=document.getElementById("paymentFeedback"),button=form.querySelector('button[type="submit"]'),user=await currentAuthUser();
  if(!user){feedback.textContent="Please login again.";return;}
@@ -199,25 +207,25 @@ async function submitManualPayment(event){
  if(!transactionAt||new Date(transactionAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Check the payment date and time.";return;}
  if(!selectedBook||!cfg){feedback.textContent="Select a book and UPI payment option again.";return;}
  button.disabled=true;button.textContent="Checking receipt…";feedback.textContent="";
- const overlay=document.getElementById("paymentSubmitOverlay"),spinner=document.getElementById("paymentSubmitSpinner"),check=document.getElementById("paymentSubmitCheck"),title=document.getElementById("paymentSubmitTitle"),message=document.getElementById("paymentSubmitText");
- overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=false;check.classList.remove("show");title.textContent="Checking your payment receipt";message.textContent="Reading the receipt and matching its transaction details.";
+ const overlay=document.getElementById("paymentSubmitOverlay"),spinner=document.getElementById("paymentSubmitSpinner"),check=document.getElementById("paymentSubmitCheck"),title=document.getElementById("paymentSubmitTitle"),message=document.getElementById("paymentSubmitText"),panel=overlay.querySelector(".payment-submit-panel");
+ if(!panel.querySelector("#paymentProgressTrack"))panel.insertAdjacentHTML("beforeend",'<div class="payment-progress-track" id="paymentProgressTrack"><div data-payment-step><i>1</i><span><b>Read receipt</b><small>Scanning screenshot</small></span></div><div data-payment-step><i>2</i><span><b>Match payment details</b><small>Checking UTR, amount, payer and receiver</small></span></div><div data-payment-step><i>3</i><span><b>Securely submit</b><small>Saving request to your account</small></span></div><p id="paymentProgressNote" role="status">Starting secure receipt check…</p></div>');
+ overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=false;check.classList.remove("show");title.textContent="Tracking your payment";message.textContent="Your receipt is being checked securely.";setPaymentProgress(panel,0,0,"Reading the receipt image…");
  try{
   const ocr=await scanEbookReceipt(file,{payerName,utr,transactionAt,amount:selectedBook.price},cfg);
-  const client=getAnnotationClient();if(!client)throw new Error("Payment service unavailable.");
+  setPaymentProgress(panel,1,1,"Receipt scanned. Comparing each payment detail…");
+  const failed=paymentCheckSummary(ocr.checks),client=getAnnotationClient();if(!client)throw new Error("Payment service unavailable.");
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+crypto.randomUUID()+"."+ext;
+  setPaymentProgress(panel,2,2,"Checks completed. Uploading receipt and saving request…");
   const {error:uploadError}=await client.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
   const payload={user_id:user.id,book_id:selectedBook.id,amount:selectedBook.price,payment_method:"upi_manual",payer_name:payerName,utr,transaction_at:new Date(transactionAt).toISOString(),receiver_name:cfg.payeeName,screenshot_path:path,status:"pending",ocr_text:ocr.raw,ocr_match:ocr.matched,upi_app:selectedUpiMethod,receiver_upi_id:cfg.upiId,sender_upi_id:ocr.senderUpi||null,ocr_confidence:ocr.confidence,verification_details:ocr.checks};
-  const {data:payment,error}=await client.from("ebook_payments").insert(payload).select("id,status,review_note").single();if(error)throw error;
+  const {data:payment,error}=await client.from("ebook_payments").insert(payload).select("id,status,review_note,verification_details,reviewed_at").single();if(error)throw error;
   try{localStorage.removeItem(PURCHASE_DRAFT_KEY);}catch(e){}form.reset();spinner.hidden=true;check.classList.add("show");
-  if(payment.status==="verified"){
-   title.textContent="Payment details matched";message.textContent="The receipt checks passed. Your book access is now active.";
-   feedback.textContent="Receipt checks passed. Your book has been activated.";notify("Payment receipt matched. Book access activated.");
-  }else{
-   title.textContent="Receipt could not be matched";message.textContent=payment.review_note||"Some receipt details did not match. Please check the details and upload a clear receipt again.";
-   feedback.textContent="Automatic receipt check did not pass. Please review the receipt details and try again.";
-  }
-  await new Promise(resolve=>setTimeout(resolve,1900));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");refreshMyPurchases();
- }catch(error){console.error(error);feedback.textContent=error.message||"Payment submission failed. Please retry.";overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");}
+  const state=String(payment.status||"pending").toLowerCase();
+  if(state==="verified"){title.textContent="Payment verified";message.textContent="All receipt checks passed. Your book access is active.";setPaymentProgress(panel,3,3,"Verified successfully. Your book is now in Active Books.");feedback.textContent="Payment verified. Book access activated.";notify("Payment verified. Book access activated.");}
+  else if(state==="rejected"){title.textContent="Payment could not be verified";message.textContent=payment.review_note||"One or more receipt details did not match.";setPaymentProgress(panel,3,3,failed.length?"Check these details: "+failed.join(", "):"See the reason in Account → Purchases → Payment History.");feedback.textContent="Payment was not verified. The reason is saved in your Account payment history.";}
+  else{title.textContent="Payment submitted for review";message.textContent="Your request is saved and awaiting review.";setPaymentProgress(panel,3,3,"Submitted successfully. Status: Pending review.");feedback.textContent="Payment request submitted. Track it in Account → Purchases.";}
+  await new Promise(resolve=>setTimeout(resolve,2400));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");await refreshMyPurchases();
+ }catch(error){console.error(error);title.textContent="Could not submit payment";message.textContent=error.message||"Payment submission failed. Please retry.";setPaymentProgress(panel,2,1,"Submission stopped. Correct the issue and try again.");feedback.textContent=error.message||"Payment submission failed. Please retry.";await new Promise(resolve=>setTimeout(resolve,1000));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");}
  finally{button.disabled=false;button.textContent="Submit payment for verification →";}
 }
 async function refreshMyPurchases(){
@@ -226,7 +234,7 @@ async function refreshMyPurchases(){
  await client.rpc("ebook_purge_expired_entitlements");
  const [{data:rows,error},{data:payments}]=await Promise.all([
   client.from("ebook_book_entitlements").select("id,book_id,status,expires_at,granted_at,archived_at,purge_after").eq("user_id",user.id),
-  client.from("ebook_payments").select("id,book_id,amount,status,created_at").eq("user_id",user.id).order("created_at",{ascending:false})
+  client.from("ebook_payments").select("id,book_id,amount,status,review_note,verification_details,ocr_confidence,ocr_match,utr,upi_app,created_at,reviewed_at").eq("user_id",user.id).order("created_at",{ascending:false})
  ]);
  if(error){console.warn("Could not load library",error);return;}
  const now=Date.now(),active=(rows||[]).filter(x=>x.status==="active"&&(!x.expires_at||new Date(x.expires_at).getTime()>now)),removed=(rows||[]).filter(x=>x.status==="revoked"&&x.archived_at&&x.purge_after&&new Date(x.purge_after).getTime()>now);
@@ -235,7 +243,7 @@ async function refreshMyPurchases(){
  activeHost.innerHTML=active.length?active.map(x=>{const b=books.find(v=>v.id===x.book_id);return '<article class="owned-book"><div><strong>'+esc(b?.title||x.book_id)+'</strong><small>✓ Active in your library</small></div><button type="button" data-read-owned="'+esc(x.book_id)+'">Read</button><button type="button" class="archive-book" data-archive-book="'+x.id+'">Remove</button></article>';}).join(""):'<span class="empty-book-icon">▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a>';
  removedHost.innerHTML=removed.length?removed.map(x=>{const b=books.find(v=>v.id===x.book_id),days=Math.max(0,Math.ceil((new Date(x.purge_after).getTime()-now)/86400000));return '<article class="removed-book"><div><strong>'+esc(b?.title||x.book_id)+'</strong><small class="permanent-note">Permanent removal in '+days+' day'+(days===1?"":"s")+'</small></div><button type="button" class="restore-book" data-restore-book="'+x.id+'">Restore</button></article>';}).join(""):'<div class="marks-empty"><strong>No recently removed books</strong><p>Books you remove will stay here for 30 days.</p></div>';
  let history=document.getElementById("paymentHistory");if(!history){history=document.createElement("div");history.id="paymentHistory";history.className="payment-history";document.getElementById("purchasesSection").appendChild(history);}
- history.innerHTML=payments?.length?'<h4>Payment requests</h4>'+payments.map(p=>'<div class="payment-history-row"><span>'+esc(books.find(b=>b.id===p.book_id)?.title||p.book_id)+'</span><b class="status-'+p.status+'">'+esc(p.status.toUpperCase())+'</b></div>').join(""):"";
+ history.innerHTML=payments?.length?'<h4>Payment tracking</h4>'+payments.map(p=>{const state=String(p.status||"pending").toLowerCase(),checks=p.verification_details||{},failed=paymentCheckSummary(checks),labels={receiver:"Receiver name / UPI ID",amount:"Book amount",utr:"Transaction reference",payer:"Payer name",date:"Payment date & time",success:"Successful transaction status"},title=books.find(b=>b.id===p.book_id)?.title||p.book_id,submitted=new Date(p.created_at).toLocaleString(),reviewed=p.reviewed_at?new Date(p.reviewed_at).toLocaleString():"";const detail=state==="rejected"?(p.review_note||("Receipt checks did not pass: "+(failed.join(", ")||"Review required."))):state==="verified"?(p.review_note||"All required receipt checks passed. Access was activated."):"Your receipt is saved and awaiting review.";const stages=[["Request submitted",submitted,true],["Receipt checks",p.ocr_match?"All automatic checks matched":failed.length?"Some receipt details did not match":"Receipt check recorded",!!p.ocr_match||failed.length>0],["Final decision",state==="pending"?"Waiting for review":state==="verified"?"Payment verified":"Payment rejected",state!=="pending"]];return '<article class="payment-track-card state-'+esc(state)+'"><div class="payment-track-head"><div><small>BOOK PURCHASE</small><strong>'+esc(title)+'</strong><span>₹'+Number(p.amount||0).toFixed(2)+' · '+esc(p.upi_app||"UPI")+'</span></div><b class="payment-track-badge">'+esc(state.toUpperCase())+'</b></div><div class="payment-track-steps">'+stages.map((s,i)=>'<div class="payment-track-step '+(s[2]?"complete":i===2?"waiting":"")+'"><i>'+(s[2]?"✓":i+1)+'</i><span><b>'+s[0]+'</b><small>'+esc(s[1])+'</small></span></div>').join("")+'</div><div class="payment-track-reason '+(state==="rejected"?"is-problem":"")+'"><b>'+(state==="rejected"?"Why it was rejected":state==="verified"?"Verification result":"Current update")+'</b><p>'+esc(detail)+'</p>'+(state==="rejected"&&failed.length?'<small>Details to correct: '+esc(failed.map(k=>labels[k]||k).join(", "))+'</small>':'')+(reviewed?'<small>Reviewed: '+esc(reviewed)+'</small>':'')+'</div></article>';}).join(""):"";
 }
 
 document.addEventListener("click",async e=>{

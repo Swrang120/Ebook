@@ -185,7 +185,10 @@ async function openReader(book,options={}){
  $("readerAnnotationActions").hidden=true;$("highlightSelection").textContent="✎ Select lines";
  document.body.style.overflow="";document.documentElement.style.overflow="";
  const oldFlip=pageFlip;pageFlip=null;
+ const closingToken=readerOpenToken;
  requestAnimationFrame(()=>{if(oldFlip){try{oldFlip.destroy()}catch(e){console.warn("Reader cleanup:",e);}}
+  // A fast reopen must never let an old close callback erase the new book.
+  if(readerOpenToken!==closingToken||overlay.classList.contains("open"))return;
   host.replaceChildren();host.classList.remove("reader-fallback");host.removeAttribute("data-reader-page");
  });
  if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}

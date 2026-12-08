@@ -435,7 +435,7 @@ async function hydrateOwnedSellerBooks(ids){
   if(books.some(x=>String(x.id)===String(b.id)))continue;
   const seller=sellers.find(s=>s.id===b.seller_id)||{};
   const cover=b.cover_path?c.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"";
-  books.push({id:b.id,title:b.title,author:b.author_name,category:b.category,subcategory:b.subcategory,language:b.language,storeName:b.storeName,price:Number(b.price),pages:b.page_count||0,level:"Creator Edition",icon:"▤",colors:["#c6b8df","#65528d"],description:b.description||"Creator-published digital book.",learn:["Creator-published digital book"],coverImage:cover,sellerBook:true,sellerFilePath:b.manuscript_path});
+  books.push({id:b.id,title:b.title,author:b.author_name,category:b.category,subcategory:b.subcategory,language:b.language,storeName:seller.display_name||"Not specified",price:Number(b.price),pages:b.page_count||0,level:"Creator Edition",icon:"▤",colors:["#c6b8df","#65528d"],description:b.description||"Creator-published digital book.",learn:["Creator-published digital book"],coverImage:cover,sellerBook:true,sellerFilePath:b.manuscript_path});
  }
 }
 let libraryRefreshPromise=null;

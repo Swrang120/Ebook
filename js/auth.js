@@ -90,10 +90,13 @@ window.EbookAuth={
  },
  close:closeAuth,getClient:()=>authClient};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAuth,{once:true});else initAuth();
+document.getElementById("mobileSellButton")?.addEventListener("click",event=>{
+ event.preventDefault();
+ if(typeof window.EbookAuth?.openSeller==="function")window.EbookAuth.openSeller();
+ else{console.error("Seller navigation is not initialized yet.");openAuth();authPanel("loginPanel");authFeedback("Seller Studio is still loading. Refresh the page and try again.",true);}
+});
 document.addEventListener("click",event=>{
  const target=event.target;
-  const sellerTrigger=target.closest("#mobileSellButton,[data-account-global=seller],[data-seller-global=seller]");
- if(sellerTrigger){event.preventDefault();event.stopImmediatePropagation();if(typeof window.EbookAuth?.openSeller==="function"){window.EbookAuth.openSeller();}else{console.error("Seller navigation is not initialized yet.");}return;}
  const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
  if(!trigger)return;
  event.preventDefault();event.stopImmediatePropagation();

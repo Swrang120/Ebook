@@ -18,10 +18,21 @@
  };
  const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  async function load(){
-  const pendingHost=$("ownerAdminPending"),publishedHost=$("ownerAdminPublished"),removedHost=$("ownerAdminRemoved");
-  [pendingHost,publishedHost,removedHost].forEach(el=>{if(el)el.textContent="Loading…";});
+  const pendingHost=$("ownerAdminPending"),publishedHost=$("ownerAdminPublished"),removedHost=$("ownerAdminRemoved"),paymentsHost=$("ownerAdminPayments");
+  [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent="Loading…";});
   try{
    const {client}=await ownerUser();
+   const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
+   if(paymentResult.error){if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
+   else{
+    const paymentRows=paymentResult.data||[];
+    if($("ownerPaymentBadge"))$("ownerPaymentBadge").textContent=String(paymentRows.length);
+    const safeDate=value=>value?new Date(value).toLocaleString():"—";
+    paymentsHost.innerHTML=paymentRows.length?paymentRows.map(p=>{
+     const state=String(p.status||"pending").toLowerCase();
+     return '<article class="owner-payment-row"><div class="owner-payment-main"><b>Book ID: '+escapeHtml(p.book_id)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small>'+(p.review_note?'<small>Review note: '+escapeHtml(p.review_note)+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
+    }).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
+   }
    const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
    if(error)throw error;
    const rows=data||[],sellerIds=[...new Set(rows.map(b=>b.seller_id).filter(Boolean))];let sellers=[];

@@ -2198,3 +2198,8 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 .seller-upload-limit b{font-size:13px;color:#d9faff}
 .seller-upload-limit span{font-size:11px;line-height:1.5;color:var(--muted)}
 #sellerBookForm label small{display:block;margin-top:5px;font-size:11px;line-height:1.5;color:var(--muted)}
+
+/* Dependent seller category selector */
+#sellerSubcategoryWrap[hidden]{display:none!important}
+#sellerSubcategoryWrap select{width:100%}
+#sellerSubcategoryHint{display:block;margin-top:5px;color:var(--muted);font-size:11px;line-height:1.5}

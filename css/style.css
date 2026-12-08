@@ -2218,3 +2218,5 @@ body.seller-screen-active #sellerPanel{display:block!important;}
 .reader-guide-demo b{font-size:24px}
 .reader-guide-done{width:100%;padding:13px;margin-top:5px;border:0;border-radius:13px;background:#cbb7ff;color:#211a38;font-weight:800}
 #readerHelp{white-space:nowrap}
+
+#sellerOtherLanguageWrap[hidden]{display:none!important}

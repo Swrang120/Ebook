@@ -2678,3 +2678,24 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
   #readerOverlay #readerBookmark,
   #readerOverlay #fullscreenReader{width:28px!important;min-width:28px!important}
 }
+
+
+/* Payment checkout field clarity */
+.payment-datetime-field{
+  position:relative;display:block;width:100%;
+}
+.payment-datetime-field input{
+  position:relative;z-index:1;background:transparent!important;
+}
+.payment-datetime-placeholder{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  z-index:0;color:#8c879c;font-size:12px;font-weight:400;
+  pointer-events:none;
+}
+.payment-datetime-field:focus-within .payment-datetime-placeholder,
+.payment-datetime-field:has(input:valid) .payment-datetime-placeholder{
+  display:none;
+}
+.payment-form .payment-datetime-field input:focus{
+  background:#fcfbfe!important;
+}

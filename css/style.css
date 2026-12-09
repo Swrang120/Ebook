@@ -2560,3 +2560,55 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
  #signedInPanel .account-sidebar-close{width:36px;height:36px;font-size:26px}
  #sellerPanel.seller-screen-open .seller-sidebar-close{width:38px;height:38px}
 }
+
+
+/* Mobile bookshelf: keep the final card clear of the fixed navigation
+   and give price, purchase action and like control their own space. */
+@media(max-width:760px){
+  .book-section{
+    padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  }
+  .book-buy-row{
+    display:grid;
+    grid-template-columns:auto minmax(52px,1fr) 28px;
+    align-items:center;
+    gap:6px;
+    width:100%;
+  }
+  .book-buy-row>strong{
+    min-width:0;
+    white-space:nowrap;
+    font-size:13px;
+  }
+  .book-buy-row>.buy-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    width:100%;
+    min-width:52px;
+    min-height:32px;
+    padding:6px 7px;
+    white-space:nowrap;
+    font-size:9px;
+    line-height:1;
+  }
+  .book-buy-row>.book-like-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    width:28px;
+    min-width:28px;
+    min-height:32px;
+    padding:3px 0;
+    white-space:nowrap;
+    font-size:10px;
+  }
+  .book-buy-row>.book-like-btn span{font-size:9px}
+}
+@media(max-width:390px){
+  .book-buy-row{grid-template-columns:auto minmax(50px,1fr) 26px;gap:5px}
+  .book-buy-row>.buy-btn{min-width:50px;padding-inline:5px;font-size:8px}
+  .book-buy-row>.book-like-btn{width:26px;min-width:26px;font-size:9px}
+}

@@ -2471,3 +2471,32 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 .seller-home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid rgba(137,111,180,.28);border-radius:13px;background:linear-gradient(135deg,#fff,#f2ecfb);color:#594184;font-size:13px;font-weight:800;box-shadow:0 5px 16px rgba(55,39,86,.08);cursor:pointer;white-space:nowrap}
 .seller-home-return:active{transform:translateY(1px)}
 @media(max-width:560px){.seller-dashboard-header{gap:10px}.seller-header-actions{display:flex;align-items:center;gap:8px}.seller-home-return{min-height:36px;padding:0 11px;font-size:12px;border-radius:11px}}
+
+
+/* Seller menu icon: show a clean three-line hamburger, not a crossed/dotted glyph. */
+#sellerPanel.seller-screen-open .seller-menu-toggle{
+  display:none;
+}
+#sellerPanel.seller-screen-open .seller-menu-toggle span{
+  display:block!important;
+  width:20px!important;
+  height:2px!important;
+  margin:0!important;
+  border-radius:3px!important;
+  background:#51416f!important;
+  opacity:1!important;
+  transform:none!important;
+  transition:background .2s ease!important;
+}
+@media(max-width:900px){
+  #sellerPanel.seller-screen-open .seller-menu-toggle{
+    display:grid!important;
+    place-content:center!important;
+    gap:5px!important;
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    padding:0!important;
+  }
+}

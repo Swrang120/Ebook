@@ -177,13 +177,17 @@ function closeReaderGuide(){
 }
 let readerOpenToken=0,readerHistoryState=false,readerSoundBound=false,readerPageIndex=0;
 function resetReaderHost(){
+ const overlay=$("readerOverlay");
+ const stage=overlay?.querySelector(".reader-stage");
  const current=$("flipBook");
- if(!current)throw new Error("Reader mount is unavailable.");
- const clean=current.cloneNode(false);
+ // PageFlip may detach or wrap its mount while cleaning up. Always put
+ // exactly one fresh #flipBook node back inside the reader stage.
+ const clean=document.createElement("div");
+ clean.id="flipBook";
  clean.className="flip-book";
- clean.removeAttribute("style");
- clean.removeAttribute("data-reader-page");
- current.replaceWith(clean);
+ if(current?.parentNode)current.replaceWith(clean);
+ else if(stage)stage.appendChild(clean);
+ else throw new Error("Reader stage is unavailable. Please reload the page.");
  readerSoundBound=false;
  return clean;
 }
@@ -290,7 +294,7 @@ async function openReader(book,options={}){
     host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});
     readerSoundBound=true;
    }
-   pageFlip.on("flip",e=>{$("pageCounter").textContent=(e.data+1)+" / "+pages.length;});
+   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=(e.data+1)+" / "+pages.length;});
   }catch(error){
    console.error("Mobile PageFlip initialization failed:",error);
    if(pageFlip){try{pageFlip.destroy()}catch(e){}pageFlip=null;}
@@ -308,7 +312,7 @@ async function openReader(book,options={}){
    pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
    pageFlip.loadFromHTML(host.querySelectorAll(".page"));
    if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
-   pageFlip.on("flip",e=>{$("pageCounter").textContent=e.data+1+" / "+pages.length;});
+   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=e.data+1+" / "+pages.length;});
   }catch(error){
    console.error("PageFlip initialization failed; using accessible reader:",error);
    if(pageFlip){try{pageFlip.destroy()}catch(e){}pageFlip=null;}

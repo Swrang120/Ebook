@@ -3217,9 +3217,9 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
  }
  #sellerPanel.seller-screen-open.seller-menu-open .seller-dashboard-sidebar{
   position:fixed!important;top:0!important;right:auto!important;bottom:0!important;left:0!important;
-  z-index:100202!important;width:min(290px,82vw)!important;height:100dvh!important;max-height:100dvh!important;
+  z-index:100202!important;width:min(290px,82vw)!important;height:100dvh!important;max-height:100vh!important;
   min-height:0!important;box-sizing:border-box!important;
-  max-height:100vh!important;overflow-x:hidden!important;overflow-y:auto!important;
+  max-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;
   -webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
   padding:calc(18px + env(safe-area-inset-top)) 14px calc(80px + env(safe-area-inset-bottom))!important;
   gap:2px!important;

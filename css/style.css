@@ -2896,3 +2896,13 @@ body>#paymentSubmitOverlay #receiptScanPreview{display:block!important;visibilit
  .mobile-bottom-nav{z-index:400!important;display:grid!important}
 }
 @media(max-width:360px){#signedInPanel .dashboard-metrics .dashboard-metric-card{grid-template-columns:26px minmax(0,1fr);padding:10px 8px;column-gap:7px}#signedInPanel .dashboard-metrics .dashboard-metric-card>span{width:26px;height:26px}}
+
+
+/* Keep the primary three-item navigation above the full-screen Reader Dashboard. */
+body.account-screen-active .mobile-bottom-nav{display:grid!important;position:fixed!important;z-index:400!important;left:0;right:0;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr))!important;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#fffffff5;border-top:1px solid #e9e8f0;box-shadow:0 -5px 20px #201e3c12;backdrop-filter:blur(16px)}
+body.account-screen-active #mobileSellButton{display:none!important}
+body.account-screen-active .mobile-bottom-nav a,body.account-screen-active .mobile-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:43px;border:0;background:transparent;color:#9695a5;font-size:10px;padding:3px}
+body.account-screen-active .mobile-bottom-nav .nav-icon{font-size:20px;line-height:1.2}
+body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
+#signedInPanel.account-screen-open{padding-bottom:100px!important}
+#signedInPanel .account-main{padding-bottom:100px}

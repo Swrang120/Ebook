@@ -3125,3 +3125,26 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
 #sellerPanel .seller-view[hidden]{display:none!important;}
 #sellerPanel .seller-view-back{margin:0 0 14px;}
 @media(max-width:760px){#signedInPanel .account-view-toolbar{margin-bottom:10px;}#signedInPanel .account-main .account-section:not([hidden]){min-height:0;}#sellerPanel .seller-view-back{margin-bottom:12px;}}
+
+
+/* v128 — compact premium book cards, cover-corner likes and scroll-safe seller drawer */
+#bookGrid .book-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;min-width:0!important;padding:9px!important;gap:0!important;border-radius:16px!important}
+#bookGrid .book-cover{position:relative!important;width:100%!important;height:auto!important;aspect-ratio:1.12/1!important;min-height:0!important;padding:0!important;overflow:hidden!important;border-radius:11px!important}
+#bookGrid .book-cover-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+#bookGrid .book-cover>.book-like-btn{position:absolute!important;top:7px!important;right:7px!important;z-index:3!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:auto!important;min-width:34px!important;height:34px!important;min-height:34px!important;padding:0 8px!important;border:1px solid rgba(255,255,255,.58)!important;border-radius:999px!important;background:rgba(22,20,39,.58)!important;color:#fff!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;box-shadow:0 3px 12px rgba(0,0,0,.18)!important;font-size:15px!important;line-height:1!important}
+#bookGrid .book-cover>.book-like-btn.liked{background:rgba(194,54,112,.88)!important;border-color:rgba(255,255,255,.65)!important;color:#fff!important}
+#bookGrid .book-like-count{font-size:10px!important;font-weight:800!important}
+#bookGrid .book-card-info{min-width:0!important;padding:9px 2px 1px!important}
+#bookGrid .book-card-info small{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:8px!important;line-height:1.35!important}
+#bookGrid .book-card-info h3{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;min-height:2.55em!important;margin:5px 0 0!important;font-size:clamp(11px,3vw,14px)!important;line-height:1.28!important}
+#bookGrid .book-buy-row{display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;align-items:center!important;gap:6px!important;width:100%!important;margin:8px 0 0!important;padding:0!important}
+#bookGrid .book-buy-row .book-sample-btn,#bookGrid .book-buy-row>.buy-btn{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:36px!important;height:auto!important;padding:6px 5px!important;border-radius:10px!important;white-space:nowrap!important;font-size:clamp(8px,2.2vw,10px)!important;line-height:1.1!important}
+#bookGrid .book-buy-row .book-sample-btn{border:1px solid #e4dcf2!important;background:#f5f1fc!important;color:#68518f!important}
+#bookGrid .book-buy-row>.buy-btn{background:linear-gradient(120deg,#7352bd,#9475d5)!important;color:#fff!important}
+@media(max-width:390px){#bookGrid .book-card{padding:7px!important;border-radius:13px!important}#bookGrid .book-cover{aspect-ratio:1.05/1!important}#bookGrid .book-card-info{padding-top:7px!important}#bookGrid .book-buy-row{gap:4px!important;margin-top:7px!important}#bookGrid .book-buy-row .book-sample-btn,#bookGrid .book-buy-row>.buy-btn{min-height:34px!important;padding-inline:3px!important;font-size:7.5px!important}}
+@media(max-width:760px){
+ #sellerPanel.seller-screen-open.seller-menu-open .seller-dashboard-sidebar{z-index:1010!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ #sellerPanel.seller-screen-open.seller-menu-open .seller-sidebar-title,#sellerPanel.seller-screen-open.seller-menu-open .seller-sidebar-bottom{flex-shrink:0!important}
+ #sellerPanel.seller-screen-open.seller-menu-open .seller-nav{flex:0 0 auto!important}
+ #sellerPanel.seller-screen-open.seller-menu-open .seller-sidebar-bottom{margin-top:16px!important;padding-bottom:10px!important}
+}

@@ -135,6 +135,10 @@ async function restoreBookHighlights(book){
  annotationRows.filter(x=>x.kind==="highlight").forEach(x=>{const page=pages[x.page_number-1];if(page)locateQuote(page,x.quote,x.prefix,x.suffix,x.color,x.id);});
 }
 function renderMyMarks(rows){
+ const summary=$("dashboardMarksSummary"),count=$("dashboardMarksCount"),sectionCount=$("marksCount");
+ if(count)count.textContent=String(rows.length);
+ if(sectionCount)sectionCount.textContent=rows.length+" saved";
+ if(summary){const latest=rows.find(x=>x.quote||x.note);summary.textContent=latest?(latest.quote||latest.note).replace(/\\s+/g," ").slice(0,58):rows.length?"Your saved pages and highlights":"No saved lines yet";}
  const host=$("myMarksList");if(!host)return;
  if(!rows.length){host.innerHTML='<div class="marks-empty"><strong>No highlights or bookmarks yet</strong><p>Open an active book, select a line, and save it here.</p></div>';return;}
  host.innerHTML=rows.map(x=>{const b=books.find(v=>v.id===x.book_id);return '<article class="mark-card"><div class="mark-card-head"><span class="mark-kind">'+(x.kind==="bookmark"?"🔖 Bookmark":"✦ Highlight")+'</span><span>Page '+x.page_number+'</span></div><strong>'+esc(b?.title||x.book_id)+'</strong>'+(x.quote?'<p class="mark-quote">'+esc(x.quote)+'</p>':'')+(x.note?'<p class="mark-note">'+esc(x.note)+'</p>':'')+'<div class="mark-actions"><button type="button" data-mark-open="'+esc(x.book_id)+'" data-mark-page="'+x.page_number+'">Open page</button>'+(x.kind==="highlight"?'<button type="button" data-mark-edit="'+x.id+'">Edit note</button>':'')+'<button type="button" data-mark-delete="'+x.id+'">Remove</button></div></article>';}).join("");

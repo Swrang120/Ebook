@@ -3148,3 +3148,5 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
  #sellerPanel.seller-screen-open.seller-menu-open .seller-nav{flex:0 0 auto!important}
  #sellerPanel.seller-screen-open.seller-menu-open .seller-sidebar-bottom{margin-top:16px!important;padding-bottom:10px!important}
 }
+
+@media(max-width:390px){#bookGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}}

@@ -507,7 +507,7 @@ async function submitManualPayment(event){
   items.forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li);});
   if(items.length)card.appendChild(list);
   const retry=document.createElement("button");retry.type="button";retry.className="payment-failure-retry";retry.textContent="← Edit Details / Try Again";
-  retry.addEventListener("click",()=>{overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();card.remove();feedback.textContent="Correct the details or choose a clearer receipt, then try again.";form.scrollIntoView({behavior:"smooth",block:"center"});});
+  retry.addEventListener("click",()=>{overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();card.remove();button.disabled=false;button.innerHTML='Run automatic receipt check <span>→</span>';feedback.textContent="Correct the details or choose a clearer receipt, then try again.";form.scrollIntoView({behavior:"smooth",block:"center"});});
   card.appendChild(retry);
  };
  if(!panel.querySelector("#paymentProgressTrack"))panel.insertAdjacentHTML("beforeend",'<div class="payment-progress-track" id="paymentProgressTrack"><div data-payment-step><i>1</i><span><b>Reading receipt</b><small>Extracting receipt text</small></span></div><div data-payment-step><i>2</i><span><b>Matching amount &amp; UTR</b><small>Checking the entered payment details</small></span></div><div data-payment-step><i>3</i><span><b>Owner review &amp; access</b><small>Book unlocks only after owner approval</small></span></div><p id="paymentProgressNote" role="status">Starting secure receipt check…</p></div>');

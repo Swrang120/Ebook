@@ -25,6 +25,7 @@ async function performLogout(){
  closeAuth();
  authPanel("loginPanel");
 }
+function setMobileNavActive(key){document.querySelectorAll('.mobile-bottom-nav a,.mobile-bottom-nav button').forEach(el=>el.classList.toggle('active',(el.tagName==='A'&&el.getAttribute('href')==='#'+key)||(key==='account'&&el.id==='mobileAccountButton')||(key==='seller'&&el.id==='mobileSellButton')));}
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const sellerPanel=document.getElementById("sellerPanel");
@@ -69,6 +70,7 @@ function initAuth(){
  };
  renderAuthUser=showUser;
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
+ document.querySelectorAll('.mobile-bottom-nav a[href="#home"],.mobile-bottom-nav a[href="#books"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const dest=link.getAttribute('href')==='#books'?'books':'home';const account=document.getElementById('signedInPanel'),seller=document.getElementById('sellerPanel');account?.classList.remove('account-screen-open','account-menu-open');if(account){account.hidden=true;account.setAttribute('aria-hidden','true');}seller?.classList.remove('seller-screen-open','seller-menu-open');if(seller){seller.hidden=true;seller.removeAttribute('style');seller.setAttribute('aria-hidden','true');}document.body.classList.remove('account-screen-active','seller-screen-active');setMobileNavActive(dest);document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'});}));
  document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
  document.querySelectorAll("[data-auth-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.toggle("active",x===btn));authPanel(btn.dataset.authTab==="login"?"loginPanel":"signupPanel");}));
@@ -103,7 +105,7 @@ function initAuth(){
  
 }
 window.EbookAuth={
- open:async()=>{if(!authClient){openAuth();authPanel("loginPanel");authFeedback("Login service is unavailable. Refresh and try again.",true);return;}try{const {data,error}=await authClient.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");return;}renderAuthUser(user);const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");document.body.classList.remove("seller-screen-active");closeAuth();document.getElementById("authModal")?.classList.remove("open");account.hidden=false;account.classList.add("account-screen-open");account.setAttribute("aria-hidden","false");document.body.classList.add("account-screen-active");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){openAuth();authPanel("loginPanel");authFeedback("Could not open your Account: "+errorText(error),true);}},
+ open:async()=>{if(!authClient){openAuth();authPanel("loginPanel");authFeedback("Login service is unavailable. Refresh and try again.",true);return;}try{const {data,error}=await authClient.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");return;}renderAuthUser(user);const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");document.body.classList.remove("seller-screen-active");closeAuth();document.getElementById("authModal")?.classList.remove("open");account.hidden=false;account.classList.add("account-screen-open");account.setAttribute("aria-hidden","false");document.body.classList.add("account-screen-active");setMobileNavActive("account");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){openAuth();authPanel("loginPanel");authFeedback("Could not open your Account: "+errorText(error),true);}},
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");
   if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
@@ -118,7 +120,7 @@ window.EbookAuth={
   seller.scrollTop=0;window.scrollTo({top:0,behavior:"instant"});
   account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
   menu?.setAttribute("aria-expanded","false");
-  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");
+  document.body.classList.remove("account-screen-active");document.body.classList.add("seller-screen-active");setMobileNavActive("seller");
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
   if(greeting)greeting.textContent="Opening your Seller Dashboard…";
   if(status)status.textContent="Opening workspace";

@@ -8,14 +8,16 @@
   let {data,error}=await client.auth.refreshSession();
   if(error||!data?.session){const fallback=await client.auth.getSession();if(fallback.error)throw fallback.error;data=fallback.data;}
   const user=data.session?.user;
-  if(!user||user.app_metadata?.role!=="admin"||!(user.app_metadata?.owner===true||user.app_metadata?.owner==="true"))throw new Error("Owner permission is missing from the refreshed login token. Sign out and sign in again.");
+  if(!user||user.id!=="5ffc77c7-7278-4ec9-9480-a9838fe3e389"||String(user.email||"").toLowerCase()!=="sboro3235@gmail.com"||user.app_metadata?.role!=="admin"||!(user.app_metadata?.owner===true||user.app_metadata?.owner==="true"))throw new Error("Owner permission is missing from the refreshed login token. Sign out and sign in again.");
   return {client,user};
  };
- const showPanel=()=>{
-  const panel=$("adminSection");if(!panel)return;
+ const showPanel=async()=>{
+  const panel=$("adminSection");if(!panel)return false;
+  panel.hidden=true;panel.classList.remove("owner-authorized");
+  try{await ownerUser();}catch(error){panel.hidden=true;window.EbookDialog?.alert?.("Access denied: "+(error.message||"Owner account required."));return false;}
   ["dashboard","purchases","removed","admin","profile","security"].forEach(key=>{const el=$(key+"Section");if(el)el.hidden=key!=="admin";});
   document.querySelectorAll("[data-account-tab]").forEach(btn=>btn.classList.toggle("active",btn.dataset.accountTab==="admin"));
-  panel.hidden=false;
+  panel.classList.add("owner-authorized");panel.hidden=false;return true;
  };
  const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
  async function load(){
@@ -107,7 +109,7 @@
   const target=event.target instanceof Element?event.target:event.target?.parentElement;
   if(!target)return;
   const adminTab=target.closest('[data-account-tab="admin"]');
-  if(adminTab){event.preventDefault();event.stopImmediatePropagation();showPanel();load();return;}
+  if(adminTab){event.preventDefault();event.stopImmediatePropagation();showPanel().then(ok=>{if(ok)load();});return;}
   const refresh=target.closest("#adminRefresh");
   if(refresh){event.preventDefault();event.stopImmediatePropagation();load();return;}
   if(target.closest("#adminSection")){
@@ -116,6 +118,7 @@
   }
  },true);
  window.addEventListener("ebook:account-open",()=>{
+  const protectedPanel=$("adminSection");if(protectedPanel){protectedPanel.hidden=true;protectedPanel.classList.remove("owner-authorized");}
   const tab=$("adminAccountTab");
   if(tab){const user=window.EbookAuth?.getClient?.();if(!user)tab.hidden=true;}
  });

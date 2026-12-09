@@ -2327,3 +2327,17 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
  overflow-wrap:anywhere!important;
 }
 #bookModal #modalMeta .book-detail-wide{grid-column:1/-1!important;border-top:1px solid #e8e1f1!important;padding-top:8px!important}
+
+/* Reliable, accessible close target for the book-details modal */
+#bookModal .book-modal{position:relative}
+#bookModal .close-btn[data-close]{
+ position:absolute!important;top:7px!important;right:7px!important;
+ z-index:30!important;width:44px!important;height:44px!important;
+ display:grid!important;place-items:center!important;
+ border:0!important;border-radius:12px!important;
+ background:rgba(118,82,200,.10)!important;color:#4a4960!important;
+ font-size:28px!important;line-height:1!important;
+ cursor:pointer!important;pointer-events:auto!important;
+ touch-action:manipulation!important;
+}
+#bookModal .close-btn[data-close]:active{background:rgba(118,82,200,.2)!important}

@@ -2826,3 +2826,5 @@ body>#paymentSubmitOverlay #receiptScanPreview{display:block!important;visibilit
 @media(max-width:760px){#sellerPanel.seller-screen-open{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}}
 
 .wallet-guardian-note.is-guardian{border-color:#f0d9a7;background:#fff8e8;color:#80570f}
+
+@media(max-width:760px){.mobile-bottom-nav{z-index:260!important}#signedInPanel.account-screen-open,#sellerPanel.seller-screen-open{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}}

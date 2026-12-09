@@ -3025,3 +3025,53 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
 /* Keep hidden navigation controls truly absent despite flex display rules. */
 .app-sidebar [hidden],.mobile-bottom-nav [hidden]{display:none!important;}
 .mobile-bottom-nav .active .nav-icon svg path,.mobile-bottom-nav .active .nav-icon svg circle{fill:currentColor;fill-opacity:.16;}
+
+
+/* v122 — mobile drawer scroll + stacking fix across Home, Reader and Seller */
+@media (max-width:760px){
+  /* Homepage drawer must sit above the persistent global bottom navigation. */
+  .sidebar-scrim{z-index:10001!important;position:fixed!important;inset:0!important}
+  .app-sidebar{
+    z-index:10002!important;top:0!important;bottom:0!important;height:100dvh!important;max-height:100dvh!important;
+    overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;padding-bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  }
+  .sidebar-head,.sidebar-user,.sidebar-links,.sidebar-footer{flex-shrink:0!important}
+  .sidebar-links{flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+  .sidebar-footer{margin-top:14px!important;padding-bottom:8px!important}
+  .sidebar-link{justify-content:flex-start!important;text-align:left!important}
+  .sidebar-link .sidebar-item-label{
+    display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;
+    text-align:left!important;color:#F8FAFC!important;
+  }
+  .sidebar-link .sidebar-item-icon{flex:0 0 32px!important;text-align:center!important}
+  .sidebar-link .sidebar-chevron{flex:0 0 auto!important;text-align:right!important}
+
+  /* Reader dashboard parent must outrank the fixed Home/Books/Account/Seller bar. */
+  #signedInPanel.account-screen-open{z-index:10000!important}
+  #signedInPanel .account-sidebar-scrim{z-index:10001!important}
+  #signedInPanel .account-sidebar{
+    z-index:10002!important;height:100dvh!important;max-height:100dvh!important;
+    overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;
+    padding-bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  }
+  #signedInPanel .account-sidebar-heading,
+  #signedInPanel .account-sidebar .account-tabs,
+  #signedInPanel .account-sidebar-footer{flex-shrink:0!important}
+  #signedInPanel .account-sidebar .account-tabs{flex:0 0 auto!important;min-height:0!important;overflow:visible!important}
+  #signedInPanel .account-sidebar-footer{margin-top:14px!important;padding-bottom:8px!important}
+
+  /* Seller drawer must also clear Seller's own fixed bottom bar (z-index 1005). */
+  #sellerPanel.seller-screen-open .seller-menu-scrim{z-index:10009!important}
+  #sellerPanel.seller-screen-open .seller-dashboard-sidebar{
+    z-index:10010!important;height:100dvh!important;max-height:100dvh!important;
+    overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;
+    overscroll-behavior:contain!important;
+    padding-bottom:calc(108px + env(safe-area-inset-bottom))!important;
+  }
+  #sellerPanel.seller-screen-open .seller-sidebar-title,
+  #sellerPanel.seller-screen-open .seller-sidebar-bottom{flex-shrink:0!important}
+  #sellerPanel.seller-screen-open .seller-nav{flex:0 0 auto!important}
+  #sellerPanel.seller-screen-open .seller-sidebar-bottom{margin-top:16px!important;padding-bottom:8px!important}
+}

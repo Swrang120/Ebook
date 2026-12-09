@@ -2466,3 +2466,8 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 .seller-book-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
 .seller-book-edit-actions .auth-submit{margin:0;padding:10px 14px;font-size:12px}
 @media(max-width:560px){.seller-book-manage-row{grid-template-columns:64px minmax(0,1fr);gap:11px;padding:12px!important}.seller-book-cover-thumb{width:64px!important;height:88px!important}.seller-book-manage-actions{grid-column:1/-1;flex-direction:row;justify-content:flex-end;flex-wrap:wrap}.seller-book-manage-actions button{min-height:38px}}
+
+/* Always-visible seller dashboard return action */
+.seller-home-return{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;border:1px solid rgba(137,111,180,.28);border-radius:13px;background:linear-gradient(135deg,#fff,#f2ecfb);color:#594184;font-size:13px;font-weight:800;box-shadow:0 5px 16px rgba(55,39,86,.08);cursor:pointer;white-space:nowrap}
+.seller-home-return:active{transform:translateY(1px)}
+@media(max-width:560px){.seller-dashboard-header{gap:10px}.seller-header-actions{display:flex;align-items:center;gap:8px}.seller-home-return{min-height:36px;padding:0 11px;font-size:12px;border-radius:11px}}

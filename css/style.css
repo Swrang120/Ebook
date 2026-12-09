@@ -2544,3 +2544,19 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
  .mobile-bottom-nav #mobileSellButton:not([hidden]){display:flex}
  .mobile-bottom-nav:has(#mobileSellButton:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* Dashboard drawer close controls and direct Reader → Seller navigation. */
+#signedInPanel .account-sidebar-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#signedInPanel .account-sidebar-close,
+#sellerPanel .seller-sidebar-close{display:none;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.28);border-radius:11px;background:rgba(255,255,255,.12);color:#fff;font-size:27px;line-height:1;cursor:pointer}
+#signedInPanel .account-tab.account-seller-switch{margin-top:7px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff;font-weight:800}
+#signedInPanel .account-tab.account-seller-switch .account-seller-arrow{margin-left:auto;font-size:17px}
+#signedInPanel .account-tab.account-seller-switch.active{background:#9c7ad0}
+#sellerPanel .seller-sidebar-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:760px){
+ #signedInPanel .account-sidebar-heading{padding:8px 5px 15px}
+ #signedInPanel .account-sidebar-close,
+ #sellerPanel.seller-screen-open .seller-sidebar-close{display:inline-flex}
+ #signedInPanel .account-sidebar-close{width:36px;height:36px;font-size:26px}
+ #sellerPanel.seller-screen-open .seller-sidebar-close{width:38px;height:38px}
+}

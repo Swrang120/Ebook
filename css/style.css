@@ -2612,3 +2612,19 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
   .book-buy-row>.buy-btn{min-width:50px;padding-inline:5px;font-size:8px}
   .book-buy-row>.book-like-btn{width:26px;min-width:26px;font-size:9px}
 }
+
+
+/* Readability fixes: upload-limit heading and ebook reader title */
+.seller-upload-limit b{
+  color:#075985!important;
+  font-weight:800;
+}
+#readerOverlay .reader-top{
+  background:#101326!important;
+}
+#readerOverlay .reader-top strong,
+#readerOverlay #readerTitle{
+  color:#ffffff!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.28);
+}

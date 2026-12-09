@@ -2810,3 +2810,17 @@ body>#paymentSubmitOverlay .payment-submit-panel{
 }
 body>#paymentSubmitOverlay #receiptScanPreview{display:block!important;visibility:visible!important;opacity:1!important;width:105px!important;height:110px!important;margin:0 auto 10px!important;}
 @media(max-height:620px){body>#paymentSubmitOverlay .payment-submit-panel{max-height:calc(100dvh - 20px)!important;padding:10px!important}body>#paymentSubmitOverlay #receiptScanPreview{width:82px!important;height:82px!important;margin-bottom:7px!important}}
+
+
+/* Dashboard clarity and safe-area spacing */
+.account-sidebar-heading>div{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.account-sidebar-heading .account-sidebar-kicker{display:block!important;width:100%;margin:0 0 4px!important;line-height:1.35}
+.account-sidebar-heading strong{display:block;line-height:1.2}
+.wallet-guardian-note{display:inline-flex;align-items:center;gap:5px;margin:2px 0 8px;padding:4px 8px;border:1px solid #ccebd9;border-radius:999px;background:#effaf3;color:#17633d;font-size:9px;font-weight:800;letter-spacing:.1px}
+.wallet-withdraw-locked-hint{margin:0 0 10px;padding:9px 11px;border:1px solid #f1d9a6;border-radius:10px;background:#fff8e8;color:#895a0b;font-size:11px;font-weight:800;line-height:1.4}
+.wallet-withdraw-form.is-locked{padding:12px;border:1px dashed #e8d8ba;border-radius:14px;background:#faf8f4;opacity:.82}
+.wallet-withdraw-form.is-locked label{color:#777184}
+.wallet-withdraw-form.is-locked input:disabled{background:#efedf1!important;color:#8d8994!important;cursor:not-allowed}
+.wallet-withdraw-form.is-locked button:disabled{background:#b8b2c4!important;color:#fff!important;cursor:not-allowed;filter:saturate(.45)}
+.seller-dashboard-main{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+@media(max-width:760px){.seller-dashboard-main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important;scroll-padding-bottom:calc(92px + env(safe-area-inset-bottom))}}

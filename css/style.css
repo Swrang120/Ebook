@@ -2906,3 +2906,17 @@ body.account-screen-active .mobile-bottom-nav .nav-icon{font-size:20px;line-heig
 body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
 #signedInPanel.account-screen-open{padding-bottom:100px!important}
 #signedInPanel .account-main{padding-bottom:100px}
+
+
+/* Seller-controlled automatic free preview toggle */
+.seller-preview-option{margin:16px 0 20px;padding:15px 16px;border:1px solid rgba(151,126,205,.3);border-radius:16px;background:linear-gradient(135deg,rgba(111,85,163,.12),rgba(43,49,72,.2));}
+.seller-preview-switch{display:flex;align-items:center;gap:13px;cursor:pointer;min-height:48px;}
+.seller-preview-switch input{position:absolute;opacity:0;width:1px;height:1px;}
+.seller-preview-toggle-ui{position:relative;flex:0 0 48px;width:48px;height:28px;border-radius:30px;background:#596174;border:1px solid rgba(255,255,255,.2);transition:background .2s ease;}
+.seller-preview-toggle-ui:after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s ease;box-shadow:0 1px 5px rgba(0,0,0,.25);}
+.seller-preview-switch input:checked+.seller-preview-toggle-ui{background:#6b56bd;}
+.seller-preview-switch input:checked+.seller-preview-toggle-ui:after{transform:translateX(20px);}
+.seller-preview-switch input:focus-visible+.seller-preview-toggle-ui{outline:3px solid rgba(168,145,255,.55);outline-offset:3px;}
+.seller-preview-copy{display:grid;gap:5px;min-width:0;}
+.seller-preview-copy b{color:#f4f1ff;font-size:14px;line-height:1.4;}
+.seller-preview-copy small{color:#b9b4c9;font-size:12px;line-height:1.55;}

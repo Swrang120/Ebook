@@ -2283,3 +2283,6 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 .small-note{color:#777083!important}
 .preview-link{color:#7049b2!important;font-weight:750!important}
 @media(max-width:600px){.book-modal{background:linear-gradient(145deg,#fff,#f7f4ff)!important;grid-template-columns:88px minmax(0,1fr)!important;gap:12px!important;padding:16px!important;max-height:90dvh!important}.modal-info{min-width:0!important;padding:4px 4px 0 0!important}.modal-info h2{font-size:18px!important;line-height:1.25!important}.modal-info>p#modalDescription{font-size:12px!important;line-height:1.55!important}.book-detail-row{grid-template-columns:1fr!important;gap:3px!important;padding:9px 11px!important}.book-detail-row strong{text-align:left!important}.modal-actions{flex-direction:row!important;align-items:center!important;gap:8px!important}.modal-actions .buy-btn{padding:9px 12px!important}}
+
+/* Ensure the Buy Book action remains tappable above compact metadata cards */
+#bookModal .modal-actions{position:relative;z-index:8;pointer-events:auto}#bookModal #buyBook{position:relative;z-index:9;pointer-events:auto;touch-action:manipulation;cursor:pointer}#bookModal .modal-info{position:relative;z-index:2}

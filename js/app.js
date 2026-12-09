@@ -514,7 +514,7 @@ async function submitManualPayment(event){
   retry.addEventListener("click",()=>{overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();card.remove();button.disabled=false;button.innerHTML='Submit payment for verification <span>→</span>';feedback.textContent="Correct the details or choose a clearer receipt, then try again.";form.scrollIntoView({behavior:"smooth",block:"center"});});
   card.appendChild(retry);
  };
- if(!panel.querySelector("#paymentProgressTrack"))panel.insertAdjacentHTML("beforeend",'<div class="payment-progress-track" id="paymentProgressTrack"><div data-payment-step><i>1</i><span><b>Reading receipt</b><small>Extracting receipt text</small></span></div><div data-payment-step><i>2</i><span><b>Matching amount &amp; UTR</b><small>Checking the entered payment details</small></span></div><div data-payment-step><i>3</i><span><b>Owner review &amp; access</b><small>Book unlocks only after owner approval</small></span></div><p id="paymentProgressNote" role="status">Starting secure receipt check…</p></div>');
+ if(!panel.querySelector("#paymentProgressTrack"))panel.insertAdjacentHTML("beforeend",'<div class="payment-progress-track" id="paymentProgressTrack"><div data-payment-step><i>1</i><span><b>Reading receipt</b><small>Extracting receipt text</small></span></div><div data-payment-step><i>2</i><span><b>Matching amount &amp; UTR</b><small>Checking the entered payment details</small></span></div><div data-payment-step><i>3</i><span><b>Auto activation / Admin review</b><small>Matched receipt auto-activates; unclear receipts go to Admin</small></span></div><p id="paymentProgressNote" role="status">Starting secure receipt check…</p></div>');
  document.body.style.overflow="hidden";overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=true;check.classList.remove("show");title.textContent="Tracking your payment";message.textContent="Your receipt is being checked securely.";setPaymentProgress(panel,0,0,"Reading the receipt image…");
  try{
   let ocr;
@@ -526,7 +526,7 @@ async function submitManualPayment(event){
   }
   const failed=paymentCheckSummary(ocr.checks);
   const exactReceiptMatch=!!ocr.matched;
-  setPaymentProgress(panel,2,1,exactReceiptMatch?"Receipt fields appear to match. Saving for final payment confirmation.":"Some receipt fields could not be read or matched. Your request will still be sent to Admin for review.");
+  setPaymentProgress(panel,2,1,exactReceiptMatch?"Receipt fields match. Saving and auto-activating your book.":"Some receipt fields could not be read or matched. Your request will still be sent to Admin for review.");
 
   const client=getAnnotationClient();if(!client)throw new Error("Payment service unavailable.");
   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=user.id+"/"+crypto.randomUUID()+"."+ext;
@@ -534,11 +534,22 @@ async function submitManualPayment(event){
   const {error:uploadError}=await client.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)throw uploadError;
   const payload={user_id:user.id,book_id:selectedBook.id,amount:selectedBook.price,payment_method:"upi_manual",payer_name:payerName,utr,transaction_at:new Date(transactionAt).toISOString(),receiver_name:cfg.payeeName,screenshot_path:path,status:"pending",ocr_text:ocr.raw,ocr_match:ocr.matched,upi_app:selectedUpiMethod,receiver_upi_id:cfg.upiId,sender_upi_id:ocr.senderUpi||null,ocr_confidence:ocr.confidence,verification_details:{...ocr.checks,ocr_error:ocr.ocrError||null,ocr_route:exactReceiptMatch?"all_visible_fields_matched_admin_confirmation":"manual_admin_review_required"}};
   const {data:payment,error}=await client.from("ebook_payments").insert(payload).select("id,status,review_note,verification_details,reviewed_at").single();if(error)throw error;
+  if(exactReceiptMatch&&payment.status==="pending"){
+   setPaymentProgress(panel,2,2,"All receipt fields matched. Activating your book…");
+   try{
+    const {data:autoResult,error:autoError}=await client.rpc("ebook_auto_verify_payment_from_ocr",{p_payment_id:payment.id});
+    if(autoError)throw autoError;
+    if(autoResult?.status==="verified")payment.status="verified";
+   }catch(autoError){
+    console.warn("OCR auto-activation checks did not pass; keeping request pending for Admin review:",autoError);
+    payment.review_note="OCR appeared to match, but the final database checks did not pass. Admin review is required.";
+   }
+  }
   try{localStorage.removeItem(PURCHASE_DRAFT_KEY);}catch(e){}form.reset();spinner.hidden=true;check.classList.remove("show");
   const state=String(payment.status||"pending").toLowerCase();
   if(state==="verified"){title.textContent="Payment approved";message.textContent="Your payment was approved by the owner. Book access is active.";setPaymentProgress(panel,3,3,"Owner approval complete. Your book is now in Active Books.");check.classList.add("show");feedback.textContent="Payment approved. Book access activated.";notify("Payment approved. Book access activated.");}
   else if(state==="rejected"){title.textContent="Payment could not be verified";message.textContent=payment.review_note||"One or more receipt details did not match.";setPaymentProgress(panel,3,3,failed.length?"Check these details: "+failed.join(", "):"See the reason in Account → Purchases → Payment History.");feedback.textContent="Payment was not verified. The reason is saved in your Account payment history.";}
-  else{title.textContent=exactReceiptMatch?"Receipt matched · awaiting final confirmation":"Pending Admin Review";message.textContent=exactReceiptMatch?"The receipt details appear to match. The owner must still confirm the UPI transaction before your book is unlocked.":"We couldn't reliably read or match every receipt field. Your order is saved and sent to Admin for manual review; it has not been cancelled.";setPaymentProgress(panel,3,2,exactReceiptMatch?"Receipt checks passed. Status: Pending Admin Review.":"Order saved. Status: Pending Admin Review.");feedback.textContent="Your order is safe. Admin will review the receipt; the book unlocks after payment confirmation.";notify("Payment request saved for Admin review.");}
+  else{title.textContent=exactReceiptMatch?"Receipt matched · awaiting final confirmation":"Pending Admin Review";message.textContent=exactReceiptMatch?"The receipt details appear to match. Your book has been activated automatically.":"We couldn't reliably read or match every receipt field. Your order is saved and sent to Admin for manual review; it has not been cancelled.";setPaymentProgress(panel,3,2,exactReceiptMatch?"Receipt checks matched, but database auto-activation did not pass. Status: Pending Admin Review.":"Order saved. Status: Pending Admin Review.");feedback.textContent="Your order is saved. Admin will review the receipt; the book unlocks after approval.";notify("Payment request saved for Admin review.");}
   await new Promise(resolve=>setTimeout(resolve,1800));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");closeModal();await refreshMyPurchases();selectedBook=null;
  }catch(error){console.error("EBOOK payment submission error:",error);const reason=String(error?.message||error||"Unknown payment error");setPaymentProgress(panel,2,0,"Payment process stopped. No successful submission was confirmed.");showFailureCard("Payment could not be submitted",reason.includes("utrMatch is not defined")?"Receipt verification encountered a technical error while reading the UTR. Please retry with the latest page; if it repeats, contact support with this error code.":reason,["Technical detail: "+reason]);feedback.textContent="Payment failed. Read the reason card below and try again.";}
  finally{button.disabled=false;button.textContent="Submit payment for verification →";}

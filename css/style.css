@@ -2628,3 +2628,53 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
   opacity:1!important;
   text-shadow:0 1px 2px rgba(0,0,0,.28);
 }
+
+
+/* Reader mobile polish: separate paragraph endings from the page number
+   and keep the reader tools in one compact horizontal toolbar row. */
+@media(max-width:600px){
+  #readerOverlay #flipBook.mobile-simple-reader>.page:not(.cover-page){
+    padding-bottom:46px!important;
+  }
+  #readerOverlay #flipBook.mobile-simple-reader>.page:not(.cover-page) p{
+    padding-bottom:82px!important;
+  }
+  #readerOverlay .reader-top-actions{
+    flex-wrap:nowrap!important;
+    white-space:nowrap!important;
+    gap:4px!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    scrollbar-width:none!important;
+  }
+  #readerOverlay .reader-top-actions button{
+    flex:0 0 auto!important;
+    min-width:0!important;
+    min-height:30px!important;
+    height:30px!important;
+    padding:4px 6px!important;
+    border-radius:8px!important;
+    font-size:9px!important;
+    line-height:1!important;
+    letter-spacing:0!important;
+  }
+  #readerOverlay #highlightSelection{padding-inline:7px!important}
+  #readerOverlay #readerBookmark{
+    width:30px!important;min-width:30px!important;
+    padding:3px!important;font-size:14px!important;
+  }
+  #readerOverlay #readerHelp{padding-inline:6px!important}
+  #readerOverlay #readerSoundToggle{padding-inline:6px!important}
+  #readerOverlay #fullscreenReader{
+    width:30px!important;min-width:30px!important;
+    padding:3px!important;font-size:16px!important;
+  }
+}
+@media(max-width:380px){
+  #readerOverlay .reader-top-actions{gap:3px!important}
+  #readerOverlay .reader-top-actions button{
+    padding-inline:4px!important;font-size:8px!important;
+  }
+  #readerOverlay #readerBookmark,
+  #readerOverlay #fullscreenReader{width:28px!important;min-width:28px!important}
+}

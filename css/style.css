@@ -2699,3 +2699,23 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 .payment-form .payment-datetime-field input:focus{
   background:#fcfbfe!important;
 }
+
+
+/* Final contrast pass for the actual EBOOK LEARN elements */
+#readerOverlay .reader-top strong,
+#readerOverlay #readerTitle{
+  color:#f8fafc!important;
+  opacity:1!important;
+  font-weight:600!important;
+}
+.seller-upload-limit{
+  background:#ecfdf5!important;
+  border:1px solid #a7f3d0!important;
+}
+.seller-upload-limit b{
+  color:#022c22!important;
+  opacity:1!important;
+}
+.seller-upload-limit span{
+  color:#064e3b!important;
+}

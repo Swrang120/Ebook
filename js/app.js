@@ -1,5 +1,15 @@
 const books=window.EBOOK_BOOKS||[];let activeCategory="All",categories=["All",...new Set(books.map(b=>b.category))],selectedBook=null,pageFlip=null,toastTimer,lastPageSoundAt=0,readerSoundEnabled=localStorage.getItem("ebook-page-sound")!=="off";const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Keep the book-details close control active even if a later page initializer fails. */
+document.addEventListener("click",event=>{
+ const closeButton=event.target instanceof Element?event.target.closest("#bookModal [data-close]"):null;
+ if(closeButton){event.preventDefault();event.stopImmediatePropagation();closeModal();return;}
+ if(event.target===document.getElementById("bookModal")){closeModal();}
+},true);
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&document.getElementById("bookModal")?.classList.contains("open"))closeModal();
+});
+
 /* Register checkout handling before the rest of the app initializes. */
 document.addEventListener("click",event=>{
  const button=event.target instanceof Element?event.target.closest("#buyBook"):null;

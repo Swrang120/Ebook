@@ -2792,3 +2792,21 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 #paymentSubmitOverlay .payment-failure-retry{min-height:42px;font-size:12px;border-radius:10px}
 @media(max-height:650px){#paymentSubmitOverlay .payment-submit-panel{padding:12px;max-height:94dvh}#paymentSubmitOverlay .receipt-scan-wrapper{width:88px;height:88px;margin-bottom:8px}#paymentSubmitOverlay .payment-progress-track{gap:4px;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){#paymentSubmitOverlay .receipt-scan-wrapper,#paymentSubmitOverlay .scan-laser{animation:none!important}}
+
+/* Mobile viewport correction: the verifier is portalled to body, never trapped inside checkout transforms. */
+body>#paymentSubmitOverlay.payment-submit-overlay{
+ position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;min-height:100vh;box-sizing:border-box!important;
+ display:grid!important;place-items:center!important;overflow:auto!important;overscroll-behavior:contain;
+ padding:16px max(16px,env(safe-area-inset-left)) 16px max(16px,env(safe-area-inset-right))!important;
+ z-index:2147483000!important;background:rgba(15,23,42,.78)!important;
+}
+body>#paymentSubmitOverlay.payment-submit-overlay:not(.visible){display:none!important;}
+body>#paymentSubmitOverlay.payment-submit-overlay.visible{display:grid!important;opacity:1!important;visibility:visible!important;}
+body>#paymentSubmitOverlay .payment-submit-panel{
+ box-sizing:border-box!important;width:min(360px,100%)!important;max-width:360px!important;
+ max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;margin:auto!important;
+ padding:15px!important;border-radius:20px!important;
+}
+body>#paymentSubmitOverlay #receiptScanPreview{display:block!important;visibility:visible!important;opacity:1!important;width:105px!important;height:110px!important;margin:0 auto 10px!important;}
+@media(max-height:620px){body>#paymentSubmitOverlay .payment-submit-panel{max-height:calc(100dvh - 20px)!important;padding:10px!important}body>#paymentSubmitOverlay #receiptScanPreview{width:82px!important;height:82px!important;margin-bottom:7px!important}}

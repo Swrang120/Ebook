@@ -319,7 +319,7 @@ async function openReader(book,options={}){
    pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
    pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length){readerPageIndex=saved.page;pageFlip.turnToPage(saved.page-1);}}
    if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
-   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=e.data+1+" / "+pages.length;});
+   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;readerPageIndex=e.data+1;$("pageCounter").textContent=readerPageIndex+" / "+pages.length;if(!options.preview)saveReaderProgress(book.id,readerPageIndex,pages.length);});
   }catch(error){
    console.error("PageFlip initialization failed; using accessible reader:",error);
    if(pageFlip){try{pageFlip.destroy()}catch(e){}pageFlip=null;}

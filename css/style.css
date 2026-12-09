@@ -3084,3 +3084,7 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
 .mark-card .mark-quote,.mark-card .mark-note{
   display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+
+/* Reader mode uses the full viewport without either persistent navigation bar. */
+body.reader-open .mobile-bottom-nav,
+body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}

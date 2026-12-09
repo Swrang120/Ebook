@@ -87,8 +87,9 @@ function initAuth(){
  const closeAccountScreen=()=>{accountPanel.classList.remove("account-screen-open","account-menu-open");accountPanel.hidden=true;accountPanel.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");};
  accountBack?.addEventListener("click",closeAccountScreen);
 
- const closeAccountMenu=()=>{accountPanel.classList.remove("account-menu-open");accountMenu?.setAttribute("aria-expanded","false");};
+ const closeAccountMenu=()=>{accountPanel.classList.remove("account-menu-open");accountMenu?.setAttribute("aria-expanded","false");accountScrim?.setAttribute("aria-hidden","true");};
  accountMenu?.addEventListener("click",()=>{const open=!accountPanel.classList.contains("account-menu-open");accountPanel.classList.toggle("account-menu-open",open);accountMenu.setAttribute("aria-expanded",String(open));});
+ document.getElementById("accountSidebarClose")?.addEventListener("click",closeAccountMenu);
  accountScrim?.addEventListener("click",closeAccountMenu);
  document.querySelectorAll(".account-sidebar [data-account-tab]").forEach(btn=>btn.addEventListener("click",closeAccountMenu));
 

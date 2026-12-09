@@ -2500,3 +2500,26 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
     padding:0!important;
   }
 }
+
+
+/* Typography and spacing polish: keep adjacent labels visually separated. */
+#sidebarUser{gap:13px!important}
+#sidebarUser>div{display:grid;gap:6px;min-width:0}
+#sidebarUser strong{line-height:1.35}
+#sidebarUser small{margin-top:0!important;line-height:1.45}
+#dashboardSection .dashboard-metrics button{row-gap:6px!important}
+#dashboardSection .dashboard-metrics button>b{display:block;line-height:1.25}
+#dashboardSection .dashboard-metrics button>small{display:block;margin-top:0!important;line-height:1.4}
+#adminSection[hidden],#adminSection:not(.owner-authorized){display:none!important}
+#adminSection.owner-authorized:not([hidden]){display:grid!important}
+#adminSection .owner-admin-notice>div{display:grid;gap:7px;min-width:0}
+#adminSection .owner-admin-notice b{line-height:1.4}
+#adminSection .owner-admin-notice small{margin-top:0!important;line-height:1.65}
+#sellerPanel .seller-payment-qr{gap:18px!important}
+#sellerPanel .seller-payment-qr div{gap:9px!important}
+#sellerPanel .seller-payment-qr small{display:block;line-height:1.4}
+#sellerPanel .seller-payment-qr b{display:block;line-height:1.5;letter-spacing:.15px}
+#sellerPanel .seller-review-progress{gap:9px!important}
+#sellerPanel .seller-review-progress span{gap:8px!important;min-width:0}
+#sellerPanel .seller-review-progress i{margin-bottom:1px}
+#sellerPanel .seller-review-progress small{display:block;line-height:1.45;max-width:100%}

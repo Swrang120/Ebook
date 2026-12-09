@@ -2286,3 +2286,44 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 
 /* Ensure the Buy Book action remains tappable above compact metadata cards */
 #bookModal .modal-actions{position:relative;z-index:8;pointer-events:auto}#bookModal #buyBook{position:relative;z-index:9;pointer-events:auto;touch-action:manipulation;cursor:pointer}#bookModal .modal-info{position:relative;z-index:2}
+
+
+/* Compact two-column book metadata: Category | Writer, Shop | Language */
+#bookModal #modalMeta{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:9px 18px!important;
+ padding:10px 0!important;
+ border:0!important;
+}
+#bookModal #modalMeta .book-detail-row{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ gap:3px!important;
+ min-width:0!important;
+ padding:5px 0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#bookModal #modalMeta .book-detail-row span{
+ display:block!important;
+ color:#74658e!important;
+ font-size:10px!important;
+ font-weight:700!important;
+ line-height:1.25!important;
+}
+#bookModal #modalMeta .book-detail-row strong{
+ display:block!important;
+ max-width:100%!important;
+ color:#292039!important;
+ text-align:left!important;
+ font-size:12px!important;
+ font-weight:750!important;
+ line-height:1.35!important;
+ overflow-wrap:anywhere!important;
+}
+#bookModal #modalMeta .book-detail-wide{grid-column:1/-1!important;border-top:1px solid #e8e1f1!important;padding-top:8px!important}

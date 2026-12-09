@@ -290,7 +290,7 @@ async function openReader(book,options={}){
     swipeDistance:24,clickEventForward:true,
     showPageCorners:true,disableFlipByClick:false
    });
-   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length)pageFlip.turnToPage(saved.page-1);}
+   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length){readerPageIndex=saved.page;pageFlip.turnToPage(saved.page-1);}}
    if(!readerSoundBound){
     const startPageSound=()=>playPageTurnSound();
     host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});
@@ -313,7 +313,7 @@ async function openReader(book,options={}){
    const pageWidth=Math.min(410,Math.max(300,Math.floor(stageWidth/2)));
    const pageHeight=Math.min(540,Math.max(400,Math.floor(stageHeight)));
    pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
-   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length)pageFlip.turnToPage(saved.page-1);}
+   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length){readerPageIndex=saved.page;pageFlip.turnToPage(saved.page-1);}}
    if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
    pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=e.data+1+" / "+pages.length;});
   }catch(error){
@@ -323,7 +323,7 @@ async function openReader(book,options={}){
    host.scrollTop=0;host.dataset.readerPage="1";
    notify("Page-turn mode unavailable. Opening the readable book view instead.");
   }
- } $("pageCounter").textContent="1 / "+pages.length;
+ } $("pageCounter").textContent=(readerPageIndex||1)+" / "+pages.length;
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
  try{if(localStorage.getItem("ebook_reader_guide_seen")!=="1")setTimeout(()=>{if(token===readerOpenToken&&$("readerOverlay").classList.contains("open"))openReaderGuide("all");},650);}catch(e){}
@@ -349,6 +349,7 @@ async function openReader(book,options={}){
  // A clean mount guarantees that the next OPEN starts with no stale
  // PageFlip wrappers, touch handlers, inline sizing, or hidden page state.
  resetReaderHost();
+ if(typeof refreshMyPurchases==="function")refreshMyPurchases();
  if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}
  if(shouldRestoreHistory){
   // Do not call history.back(): its delayed popstate can arrive after a rapid

@@ -707,8 +707,8 @@ async function loadSellerStudio(){
  $("walletBalanceMessage").textContent=available<=0?"No cleared seller earnings are available yet. Your balance will update after eligible book sales.":available<100?"Your available balance is below the ₹100 minimum withdrawal amount.":"This is your cleared balance after pending and completed withdrawals.";
  const noFunds=$("sellerNoFunds");if(noFunds){noFunds.hidden=available>=100;$("sellerNoFundsTitle").textContent=available<=0?"No available balance":"Minimum withdrawal is ₹100";$("sellerNoFundsText").textContent=available<=0?"There is no withdrawable amount in your wallet yet. Eligible book-sale earnings will appear here.":"You currently have "+moneyINR(available)+". Once your cleared balance reaches ₹100, the withdrawal request option will become available.";}
  const withdrawForm=$("sellerWithdrawForm"),withdrawInput=withdrawForm?.elements.amount,withdrawButton=withdrawForm?.querySelector('button[type="submit"]');
- withdrawForm.hidden=false;if(withdrawInput){withdrawInput.max=String(available);withdrawInput.disabled=!sellerPayout||available<100;}
- if(withdrawButton){withdrawButton.disabled=!canWithdraw;withdrawButton.title=!sellerPayout?"Save bank details first":available<100?"Available balance must reach ₹100":"";}
+ withdrawForm.hidden=false;withdrawForm.classList.toggle("is-locked",!canWithdraw);withdrawForm.setAttribute("aria-disabled",String(!canWithdraw));const withdrawHint=$("walletWithdrawLockedHint");if(withdrawHint)withdrawHint.hidden=canWithdraw;if(withdrawInput){withdrawInput.max=String(available);withdrawInput.disabled=!canWithdraw;}
+ if(withdrawButton){withdrawButton.disabled=!canWithdraw;withdrawButton.title=!sellerPayout?"Save bank details first":available<100?"Unlock withdrawals at ₹100 balance":"";}
  const historyHost=$("sellerWithdrawals");
  $("withdrawalHistoryCount").textContent=ws.length?ws.length+" request"+(ws.length===1?"":"s"):"No requests yet";
  if(historyHost){if(!ws.length){historyHost.innerHTML='<div class="seller-empty">No withdrawal requests yet. When you request a withdrawal, its date, time and status will appear here.</div>';}else{

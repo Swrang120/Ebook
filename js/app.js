@@ -176,6 +176,9 @@ function closeReaderGuide(){
  try{localStorage.setItem("ebook_reader_guide_seen","1");}catch(e){}
 }
 let readerOpenToken=0,readerHistoryState=false,readerSoundBound=false,readerPageIndex=0;
+function getReaderProgress(bookId){try{const all=JSON.parse(localStorage.getItem("ebook_reading_progress_v1")||"{}");return all[String(bookId)]||null;}catch(e){return null;}}
+function saveReaderProgress(bookId,page,total){if(!bookId||!Number.isFinite(page)||!Number.isFinite(total)||total<1)return;try{const all=JSON.parse(localStorage.getItem("ebook_reading_progress_v1")||"{}");all[String(bookId)]={page:Math.max(1,Math.min(total,page)),total,updatedAt:Date.now()};localStorage.setItem("ebook_reading_progress_v1",JSON.stringify(all));}catch(e){}}
+function readerProgressMarkup(bookId){const p=getReaderProgress(bookId);if(!p||!p.total)return "";const percent=Math.max(0,Math.min(100,Math.round(p.page/p.total*100)));return '<div class="owned-reading-progress"><div><span>Page '+p.page+' of '+p.total+'</span><b>'+percent+'% completed</b></div><i><span style="width:'+percent+'%"></span></i></div>';}
 function resetReaderHost(){
  const overlay=$("readerOverlay");
  const stage=overlay?.querySelector(".reader-stage");
@@ -287,14 +290,14 @@ async function openReader(book,options={}){
     swipeDistance:24,clickEventForward:true,
     showPageCorners:true,disableFlipByClick:false
    });
-   pageFlip.loadFromHTML(host.querySelectorAll(".page"));
+   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length)pageFlip.turnToPage(saved.page-1);}
    if(!readerSoundBound){
     const startPageSound=()=>playPageTurnSound();
     host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});
     host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});
     readerSoundBound=true;
    }
-   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=(e.data+1)+" / "+pages.length;});
+   pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;readerPageIndex=e.data+1;$("pageCounter").textContent=readerPageIndex+" / "+pages.length;if(!options.preview)saveReaderProgress(book.id,readerPageIndex,pages.length);});
   }catch(error){
    console.error("Mobile PageFlip initialization failed:",error);
    if(pageFlip){try{pageFlip.destroy()}catch(e){}pageFlip=null;}
@@ -310,7 +313,7 @@ async function openReader(book,options={}){
    const pageWidth=Math.min(410,Math.max(300,Math.floor(stageWidth/2)));
    const pageHeight=Math.min(540,Math.max(400,Math.floor(stageHeight)));
    pageFlip=new St.PageFlip(host,{width:pageWidth,height:pageHeight,size:"stretch",minWidth:260,maxWidth:560,minHeight:340,maxHeight:740,showCover:true,drawShadow:true,maxShadowOpacity:.42,flippingTime:720,usePortrait:true,autoSize:true,mobileScrollSupport:true,useMouseEvents:true,swipeDistance:18,clickEventForward:true,showPageCorners:true,disableFlipByClick:false});
-   pageFlip.loadFromHTML(host.querySelectorAll(".page"));
+   pageFlip.loadFromHTML(host.querySelectorAll(".page"));if(!options.preview){const saved=getReaderProgress(book.id);if(saved?.page>1&&saved.page<=pages.length)pageFlip.turnToPage(saved.page-1);}
    if(!readerSoundBound){const startPageSound=()=>playPageTurnSound();host.addEventListener("pointerdown",startPageSound,{capture:true,passive:true});host.addEventListener("touchstart",startPageSound,{capture:true,passive:true});readerSoundBound=true;}
    pageFlip.on("flip",e=>{if(token!==readerOpenToken||!$("readerOverlay").classList.contains("open"))return;$("pageCounter").textContent=e.data+1+" / "+pages.length;});
   }catch(error){
@@ -585,7 +588,7 @@ async function refreshMyPurchases(){
    const activeBooksMarkup=active.length?active.map(x=>{
     const b=books.find(v=>String(v.id)===String(x.book_id))||{id:x.book_id,title:"E-book",author:"EBOOK LEARN Edition",category:"Digital edition",colors:["#c6b8df","#65528d"],icon:"▤"};
     const cover=coverMarkup(b);
-    return '<article class="owned-book-card"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+cover+'<span class="owned-cover-open">OPEN BOOK ↗</span></button><div class="owned-book-info"><span class="owned-active-label"><i></i> ACTIVE IN YOUR LIBRARY</span><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p><div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read book <span>→</span></button><button type="button" class="archive-book" data-archive-book="'+esc(x.id)+'">Remove</button></div></div></article>';
+    return '<article class="owned-book-card"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+cover+'<span class="owned-cover-open">OPEN BOOK ↗</span></button><div class="owned-book-info"><span class="owned-active-label"><i></i> ACTIVE IN YOUR LIBRARY</span><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p>'+readerProgressMarkup(b.id)+'<div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read book <span>→</span></button><button type="button" class="archive-book" data-archive-book="'+esc(x.id)+'">Remove</button></div></div></article>';
    }).join(""):'<div class="library-empty-state"><span>▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a></div>';
    activeHost.innerHTML=activeBooksMarkup;
    if(overviewShelf)overviewShelf.innerHTML=activeBooksMarkup;

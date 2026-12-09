@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-seller-layer-v117";
+const CACHE_NAME = "ebook-learn-seller-layer-v118";
 const APP_FILES = [
   "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
   "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/ebook-marketplace-logo.jpg",

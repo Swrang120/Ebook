@@ -453,11 +453,13 @@ function ebookExtractSenderUpi(text){
  return matches.find(x=>!receiverHandles.includes(x.toLowerCase()))||"";
 }
 async function scanEbookReceipt(file,details,cfg){
+ let utrMatch=false;
  const T=await loadEbookOcr(),worker=await T.createWorker("eng");
  try{
   const result=await worker.recognize(file),raw=String(result.data.text||""),confidence=Number(result.data.confidence||0);
   const key=ebookTextKey(raw),utrKey=ebookTextKey(details.utr),payerKey=ebookTextKey(details.payerName);
-  // OCR often inserts spaces or punctuation into app-specific transaction IDs.\n  // ebookTextKey compacts those separators while preserving the ID characters.\n  const utrMatch=!!utrKey&&key.includes(utrKey);
+  // Declare UTR result at function scope for every verification path.
+  utrMatch=!!utrKey&&key.includes(utrKey);
   const receiverName=key.includes(ebookTextKey(cfg.payeeName)),receiverUpi=key.includes(ebookTextKey(cfg.upiId));
   const receiverMatch=receiverName||receiverUpi,amountMatch=ebookAmountMatches(raw,details.amount);
   const payerMatch=!!payerKey&&key.includes(payerKey),dateMatch=ebookDateMatches(raw,details.transactionAt);
@@ -485,6 +487,8 @@ async function submitManualPayment(event){
  if(!selectedBook||!cfg){feedback.textContent="Select a book and UPI payment option again.";return;}
  button.disabled=true;button.textContent="Checking receipt…";feedback.textContent="";
  const overlay=document.getElementById("paymentSubmitOverlay"),spinner=document.getElementById("paymentSubmitSpinner"),check=document.getElementById("paymentSubmitCheck"),title=document.getElementById("paymentSubmitTitle"),message=document.getElementById("paymentSubmitText"),panel=overlay.querySelector(".payment-submit-panel");
+ const previousBodyOverflow=document.body.style.overflow;
+ const restorePaymentScroll=()=>{document.body.style.overflow=previousBodyOverflow;};
  const showFailureCard=(heading,reason,items=[])=>{
   spinner.hidden=true;check.classList.remove("show");title.textContent=heading;message.textContent=reason;
   let card=panel.querySelector("#paymentFailureCard");
@@ -493,12 +497,12 @@ async function submitManualPayment(event){
   const list=document.createElement("ul");list.className="payment-failure-list";
   items.forEach(item=>{const li=document.createElement("li");li.textContent=item;list.appendChild(li);});
   if(items.length)card.appendChild(list);
-  const retry=document.createElement("button");retry.type="button";retry.className="payment-failure-retry";retry.textContent="Try Again";
-  retry.addEventListener("click",()=>{overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");card.remove();feedback.textContent="Correct the details or choose a clearer receipt, then try again.";form.scrollIntoView({behavior:"smooth",block:"center"});});
+  const retry=document.createElement("button");retry.type="button";retry.className="payment-failure-retry";retry.textContent="← Edit Details / Try Again";
+  retry.addEventListener("click",()=>{overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();card.remove();feedback.textContent="Correct the details or choose a clearer receipt, then try again.";form.scrollIntoView({behavior:"smooth",block:"center"});});
   card.appendChild(retry);
  };
  if(!panel.querySelector("#paymentProgressTrack"))panel.insertAdjacentHTML("beforeend",'<div class="payment-progress-track" id="paymentProgressTrack"><div data-payment-step><i>1</i><span><b>Reading receipt</b><small>Extracting receipt text</small></span></div><div data-payment-step><i>2</i><span><b>Matching amount &amp; UTR</b><small>Checking the entered payment details</small></span></div><div data-payment-step><i>3</i><span><b>Submitting for owner review</b><small>Book access unlocks after approval</small></span></div><p id="paymentProgressNote" role="status">Starting secure receipt check…</p></div>');
- overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=false;check.classList.remove("show");title.textContent="Tracking your payment";message.textContent="Your receipt is being checked securely.";setPaymentProgress(panel,0,0,"Reading the receipt image…");
+ document.body.style.overflow="hidden";overlay.classList.add("visible");overlay.setAttribute("aria-hidden","false");spinner.hidden=true;check.classList.remove("show");title.textContent="Tracking your payment";message.textContent="Your receipt is being checked securely.";setPaymentProgress(panel,0,0,"Reading the receipt image…");
  try{
   const ocr=await scanEbookReceipt(file,{payerName,utr,transactionAt,amount:selectedBook.price},cfg);
   setPaymentProgress(panel,ocr.matched?2:1,ocr.matched?1:0,ocr.matched?"Receipt text read. OCR details appear to match; payment still needs owner confirmation.":"Receipt read. Some details need a manual owner check.");
@@ -522,7 +526,7 @@ async function submitManualPayment(event){
   if(state==="verified"){title.textContent="Payment approved";message.textContent="Your payment was approved by the owner. Book access is active.";setPaymentProgress(panel,3,3,"Owner approval complete. Your book is now in Active Books.");check.classList.add("show");feedback.textContent="Payment approved. Book access activated.";notify("Payment approved. Book access activated.");}
   else if(state==="rejected"){title.textContent="Payment could not be verified";message.textContent=payment.review_note||"One or more receipt details did not match.";setPaymentProgress(panel,3,3,failed.length?"Check these details: "+failed.join(", "):"See the reason in Account → Purchases → Payment History.");feedback.textContent="Payment was not verified. The reason is saved in your Account payment history.";}
   else{title.textContent="Receipt submitted for owner verification";message.textContent="Your receipt has been received. OCR is only a reading aid; the owner must confirm the payment before your book is unlocked.";setPaymentProgress(panel,ocr.matched?2:1,ocr.matched?2:1,"Submitted successfully. Status: Pending owner verification.");feedback.textContent="Payment request submitted. Book access activates only after owner approval.";notify("Receipt submitted for owner verification.");}
-  await new Promise(resolve=>setTimeout(resolve,1800));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");closeModal();await refreshMyPurchases();selectedBook=null;
+  await new Promise(resolve=>setTimeout(resolve,1800));overlay.classList.remove("visible");overlay.setAttribute("aria-hidden","true");restorePaymentScroll();const m=document.getElementById("manualPaymentModal");m?.classList.remove("open");m?.setAttribute("aria-hidden","true");closeModal();await refreshMyPurchases();selectedBook=null;
  }catch(error){console.error("EBOOK payment submission error:",error);const reason=String(error?.message||error||"Unknown payment error");setPaymentProgress(panel,2,0,"Payment process stopped. No successful submission was confirmed.");showFailureCard("Payment could not be submitted",reason.includes("utrMatch is not defined")?"Receipt verification encountered a technical error while reading the UTR. Please retry with the latest page; if it repeats, contact support with this error code.":reason,["Technical detail: "+reason]);feedback.textContent="Payment failed. Read the reason card below and try again.";}
  finally{button.disabled=false;button.textContent="Submit payment for verification →";}
 }

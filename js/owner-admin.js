@@ -26,7 +26,7 @@
   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent="Loading…";});
   try{
    const {client}=await ownerUser();
-   const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
+   const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,screenshot_path,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
    if(paymentResult.error){paymentPanelHandled=true;if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
    else{
     paymentPanelHandled=true;
@@ -36,7 +36,7 @@
     paymentsHost.innerHTML=paymentRows.length?paymentRows.map(p=>{
      const state=String(p.status||"pending").toLowerCase();
      const bookTitle=(window.EBOOK_BOOKS||[]).find(book=>String(book.id)===String(p.book_id))?.title||("Book ID: "+p.book_id);
-     const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · Receipt checks</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending review":state==="verified"?"Verified":"Rejected")+'</span></div>'+(p.review_note?'<small class="owner-pay-reason"><b>'+(state==="rejected"?"Rejection reason: ":"Review update: ")+'</b>'+escapeHtml(p.review_note)+'</small>':'')+(state==="rejected"&&failed.length?'<small class="owner-pay-reason">Unmatched details: '+escapeHtml(failed.join(", "))+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
+     const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);const actions=state==="pending"?'<div class="owner-book-actions"><button type="button" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="verified">✓ Approve & Unlock</button><button type="button" class="danger" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="rejected">Reject</button></div>':'';return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><small>OCR confidence: '+Number(p.ocr_confidence||0).toFixed(1)+'% · OCR match: '+(p.ocr_match?"Yes":"No")+' (evidence only)</small>'+(p.review_note?'<small class="owner-pay-reason">'+escapeHtml(p.review_note)+'</small>':'')+'<div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · OCR evidence</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending owner review":state==="verified"?"Owner approved":"Rejected")+'</span></div>'+actions+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }
    const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,price,cover_path,manuscript_path,status,review_note,created_at,content_hash").order("created_at",{ascending:false}).limit(200);
@@ -105,6 +105,22 @@
   }catch(error){await window.EbookDialog.alert(error.message||"Could not update this book.");}
   finally{button.disabled=false;}
  }
+ async function reviewPayment(button){
+  const id=button.dataset.ownerPayment,decision=button.dataset.paymentDecision;
+  if(!id||!["verified","rejected"].includes(decision))return;
+  const approved=decision==="verified";
+  const message=approved?"Approve only after independently confirming the receipt, UTR and amount in the receiving UPI/bank account. This unlocks the book.":"Reject this payment request?";
+  if(!await window.EbookDialog.confirm(message))return;
+  button.disabled=true;
+  try{
+   const {client}=await ownerUser();
+   const {error}=await client.rpc("ebook_admin_review_payment",{p_payment_id:id,p_decision:decision,p_note:approved?"Approved by owner after manual payment review.":"Rejected by owner after manual payment review."});
+   if(error)throw error;
+   await window.EbookDialog.alert(approved?"Payment approved. Book access activated.":"Payment rejected.");
+   await load();
+  }catch(error){await window.EbookDialog.alert(error.message||"Could not review this payment.");}
+  finally{button.disabled=false;}
+ }
  document.addEventListener("click",event=>{
   const target=event.target instanceof Element?event.target:event.target?.parentElement;
   if(!target)return;
@@ -113,6 +129,8 @@
   const refresh=target.closest("#adminRefresh");
   if(refresh){event.preventDefault();event.stopImmediatePropagation();load();return;}
   if(target.closest("#adminSection")){
+   const paymentAction=target.closest("[data-owner-payment]");
+   if(paymentAction){event.preventDefault();event.stopImmediatePropagation();reviewPayment(paymentAction);return;}
    const action=target.closest("[data-owner-book]");
    if(action){event.preventDefault();event.stopImmediatePropagation();moderate(action);}
   }

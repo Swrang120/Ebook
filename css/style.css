@@ -3114,3 +3114,14 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
 .owned-reading-progress .owned-last-read{display:block;margin-top:7px;color:#7f7892;font-size:9px;font-weight:700;letter-spacing:.1px;}
 .owned-book-actions .owned-read-btn{box-shadow:0 7px 16px rgba(104,77,166,.22)!important;transform:translateZ(0);}
 @media(max-width:760px){#signedInPanel .account-fixed-bottom-nav{display:grid!important}body.account-screen-active>.mobile-bottom-nav{display:none!important}}
+
+
+/* v126 — true single-view screens; hidden sections must never participate in layout */
+.account-section[hidden],#signedInPanel [data-account-tab-section][hidden],.seller-view[hidden],#accountViewToolbar[hidden]{display:none!important;}
+#signedInPanel .account-main{display:block;min-width:0;}
+#signedInPanel .account-view-toolbar{display:flex;align-items:center;min-height:42px;margin:0 0 12px;}
+#signedInPanel .account-back-overview,.seller-view-back{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 13px;border:1px solid #ddd8ef;border-radius:11px;background:linear-gradient(120deg,#f0ecff,#edf4ff);color:#5a4b91;font:800 11px/1.2 "DM Sans",sans-serif;box-shadow:0 4px 12px rgba(56,51,101,.08);}
+#signedInPanel .account-main .account-section[hidden]{display:none!important;}
+#sellerPanel .seller-view[hidden]{display:none!important;}
+#sellerPanel .seller-view-back{margin:0 0 14px;}
+@media(max-width:760px){#signedInPanel .account-view-toolbar{margin-bottom:10px;}#signedInPanel .account-main .account-section:not([hidden]){min-height:0;}#sellerPanel .seller-view-back{margin-bottom:12px;}}

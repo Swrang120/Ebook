@@ -441,7 +441,8 @@ async function scanEbookReceipt(file,details,cfg){
  const T=await loadEbookOcr(),worker=await T.createWorker("eng");
  try{
   const result=await worker.recognize(file),raw=String(result.data.text||""),confidence=Number(result.data.confidence||0);
-  const key=ebookTextKey(raw),utrKey=ebookTextKey(details.utr),payerKey=ebookTextKey(details.payerName);\n  // OCR often inserts spaces or punctuation into app-specific transaction IDs.\n  // ebookTextKey compacts those separators while preserving the ID characters.\n  const utrMatch=!!utrKey&&key.includes(utrKey);
+  const key=ebookTextKey(raw),utrKey=ebookTextKey(details.utr),payerKey=ebookTextKey(details.payerName);
+  // OCR often inserts spaces or punctuation into app-specific transaction IDs.\n  // ebookTextKey compacts those separators while preserving the ID characters.\n  const utrMatch=!!utrKey&&key.includes(utrKey);
   const receiverName=key.includes(ebookTextKey(cfg.payeeName)),receiverUpi=key.includes(ebookTextKey(cfg.upiId));
   const receiverMatch=receiverName||receiverUpi,amountMatch=ebookAmountMatches(raw,details.amount);
   const payerMatch=!!payerKey&&key.includes(payerKey),dateMatch=ebookDateMatches(raw,details.transactionAt);

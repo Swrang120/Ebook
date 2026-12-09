@@ -29,7 +29,44 @@ function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const sellerPanel=document.getElementById("sellerPanel");
 
- const showUser=user=>{guest.hidden=!!user;if(!user){signed.hidden=true;signed.classList.remove("account-screen-open","account-menu-open");signed.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");}if(user){const name=user.user_metadata?.full_name||"Reader";const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=!(user.app_metadata?.role==="admin"&&user.app_metadata?.owner===true);document.getElementById("accountName").textContent=name;const dashboardName=document.getElementById("dashboardName");if(dashboardName)dashboardName.textContent=name.split(" ")[0];document.getElementById("accountEmail").textContent=user.email||"";document.getElementById("accountAvatar").textContent=name.trim().charAt(0).toUpperCase()||"R";const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)dashAvatar.textContent=name.trim().charAt(0).toUpperCase()||"R";document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";document.getElementById("profileEmail").value=user.email||"";document.getElementById("sidebarUserName").textContent=name;document.getElementById("sidebarUserEmail").textContent=user.email||"";document.getElementById("sidebarSignOut").hidden=false;}else{document.getElementById("sidebarUserName").textContent="Welcome";document.getElementById("sidebarUserEmail").textContent="Explore your library";document.getElementById("sidebarSignOut").hidden=true; }};
+ const showUser=user=>{
+  const loggedIn=!!user;
+  guest.hidden=loggedIn;
+  const topAuth=document.getElementById("topAuthButton");
+  const sidebarAccount=document.getElementById("sidebarAccount");
+  const mobileAccount=document.getElementById("mobileAccountButton");
+  const sidebarSeller=document.getElementById("sidebarSellBook");
+  const mobileSeller=document.getElementById("mobileSellButton");
+  if(topAuth){topAuth.textContent=loggedIn?"My Account":"Login / Signup";topAuth.setAttribute("aria-label",loggedIn?"Open my account":"Login or create an account");}
+  if(sidebarAccount){sidebarAccount.innerHTML='<span>◎</span> '+(loggedIn?"My Account":"Login / Signup");}
+  if(mobileAccount){const label=mobileAccount.querySelector("span:last-child");if(label)label.textContent=loggedIn?"Account":"Login / Signup";}
+  if(sidebarSeller)sidebarSeller.hidden=!loggedIn;
+  if(mobileSeller)mobileSeller.hidden=!loggedIn;
+  if(!loggedIn){
+   signed.hidden=true;signed.classList.remove("account-screen-open","account-menu-open");signed.setAttribute("aria-hidden","true");
+   sellerPanel.hidden=true;sellerPanel.classList.remove("seller-screen-open","seller-menu-open");sellerPanel.removeAttribute("style");sellerPanel.setAttribute("aria-hidden","true");
+   const admin=document.getElementById("adminSection");if(admin){admin.hidden=true;admin.classList.remove("owner-authorized");}
+   document.body.classList.remove("account-screen-active","seller-screen-active");
+   document.getElementById("sidebarUserName").textContent="Welcome";
+   document.getElementById("sidebarUserEmail").textContent="Explore your library";
+   document.getElementById("sidebarSignOut").hidden=true;
+   const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=true;
+   return;
+  }
+  const name=user.user_metadata?.full_name||"Reader";
+  const isOwner=user.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(user.email||"").toLowerCase()==="sboro3235@gmail.com"&&user.app_metadata?.role==="admin"&&(user.app_metadata?.owner===true||user.app_metadata?.owner==="true");
+  const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=!isOwner;
+  document.getElementById("accountName").textContent=name;
+  const dashboardName=document.getElementById("dashboardName");if(dashboardName)dashboardName.textContent=name.split(" ")[0];
+  document.getElementById("accountEmail").textContent=user.email||"";
+  document.getElementById("accountAvatar").textContent=name.trim().charAt(0).toUpperCase()||"R";
+  const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)dashAvatar.textContent=name.trim().charAt(0).toUpperCase()||"R";
+  document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";
+  document.getElementById("profileEmail").value=user.email||"";
+  document.getElementById("sidebarUserName").textContent=name;
+  document.getElementById("sidebarUserEmail").textContent=user.email||"";
+  document.getElementById("sidebarSignOut").hidden=false;
+ };
  renderAuthUser=showUser;
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.getElementById("authClose").addEventListener("click",closeAuth);

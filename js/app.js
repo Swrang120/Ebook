@@ -224,7 +224,7 @@ async function openReader(book,options={}){
  readerPageIndex=0;
  selectedBook=book;annotationBook=book;annotationAllowed=false;selectionRange=null;selectionToolbar(false);
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
- $("readerOverlay").classList.add("open");$("readerOverlay").setAttribute("aria-hidden","false");
+ $("readerOverlay").classList.add("open");document.body.classList.add("reader-open");$("readerOverlay").setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";
  $("pageCounter").textContent="Loading book…";
  const accessCheck=checkAnnotationAccess(book).catch(error=>{console.warn("Book annotation access check failed:",error);return false;});
@@ -363,7 +363,7 @@ async function openReader(book,options={}){
  readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);
  const overlay=$("readerOverlay");
  // Hide first, then destroy the flip engine and discard its entire DOM mount.
- overlay.classList.remove("open","selection-mode");closeReaderGuide();overlay.setAttribute("aria-hidden","true");
+ overlay.classList.remove("open","selection-mode");document.body.classList.remove("reader-open");closeReaderGuide();overlay.setAttribute("aria-hidden","true");
  $("readerAnnotationActions").hidden=true;$("highlightSelection").textContent="✎ Select lines";
  document.body.style.overflow="";document.documentElement.style.overflow="";
  const oldFlip=pageFlip;pageFlip=null;

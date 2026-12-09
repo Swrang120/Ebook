@@ -108,7 +108,6 @@ function initAuth(){
  
 }
 window.EbookAuth={
- logout:performLogout,
  open:async()=>{if(!authClient){openAuth();authPanel("loginPanel");authFeedback("Login service is unavailable. Refresh and try again.",true);return;}try{const {data,error}=await authClient.auth.getSession();if(error)throw error;const user=data.session?.user;if(!user){openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");return;}renderAuthUser(user);const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");document.body.classList.remove("seller-screen-active");closeAuth();document.getElementById("authModal")?.classList.remove("open");account.hidden=false;account.classList.add("account-screen-open");account.setAttribute("aria-hidden","false");document.body.classList.add("account-screen-active");setMobileNavActive("account");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){openAuth();authPanel("loginPanel");authFeedback("Could not open your Account: "+errorText(error),true);}},
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");

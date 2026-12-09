@@ -3021,3 +3021,7 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
  .sidebar-link{min-height:49px;}
  .mobile-bottom-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.1);border-radius:19px;padding:6px 8px;box-shadow:0 12px 32px rgba(5,6,22,.3);}
 }
+
+/* Keep hidden navigation controls truly absent despite flex display rules. */
+.app-sidebar [hidden],.mobile-bottom-nav [hidden]{display:none!important;}
+.mobile-bottom-nav .active .nav-icon svg path,.mobile-bottom-nav .active .nav-icon svg circle{fill:currentColor;fill-opacity:.16;}

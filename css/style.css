@@ -2753,3 +2753,42 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
 }
 .payment-failure-retry:active{transform:scale(.985)}
 #paymentSubmitText{max-width:460px;margin-inline:auto;line-height:1.55}
+
+
+/* Payment verification: fixed viewport modal, compact receipt scan and clear retry action */
+#paymentSubmitOverlay.payment-submit-overlay{
+ position:fixed!important;inset:0!important;width:100vw;height:100vh;height:100dvh;z-index:999999!important;
+ display:grid;place-items:center;padding:16px!important;border-radius:0!important;overflow-y:auto;
+ background:rgba(15,23,42,.78)!important;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+#paymentSubmitOverlay.payment-submit-overlay.visible{opacity:1;visibility:visible}
+#paymentSubmitOverlay .payment-submit-panel{
+ width:min(360px,100%);max-height:90vh;max-height:90dvh;overflow-y:auto;overscroll-behavior:contain;
+ padding:16px 15px 14px;border:1px solid #e6def5;border-radius:22px;background:#fff;
+ box-shadow:0 24px 60px rgba(0,0,0,.32);animation:submitPanelIn .24s ease-out both;
+}
+#paymentSubmitSpinner{display:none!important}
+#paymentSubmitOverlay .receipt-scan-wrapper{
+ width:105px;height:110px;margin:0 auto 11px;border:2px solid #7c3aed;
+ border-radius:12px;box-shadow:0 0 0 3px rgba(16,185,129,.08),0 7px 18px rgba(124,58,237,.18);
+ animation:receiptPreviewPulse 2s ease-in-out infinite;
+}
+#paymentSubmitOverlay .receipt-scan-wrapper .scan-laser{
+ background:linear-gradient(90deg,transparent,#10b981 25%,#7c3aed 65%,transparent);
+ box-shadow:0 0 12px #10b981,0 0 18px rgba(124,58,237,.65);
+}
+@keyframes receiptPreviewPulse{0%,100%{box-shadow:0 0 0 2px rgba(16,185,129,.06),0 7px 18px rgba(124,58,237,.15)}50%{box-shadow:0 0 0 5px rgba(16,185,129,.13),0 7px 22px rgba(124,58,237,.24)}}
+#paymentSubmitOverlay .payment-submit-panel h3{font-size:16px;margin:0 0 5px}
+#paymentSubmitOverlay .payment-submit-panel>p{font-size:11px;line-height:1.45;margin:0 0 8px}
+#paymentSubmitOverlay .payment-progress-track{gap:5px;margin-top:11px}
+#paymentSubmitOverlay .payment-progress-track>[data-payment-step]{gap:8px;padding:6px 8px;border-radius:10px}
+#paymentSubmitOverlay .payment-progress-track>[data-payment-step] i{width:22px;height:22px;flex:0 0 22px;font-size:10px}
+#paymentSubmitOverlay .payment-progress-track>[data-payment-step] b{font-size:10px}
+#paymentSubmitOverlay .payment-progress-track>[data-payment-step] small{font-size:8px}
+#paymentSubmitOverlay .payment-progress-track>p{font-size:9px;margin:2px 1px 0}
+#paymentSubmitOverlay .payment-failure-card{margin:10px auto 0;padding:11px;border-radius:12px}
+#paymentSubmitOverlay .payment-failure-card .payment-failure-list{margin:0 0 9px;padding-left:17px}
+#paymentSubmitOverlay .payment-failure-card .payment-failure-list li{font-size:11px;line-height:1.35;margin:4px 0}
+#paymentSubmitOverlay .payment-failure-retry{min-height:42px;font-size:12px;border-radius:10px}
+@media(max-height:650px){#paymentSubmitOverlay .payment-submit-panel{padding:12px;max-height:94dvh}#paymentSubmitOverlay .receipt-scan-wrapper{width:88px;height:88px;margin-bottom:8px}#paymentSubmitOverlay .payment-progress-track{gap:4px;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){#paymentSubmitOverlay .receipt-scan-wrapper,#paymentSubmitOverlay .scan-laser{animation:none!important}}

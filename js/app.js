@@ -176,13 +176,27 @@ function closeReaderGuide(){
  try{localStorage.setItem("ebook_reader_guide_seen","1");}catch(e){}
 }
 let readerOpenToken=0,readerHistoryState=false,readerSoundBound=false,readerPageIndex=0;
+function resetReaderHost(){
+ const current=$("flipBook");
+ if(!current)throw new Error("Reader mount is unavailable.");
+ const clean=current.cloneNode(false);
+ clean.className="flip-book";
+ clean.removeAttribute("style");
+ clean.removeAttribute("data-reader-page");
+ current.replaceWith(clean);
+ readerSoundBound=false;
+ return clean;
+}
 async function openReader(book,options={}){
  if(!book)return;
  if(options.preview&&book.sellerBook){notify("Purchase this book to unlock the full reader. A sample is not available for this seller edition yet.","error");return;}
  const token=++readerOpenToken;
- if(pageFlip){try{pageFlip.destroy()}catch(e){console.warn("Previous reader cleanup:",e)}pageFlip=null;}
- const host=$("flipBook");
- host.replaceChildren();host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader","mobile-pageflip");host.removeAttribute("data-reader-page");readerPageIndex=0;
+ if(pageFlip){const oldFlip=pageFlip;pageFlip=null;try{oldFlip.destroy()}catch(e){console.warn("Previous reader cleanup:",e)}}
+ // Recreate the empty reader mount for every session. PageFlip attaches
+ // pointer/touch/resize handlers to its DOM; a fresh node prevents handlers
+ // or generated wrappers from a closed session affecting the next open.
+ const host=resetReaderHost();
+ readerPageIndex=0;
  selectedBook=book;annotationBook=book;annotationAllowed=false;selectionRange=null;selectionToolbar(false);
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
  $("readerOverlay").classList.add("open");$("readerOverlay").setAttribute("aria-hidden","false");
@@ -318,16 +332,16 @@ async function openReader(book,options={}){
 }function closeReader(){
  const shouldRestoreHistory=readerHistoryState&&history.state?.ebookReader===true;
  readerHistoryState=false;readerOpenToken++;selectionRange=null;selectionToolbar(false);
- const overlay=$("readerOverlay"),host=$("flipBook");
- // Hide the reader immediately; destroy PageFlip only after it is no longer visible.
+ const overlay=$("readerOverlay");
+ // Hide first, then destroy the flip engine and discard its entire DOM mount.
  overlay.classList.remove("open","selection-mode");closeReaderGuide();overlay.setAttribute("aria-hidden","true");
  $("readerAnnotationActions").hidden=true;$("highlightSelection").textContent="✎ Select lines";
  document.body.style.overflow="";document.documentElement.style.overflow="";
  const oldFlip=pageFlip;pageFlip=null;
- // The overlay is already hidden, so destroy the old PageFlip instance now.
- // Do not leave its resize/touch handlers alive for the next open.
  if(oldFlip){try{oldFlip.destroy()}catch(e){console.warn("Reader cleanup:",e);}}
- host.replaceChildren();host.style.width="";host.style.height="";host.style.removeProperty("--reader-page-width");host.style.removeProperty("--reader-page-height");host.classList.remove("reader-fallback","mobile-simple-reader","mobile-pageflip");host.removeAttribute("data-reader-page");
+ // A clean mount guarantees that the next OPEN starts with no stale
+ // PageFlip wrappers, touch handlers, inline sizing, or hidden page state.
+ resetReaderHost();
  if(document.fullscreenElement){document.exitFullscreen?.().catch?.(e=>console.warn("Could not exit fullscreen:",e));}
  if(shouldRestoreHistory){
   // Do not call history.back(): its delayed popstate can arrive after a rapid

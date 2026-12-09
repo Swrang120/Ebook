@@ -3075,3 +3075,12 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
   #sellerPanel.seller-screen-open .seller-nav{flex:0 0 auto!important}
   #sellerPanel.seller-screen-open .seller-sidebar-bottom{margin-top:16px!important;padding-bottom:8px!important}
 }
+
+
+/* v123 — reader is a true top-level fullscreen layer; keep page text clear */
+#readerOverlay.reader-overlay{position:fixed!important;inset:0!important;z-index:100200!important;isolation:isolate!important}
+#readerOverlay.reader-overlay.open{display:grid!important}
+.mark-card{min-width:0!important;max-width:100%;overflow:hidden}
+.mark-card .mark-quote,.mark-card .mark-note{
+  display:block;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}

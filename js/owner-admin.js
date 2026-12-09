@@ -37,9 +37,27 @@
      const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · ₹'+Number(p.amount||0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · Receipt checks</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending review":state==="verified"?"Verified":"Rejected")+'</span></div>'+(p.review_note?'<small class="owner-pay-reason"><b>'+(state==="rejected"?"Rejection reason: ":"Review update: ")+'</b>'+escapeHtml(p.review_note)+'</small>':'')+(state==="rejected"&&failed.length?'<small class="owner-pay-reason">Unmatched details: '+escapeHtml(failed.join(", "))+'</small>':'')+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }
-   const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
+   const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,price,cover_path,manuscript_path,status,review_note,created_at,content_hash").order("created_at",{ascending:false}).limit(200);
    if(error)throw error;
-   const rows=data||[],sellerIds=[...new Set(rows.map(b=>b.seller_id).filter(Boolean))];let sellers=[];
+   const rows=data||[];
+   // Fingerprint every legacy published TXT manuscript before enabling auto-publish.
+   const legacy=rows.filter(b=>b.status==="approved"&&!b.content_hash);
+   for(const book of legacy){
+    try{
+     const signed=await client.storage.from("ebook-seller-files").createSignedUrl(book.manuscript_path,600);
+     if(!signed.data?.signedUrl)continue;
+     const response=await fetch(signed.data.signedUrl);if(!response.ok)continue;
+     const normalized=(await response.text()).normalize("NFKC").replace(/^\\uFEFF/,"").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+     if(!normalized)continue;
+     const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(normalized));
+     const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("");
+     const saved=await client.rpc("ebook_admin_set_book_hash",{p_book_id:book.id,p_hash:hash});
+     if(!saved.error)book.content_hash=hash;
+    }catch(backfillError){console.warn("Could not fingerprint legacy book",book.id,backfillError);}
+   }
+   const ready=await client.rpc("ebook_admin_finish_duplicate_backfill");
+   if(ready.error)console.warn("Duplicate scan readiness check:",ready.error.message);
+   const sellerIds=[...new Set(rows.map(b=>b.seller_id).filter(Boolean))];let sellers=[];
    if(sellerIds.length){const result=await client.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
    const sellerFor=id=>sellers.find(s=>s.id===id)||{};
    const render=async(book,mode)=>{

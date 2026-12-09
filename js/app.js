@@ -149,6 +149,20 @@ async function refreshMyMarks(){
  if(error){renderMyMarks([]);return;}
  renderMyMarks(data||[]);
 }
+async function deleteSavedAnnotation(id){
+ const c=getAnnotationClient(),u=await currentAuthUser();
+ if(!c||!u)return {error:new Error("Please sign in again.")};
+ const {data,error}=await c.from("ebook_annotations").delete().eq("id",id).eq("user_id",u.id).select("id");
+ if(error)return {error};
+ if(!data||!data.length)return {error:new Error("Saved item was not found or could not be deleted.")};
+ document.querySelectorAll("mark.ebook-highlight[data-annotation-id]").forEach(mark=>{
+  if(mark.dataset.annotationId!==String(id))return;
+  const parent=mark.parentNode;mark.replaceWith(...mark.childNodes);parent&&parent.normalize();
+ });
+ annotationRows=annotationRows.filter(row=>String(row.id)!==String(id));
+ await refreshMyMarks();
+ return {error:null};
+}
 
 function notify(t,type){const el=$("toast");if(!el)return;const message=String(t||"");const isError=type==="error"||/error|failed|invalid|could not|unable|not found|check /i.test(message);el.dataset.kind=isError?"error":"success";el.innerHTML=`<span class="toast-mark" aria-hidden="true">${isError?"!":"✓"}</span><span class="toast-message"></span>`;el.querySelector(".toast-message").textContent=message;el.setAttribute("role",isError?"alert":"status");el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
 function showBook(id){selectedBook=books.find(b=>String(b.id)===String(id));if(!selectedBook)return;
@@ -1042,10 +1056,10 @@ $("annotationToolbar").addEventListener("pointerdown",e=>e.preventDefault());
 $("annotationToolbar").addEventListener("mousedown",e=>e.preventDefault());
 document.addEventListener("click",async e=>{
  const savedLine=e.target.closest("mark.ebook-highlight[data-annotation-id]");
- if(savedLine){if(!annotationAllowed||!$("readerOverlay").classList.contains("selection-mode"))return;const id=savedLine.dataset.annotationId;if(!await EbookDialog.confirm("Remove this saved highlight?"))return;const c=getAnnotationClient();const {error}=await c.from("ebook_annotations").delete().eq("id",id);if(error){notify("Saved line could not be removed.","error");return;}const parent=savedLine.parentNode;savedLine.replaceWith(...savedLine.childNodes);parent?.normalize();annotationRows=annotationRows.filter(x=>x.id!==id);notify("Saved line removed.");refreshMyMarks();return;}
- const del=e.target.closest("[data-mark-delete]");if(del){const c=getAnnotationClient();const {error}=await c.from("ebook_annotations").delete().eq("id",del.dataset.markDelete);if(error)notify("Could not remove this marker.");else{notify("Marker removed.");refreshMyMarks();}return;}
- const edit=e.target.closest("[data-mark-edit]");if(edit){const note=await EbookDialog.prompt("Update your note:");if(note===null)return;const c=getAnnotationClient();const {error}=await c.from("ebook_annotations").update({note:note.trim(),updated_at:new Date().toISOString()}).eq("id",edit.dataset.markEdit);if(error)notify("Note update nahi hua.");else refreshMyMarks();return;}
- const open=e.target.closest("[data-mark-open]");if(open){const b=books.find(v=>v.id===open.dataset.markOpen);if(!b)return;closeAuth();await openReader(b);setTimeout(()=>pageFlip?.flip?.(Math.max(0,Number(open.dataset.markPage)-1)),350);}
+ if(savedLine){if(!annotationAllowed||!$("readerOverlay").classList.contains("selection-mode"))return;const id=savedLine.dataset.annotationId;if(!await EbookDialog.confirm("Remove this saved highlight everywhere?"))return;const result=await deleteSavedAnnotation(id);if(result.error){console.error("Highlight deletion failed:",result.error);notify("Highlight remove nahi hua: "+(result.error.message||"Please retry."),"error");return;}notify("Highlight removed from your saved list and all devices.");return;}
+ const del=e.target.closest("[data-mark-delete]");if(del){del.disabled=true;const result=await deleteSavedAnnotation(del.dataset.markDelete);if(result.error){del.disabled=false;console.error("Saved item deletion failed:",result.error);notify("Remove nahi hua: "+(result.error.message||"Please retry."),"error");}else notify("Saved item removed everywhere.");return;}
+ const edit=e.target.closest("[data-mark-edit]");if(edit){const note=await EbookDialog.prompt("Update your note:");if(note===null)return;const c=getAnnotationClient(),u=await currentAuthUser();const {error}=await c.from("ebook_annotations").update({note:note.trim(),updated_at:new Date().toISOString()}).eq("id",edit.dataset.markEdit).eq("user_id",u.id);if(error)notify("Note update nahi hua: "+error.message,"error");else refreshMyMarks();return;}
+ const open=e.target.closest("[data-mark-open]");if(open){const book=books.find(v=>v.id===open.dataset.markOpen);if(!book)return;closeAuth();await openReader(book);setTimeout(()=>pageFlip?.flip?.(Math.max(0,Number(open.dataset.markPage)-1)),350);}
 });
 document.querySelector('[data-account-tab="highlights"]')?.addEventListener("click",refreshMyMarks);
 $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadMarketplaceBooks();if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));

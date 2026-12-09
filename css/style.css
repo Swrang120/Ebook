@@ -3003,9 +3003,6 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
 .sidebar-link.active{background:linear-gradient(100deg,rgba(157,126,239,.28),rgba(157,126,239,.12));border-color:rgba(195,174,255,.68);color:#fff;box-shadow:inset 3px 0 0 #b79aff,0 5px 16px rgba(7,5,25,.12);}
 .sidebar-link.active .sidebar-item-icon{background:#a98cff;color:#211a3a;}
 .sidebar-footer{margin-top:auto;padding:15px 2px 2px;border-top:1px solid rgba(255,255,255,.1);display:grid;gap:12px;color:#aaa3c4;}
-.sidebar-legal-links{display:flex;align-items:center;gap:8px;padding:0 5px;color:#aaa3c4;font-size:9px;}
-.sidebar-legal-links a{color:#d1c9e5;text-decoration:underline;text-decoration-color:rgba(209,201,229,.35);text-underline-offset:3px;}
-.sidebar-legal-links a:hover{color:#fff;}
 .sidebar-logout-button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(255,119,139,.25);border-radius:13px;background:rgba(225,72,96,.13);color:#ff9cab;font-size:12px;font-weight:800;}
 .sidebar-logout-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
 .sidebar-logout-button:hover{background:rgba(225,72,96,.22);border-color:rgba(255,119,139,.5);}

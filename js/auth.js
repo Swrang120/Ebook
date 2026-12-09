@@ -160,7 +160,7 @@ document.addEventListener("click",event=>{
 },true);
 document.addEventListener("click",event=>{
  const target=event.target;
- const trigger=target.closest("#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
+ const trigger=target.closest("#topAuthButton,#sidebarAccount,#mobileAccountButton,[data-seller-global=account],[data-account-open]");
  if(!trigger)return;
  event.preventDefault();event.stopImmediatePropagation();
  if(window.EbookAuth&&window.EbookAuth.open)window.EbookAuth.open();

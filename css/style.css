@@ -3150,3 +3150,22 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
 }
 
 @media(max-width:390px){#bookGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}}
+
+
+/* v129 — keep the book title clear of the dedicated top-right close button */
+#bookModal .book-modal{position:relative!important;}
+#bookModal .book-modal>.close-btn[data-close]{
+  position:absolute!important;top:14px!important;right:14px!important;
+  z-index:30!important;width:32px!important;height:32px!important;
+  min-width:32px!important;min-height:32px!important;
+  display:grid!important;place-items:center!important;padding:0!important;
+  border:1px solid #e2e8f0!important;border-radius:50%!important;
+  background:#f1f5f9!important;color:#263044!important;
+  font-size:23px!important;line-height:1!important;
+  box-shadow:0 3px 10px rgba(15,23,42,.14)!important;
+}
+#bookModal #modalTitle{
+  box-sizing:border-box!important;width:100%!important;
+  min-width:0!important;padding-right:40px!important;
+  overflow-wrap:anywhere!important;
+}

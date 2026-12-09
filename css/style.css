@@ -2341,3 +2341,11 @@ footer .brand-logo{width:42px;height:42px;flex-basis:42px}
  touch-action:manipulation!important;
 }
 #bookModal .close-btn[data-close]:active{background:rgba(118,82,200,.2)!important}
+
+/* Seller-controlled marketplace visibility */
+.seller-visibility-toggle{min-width:88px;min-height:40px;border:0;border-radius:11px;padding:9px 13px;font-size:11px;font-weight:800;cursor:pointer;touch-action:manipulation;transition:opacity .15s,transform .15s}
+.seller-visibility-toggle.is-live{background:#fff0f0;color:#a33b4a}
+.seller-visibility-toggle.is-paused{background:#e9f7ef;color:#24764a}
+.seller-visibility-toggle:disabled{opacity:.6;cursor:wait}
+.seller-status-text.seller-book-live{color:#23804e}
+.seller-status-text.seller-book-paused{color:#a66a24}

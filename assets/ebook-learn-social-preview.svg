@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">EBOOK LEARN — Your Digital Bookshelf</title><desc id="desc">Discover digital books in Hindi, Assamese and English.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#11152d"/><stop offset=".55" stop-color="#20214a"/><stop offset="1" stop-color="#34205d"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#a78bfa" stop-opacity=".48"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+ <linearGradient id="book" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b9a4ff"/><stop offset="1" stop-color="#7252d6"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="15"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/><circle cx="950" cy="290" r="370" fill="url(#glow)"/>
+<circle cx="1080" cy="85" r="3" fill="#d8ccff" opacity=".7"/><circle cx="830" cy="520" r="4" fill="#d8ccff" opacity=".6"/><circle cx="720" cy="110" r="2" fill="#fff" opacity=".5"/>
+<g transform="translate(790 105) rotate(8 150 210)" filter="url(#shadow)">
+ <rect x="20" y="20" width="275" height="390" rx="18" fill="#0a0d20" opacity=".55"/>
+ <rect x="0" y="0" width="275" height="390" rx="18" fill="url(#book)"/>
+ <path d="M22 0v390" stroke="#e9e2ff" stroke-opacity=".48" stroke-width="5"/>
+ <rect x="40" y="42" width="195" height="2" rx="1" fill="#fff" opacity=".6"/>
+ <text x="137" y="115" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">EBOOK</text>
+ <text x="137" y="151" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="19" font-weight="700" letter-spacing="4">LEARN</text>
+ <path d="M75 190h125M75 205h125" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+ <path d="M137 238c-26-25-58-4-47 22 8 19 47 42 47 42s39-23 47-42c11-26-21-47-47-22z" fill="#fff" opacity=".92"/>
+ <text x="137" y="350" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="13" letter-spacing="3">READ • LEARN • GROW</text>
+</g>
+<g transform="translate(85 115)">
+ <rect width="178" height="38" rx="19" fill="#ffffff" fill-opacity=".1" stroke="#c4b5fd" stroke-opacity=".5"/>
+ <circle cx="21" cy="19" r="5" fill="#a78bfa"/><text x="39" y="25" fill="#e8e3ff" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="2">DIGITAL LIBRARY</text>
+ <text x="0" y="145" fill="#fff" font-family="Arial,sans-serif" font-size="64" font-weight="800">EBOOK</text>
+ <text x="0" y="218" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="64" font-weight="800">LEARN.</text>
+ <text x="2" y="275" fill="#e5e7eb" font-family="Arial,sans-serif" font-size="24">Your Digital Bookshelf</text>
+ <text x="2" y="323" fill="#cbd5e1" font-family="Arial,sans-serif" font-size="19">Hindi  •  Assamese  •  English</text>
+ <text x="2" y="390" fill="#c4b5fd" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="2">DISCOVER YOUR NEXT BOOK</text>
+</g>
+</svg>

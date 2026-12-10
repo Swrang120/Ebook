@@ -1,4 +1,4 @@
-const books=window.EBOOK_BOOKS||[];let activeCategory="All",categories=["All",...new Set(books.map(b=>b.category))],selectedBook=null,pageFlip=null,toastTimer,lastPageSoundAt=0,readerSoundEnabled=localStorage.getItem("ebook-page-sound")!=="off";const $=id=>document.getElementById(id);
+const books=(window.EBOOK_BOOKS||[]).filter(book=>book&&book.id);let activeCategory="All",categories=["All",...new Set(books.map(b=>b.category))],selectedBook=null,pageFlip=null,toastTimer,lastPageSoundAt=0,readerSoundEnabled=localStorage.getItem("ebook-page-sound")!=="off";const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Keep the book-details close control active even if a later page initializer fails. */
 document.addEventListener("click",event=>{

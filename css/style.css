@@ -3238,3 +3238,39 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
   min-height:42px!important;padding:9px 11px!important;font-size:12px!important;
  }
 }
+
+
+/* v131 — true 3:4 portrait covers and balanced purchase actions */
+#bookGrid .book-card{padding:8px!important;gap:0!important}
+#bookGrid .book-cover{
+  width:100%!important;height:auto!important;min-height:0!important;
+  aspect-ratio:3/4!important;overflow:hidden!important;
+  border-radius:11px!important;
+  box-shadow:0 8px 20px rgba(15,23,42,.14)!important;
+  background-color:#f1eff8!important;
+}
+#bookGrid .book-cover-image{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  object-fit:cover!important;object-position:center center!important;
+  border-radius:inherit!important;
+}
+#bookGrid .book-card-info{padding:7px 2px 1px!important}
+#bookGrid .book-card-info small{margin:0!important}
+#bookGrid .book-card-info h3{margin:4px 0 0!important;min-height:2.45em!important}
+#bookGrid .book-buy-row{
+  display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;
+  gap:6px!important;margin-top:7px!important;
+}
+#bookGrid .book-card:not(:has(.book-sample-btn)) .book-buy-row{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+#bookGrid .book-card:not(:has(.book-sample-btn)) .book-buy-row>.buy-btn{grid-column:1/-1!important;width:100%!important}
+#bookGrid .book-buy-row .book-sample-btn,
+#bookGrid .book-buy-row>.buy-btn{min-height:36px!important;padding:6px 5px!important}
+@media(max-width:390px){
+ #bookGrid .book-card{padding:7px!important}
+ #bookGrid .book-cover{aspect-ratio:3/4!important}
+ #bookGrid .book-card-info{padding-top:6px!important}
+ #bookGrid .book-buy-row{gap:5px!important;margin-top:6px!important}
+ #bookGrid .book-card:not(:has(.book-sample-btn)) .book-buy-row{grid-template-columns:minmax(0,1fr)!important}
+}

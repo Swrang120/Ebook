@@ -165,7 +165,7 @@ Deno.serve(async (req) => {
     }
     if (action === "verify_signup_otp") {
       const otp = String(body.otp || "");
-      if (!/^\\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
+      if (!/^\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
       const row = await consumeOtp(email, "signup", otp);
       const details = JSON.parse(await decrypt(row.payload_ciphertext));
       const conflict = await signupConflict(email, details.mobile);

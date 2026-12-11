@@ -3471,3 +3471,8 @@ body.community-screen-active #home>#community{display:block!important}
 .auth-backdrop .auth-resend-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:10px;color:#89819d}
 .auth-backdrop .auth-resend-row .auth-text-btn{padding:5px 0}.auth-backdrop .auth-resend-row button:disabled{opacity:.5}
 @media(max-width:600px){.auth-backdrop:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))){padding:12px!important}.auth-backdrop:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card{width:min(460px,calc(100vw - 24px))!important;max-height:90dvh!important;border-radius:24px!important}}
+
+/* Signup duplicate-contact feedback */
+.auth-field-error{display:block;margin:7px 2px 0;color:#ef4444;font-size:12px;line-height:1.45;font-weight:600}
+.auth-email-conflict{margin:10px 0 14px;padding:13px 14px;border:1px solid rgba(239,68,68,.28);border-radius:14px;background:rgba(239,68,68,.08);color:#fca5a5;font-size:13px;line-height:1.5}
+.auth-email-conflict button{display:inline-flex;margin-top:9px;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:10px;background:rgba(124,58,237,.18);color:#c4b5fd;font-weight:700;cursor:pointer}

@@ -101,13 +101,13 @@
 <div class="auth-tabs"><button class="auth-tab active" data-auth-tab="signup">Create account</button><button class="auth-tab" data-auth-tab="login">Login</button></div>
 <div class="auth-panel" id="loginPanel" hidden><span class="section-kicker">WELCOME BACK</span><h2 id="authHeading">Login to your account</h2><p class="auth-subtitle">Enter your Gmail and password to continue.</p>
 <form id="loginForm">
-<label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label>
+<label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label><div class="auth-email-conflict" id="signupEmailConflict" hidden><span>यह Gmail पहले से रजिस्टर्ड है। कृपया सीधे Login करें।</span><button type="button" id="signupGoLogin">Go to Login →</button></div>
 <label class="auth-field"><span>Password</span><span class="auth-input-wrap"><i aria-hidden="true">🔒</i><input name="password" type="password" autocomplete="current-password" placeholder="Your password" required><button class="auth-eye" type="button" aria-label="Show password" data-password-toggle>◉</button></span></label>
 <button class="auth-submit" type="submit">Login <span>→</span></button></form><button class="auth-text-btn" id="forgotOpen">Forgot password?</button></div>
 <div class="auth-panel" id="signupPanel"><span class="section-kicker">STEP 1 OF 2 · BASIC DETAILS</span><h2>Create your account</h2><p class="auth-subtitle">Add your details. We’ll verify your Gmail before password setup.</p>
 <form id="signupForm">
 <label class="auth-field"><span>Full name</span><span class="auth-input-wrap"><i aria-hidden="true">👤</i><input name="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Your full name" required></span></label>
-<label class="auth-field"><span>Mobile number</span><span class="auth-input-wrap"><i aria-hidden="true">📱</i><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="+91 98765 43210" required></span></label>
+<label class="auth-field"><span>Mobile number</span><span class="auth-input-wrap"><i aria-hidden="true">📱</i><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="+91 98765 43210" required></span><small class="auth-field-error" id="signupMobileError" hidden></small></label>
 <label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label>
 <button class="auth-submit" type="submit">Send Gmail OTP <span>→</span></button></form></div>
 <div class="auth-panel" id="verifyPanel" hidden><span class="section-kicker">STEP 1 OF 2 · EMAIL CHECK</span><h2>Verify your Gmail</h2><p class="auth-subtitle" id="verifyMessage">Enter the 6-digit code sent to your inbox.</p>
@@ -238,5 +238,5 @@
 </section></main></div>
 
 </div>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js"></script><script src="js/auth.js?v=61"></script><script src="js/app.js?v=154"></script><script src="js/owner-admin.js?v=9"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js"></script><script src="js/auth.js?v=62"></script><script src="js/app.js?v=154"></script><script src="js/owner-admin.js?v=9"></script>
 </body></html>

@@ -41,6 +41,14 @@
 @media(max-width:420px){.workspace-switch button{font-size:11px;padding:9px 7px}.status-tabs{gap:6px}.status-tabs button{padding:8px 10px}.seller-detail-grid{grid-template-columns:minmax(0,1fr)}}
 
 .seller-action-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;padding-top:14px;border-top:1px solid #303a59}.seller-action-bar button{min-width:150px;padding:11px 15px;border-radius:11px;font-weight:800}.seller-action-bar button:not(:disabled){cursor:pointer}.seller-action-bar .btn:not(.danger){background:linear-gradient(120deg,#087a65,#14a88a);color:#fff}.seller-action-bar .btn.danger{background:linear-gradient(120deg,#8d3150,#c63e67);color:#fff}.seller-action-bar small{display:block;flex-basis:100%;color:#f0d99d;line-height:1.5}
+.withdrawal-review-field{display:block;flex-basis:100%;min-width:0}
+.withdrawal-review-field span{display:block;margin-bottom:6px;color:#aeb9d8;font-size:11px;font-weight:700}
+.withdrawal-review-field input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #3a4668;border-radius:10px;background:#0b1224;color:#f4f6ff}
+.withdrawal-bank-value{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.withdrawal-copy-btn{min-height:32px;padding:5px 9px;border:1px solid #615b98;border-radius:8px;background:#29264a;color:#e1dcff;font-size:11px;font-weight:800}
+.withdrawal-review-field input:focus{outline:2px solid #9b8cff;outline-offset:1px}
+.withdrawal-review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
+.withdrawal-review-actions .btn{min-height:44px;flex:1 1 150px}
 
 /* Request dashboard inspired by the supplied reference: clear panels and compact table-like cards. */
 .workspace-hidden{display:none!important}
@@ -147,8 +155,7 @@ body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}
 /* Reliable tap targets for the owner drawer on mobile browsers */
 .hamburger-toggle{position:fixed!important;top:max(12px,env(safe-area-inset-top))!important;left:14px!important;z-index:10002!important;pointer-events:auto!important;touch-action:manipulation!important}
 .admin-drawer-backdrop{z-index:10000!important;pointer-events:none!important}
-body.admin-menu-open .admin-drawer-backdrop{pointer-events:auto!important}
-.admin-sidebar{z-index:10001!important;pointer-events:auto!important}
+body.admin-menu-open .admin-drawer-backdrop{pointer-events:auto!important}.admin-sidebar{z-index:10001!important;pointer-events:auto!important}
 .dashboard-quick-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}
 .dashboard-quick-link{display:grid;grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px;align-items:center;min-height:105px;padding:16px;text-align:left;border:1px solid #344264;border-radius:16px;background:linear-gradient(145deg,#1b2440,#111a30);color:#f4f6ff;cursor:pointer;touch-action:manipulation}
 .dashboard-quick-link>span{grid-row:1/4;font-size:27px}.dashboard-quick-link b{font:800 14px Manrope}.dashboard-quick-link small{margin-top:4px;color:#aab5d1;font-size:11px;line-height:1.4}.dashboard-quick-link i{margin-top:8px;color:#b9adff;font-size:12px;font-style:normal;font-weight:800}
@@ -261,7 +268,7 @@ body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!im
  <div class="panel-title"><h2>💰 Withdrawal Requests</h2><span class="panel-caption">Seller payout requests · record view</span></div>
  <div class="status-tabs" id="withdrawalStatusTabs"><button type="button" class="active" data-withdrawal-filter="pending">Pending</button><button type="button" data-withdrawal-filter="approved">Approved</button><button type="button" data-withdrawal-filter="rejected">Rejected</button><button type="button" data-withdrawal-filter="all">All</button></div><div class="table-head withdrawal-table-head"><span>Seller</span><span>Amount</span><span>Request details</span><span>Status</span></div>
  <div class="list" id="sellerWithdrawalList"></div>
- <p class="muted adult-note">Withdrawal decisions and bank payouts must be handled by the responsible parent or legal guardian.</p>
+ 
 </section>
 </div>
 </main></div>
@@ -297,8 +304,7 @@ async function loadBooks(){
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
   $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;if($("homeBookPending"))$("homeBookPending").textContent=pending.length;if($("homeBookApproved"))$("homeBookApproved").textContent=published.length;if($("homeBookRejected"))$("homeBookRejected").textContent=removed.filter(x=>x.status==="rejected").length;
   for(const [arr,id,mode] of [[pending,"bookRequestPendingList","pending"],[published,"bookRequestPublishedList","published"],[removed,"bookRequestRemovedList","removed"]]){
-   $(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");
-  }
+   $(id).innerHTML=arr.length?(await Promise.all(arr.map(x=>bookCard(x,mode,seller(x.seller_id))))).join(""):empty("Nothing to show here.");  }
   $("bookRequestPublishedList").classList.add("workspace-hidden");$("bookRequestRemovedList").classList.add("workspace-hidden");
   if($("homeBookRequestList"))$("homeBookRequestList").innerHTML='<div data-home-book-status="pending">'+$("bookRequestPendingList").innerHTML+'</div><div data-home-book-status="approved" class="workspace-hidden">'+$("bookRequestPublishedList").innerHTML+'</div><div data-home-book-status="rejected" class="workspace-hidden">'+$("bookRequestRemovedList").innerHTML+'</div>';
   window.__ebookBookCounts={total:rows.length,approved:published.length,rejected:removed.filter(x=>x.status==="rejected").length};updateDashboardStats();
@@ -322,7 +328,7 @@ async function loadSellerRecords(){
   let payoutRows=[],payoutAccessError="";
   if(withdrawalSellerIds.length){
    const payoutResult=await db.from("ebook_seller_payout_profiles")
-    .select("seller_id,account_holder_name,bank_name,ifsc_code")
+    .select("seller_id,account_holder_name,bank_name,account_number,ifsc_code")
     .in("seller_id",withdrawalSellerIds);
    if(payoutResult.error)payoutAccessError=payoutResult.error.message||"Payout profile access restricted by database policy.";
    else payoutRows=payoutResult.data||[];
@@ -371,7 +377,7 @@ async function loadSellerRecords(){
   $("purchaseHistoryList").innerHTML=purchaseRows.length?(await Promise.all(purchaseRows.map(async p=>{const book=bookMap.get(p.book_id)||{},status=String(p.status||"pending").toLowerCase();let receipt="";if(p.screenshot_path){const signed=await db.storage.from("ebook-payment-receipts").createSignedUrl(p.screenshot_path,600);receipt=signed.data?.signedUrl||"";}return '<article class="seller-record" data-purchase-status="'+esc(status)+'"><div class="seller-record-head"><div><span class="eyebrow">'+(status==="verified"?"VERIFIED PURCHASE":status==="rejected"?"REJECTED PAYMENT":"MANUAL PAYMENT REVIEW")+'</span><h3>'+esc(p.payer_name||"Buyer")+'</h3><p>Buyer account: '+esc(p.user_id)+'</p></div>'+state(status)+'</div><div class="seller-detail-grid"><div><small>Book</small><b>'+esc(book.title||p.book_id||"E-book")+'</b></div><div><small>Amount</small><b>'+inr(p.amount)+'</b></div><div><small>UTR / Reference</small><b class="utr-value">'+esc(p.utr||"—")+'</b></div><div><small>Receiver</small><b>'+esc(p.receiver_name||"—")+(p.receiver_upi_id?" · "+esc(p.receiver_upi_id):"")+'</b></div><div><small>Submitted</small><b>'+esc(fmtDate(p.created_at))+'</b></div><div><small>Transaction time</small><b>'+esc(fmtDate(p.transaction_at))+'</b></div><div><small>Reviewed</small><b>'+esc(fmtDate(p.reviewed_at))+'</b></div><div><small>Payment method</small><b>'+esc(p.payment_method||"UPI")+'</b></div><div><small>Admin / OCR note</small><b>'+esc(p.review_note||"—")+'</b></div><div><small>OCR checks</small><b>'+esc(JSON.stringify(p.verification_details||{}))+'</b></div></div>'+(receipt?'<a class="receipt-link" href="'+esc(receipt)+'" target="_blank" rel="noopener">Open full payment receipt ↗</a>':'<p class="muted">Receipt image unavailable.</p>')+(status!=="verified"?'<div class="guardian-review-note"><b>Manual verification required</b><p>Only the responsible parent / legal guardian should compare the receipt with the actual UPI/bank transaction before making a decision. OCR failure alone is not proof of failed payment.</p></div><div class="seller-action-bar"><button type="button" class="btn" data-book-payment-review="approve" data-payment-id="'+esc(p.id)+'">✓ Guardian: Verify & Activate</button><button type="button" class="btn danger" data-book-payment-review="reject" data-payment-id="'+esc(p.id)+'">✕ Reject with reason</button></div>':'')+'</article>';}))).join(""):empty("No book purchase records found.");
   $("sellerEarningsList").innerHTML=ledgerRows.length?ledgerRows.map(l=>{const s=sellerById(l.seller_id);return '<article class="seller-record"><div class="seller-record-head"><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><b>'+inr(l.seller_earning)+'</b></div><div class="seller-detail-grid"><div><small>Book record ID</small><b>'+esc(l.book_id)+'</b></div><div><small>Gross amount</small><b>'+inr(l.gross_amount)+'</b></div><div><small>Platform share</small><b>'+inr(l.platform_commission)+'</b></div><div><small>Ledger date</small><b>'+esc(fmtDate(l.created_at))+'</b></div><div><small>Reversed</small><b>'+(l.is_reversed?"Yes":"No")+'</b></div></div></article>';}).join(""):empty("No seller earnings recorded.");
   $("withdrawalNavCount").textContent=wdRows.length;
-  $("sellerWithdrawalList").innerHTML=wdRows.length?wdRows.map(w=>{const s=sellerById(w.seller_id),p=payoutBySeller.get(w.seller_id);return '<article class="seller-record" data-withdrawal-status="'+esc(String(w.status||"pending").toLowerCase())+'"><div class="seller-record-head"><div><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><p>Seller ID: '+esc(s.seller_code||"—")+'</p></div><b>'+inr(w.amount)+'</b>'+state(w.status)+'</div><div class="seller-detail-grid"><div><small>Requested</small><b>'+esc(fmtDate(w.created_at))+'</b></div><div><small>Reviewed</small><b>'+esc(fmtDate(w.reviewed_at))+'</b></div><div><small>Bank name</small><b>'+esc(p?.bank_name|| (payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>Account holder</small><b>'+esc(p?.account_holder_name|| (payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>Account number</small><b>•••••••• · full number not requested</b></div><div><small>IFSC</small><b>'+esc(p?.ifsc_code|| (payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>Admin note / rejection reason</small><b>'+esc(w.admin_note||"—")+'</b></div></div><p class="guardian-review-note">Read-only record. Bank payout decisions and transfers remain with the responsible adult. '+(payoutAccessError?"Bank profile fields are hidden because the current session did not pass the payout-profile RLS policy.":"")+'</p></article>';}).join(""):empty("No withdrawal requests.");
+  $("sellerWithdrawalList").innerHTML=wdRows.length?wdRows.map(w=>{const s=sellerById(w.seller_id),p=payoutBySeller.get(w.seller_id),pending=String(w.status||"").toLowerCase()==="pending";return '<article class="seller-record" data-withdrawal-status="'+esc(String(w.status||"pending").toLowerCase())+'"><div class="seller-record-head"><div><h3>'+esc(s.display_name||s.seller_code||"Seller")+'</h3><p>Seller ID: '+esc(s.seller_code||"—")+'</p></div><b>'+inr(w.amount)+'</b>'+state(w.status)+'</div><div class="seller-detail-grid"><div><small>Requested</small><b>'+esc(fmtDate(w.created_at))+'</b></div><div><small>Reviewed</small><b>'+esc(fmtDate(w.reviewed_at))+'</b></div><div><small>Bank name</small><b>'+esc(p?.bank_name|| (payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>Account holder</small><b>'+esc(p?.account_holder_name|| (payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>Account number</small><b class="withdrawal-bank-value">'+(p?.account_number?esc(p.account_number)+' <button type="button" class="withdrawal-copy-btn" data-copy-bank="'+esc(p.account_number)+'">Copy</button>':(payoutAccessError?"Restricted by database policy":"Not available"))+'</b></div><div><small>IFSC</small><b class="withdrawal-bank-value">'+esc(p?.ifsc_code|| (payoutAccessError?"Restricted by database policy":"Not available"))+(p?.ifsc_code?' <button type="button" class="withdrawal-copy-btn" data-copy-bank="'+esc(p.ifsc_code)+'">Copy IFSC</button>':'')+'</b></div><div><small>Admin note / rejection reason</small><b>'+esc(w.admin_note||"—")+'</b></div></div>'+(pending?'<div class="seller-action-bar"><label class="withdrawal-review-field"><span>UTR / transaction reference (required for approval) or rejection reason</span><input id="withdrawalNote-'+esc(w.id)+'" type="text" maxlength="500" autocomplete="off" placeholder="Enter transfer UTR or rejection reason"></label><div class="withdrawal-review-actions"><button type="button" class="btn" data-withdrawal-review="approve" data-withdrawal-id="'+esc(w.id)+'">✓ Approve & Mark Paid</button><button type="button" class="btn danger" data-withdrawal-review="reject" data-withdrawal-id="'+esc(w.id)+'">✕ Reject & Release</button></div><small>Approval is available only after the bank transfer is actually completed. An authorised parent / legal guardian must confirm the transaction.</small></div>':'')+'</article>';}).join(""):empty("No withdrawal requests.");
  }catch(e){const message=e?.message||"Could not load seller records.";ids.forEach(id=>$(id).innerHTML=empty(message));if($("homeSellerRequestList"))$("homeSellerRequestList").innerHTML=empty("Seller requests could not load: "+message);window.__ebookSellerCounts={total:0,approved:0,rejected:0};updateDashboardStats();$("sellerPendingNavCount").textContent="!";}
 }
 async function reviewBookPayment(btn){const decision=btn.dataset.bookPaymentReview,id=btn.dataset.paymentId;if(!id||!["approve","reject"].includes(decision))return;let note="";if(decision==="approve"){if(!confirm("PARENT / LEGAL GUARDIAN ONLY\n\nHave you checked the actual UPI/bank transaction and confirmed this exact ₹ amount and UTR were received? A screenshot alone is not proof."))return;note=prompt("Guardian verification note (required):","Parent/legal guardian checked the actual UPI/bank transaction and confirmed receipt.");if(note===null||note.trim().length<3){alert("A verification note is required.");return;}}else{note=prompt("Reason for rejection (required):","");if(note===null||note.trim().length<3){alert("Please enter a clear reason.");return;}if(!confirm("Confirm rejection after checking the actual transaction?"))return;}btn.disabled=true;const label=btn.textContent;btn.textContent=decision==="approve"?"Verifying…":"Rejecting…";try{const {data,error}=await db.from("ebook_payments").update({status:decision==="approve"?"verified":"rejected",review_note:note.trim(),reviewed_at:new Date().toISOString()}).eq("id",id).select("id,status").single();if(error)throw error;if(!data)throw new Error("No payment row was updated. Refresh and check owner permissions.");alert(decision==="approve"?"Payment verified. Book access has been activated.":"Payment rejection saved.");await loadSellerRecords();}catch(err){alert("Payment review failed: "+(err.message||"Please refresh and retry."));}finally{btn.disabled=false;btn.textContent=label;}}
@@ -411,6 +417,35 @@ async function reviewSeller(btn){
    alert("Could not update seller application: "+(err.message||"Please refresh and try again."));
  }finally{btn.disabled=false;btn.textContent=label;}
 }
+async function reviewWithdrawal(btn){
+ const decision=btn.dataset.withdrawalReview,id=btn.dataset.withdrawalId;
+ if(!id||!["approve","reject"].includes(decision))return;
+ const noteEl=$("withdrawalNote-"+id),note=noteEl?.value.trim()||"";
+ if(decision==="approve"){
+  if(note.length<4){alert("Enter the bank transfer UTR / transaction reference before marking this request as paid.");noteEl?.focus();return;}
+  if(!confirm("PARENT / LEGAL GUARDIAN REVIEW REQUIRED\\n\\nHas the bank transfer for this exact withdrawal already been completed and verified in the bank account? Only continue after the actual transfer is confirmed. The UTR will be saved in the admin note."))return;
+ }else{
+  if(note.length<3){alert("Enter a clear rejection reason first.");noteEl?.focus();return;}
+  if(!confirm("Confirm rejection? The pending withdrawal will be excluded from the seller's reserved balance."))return;
+ }
+ const oldLabel=btn.textContent;
+ document.querySelectorAll('[data-withdrawal-review][data-withdrawal-id="'+id+'"]').forEach(x=>x.disabled=true);
+ btn.textContent=decision==="approve"?"Saving payment…":"Rejecting…";
+ try{
+  const {data,error}=await db.rpc("ebook_admin_review_seller_withdrawal",{
+   p_withdrawal_id:id,
+   p_status:decision==="approve"?"approved":"rejected",
+   p_note:note
+  });
+  if(error)throw error;
+  if(data!==true)throw new Error("No pending withdrawal was changed. It may already have been reviewed; refresh and check the status.");
+  alert(decision==="approve"?"Withdrawal marked approved / paid. The transfer reference has been saved.":"Withdrawal rejected. The reserved amount is released back to the seller's available balance.");
+  await loadSellerRecords();
+ }catch(err){
+  alert("Withdrawal review failed: "+(err?.message||"Please refresh and try again."));
+  btn.disabled=false;btn.textContent=oldLabel;
+ }
+}
 async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=btn.dataset.status;const note=prompt(copyright?"Enter copyright claim / notice reference (required):":"Optional moderation note:",copyright?"Copyright claim: ":"");if(note===null)return;if(copyright&&!note.trim()){alert("A copyright reason is required.");return;}const question=status==="approved"?"Approve and publish this book?":copyright?"Confirm copyright takedown? This revokes access to the book.":"Remove this book from the public catalogue and revoke access?";if(!confirm(question))return;btn.disabled=true;try{const {data,error}=await db.rpc("ebook_admin_review_seller_book",{p_book_id:btn.dataset.id,p_status:status,p_note:note.trim()});if(error)throw error;alert(status==="approved"?"Book published.":"Book moderation completed.");await loadBooks();}catch(e){alert(e.message||"Moderation failed.");}finally{btn.disabled=false;}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
 if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};if($("refreshButton"))$("refreshButton").addEventListener("click",()=>loadBooks());
@@ -426,6 +461,10 @@ const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menu
 drawerBackdrop?.addEventListener("click",closeAdminMenu);
 
 document.addEventListener("click",e=>{
+ const copyBank=e.target.closest("[data-copy-bank]");
+ if(copyBank){const value=copyBank.dataset.copyBank||"";if(!value)return;const done=()=>{const old=copyBank.textContent;copyBank.textContent="Copied";setTimeout(()=>copyBank.textContent=old,1100);};if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(done).catch(()=>alert("Could not copy. Please select and copy the value manually."));}else{alert("Clipboard access is unavailable in this browser.");}return;}
+ const withdrawalReview=e.target.closest("[data-withdrawal-review]");
+ if(withdrawalReview){reviewWithdrawal(withdrawalReview);return;}
  const pf=e.target.closest("[data-purchase-filter]");
  if(pf){document.querySelectorAll("[data-purchase-filter]").forEach(x=>x.classList.toggle("active",x===pf));document.querySelectorAll("#purchaseHistoryList [data-purchase-status]").forEach(x=>x.classList.toggle("workspace-hidden",pf.dataset.purchaseFilter!=="all"&&x.dataset.purchaseStatus!==pf.dataset.purchaseFilter));return;}
  const st=e.target.closest("[data-home-seller-filter]");

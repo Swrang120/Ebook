@@ -1108,7 +1108,7 @@ setupSellerCoverPreview();setupSellerLanguageField();$("sellerBookCategory")?.ad
 const sellerPanelEl=$("sellerPanel"),sellerMenuToggle=$("sellerMenuToggle");function closeSellerMenu(){sellerPanelEl?.classList.remove("seller-menu-open");sellerMenuToggle?.setAttribute("aria-expanded","false");document.querySelector("#sellerPanel .seller-menu-scrim")?.setAttribute("aria-hidden","true");}sellerMenuToggle?.addEventListener("click",()=>{const open=!sellerPanelEl.classList.contains("seller-menu-open");sellerPanelEl.classList.toggle("seller-menu-open",open);sellerMenuToggle.setAttribute("aria-expanded",String(open));});
  document.getElementById("sellerSidebarClose")?.addEventListener("click",closeSellerMenu);sellerPanelEl?.addEventListener("click",e=>{if(e.target.matches(".seller-menu-scrim"))closeSellerMenu();});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSellerMenu();});function showSellerView(view){const map={sellerOverview:"overview",sellerProfile:"profile",sellerSubmit:"submit",sellerBooks:"books",sellerHistory:"history",sellerWallet:"wallet",sellerWithdrawalHistory:"withdrawalHistory",sellerEarnings:"earnings",sellerCertificate:"certificate"};const key=map[view]||view;document.querySelectorAll("#sellerPanel [data-seller-view]").forEach(panel=>{const active=panel.dataset.sellerView===key;panel.hidden=!active;panel.classList.toggle("seller-view-active",active);let back=panel.querySelector(".seller-view-back");if(!active){back?.remove();return;}if(key!=="overview"&&!back){back=document.createElement("button");back.type="button";back.className="seller-view-back";back.textContent="← Back to Overview";back.addEventListener("click",()=>showSellerView("overview"));panel.prepend(back);}});document.querySelectorAll("#sellerPanel .seller-nav[data-seller-jump]").forEach(btn=>btn.classList.toggle("active",(map[btn.dataset.sellerJump]||btn.dataset.sellerJump)===key));closeSellerMenu();if(key==="certificate")loadSellerCertificate();const panel=document.getElementById("sellerPanel");if(panel)panel.scrollTop=0;const main=panel?.querySelector(".seller-dashboard-main");if(main)main.scrollTop=0;}
 document.querySelectorAll("#sellerPanel [data-seller-jump]").forEach(btn=>btn.addEventListener("click",()=>showSellerView(btn.dataset.sellerJump)));document.getElementById("sellerProfileBack")?.addEventListener("click",()=>showSellerView("sellerOverview"));
-document.querySelectorAll("#sellerPanel [data-seller-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.sellerGlobal;if(dest==="seller"){showSellerView("overview");return;}const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel");seller.classList.remove("seller-screen-open","seller-menu-open");seller.removeAttribute("style");seller.hidden=true;seller.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active","account-screen-active");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}closeSellerMenu();if(dest==="account"){window.EbookAuth?.open();document.querySelector('[data-account-tab="dashboard"]')?.click();return;}setSidebar(false);const target=document.getElementById(dest==="home"?"home":"books");requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});target?.scrollIntoView({behavior:"auto",block:"start"});});}));
+document.querySelectorAll("#sellerPanel [data-seller-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.sellerGlobal;if(dest==="seller"){showSellerView("overview");return;}const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel");seller.classList.remove("seller-screen-open","seller-menu-open");seller.removeAttribute("style");seller.hidden=true;seller.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active","account-screen-active");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}closeSellerMenu();if(dest==="account"||dest==="affiliate"){window.EbookAuth?.open();const tab=dest==="affiliate"?"affiliate":"dashboard";document.querySelector('[data-account-tab="'+tab+'"]')?.click();return;}setSidebar(false);const target=document.getElementById(dest==="home"?"home":"books");requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:"auto"});target?.scrollIntoView({behavior:"auto",block:"start"});});}));
 $("adminRefresh")?.addEventListener("click",loadAdminMarketplace);$("adminSection").addEventListener("click",handleAdminAction);window.EbookAuth?.getClient?.()?.auth.onAuthStateChange((_event,session)=>{if(session?.user){loadMarketplaceBooks();const t=$("adminAccountTab");if(t)t.hidden=!(session.user.app_metadata?.role==="admin"&&session.user.app_metadata?.owner===true);}else{sellerProfile=null;sellerPayout=null;}});
 $("closeReader").addEventListener("click",closeReader);window.addEventListener("popstate",()=>{if($("readerOverlay").classList.contains("open"))closeReader();});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("readerOverlay").classList.contains("open")){e.preventDefault();closeReader();}});$("readerSoundToggle").addEventListener("click",()=>{readerSoundEnabled=!readerSoundEnabled;localStorage.setItem("ebook-page-sound",readerSoundEnabled?"on":"off");updateReaderSoundButton();if(readerSoundEnabled)resumePageAudio();});updateReaderSoundButton();$("prevPage").addEventListener("click",()=>{const host=$("flipBook");if(pageFlip){pageFlip.flipPrev();}else if(host.classList.contains("mobile-simple-reader")){if(readerPageIndex>0){readerPageIndex--;Array.from(host.children).forEach((page,index)=>{page.style.display=index===readerPageIndex?(page.classList.contains("cover-page")?"flex":"block"):"none";page.setAttribute("aria-hidden",String(index!==readerPageIndex));});$("pageCounter").textContent=(readerPageIndex+1)+" / "+host.children.length;playPageTurnSound();}}else{playPageTurnSound();host.scrollBy({top:-Math.max(300,host.clientHeight),behavior:"smooth"});}});$("nextPage").addEventListener("click",()=>{const host=$("flipBook");if(pageFlip){pageFlip.flipNext();}else if(host.classList.contains("mobile-simple-reader")){if(readerPageIndex<host.children.length-1){readerPageIndex++;Array.from(host.children).forEach((page,index)=>{page.style.display=index===readerPageIndex?(page.classList.contains("cover-page")?"flex":"block"):"none";page.setAttribute("aria-hidden",String(index!==readerPageIndex));});$("pageCounter").textContent=(readerPageIndex+1)+" / "+host.children.length;playPageTurnSound();}}else{playPageTurnSound();host.scrollBy({top:Math.max(300,host.clientHeight),behavior:"smooth"});}});$("fullscreenReader").addEventListener("click",()=>{if(!document.fullscreenElement)$("readerOverlay").requestFullscreen?.();else document.exitFullscreen?.();});$("mobileAccountButton")?.addEventListener("click",()=>window.EbookAuth?.open());
 const sidebar=$("appSidebar"),scrim=$("sidebarScrim");function setSidebar(open){sidebar.classList.toggle("open",open);scrim.classList.toggle("open",open);sidebar.setAttribute("aria-hidden",String(!open));$("menuTrigger").setAttribute("aria-expanded",String(open));document.body.classList.toggle("sidebar-open",open);}function setSidebarActive(el){document.querySelectorAll(".sidebar-link").forEach(item=>item.classList.toggle("active",item===el));}$("menuTrigger").addEventListener("click",()=>setSidebar(true));$("sidebarClose").addEventListener("click",()=>setSidebar(false));scrim.addEventListener("click",()=>setSidebar(false));document.querySelectorAll(".sidebar-link[href]").forEach(link=>link.addEventListener("click",()=>{setSidebarActive(link);setSidebar(false);}));$("sidebarAccount").addEventListener("click",()=>{setSidebarActive($("sidebarAccount"));setSidebar(false);window.EbookAuth?.open();});$("sidebarSellBook").addEventListener("click",()=>{setSidebarActive($("sidebarSellBook"));setSidebar(false);window.EbookAuth?.openSeller();});document.querySelectorAll(".mobile-bottom-nav a").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".mobile-bottom-nav a,.mobile-bottom-nav button").forEach(item=>item.classList.toggle("active",item===link));}));window.addEventListener("ebook:account-open",()=>{setSidebarActive($("sidebarAccount"));});window.addEventListener("ebook:seller-open",()=>{setSidebarActive($("sidebarSellBook"));});
@@ -1290,4 +1290,61 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
  $id("knowledgeRefreshBtn").addEventListener("click",()=>loadFeed(true));$id("knowledgeLoadMore").addEventListener("click",()=>loadFeed(false));
  root.querySelectorAll("[data-knowledge-filter]").forEach(button=>button.addEventListener("click",()=>{filter=button.dataset.knowledgeFilter;root.querySelectorAll("[data-knowledge-filter]").forEach(b=>b.classList.toggle("active",b===button));loadFeed(true);}));
  clientOf()?.auth.onAuthStateChange(()=>loadFeed(true));loadFeed(true);
+})();
+
+(function(){
+ const el=id=>document.getElementById(id);
+ const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});
+ const tokenText=value=>"ET "+Number(value||0).toFixed(2);
+ let busy=false;
+ async function loadAffiliate(){
+  if(busy)return;busy=true;
+  try{
+   const client=getAnnotationClient(),user=await currentAuthUser();
+   if(!client||!user)throw new Error("Please sign in to view your Affiliate dashboard.");
+   const result=await client.rpc("ebook_get_affiliate_summary");
+   if(result.error)throw result.error;
+   const data=result.data||{},code=String(data.referral_code||"");
+   if(!code)throw new Error("Your Affiliate ID is not ready yet. Refresh in a moment.");
+   const link=new URL(window.location.pathname,window.location.origin);
+   link.search="";link.hash="";link.searchParams.set("ref",code);
+   el("affiliateCodeDisplay").textContent=code;
+   el("affiliateLinkInput").value=link.toString();
+   el("affiliateReferralCount").textContent=String(data.referral_count||0);
+   el("affiliateTokenBalance").textContent=tokenText(data.token_balance);
+   const referrals=Array.isArray(data.referrals)?data.referrals:[];
+   el("affiliateReferralListCount").textContent=String(referrals.length);
+   el("affiliateReferralList").innerHTML=referrals.length?referrals.map(function(row){
+    return '<div class="affiliate-history-row"><div><strong>'+esc(row.name||"Reader")+'</strong><small>Joined '+esc(row.joined_at?new Date(row.joined_at).toLocaleDateString():"—")+'</small></div><span class="affiliate-joined-pill">Joined</span></div>';
+   }).join(""):'<p class="affiliate-empty">No referred readers yet. Share your link to get started.</p>';
+   const ledger=Array.isArray(data.ledger)?data.ledger:[];
+   el("affiliateLedgerList").innerHTML=ledger.length?ledger.map(function(row){
+    const credit=row.entry_type==="credit";
+    return '<div class="affiliate-history-row"><div><strong>'+esc(row.reason||"Token activity")+'</strong><small>'+esc(row.created_at?new Date(row.created_at).toLocaleString():"—")+'</small></div><span class="affiliate-token-'+(credit?"credit":"debit")+'">'+(credit?"+":"−")+tokenText(row.amount)+'</span></div>';
+   }).join(""):'<p class="affiliate-empty">Your token transactions will appear here.</p>';
+  }catch(error){
+   console.error("Affiliate dashboard load failed:",error);
+   if(el("affiliateReferralList"))el("affiliateReferralList").innerHTML='<p class="affiliate-empty">'+esc(error.message||"Could not load Affiliate details.")+'</p>';
+   if(el("affiliateLedgerList"))el("affiliateLedgerList").innerHTML='<p class="affiliate-empty">Token history is unavailable right now.</p>';
+   if(el("affiliateCodeDisplay"))el("affiliateCodeDisplay").textContent="Unavailable";
+  }finally{busy=false;}
+ }
+ window.loadEbookAffiliateDashboard=loadAffiliate;
+ window.addEventListener("ebook:affiliate-open",loadAffiliate);
+ document.addEventListener("click",async function(event){
+  const button=event.target.closest("#affiliateCopyCode,#affiliateCopyLink,#affiliateShareButton,#affiliateRefresh");
+  if(!button)return;
+  if(button.id==="affiliateRefresh"){loadAffiliate();return;}
+  const code=el("affiliateCodeDisplay")&&el("affiliateCodeDisplay").textContent;
+  const url=el("affiliateLinkInput")&&el("affiliateLinkInput").value;
+  if(!url||!code||code==="Loading…"||code==="Unavailable"){notify("Affiliate link is not ready yet. Refresh and try again.","error");return;}
+  if(button.id==="affiliateShareButton"&&navigator.share){
+   try{await navigator.share({title:"Join EBOOK LEARN",text:"Sign up on EBOOK LEARN using my Affiliate Link:",url:url});}
+   catch(error){if(error.name!=="AbortError")notify("Share could not be opened. Copy the link instead.","error");}
+   return;
+  }
+  const value=button.id==="affiliateCopyCode"?code:url;
+  try{await navigator.clipboard.writeText(value);notify(button.id==="affiliateCopyCode"?"Affiliate ID copied.":"Affiliate link copied.");}
+  catch(error){const input=el("affiliateLinkInput");input.focus();input.select();notify("Select and copy the link manually.","error");}
+ });
 })();

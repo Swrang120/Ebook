@@ -251,6 +251,10 @@ async function openReader(book,options={}){
  // pointer/touch/resize handlers to its DOM; a fresh node prevents handlers
  // or generated wrappers from a closed session affecting the next open.
  const host=resetReaderHost();
+ const readerCategory=String(book.category||"E-Book").trim().toLowerCase();
+ const readerMode=readerCategory==="poetry"?"poetry":readerCategory==="lyrics"?"lyrics":"ebook";
+ host.classList.remove("mode-ebook","mode-poetry","mode-lyrics");
+ host.classList.add("mode-"+readerMode);
  readerPageIndex=0;
  selectedBook=book;annotationBook=book;annotationAllowed=false;selectionRange=null;selectionToolbar(false);
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
@@ -300,8 +304,8 @@ async function openReader(book,options={}){
  if(options.preview)pages=pages.slice(0,2);
  pages=[{cover:true,title:book.title},...pages];
  pages.forEach((p,i)=>{
-  const el=document.createElement("div");el.className="page"+(p.cover?" cover-page":"");
-  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':'<div style="font-size:9px;letter-spacing:2px;color:#8c7aa8;margin-bottom:18px">'+esc(book.category.toUpperCase())+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p><div style="position:absolute;bottom:14px;right:18px;font-size:10px">'+(i+1)+'</div>';
+  const el=document.createElement("div");el.className="page"+(p.cover?" cover-page":"")+" mode-"+readerMode;
+  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':(readerMode==="lyrics"?'<div class="reader-lyrics-mark" aria-hidden="true">♫</div>':"")+'<div class="reader-content-kicker">'+esc(String(book.category||"eBook").toUpperCase())+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p><div class="reader-page-number">'+(i+1)+'</div>';
   host.appendChild(el);
  });
  // Initialise the reader immediately. Annotation permission is checked in the background;

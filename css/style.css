@@ -3476,3 +3476,17 @@ body.community-screen-active #home>#community{display:block!important}
 .auth-field-error{display:block;margin:7px 2px 0;color:#ef4444;font-size:12px;line-height:1.45;font-weight:600}
 .auth-email-conflict{margin:10px 0 14px;padding:13px 14px;border:1px solid rgba(239,68,68,.28);border-radius:14px;background:rgba(239,68,68,.08);color:#fca5a5;font-size:13px;line-height:1.5}
 .auth-email-conflict button{display:inline-flex;margin-top:9px;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:10px;background:rgba(124,58,237,.18);color:#c4b5fd;font-weight:700;cursor:pointer}
+
+/* Guest avatar alignment and premium logout/login feedback */
+#sidebarUserInitial{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important;text-align:center;}
+#sidebarUserInitial.is-guest-avatar{overflow:hidden;}
+#sidebarUserInitial .guest-avatar-symbol{display:block;width:23px;height:23px;flex:0 0 23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.ebook-status-overlay{position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(8,12,29,.62);backdrop-filter:blur(7px);opacity:1;transition:opacity .2s ease;}
+.ebook-status-overlay.is-leaving{opacity:0;pointer-events:none;}
+.ebook-status-card{width:min(100%,330px);padding:25px 22px 23px;border:1px solid rgba(196,181,253,.35);border-radius:23px;background:linear-gradient(145deg,#fff 0%,#f5f3ff 100%);box-shadow:0 24px 70px rgba(0,0,0,.3);text-align:center;animation:ebookStatusPop .28s cubic-bezier(.2,.85,.25,1.2) both;}
+.ebook-status-icon{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 13px;border-radius:50%;background:#dcfce7;color:#059669;font:800 27px/1 system-ui;box-shadow:0 7px 20px rgba(16,185,129,.16);}
+.ebook-status-card h3{margin:0 0 6px;color:#172033;font:800 17px/1.3 system-ui,sans-serif;}
+.ebook-status-card p{margin:0;color:#64748b;font:500 13px/1.55 system-ui,sans-serif;}
+.ebook-status-card.is-error .ebook-status-icon{background:#fff1f2;color:#e11d48;box-shadow:0 7px 20px rgba(225,29,72,.12);}
+@keyframes ebookStatusPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.ebook-status-card{animation:none}.ebook-status-overlay{transition:none}}

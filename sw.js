@@ -1,6 +1,18 @@
-const CACHE_NAME = "ebook-learn-seller-layer-v158";
+const CACHE_NAME = "ebook-learn-seller-layer-v159";
 const APP_FILES = [
-  "./", "./index.html", "./css/style.css", "./js/app.js", "./js/books.js",
+  "./", "./index.html",
+  "./avatar1.png",
+  "./avatar2.png",
+  "./avatar3.png",
+  "./avatar4.png",
+  "./avatar5.png",
+  "./avatar6.png",
+  "./avatar7.png",
+  "./avatar8.png",
+  "./avatar9.png",
+  "./avatar10.png",
+  "./avatar11.png",
+  "./avatar12.png", "./css/style.css", "./js/app.js", "./js/books.js",
   "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./ebook-marketplace-logo.png", "./assets/ebook-hero-reader.webp", "./assets/ebook-marketplace-logo.jpg", "./assets/ebook-learn-social-preview.svg",
   "./assets/jeet-ya-rishta.svg", 
   "./books/har-jhagda-jeet-te-ho.txt", "./books/jeet-ya-rishta-assamese.txt",

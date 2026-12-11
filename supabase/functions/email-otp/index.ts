@@ -130,6 +130,7 @@ Deno.serve(async (req) => {
       if (!fullName || fullName.length > 80 || !/^[+()\d\s-]{7,16}$/.test(mobile)) {
         return json({ error: "Please check your full name and mobile number." }, 400);
       }
+      if (await sha(otpPepper + ":" + ticket) !== verification.ticket_hash) return json({ error: "Your Gmail verification session is invalid. Please verify again." }, 403);
       if (await findUser(email)) return json({ error: "An account already exists for this Gmail. Please login instead." }, 409);
       await issueOtp(email, "signup", JSON.stringify({ fullName, mobile }));
       return json({ ok: true, expiresIn: 300, resendAfter: 60 });
@@ -139,19 +140,21 @@ Deno.serve(async (req) => {
       if (!/^\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
       const row = await consumeOtp(email, "signup", otp);
       const details = JSON.parse(await decrypt(row.payload_ciphertext));
+      const ticket = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
       const { error } = await admin.from("ebook_signup_verifications").upsert({
         email, full_name: details.fullName, mobile: details.mobile,
+        ticket_hash: await sha(otpPepper + ":" + ticket),
         verified_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
       }, { onConflict: "email" });
       if (error) throw error;
-      return json({ ok: true, verified: true });
+      return json({ ok: true, verified: true, ticket });
     }
     if (action === "create_signup_account") {
-      const password = String(body.password || "");
-      if (password.length < 8 || password.length > 128) return json({ error: "Use a password between 8 and 128 characters." }, 400);
+      const password = String(body.password || ""), ticket = String(body.ticket || "");
+      if (password.length < 8 || password.length > 128 || ticket.length < 30 || ticket.length > 200) return json({ error: "Your verified session is invalid. Please verify your Gmail again." }, 400);
       const { data: verification, error: lookupError } = await admin.from("ebook_signup_verifications")
-        .select("full_name,mobile,expires_at").eq("email", email).maybeSingle();
+        .select("full_name,mobile,expires_at,ticket_hash").eq("email", email).maybeSingle();
       if (lookupError) throw lookupError;
       if (!verification || new Date(verification.expires_at).getTime() < Date.now()) {
         if (verification) await admin.from("ebook_signup_verifications").delete().eq("email", email);

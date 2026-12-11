@@ -57,7 +57,7 @@ function initAuth(){
   if(sidebarAccount){const label=sidebarAccount.querySelector(".sidebar-item-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";}
   if(mobileAccount){const label=mobileAccount.querySelector("span:last-child");if(label)label.textContent=loggedIn?"Account":"Login / Signup";}
   if(sidebarSeller)sidebarSeller.hidden=!loggedIn;
-  if(mobileSeller)mobileSeller.hidden=!loggedIn;
+  if(mobileSeller)mobileSeller.hidden=false;
   if(!loggedIn){
    signed.hidden=true;signed.classList.remove("account-screen-open","account-menu-open");signed.setAttribute("aria-hidden","true");
    sellerPanel.hidden=true;sellerPanel.classList.remove("seller-screen-open","seller-menu-open");sellerPanel.removeAttribute("style");sellerPanel.setAttribute("aria-hidden","true");

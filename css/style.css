@@ -3325,9 +3325,8 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
 .sidebar-about-toggle{width:100%;text-align:left}
 .sidebar-about-toggle .about-chevron{transition:transform .28s ease}
 .sidebar-about-toggle[aria-expanded="true"] .about-chevron{transform:rotate(90deg)}
-.sidebar-about-submenu{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;overflow:hidden;padding-left:43px;transition:grid-template-rows .32s cubic-bezier(.2,.75,.25,1),opacity .22s ease,visibility .22s}
-.sidebar-about-submenu:before{content:"";min-height:0}
-.sidebar-about-submenu[aria-hidden="false"]{grid-template-rows:1fr;opacity:1;visibility:visible}
+.sidebar-about-submenu{display:flex;flex-direction:column;max-height:0;opacity:0;visibility:hidden;overflow:hidden;padding-left:43px;transition:max-height .32s cubic-bezier(.2,.75,.25,1),opacity .22s ease,visibility .22s}
+.sidebar-about-submenu[aria-hidden="false"]{max-height:260px;opacity:1;visibility:visible}
 .sidebar-about-submenu button{min-height:42px;padding:9px 12px;border:0;border-left:1px solid rgba(139,151,190,.28);background:transparent;color:#bfc5dc;text-align:left;font-size:12px;line-height:1.35;opacity:0;transform:translateY(-5px);transition:opacity .24s ease,transform .28s ease,color .2s}
 .sidebar-about-submenu[aria-hidden="false"] button{opacity:1;transform:translateY(0)}
 .sidebar-about-submenu button:hover,.sidebar-about-submenu button:focus-visible{color:#fff;background:rgba(130,151,220,.1);outline:none}

@@ -12,6 +12,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const EMAILJS_SERVICE_ID = "service_e8av7vd";
 const EMAILJS_TEMPLATE_ID = "template_tg542qc";
 const EMAILJS_PUBLIC_KEY = "UeG_CCzG6W_JS-yQA";
+const EMAILJS_PRIVATE_KEY = Deno.env.get("EMAILJS_PRIVATE_KEY") || "";
 const APP_NAME = "EBOOK LIBRARY";
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const secretKeys = (() => {
@@ -50,6 +51,7 @@ async function sendEmail(email: string, otp: string, recipientName: string) {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       service_id: EMAILJS_SERVICE_ID, template_id: EMAILJS_TEMPLATE_ID, user_id: EMAILJS_PUBLIC_KEY,
+      accessToken: EMAILJS_PRIVATE_KEY,
       template_params: {
         to_email: email,
         to_name: recipientName,
@@ -147,6 +149,7 @@ Deno.serve(async (req) => {
   if (origin && origin !== "https://swrang120.github.io") return json({ error: "Origin not allowed." }, 403);
   try {
     if (!serviceRoleKey || !otpPepper || !encryptionKeyB64) throw new Error("OTP backend secrets are not configured.");
+    if (!EMAILJS_PRIVATE_KEY) throw new Error("EmailJS Private Key is missing in Supabase Edge Function secrets (EMAILJS_PRIVATE_KEY).");
     const body = await req.json();
     const action = String(body.action || "");
     const email = String(body.email || "").trim().toLowerCase();

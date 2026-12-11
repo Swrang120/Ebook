@@ -467,6 +467,13 @@ function ensurePaymentModal(){
   const img=preview.querySelector("img");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);const url=URL.createObjectURL(file);img.src=url;img.dataset.objectUrl=url;
  });
 
+ const checkoutForm=modal.querySelector("#manualPaymentForm");
+ const tokenLabel=document.createElement("label");tokenLabel.className="token-checkout-field";tokenLabel.innerHTML='Use Earning Tokens (optional)<input name="tokenAmount" type="number" min="0" step="0.01" value="0" inputmode="decimal"><small class="token-checkout-balance">Tokens are reserved while a partial UPI payment is pending.</small><strong class="token-checkout-cash">Cash due: —</strong>';
+ checkoutForm.insertBefore(tokenLabel,checkoutForm.firstChild);
+ const tokenInput=tokenLabel.querySelector("input"),cashLine=tokenLabel.querySelector(".token-checkout-cash");
+ const updateTokenCheckout=()=>{const price=Number(selectedBook?.price||0),tokens=Math.max(0,Math.min(price,Number(tokenInput.value)||0));cashLine.textContent="Cash due: ₹"+(price-tokens).toFixed(2);const cashDue=price-tokens;["payerName","utr","transactionAt","receipt"].forEach(name=>{const el=checkoutForm.elements[name];if(el)el.required=cashDue>0;});const upiParts=modal.querySelectorAll(".payment-method-label,.payment-merchant,#paymentOpenUpi,.payment-howto");upiParts.forEach(el=>el.hidden=cashDue<=0);};
+ tokenInput.addEventListener("input",updateTokenCheckout);
+ checkoutForm.addEventListener("submit",e=>{if(Number(tokenInput.value)>0){e.preventDefault();submitTokenCheckout(e);}});
  modal.querySelector("#manualPaymentForm").addEventListener("submit",submitManualPayment);modal.querySelector("#paymentOpenUpi").addEventListener("click",()=>{modal.querySelector("#paymentResumeNote").textContent="Return here after completing the UPI payment, then enter the UTR and attach your receipt. Details are kept only while this page remains open.";});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&modal.classList.contains("open"))modal.querySelector("#paymentResumeNote").textContent="Welcome back. If payment is complete, enter the UTR and attach the receipt. Otherwise you can open a UPI app again.";});return modal;
 }
 const PURCHASE_DRAFT_KEY="ebook-purchase-payment-draft-v1";try{localStorage.removeItem(PURCHASE_DRAFT_KEY);}catch(e){}
@@ -484,7 +491,7 @@ function openManualPayment(){
   if(selectedBook?.id!==bookAtOpen.id)return;
   modal.querySelector("#paymentBookTitle").textContent=bookAtOpen.title;modal.querySelector("#paymentBookPrice").textContent="₹"+bookAtOpen.price;
   modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;updatePaymentMerchant(modal);
-  const form=modal.querySelector("#manualPaymentForm");form.reset();form.elements.transactionAt.value=localDateTimeValue();
+  const form=modal.querySelector("#manualPaymentForm");form.reset();form.elements.transactionAt.value=localDateTimeValue();form.elements.tokenAmount.value="0";form.elements.tokenAmount.dispatchEvent(new Event("input",{bubbles:true}));
   modal.querySelector("#paymentResumeNote").textContent="Checkout details are kept only while this page stays open. Refreshing or closing the page clears them.";
   modal.querySelector("#paymentFeedback").textContent="";modal.querySelector("#manualPaymentForm button[type=submit]").disabled=!getEbookUpiConfig()?.upiId;
   const guide=modal.querySelector("#paymentGuideToggle"),guideBody=modal.querySelector("#paymentGuideContent");guide.setAttribute("aria-expanded","false");guideBody.hidden=true;
@@ -540,6 +547,44 @@ function paymentCheckSummary(details){
 function setPaymentProgress(root,active,done,message){
  [...root.querySelectorAll("[data-payment-step]")].forEach((node,index)=>{node.classList.toggle("is-done",index<done);node.classList.toggle("is-active",index===active);});
  const note=root.querySelector("#paymentProgressNote");if(note&&message)note.textContent=message;
+}
+async function submitTokenCheckout(event){
+ const form=event.currentTarget,feedback=document.getElementById("paymentFeedback"),button=form.querySelector('button[type="submit"]');
+ const user=await currentAuthUser(),client=getAnnotationClient(),tokens=Number(form.elements.tokenAmount.value)||0,price=Number(selectedBook?.price||0),cash=Math.round((price-tokens)*100)/100;
+ if(!user||!client||!selectedBook){feedback.textContent="Please sign in and select a book again.";return;}
+ if(!Number.isFinite(tokens)||tokens<=0||tokens>price){feedback.textContent="Enter a valid token amount up to the book price.";return;}
+ const payerName=form.elements.payerName.value.trim(),utr=form.elements.utr.value.trim(),transactionAt=form.elements.transactionAt.value,file=form.elements.receipt.files?.[0],cfg=getEbookUpiConfig();
+ if(cash>0){
+  if(!cfg||!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="For the remaining UPI amount, upload a JPG, PNG or WebP receipt up to 5 MB.";return;}
+  if(!/^[0-9]{12}$/.test(utr)){feedback.textContent="Enter the 12-digit UPI UTR.";return;}
+  if(!transactionAt||new Date(transactionAt)>new Date(Date.now()+5*60*1000)||!payerName){feedback.textContent="Complete payer name and payment date/time.";return;}
+ }
+ button.disabled=true;button.textContent="Reserving tokens…";feedback.textContent="";
+ try{
+  let ocr={raw:"",confidence:0,matched:false,senderUpi:"",checks:{receiver:false,amount:false,utr:false,payer:false,date:false,success:false,confidence:0}};
+  let path=null;
+  if(cash>0){
+   try{ocr=await scanEbookReceipt(file,{payerName,utr,transactionAt,amount:cash},cfg);}
+   catch(err){ocr={...ocr,ocrError:String(err?.message||err)};}
+   const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+   path=user.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await client.storage.from("ebook-payment-receipts").upload(path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const args={p_book_id:selectedBook.id,p_token_amount:tokens,p_payer_name:cash>0?payerName:null,p_utr:cash>0?utr:null,p_transaction_at:cash>0?new Date(transactionAt).toISOString():null,p_receiver_name:cfg?.payeeName||"Santiram Swargiary",p_screenshot_path:path,p_ocr_text:ocr.raw||"",p_ocr_match:!!ocr.matched,p_upi_app:selectedUpiMethod,p_receiver_upi_id:cfg?.upiId||"",p_sender_upi_id:ocr.senderUpi||null,p_ocr_confidence:ocr.confidence||0,p_verification_details:{...(ocr.checks||{}),ocr_error:ocr.ocrError||null,ocr_route:ocr.matched?"all_visible_fields_matched":"manual_admin_review_required"}};
+  const {data,error}=await client.rpc("ebook_create_token_checkout",args);if(error)throw error;
+  if(cash>0&&ocr.matched&&data?.status==="pending"){
+   const {data:auto,error:autoError}=await client.rpc("ebook_auto_verify_payment_from_ocr",{p_payment_id:data.id});
+   if(!autoError&&auto?.status==="verified")data.status="verified";
+  }
+  form.reset();form.elements.tokenAmount.value="0";
+  if(data.status==="verified"){feedback.textContent="Book activated using Earning Tokens.";notify("Book activated. Tokens redeemed successfully.");}
+  else{feedback.textContent="Tokens reserved: "+tokens.toFixed(2)+". Cash due: ₹"+cash.toFixed(2)+". UPI order is pending owner verification.";notify("Token reservation and UPI request saved.");}
+  document.getElementById("manualPaymentModal")?.classList.remove("open");
+  document.getElementById("manualPaymentModal")?.setAttribute("aria-hidden","true");
+  await refreshMyPurchases();selectedBook=null;
+ }catch(error){console.error("Token checkout failed:",error);feedback.textContent=String(error?.message||"Token checkout failed. Please retry.");}
+ finally{button.disabled=false;button.innerHTML='Submit payment for verification <span>→</span>';}
 }
 async function submitManualPayment(event){
  event.preventDefault();const form=event.currentTarget,feedback=document.getElementById("paymentFeedback"),button=form.querySelector('button[type="submit"]'),user=await currentAuthUser();

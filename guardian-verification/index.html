@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#101326">
+<title>Guardian Verification · EBOOK LEARN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171e34;--line:#303a59;--text:#f4f6ff;--muted:#a5aec9;--accent:#a18cff;--green:#79e0bd;--amber:#f2d58c}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 14px;background:radial-gradient(ellipse at 12% 0%,#29264f,transparent 42%),var(--bg);color:var(--text);font:15px 'DM Sans',sans-serif}.wrap{max-width:680px;margin:4vh auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{font:800 16px Manrope;letter-spacing:1px}.brand span{color:var(--accent)}.tag{font-size:11px;color:#d9d1ff;border:1px solid #615b98;background:#29264a;padding:7px 10px;border-radius:99px}.card{padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#1a2038,#12182b);box-shadow:0 20px 60px #0004}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:var(--accent)}h1{font:800 clamp(26px,6vw,36px) Manrope;margin:9px 0}.muted{color:var(--muted);line-height:1.65}.field{display:block;margin:17px 0}.field span{display:block;margin-bottom:7px;color:#cbd2e8;font-size:13px}.field input{width:100%;padding:14px;border-radius:12px;border:1px solid #3a4565;background:#0e1426;color:white;font:inherit}.btn{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#a18cff,#72d8e8);color:#101326;font-weight:800;font:800 14px 'DM Sans';cursor:pointer}.btn.alt{margin-top:10px;background:#2b3451;color:#e7eaff;border:1px solid #3b4668}.msg{min-height:22px;margin-top:10px;color:#ffb7c4;font-size:13px}.status{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid #66562e;border-radius:13px;background:#2a261c;color:var(--amber);font-weight:800}.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px currentColor}.steps{display:grid;gap:10px;margin:18px 0}.step{padding:13px;border:1px solid #303a59;border-radius:12px;background:#10172a}.step b{display:block;margin-bottom:4px}.step small{color:var(--muted);line-height:1.5}.hidden{display:none!important}.foot{margin-top:18px;font-size:12px;color:#8994b2;line-height:1.6}a{color:#c8bcff}@media(max-width:480px){.card{padding:19px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand">EBOOK <span>LEARN</span></div><div class="tag">GUARDIAN STATUS</div></header>
+<section class="card" id="loginCard">
+<div class="eyebrow">SECURE ACCOUNT CHECK</div><h1>Guardian Verification</h1>
+<p class="muted">Guardian account se sign in karke current verification status dekhein. Apna password sirf is secure sign-in form mein enter karein; chat mein share na karein.</p>
+<label class="field"><span>Guardian email</span><input id="email" type="email" autocomplete="username" placeholder="name@example.com"></label>
+<label class="field"><span>Password</span><input id="password" type="password" autocomplete="current-password" placeholder="Account password"></label>
+<button class="btn" id="loginBtn">Sign in securely</button><div class="msg" id="loginMsg" role="status"></div>
+</section>
+<section class="card hidden" id="statusCard">
+<div class="eyebrow">ACCOUNT STATUS</div><h1>Guardian Status</h1><p class="muted" id="identity"></p>
+<div class="status"><i class="dot"></i><span>Independent verification: NOT CONFIGURED</span></div>
+<div class="steps">
+<div class="step"><b>1. Account sign-in</b><small id="accountState">Checking…</small></div>
+<div class="step"><b>2. Guardian consent</b><small>Consent workflow is not yet connected to a secure, auditable approval record.</small></div>
+<div class="step"><b>3. Independent verification</b><small>No identity documents are collected here. A verified status must come from a suitable independent adult-verification process, not merely an email login.</small></div>
+<div class="step"><b>4. Financial permissions</b><small>Bank details and withdrawal decisions remain unavailable on this page.</small></div>
+</div>
+<button class="btn alt" id="refreshBtn">Refresh status</button><button class="btn alt" id="logoutBtn">Sign out</button>
+</section>
+<p class="foot">This page does not grant admin privileges, change account roles, or approve payouts. Never upload Aadhaar, PAN, bank documents, or passwords here.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{"use strict";
+const URL="https://qlavjubddlihifeenhyw.supabase.co",KEY="sb_publishable_cIyLlR7QDFk7pc6DeRWkjg_m6BlCK-Q";
+const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+function show(user){$("loginCard").classList.toggle("hidden",!!user);$("statusCard").classList.toggle("hidden",!user);if(user){$("identity").textContent="Signed in as "+(user.email||"authenticated account");$("accountState").textContent=user.email_confirmed_at?"Email account is confirmed. This confirms account access only, not independent Guardian identity.":"Account signed in; email confirmation status is not confirmed.";}}
+async function refresh(){const {data,error}=await db.auth.getUser();if(error)throw error;show(data.user||null);}
+$("loginBtn").addEventListener("click",async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("loginMsg").textContent="Enter your email and password.";return;}const b=$("loginBtn");b.disabled=true;b.textContent="Signing in…";$("loginMsg").textContent="";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;show(data.user);}catch(e){$("loginMsg").textContent=e.message||"Sign-in failed.";}finally{b.disabled=false;b.textContent="Sign in securely";}});
+$("refreshBtn").addEventListener("click",async()=>{try{await refresh();}catch(e){$("accountState").textContent=e.message;}});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();show(null);});
+refresh().catch(e=>{$("loginMsg").textContent=e.message||"Could not check session.";});
+})();
+</script></body></html>

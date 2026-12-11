@@ -3424,3 +3424,11 @@ body.community-screen-active footer{display:none!important}
 .knowledge-example-footer{margin-top:13px;padding-top:11px;border-top:1px solid rgba(170,190,235,.13);color:#aabaff;font-size:11px;font-weight:750}
 .knowledge-empty-note{margin:14px 0;color:#8493b3;text-align:center;font-size:11px}
 @media(max-width:650px){body.community-screen-active #home #community{min-height:calc(100dvh - 158px);padding:22px 16px 28px}.knowledge-heading h2{font-size:clamp(25px,7vw,34px)}.knowledge-heading p{font-size:12px}.knowledge-toolbar{align-items:center;flex-direction:row;flex-wrap:wrap}.knowledge-tabs{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.knowledge-tabs button{padding:8px 5px;font-size:11px}.knowledge-guidelines-card,.knowledge-example-card{padding:15px}}
+
+/* Community pre-publish safety feedback */
+.knowledge-checking{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 13px;border:1px solid rgba(125,158,255,.28);border-radius:12px;background:rgba(62,100,210,.12);color:#cbd7ff;font-size:13px;font-weight:700}
+.knowledge-check-spinner{width:17px;height:17px;border:2px solid rgba(183,199,255,.25);border-top-color:#91aaff;border-radius:50%;animation:knowledgeCheckSpin .75s linear infinite}
+@keyframes knowledgeCheckSpin{to{transform:rotate(360deg)}}
+.knowledge-post-issue{margin-top:12px;padding:12px 14px;border:1px solid rgba(255,112,132,.42);border-radius:12px;background:rgba(165,42,68,.13);color:#ffd6de;font-size:13px;line-height:1.55}
+.knowledge-post-issue strong{color:#ff9cac;overflow-wrap:anywhere}
+.knowledge-flagged-term{padding:1px 3px;border-radius:4px;background:#ff647b;color:#fff!important;box-shadow:0 0 0 2px rgba(255,100,123,.18);text-decoration:underline;text-decoration-thickness:2px}

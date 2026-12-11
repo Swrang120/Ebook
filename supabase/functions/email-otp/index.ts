@@ -153,17 +153,25 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const action = String(body.action || "");
     const email = String(body.email || "").trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
+    if (action === "validate_referral_code") {
+      const code = String(body.referralCode || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{6,24}$/.test(code)) return json({ valid: false, error: "Referral ID not found." });
+      const { data: profile, error } = await admin.from("ebook_referral_profiles").select("display_name").eq("referral_code", code).maybeSingle();
+      if (error) throw error;
+      return profile ? json({ valid: true, referrerName: profile.display_name }) : json({ valid: false, error: "Referral ID not found." });
+    }
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
 
     if (action === "send_signup_otp") {
-      const fullName = String(body.fullName || "").trim(), mobileInput = String(body.mobile || "").trim();
+      const fullName = String(body.fullName || "").trim(), mobileInput = String(body.mobile || "").trim(), referralCode = String(body.referralCode || "").trim().toUpperCase();
       const mobile = normalizeMobile(mobileInput);
       if (!fullName || fullName.length > 80 || !mobile) {
         return json({ code: "invalid_mobile", error: "कृपया सही 10-digit Indian mobile number या +91 के साथ नंबर डालें।" }, 400);
       }
       const conflict = await signupConflict(email, mobile);
       if (conflict) return conflictResponse(conflict);
-      await issueOtp(email, "signup", JSON.stringify({ fullName, mobile }));
+      if (referralCode) { const { data: referrer, error } = await admin.from("ebook_referral_profiles").select("user_id").eq("referral_code", referralCode).maybeSingle(); if (error) throw error; if (!referrer) return json({ code: "invalid_referral", error: "Referral ID not found." }, 400); }
+      await issueOtp(email, "signup", JSON.stringify({ fullName, mobile, referralCode }));
       return json({ ok: true, expiresIn: 300, resendAfter: 60 });
     }
     if (action === "verify_signup_otp") {
@@ -175,7 +183,7 @@ Deno.serve(async (req) => {
       if (conflict) return conflictResponse(conflict);
       const ticket = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
       const { error } = await admin.from("ebook_signup_verifications").upsert({
-        email, full_name: details.fullName, mobile: details.mobile,
+        email, full_name: details.fullName, mobile: details.mobile, referral_code: details.referralCode || null,
         ticket_hash: await sha(otpPepper + ":" + ticket),
         verified_at: new Date().toISOString(),
         expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
@@ -187,7 +195,7 @@ Deno.serve(async (req) => {
       const password = String(body.password || ""), ticket = String(body.ticket || "");
       if (password.length < 8 || password.length > 128 || ticket.length < 30 || ticket.length > 200) return json({ error: "Your verified session is invalid. Please verify your Gmail again." }, 400);
       const { data: verification, error: lookupError } = await admin.from("ebook_signup_verifications")
-        .select("full_name,mobile,expires_at,ticket_hash").eq("email", email).maybeSingle();
+        .select("full_name,mobile,referral_code,expires_at,ticket_hash").eq("email", email).maybeSingle();
       if (lookupError) throw lookupError;
       if (!verification || new Date(verification.expires_at).getTime() < Date.now()) {
         if (verification) await admin.from("ebook_signup_verifications").delete().eq("email", email);
@@ -198,6 +206,8 @@ Deno.serve(async (req) => {
       }
       const conflict = await signupConflict(email, verification.mobile);
       if (conflict) return conflictResponse(conflict);
+      let referrerId: string | null = null;
+      if (verification.referral_code) { const { data: referrer, error } = await admin.from("ebook_referral_profiles").select("user_id").eq("referral_code", verification.referral_code).maybeSingle(); if (error) throw error; if (!referrer) return json({ code: "invalid_referral", error: "Referral ID not found. Please edit signup details and verify again." }, 400); referrerId = referrer.user_id; }
       const { data, error } = await admin.auth.admin.createUser({
         email, password, email_confirm: true,
         user_metadata: { full_name: verification.full_name, mobile: verification.mobile, mobile_number: verification.mobile },
@@ -206,6 +216,7 @@ Deno.serve(async (req) => {
         if (String(error.message || "").toLowerCase().includes("already")) return conflictResponse("email");
         throw new Error(error.message);
       }
+      if (referrerId === data.user.id) { await admin.auth.admin.deleteUser(data.user.id); return json({ code: "invalid_referral", error: "You cannot use your own referral ID." }, 400); }
       const { error: contactError } = await admin.from("ebook_user_contacts").insert({
         user_id: data.user.id, email, mobile_number: verification.mobile,
       });
@@ -215,6 +226,7 @@ Deno.serve(async (req) => {
         if (contactError.code === "23505") return conflictResponse("email");
         throw contactError;
       }
+      if (referrerId) { const { error: referralError } = await admin.from("ebook_referral_profiles").update({ referred_by: referrerId }).eq("user_id", data.user.id).is("referred_by", null); if (referralError) { await admin.from("ebook_user_contacts").delete().eq("user_id", data.user.id); await admin.auth.admin.deleteUser(data.user.id); throw referralError; } }
       await admin.from("ebook_signup_verifications").delete().eq("email", email);
       return json({ ok: true, userId: data.user.id });
     }

@@ -122,6 +122,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
   try{if(logo&&logo.decode)await Promise.race([logo.decode(),new Promise(resolve=>setTimeout(resolve,1200))]);}catch(_){}
   ready=true;
   if(!navigator.onLine){showNetwork(false);return;}
+  networkBlocked=false;
   hideLoader();
  });
 })();

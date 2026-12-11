@@ -3490,3 +3490,23 @@ body.community-screen-active #home>#community{display:block!important}
 .ebook-status-card.is-error .ebook-status-icon{background:#fff1f2;color:#e11d48;box-shadow:0 7px 20px rgba(225,29,72,.12);}
 @keyframes ebookStatusPop{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.ebook-status-card{animation:none}.ebook-status-overlay{transition:none}}
+
+/* Category-aware cover frames: homepage cards, detail popup and seller upload preview */
+#bookGrid .book-cover.frame-ebook{aspect-ratio:3/4!important}
+#bookGrid .book-cover.frame-poetry{aspect-ratio:4/5!important;border-radius:14px!important}
+#bookGrid .book-cover.frame-lyrics{aspect-ratio:1/1!important;border-radius:16px!important}
+#bookGrid .book-cover.frame-ebook{border-radius:12px!important}
+#bookGrid .book-cover.frame-poetry .book-cover-image,
+#bookGrid .book-cover.frame-lyrics .book-cover-image{border-radius:inherit!important}
+#modalCover.frame-ebook{height:auto!important;aspect-ratio:3/4!important;border-radius:12px!important}
+#modalCover.frame-poetry{height:auto!important;aspect-ratio:4/5!important;border-radius:14px!important}
+#modalCover.frame-lyrics{height:auto!important;aspect-ratio:1/1!important;border-radius:16px!important}
+#modalCover .book-cover-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:inherit!important}
+.seller-cover-preview.frame-ebook img{width:72px;height:96px;aspect-ratio:3/4}
+.seller-cover-preview.frame-poetry img{width:72px;height:90px;aspect-ratio:4/5;border-radius:10px}
+.seller-cover-preview.frame-lyrics img{width:80px;height:80px;aspect-ratio:1/1;border-radius:12px}
+@media(max-width:760px){
+ #modalCover.frame-ebook{height:auto!important;aspect-ratio:3/4!important}
+ #modalCover.frame-poetry{height:auto!important;aspect-ratio:4/5!important}
+ #modalCover.frame-lyrics{height:auto!important;aspect-ratio:1/1!important}
+}

@@ -21,7 +21,7 @@
 .state-pill{display:inline-flex;align-items:center;justify-content:center;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;text-transform:capitalize;white-space:nowrap}
 .state-pill.waiting{background:#44391f;color:#ffe0a0;border:1px solid #766034}.state-pill.good{background:#173b31;color:#9af0c7;border:1px solid #28694f}.state-pill.bad{background:#482532;color:#ffb4c1;border:1px solid #794052}
 .seller-status-line{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
-.guardian-review-note{margin-top:14px;padding:13px 14px;border:1px solid #65542e;border-radius:12px;background:#282316;color:#f1dfae}
+.guardian-review-note{display:none!important;margin-top:14px;padding:13px 14px;border:1px solid #65542e;border-radius:12px;background:#282316;color:#f1dfae}
 .guardian-review-note b{font-size:13px}.guardian-review-note p{margin:5px 0 0;color:#d5c89f;font-size:12px;line-height:1.55}
 .seller-note{padding:10px;border-radius:10px;background:#251e35;color:#d9ccff;font-size:12px;overflow-wrap:anywhere}
 .utr-value{font:800 15px ui-monospace,monospace!important;letter-spacing:.4px}
@@ -147,8 +147,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 
 /* Final owner menu hit-area and touch fixes */
 #adminMenuToggle{position:relative!important;z-index:10003!important;pointer-events:auto!important;touch-action:manipulation!important;isolation:isolate}
-#adminDrawerBackdrop{z-index:10000!important;pointer-events:none!important}body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}
-.admin-sidebar{z-index:10001!important}
+#adminDrawerBackdrop{z-index:10000!important;pointer-events:none!important}body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}.admin-sidebar{z-index:10001!important}
 .admin-sidebar .admin-nav{touch-action:manipulation!important}
 
 /* Reliable tap targets for the owner drawer on mobile browsers */
@@ -297,8 +296,7 @@ async function loadBooks(){
  try{
   const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,description,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
   if(error)throw error;  const rows=data||[],sellerIds=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];
-  if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
-  const seller=id=>sellers.find(x=>x.id===id)||{};
+  if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}  const seller=id=>sellers.find(x=>x.id===id)||{};
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
   $("bookPendingNavCount").textContent=pending.length;$("bookHistoryNavCount").textContent=published.length+removed.length;if($("homeBookPending"))$("homeBookPending").textContent=pending.length;if($("homeBookApproved"))$("homeBookApproved").textContent=published.length;if($("homeBookRejected"))$("homeBookRejected").textContent=removed.filter(x=>x.status==="rejected").length;
   for(const [arr,id,mode] of [[pending,"bookRequestPendingList","pending"],[published,"bookRequestPublishedList","published"],[removed,"bookRequestRemovedList","removed"]]){

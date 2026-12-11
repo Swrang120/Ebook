@@ -3433,3 +3433,7 @@ body.community-screen-active footer{display:none!important}
 .knowledge-post-issue{margin-top:12px;padding:12px 14px;border:1px solid rgba(255,112,132,.42);border-radius:12px;background:rgba(165,42,68,.13);color:#ffd6de;font-size:13px;line-height:1.55}
 .knowledge-post-issue strong{color:#ff9cac;overflow-wrap:anywhere}
 .knowledge-flagged-term{padding:1px 3px;border-radius:4px;background:#ff647b;color:#fff!important;box-shadow:0 0 0 2px rgba(255,100,123,.18);text-decoration:underline;text-decoration-thickness:2px}
+
+/* Community is a separate destination, never part of the Home page feed. */
+#home>#community{display:none!important}
+body.community-screen-active #home>#community{display:block!important}

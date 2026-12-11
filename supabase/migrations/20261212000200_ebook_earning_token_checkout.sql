@@ -229,6 +229,7 @@ end;
 $$;
 
 -- Token-funded purchases are verified only through the server-side checkout RPC.
+drop policy if exists "Users can submit their own ebook payments" on public.ebook_payments;
 drop policy if exists "Users can insert pending manual payments" on public.ebook_payments;
 create policy "Users can insert pending manual payments"
 on public.ebook_payments for insert to authenticated

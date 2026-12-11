@@ -3588,3 +3588,10 @@ body.community-screen-active #home>#community{display:block!important}
 #readerOverlay .flip-book .page .reader-page-number{
   position:absolute;bottom:14px;right:18px;font-size:10px;opacity:.65;
 }
+
+/* Earning-token checkout */
+.token-checkout-field{display:grid;gap:8px;padding:14px;margin:12px 0;border:1px solid rgba(90,170,150,.28);border-radius:14px;background:rgba(30,110,90,.08)}
+.token-checkout-field input{width:100%;min-height:44px;border:1px solid var(--line,#d8e0e8);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--text,#17212b);font:inherit}
+.token-checkout-field small{opacity:.75;font-size:.82rem}
+.token-checkout-field strong{font-size:.96rem}
+#manualPaymentForm [hidden],#manualPaymentModal [hidden]{display:none!important}

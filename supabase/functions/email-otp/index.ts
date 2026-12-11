@@ -126,23 +126,44 @@ Deno.serve(async (req) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
 
     if (action === "send_signup_otp") {
-      const fullName = String(body.fullName || "").trim(), mobile = String(body.mobile || "").trim(), password = String(body.password || "");
-      if (!fullName || fullName.length > 80 || !/^[+()\d\s-]{7,16}$/.test(mobile) || password.length < 8 || password.length > 128) {
-        return json({ error: "Please check your name, mobile number and password." }, 400);
+      const fullName = String(body.fullName || "").trim(), mobile = String(body.mobile || "").trim();
+      if (!fullName || fullName.length > 80 || !/^[+()\d\s-]{7,16}$/.test(mobile)) {
+        return json({ error: "Please check your full name and mobile number." }, 400);
       }
-      await issueOtp(email, "signup", JSON.stringify({ fullName, mobile, password }));
-      return json({ ok: true });
+      if (await findUser(email)) return json({ error: "An account already exists for this Gmail. Please login instead." }, 409);
+      await issueOtp(email, "signup", JSON.stringify({ fullName, mobile }));
+      return json({ ok: true, expiresIn: 300, resendAfter: 60 });
     }
     if (action === "verify_signup_otp") {
       const otp = String(body.otp || "");
       if (!/^\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
       const row = await consumeOtp(email, "signup", otp);
       const details = JSON.parse(await decrypt(row.payload_ciphertext));
+      const { error } = await admin.from("ebook_signup_verifications").upsert({
+        email, full_name: details.fullName, mobile: details.mobile,
+        verified_at: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+      }, { onConflict: "email" });
+      if (error) throw error;
+      return json({ ok: true, verified: true });
+    }
+    if (action === "create_signup_account") {
+      const password = String(body.password || "");
+      if (password.length < 8 || password.length > 128) return json({ error: "Use a password between 8 and 128 characters." }, 400);
+      const { data: verification, error: lookupError } = await admin.from("ebook_signup_verifications")
+        .select("full_name,mobile,expires_at").eq("email", email).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!verification || new Date(verification.expires_at).getTime() < Date.now()) {
+        if (verification) await admin.from("ebook_signup_verifications").delete().eq("email", email);
+        return json({ error: "Your verified session expired. Please verify your Gmail again." }, 400);
+      }
+      if (await findUser(email)) return json({ error: "An account already exists for this Gmail. Please login instead." }, 409);
       const { data, error } = await admin.auth.admin.createUser({
-        email, password: details.password, email_confirm: true,
-        user_metadata: { full_name: details.fullName, mobile: details.mobile },
+        email, password, email_confirm: true,
+        user_metadata: { full_name: verification.full_name, mobile: verification.mobile },
       });
       if (error) throw new Error(error.message);
+      await admin.from("ebook_signup_verifications").delete().eq("email", email);
       return json({ ok: true, userId: data.user.id });
     }
     if (action === "send_reset_otp") {

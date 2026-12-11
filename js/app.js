@@ -586,7 +586,7 @@ async function submitTokenCheckout(event){
   document.getElementById("manualPaymentModal")?.setAttribute("aria-hidden","true");
   await refreshMyPurchases();selectedBook=null;
  }catch(error){console.error("Token checkout failed:",error);feedback.textContent=String(error?.message||"Token checkout failed. Please retry.");}
- finally{button.disabled=false;button.innerHTML='Submit payment for verification <span>→</span>';}
+ finally{button.disabled=false;button.textContent=cash<=0?'Redeem Tokens & Activate Book':'Reserve Tokens & Submit UPI';}
 }
 async function submitManualPayment(event){
  event.preventDefault();const form=event.currentTarget,feedback=document.getElementById("paymentFeedback"),button=form.querySelector('button[type="submit"]'),user=await currentAuthUser();

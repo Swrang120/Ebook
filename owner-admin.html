@@ -147,8 +147,7 @@ body.admin-menu-open .admin-drawer-backdrop{opacity:1;visibility:visible}
 
 /* Final owner menu hit-area and touch fixes */
 #adminMenuToggle{position:relative!important;z-index:10003!important;pointer-events:auto!important;touch-action:manipulation!important;isolation:isolate}
-#adminDrawerBackdrop{z-index:10000!important;pointer-events:none!important}
-body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}
+#adminDrawerBackdrop{z-index:10000!important;pointer-events:none!important}body.admin-menu-open #adminDrawerBackdrop{pointer-events:auto!important}
 .admin-sidebar{z-index:10001!important}
 .admin-sidebar .admin-nav{touch-action:manipulation!important}
 
@@ -206,8 +205,8 @@ body.admin-menu-open #dashboardView .admin-sidebar{
 body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!important}
 
 /* Keep the EBOOK LEARN brand clear of the fixed hamburger control. */
-.top{padding-left:82px;min-height:54px}
-@media(max-width:520px){.top{padding-left:82px;align-items:flex-start;gap:8px}.top .brand{font-size:15px;letter-spacing:1px}.top .badge{font-size:10px;padding:7px 9px}}
+.top{padding-left:92px;min-height:54px}
+@media(max-width:520px){.top{padding-left:92px;align-items:flex-start;gap:8px}.top .brand{font-size:15px;letter-spacing:1px}.top .badge{font-size:10px;padding:7px 9px}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">EBOOK <span>LEARN</span> <small style="color:#9ba5c2;font:500 11px 'DM Sans'">/ OWNER</small></div><span class="badge">PRIVATE CONTROL ROOM</span></header>
@@ -297,8 +296,7 @@ async function loadBooks(){
  ids.forEach(id=>$(id).innerHTML=empty("Loading book submissions…"));
  try{
   const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,description,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
-  if(error)throw error;
-  const rows=data||[],sellerIds=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];
+  if(error)throw error;  const rows=data||[],sellerIds=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];
   if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}
   const seller=id=>sellers.find(x=>x.id===id)||{};
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
@@ -448,42 +446,3 @@ async function reviewWithdrawal(btn){
 }
 async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=btn.dataset.status;const note=prompt(copyright?"Enter copyright claim / notice reference (required):":"Optional moderation note:",copyright?"Copyright claim: ":"");if(note===null)return;if(copyright&&!note.trim()){alert("A copyright reason is required.");return;}const question=status==="approved"?"Approve and publish this book?":copyright?"Confirm copyright takedown? This revokes access to the book.":"Remove this book from the public catalogue and revoke access?";if(!confirm(question))return;btn.disabled=true;try{const {data,error}=await db.rpc("ebook_admin_review_seller_book",{p_book_id:btn.dataset.id,p_status:status,p_note:note.trim()});if(error)throw error;alert(status==="approved"?"Book published.":"Book moderation completed.");await loadBooks();}catch(e){alert(e.message||"Moderation failed.");}finally{btn.disabled=false;}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
-if($("logoutButton"))$("logoutButton").onclick=async()=>{await db.auth.signOut();view("loginView");};$("deniedLogout").onclick=async()=>{await db.auth.signOut();view("loginView");};if($("refreshButton"))$("refreshButton").addEventListener("click",()=>loadBooks());
-// Reliable direct drawer and navigation handlers.
-const menuButton=$("adminMenuToggle"),drawerBackdrop=$("adminDrawerBackdrop");
-const toggleAdminMenu=(event)=>{event?.preventDefault();event?.stopPropagation();const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);menuButton?.setAttribute("aria-expanded",open?"true":"false");menuButton?.setAttribute("aria-label",open?"Close admin menu":"Open admin menu");};
-menuButton?.addEventListener("click",toggleAdminMenu,{passive:false});
-// Keep the native click event intact on touch devices; preventDefault on pointerup can cancel it.
-
-
-const closeAdminMenu=()=>{document.body.classList.remove("admin-menu-open");menuButton?.setAttribute("aria-expanded","false");};
-
-drawerBackdrop?.addEventListener("click",closeAdminMenu);
-
-document.addEventListener("click",e=>{
- const copyBank=e.target.closest("[data-copy-bank]");
- if(copyBank){const value=copyBank.dataset.copyBank||"";if(!value)return;const done=()=>{const old=copyBank.textContent;copyBank.textContent="Copied";setTimeout(()=>copyBank.textContent=old,1100);};if(navigator.clipboard?.writeText){navigator.clipboard.writeText(value).then(done).catch(()=>alert("Could not copy. Please select and copy the value manually."));}else{alert("Clipboard access is unavailable in this browser.");}return;}
- const withdrawalReview=e.target.closest("[data-withdrawal-review]");
- if(withdrawalReview){reviewWithdrawal(withdrawalReview);return;}
- const pf=e.target.closest("[data-purchase-filter]");
- if(pf){document.querySelectorAll("[data-purchase-filter]").forEach(x=>x.classList.toggle("active",x===pf));document.querySelectorAll("#purchaseHistoryList [data-purchase-status]").forEach(x=>x.classList.toggle("workspace-hidden",pf.dataset.purchaseFilter!=="all"&&x.dataset.purchaseStatus!==pf.dataset.purchaseFilter));return;}
- const st=e.target.closest("[data-home-seller-filter]");
- if(st){document.querySelectorAll("[data-home-seller-filter]").forEach(x=>x.classList.toggle("active",x===st));document.querySelectorAll("#homeSellerRequestList [data-seller-status],#homeSellerRequestList [data-home-seller-status]").forEach(x=>x.classList.toggle("workspace-hidden",st.dataset.homeSellerFilter!=="all"&&(x.dataset.homeSellerStatus||x.dataset.sellerStatus)!==st.dataset.homeSellerFilter));return;}
- const bt=e.target.closest("[data-home-book-filter]");
- if(bt){document.querySelectorAll("[data-home-book-filter]").forEach(x=>x.classList.toggle("active",x===bt));document.querySelectorAll("#homeBookRequestList [data-home-book-status]").forEach(x=>x.classList.toggle("workspace-hidden",bt.dataset.homeBookFilter!=="all"&&x.dataset.homeBookStatus!==bt.dataset.homeBookFilter));return;}
-
- const sideLogout=e.target.closest("#sidebarLogout");if(sideLogout){db.auth.signOut().then(()=>view("loginView"));return;}
-const av=e.target.closest("[data-admin-view]");if(av){document.body.classList.remove("admin-menu-open");$("adminMenuToggle").setAttribute("aria-expanded","false");document.querySelectorAll("[data-admin-view]").forEach(x=>x.classList.toggle("active",x===av));document.querySelectorAll(".admin-view").forEach(x=>x.classList.toggle("workspace-hidden",x.id!=="adminView"+av.dataset.adminView[0].toUpperCase()+av.dataset.adminView.slice(1)));window.scrollTo({top:0,behavior:"smooth"});return;}
- const wf=e.target.closest("[data-withdrawal-filter]");if(wf){document.querySelectorAll("[data-withdrawal-filter]").forEach(x=>x.classList.toggle("active",x===wf));document.querySelectorAll("#sellerWithdrawalList [data-withdrawal-status]").forEach(x=>{const st=x.dataset.withdrawalStatus,filter=wf.dataset.withdrawalFilter,approved=["approved","paid","completed"].includes(st),rejected=["rejected","declined"].includes(st);x.classList.toggle("filter-hidden",filter!=="all"&&(filter==="pending"?(approved||rejected):filter==="approved"?!approved:!rejected));});return;}
-
-
- const sf=e.target.closest("[data-seller-filter]");if(sf){document.querySelectorAll("[data-seller-filter]").forEach(x=>x.classList.toggle("active",x===sf));document.querySelectorAll("#sellerList [data-seller-status]").forEach(x=>x.classList.toggle("filter-hidden",sf.dataset.sellerFilter!=="all"&&x.dataset.sellerStatus!==sf.dataset.sellerFilter));document.querySelectorAll("#sellerPaymentList [data-payment-status]").forEach(x=>{const p=x.dataset.paymentStatus;const match=sf.dataset.sellerFilter==="pending"?p==="pending":sf.dataset.sellerFilter==="approved"?(p==="verified"||p==="approved"):sf.dataset.sellerFilter==="rejected"?p==="rejected":true;x.classList.toggle("filter-hidden",!match);});}
- const bf=e.target.closest("[data-book-filter]");if(bf){document.querySelectorAll("[data-book-filter]").forEach(x=>x.classList.toggle("active",x===bf));const map={pending:"pendingList",approved:"publishedList",rejected:"removedList"};Object.entries(map).forEach(([k,id])=>$(id).parentElement.classList.toggle("workspace-hidden",bf.dataset.bookFilter!=="all"&&bf.dataset.bookFilter!==k));}const bhf=e.target.closest("[data-book-history-filter]");if(bhf){document.querySelectorAll("[data-book-history-filter]").forEach(x=>x.classList.toggle("active",x===bhf));$("bookRequestPublishedList").classList.toggle("workspace-hidden",bhf.dataset.bookHistoryFilter==="rejected");$("bookRequestRemovedList").classList.toggle("workspace-hidden",bhf.dataset.bookHistoryFilter==="approved");return;}
- const brf=e.target.closest("[data-book-request-filter]");if(brf){document.querySelectorAll("[data-book-request-filter]").forEach(x=>x.classList.toggle("active",x===brf));const map={pending:"bookRequestPendingList",approved:"bookRequestPublishedList",rejected:"bookRequestRemovedList"};Object.entries(map).forEach(([k,id])=>$(id).classList.toggle("workspace-hidden",brf.dataset.bookRequestFilter!=="all"&&brf.dataset.bookRequestFilter!==k));}
- const pr=e.target.closest("[data-book-payment-review]");if(pr){reviewBookPayment(pr);return;}
- const sr=e.target.closest("[data-seller-review]");if(sr){reviewSeller(sr);return;}const b=e.target.closest("[data-id][data-status]");if(b)moderate(b);
-});
-db.auth.onAuthStateChange((_event,session)=>{if(!session)view("loginView");});
-guard().catch(e=>{view("loginView");$("loginMsg").textContent=e.message;});
-})();
-</script></body></html>

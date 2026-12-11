@@ -29,3 +29,6 @@ create trigger ebook_auth_user_referral_profile after insert on auth.users for e
 insert into public.ebook_referral_profiles(user_id,referral_code,display_name)
 select u.id,'EL'||upper(substr(replace(u.id::text,'-',''),1,10)),coalesce(nullif(u.raw_user_meta_data->>'full_name',''),'Reader') from auth.users u
 on conflict (user_id) do nothing;
+
+-- Keep the verified referral code with the one-time signup ticket.
+alter table public.ebook_signup_verifications add column if not exists referral_code text;

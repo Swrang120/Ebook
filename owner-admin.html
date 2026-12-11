@@ -340,7 +340,7 @@ async function loadSellerRecords(){
   let payoutRows=[],payoutAccessError="";
   if(withdrawalSellerIds.length){
    const payoutResult=await db.from("ebook_seller_payout_profiles")
-    .select("seller_id,account_holder_name,bank_name,account_number,ifsc_code")
+    .select("seller_id,account_holder_name,bank_name,ifsc_code")
     .in("seller_id",withdrawalSellerIds);
    if(payoutResult.error)payoutAccessError=payoutResult.error.message||"Payout profile access restricted by database policy.";
    else payoutRows=payoutResult.data||[];

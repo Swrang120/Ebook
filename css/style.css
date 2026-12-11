@@ -3589,9 +3589,17 @@ body.community-screen-active #home>#community{display:block!important}
   position:absolute;bottom:14px;right:18px;font-size:10px;opacity:.65;
 }
 
-/* Earning-token checkout */
-.token-checkout-field{display:grid;gap:8px;padding:14px;margin:12px 0;border:1px solid rgba(90,170,150,.28);border-radius:14px;background:rgba(30,110,90,.08)}
-.token-checkout-field input{width:100%;min-height:44px;border:1px solid var(--line,#d8e0e8);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--text,#17212b);font:inherit}
-.token-checkout-field small{opacity:.75;font-size:.82rem}
-.token-checkout-field strong{font-size:.96rem}
+/* Premium Earning-token checkout — soft lavender/ice surface, never a black panel */
+.token-checkout-field{position:relative;display:grid;gap:11px;padding:16px;margin:13px 0 16px;border:1px solid #dcd8fa;border-radius:17px;background:linear-gradient(125deg,#fbfaff 0%,#f1f6ff 54%,#f0fbff 100%);box-shadow:0 9px 24px rgba(88,76,170,.09);color:#252847;overflow:hidden}
+.token-checkout-field:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#8d72ed,#56b9d8)}
+.token-checkout-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.token-checkout-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#e9e2ff,#dff5ff);color:#7055c8;font-size:17px}
+.token-checkout-title{font-size:13px;font-weight:800;letter-spacing:.05px;color:#292747}
+.token-checkout-title em{margin-left:5px;padding:3px 6px;border:1px solid #ded8fa;border-radius:20px;background:#fff;color:#7865bd;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.8px;vertical-align:2px}
+.token-checkout-field input{width:100%;min-height:46px;border:1px solid #d9d8ed;border-radius:11px;padding:11px 13px;background:rgba(255,255,255,.92);color:#272642;font:600 14px var(--font, sans-serif);box-shadow:inset 0 1px 2px rgba(39,38,66,.025);outline:none;transition:border-color .2s,box-shadow .2s}
+.token-checkout-field input:focus{border-color:#9481e8;box-shadow:0 0 0 3px rgba(148,129,232,.14)}
+.token-checkout-field input::placeholder{color:#a3a2b7;font-weight:400}
+.token-checkout-field small{display:block;padding:9px 10px;border:1px solid rgba(121,111,190,.12);border-radius:9px;background:rgba(255,255,255,.62);color:#686985;font-size:10px;line-height:1.55;font-weight:500;opacity:1}
+.token-checkout-field strong{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #dcd9f4;border-radius:11px;background:linear-gradient(90deg,#fff,#f8f7ff);color:#5f5b83;font-size:11px;font-weight:700}
+.token-checkout-field strong b{color:#5743ae;font-size:17px;font-weight:800;letter-spacing:.1px}
 #manualPaymentForm [hidden],#manualPaymentModal [hidden]{display:none!important}

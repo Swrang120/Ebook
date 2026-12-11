@@ -466,7 +466,7 @@ document.addEventListener("click",async e=>{
  const wt=e.target.closest("[data-withdrawal-filter]");if(wt){document.querySelectorAll("[data-withdrawal-filter]").forEach(x=>x.classList.toggle("active",x===wt));applyStatusFilter("#sellerWithdrawalList [data-withdrawal-status]","data-withdrawal-status",wt.dataset.withdrawalFilter);return;}
  const pt=e.target.closest("[data-purchase-filter]");if(pt){document.querySelectorAll("[data-purchase-filter]").forEach(x=>x.classList.toggle("active",x===pt));applyStatusFilter("#purchaseHistoryList [data-purchase-status]","data-purchase-status",pt.dataset.purchaseFilter);return;}
  const ht=e.target.closest("[data-book-history-filter]");if(ht){document.querySelectorAll("[data-book-history-filter]").forEach(x=>x.classList.toggle("active",x===ht));$("bookRequestPublishedList").classList.toggle("workspace-hidden",ht.dataset.bookHistoryFilter==="rejected");$("bookRequestRemovedList").classList.toggle("workspace-hidden",ht.dataset.bookHistoryFilter==="approved");return;}
- const bookAction=e.target.closest("#bookRequestPendingList [data-id],#bookRequestPublishedList [data-id],#bookRequestRemovedList [data-id]");if(bookAction){await moderate(bookAction);return;}
+ const bookAction=e.target.closest("#homeBookRequestList [data-id],#bookRequestPendingList [data-id],#bookRequestPublishedList [data-id],#bookRequestRemovedList [data-id]");if(bookAction){await moderate(bookAction);return;}
 });
 
 $("loginForm").addEventListener("submit",async e=>{

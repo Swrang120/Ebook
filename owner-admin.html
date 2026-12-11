@@ -467,3 +467,20 @@ $("loginForm").addEventListener("submit",async e=>{
   msg.textContent="Login / authorization error: "+(err?.message||"Unknown error. Browser console और Supabase Auth logs जाँचें।");
  }finally{b.disabled=false;}
 });
+/* Restore page bootstrap and close the inline script/IIFE. */
+async function initOwnerPanel(){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data?.session){ await guard(); }
+  else{ view("loginView"); $("loginMsg").textContent=""; }
+ }catch(err){
+  view("loginView");
+  $("loginMsg").textContent="Page initialization failed: "+(err?.message||"Unknown Supabase error.");
+ }
+}
+initOwnerPanel();
+})();
+</script>
+</body>
+</html>

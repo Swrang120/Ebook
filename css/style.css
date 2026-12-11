@@ -3474,6 +3474,7 @@ body.community-screen-active #home>#community{display:block!important}
 
 /* Signup duplicate-contact feedback */
 .auth-field-error{display:block;margin:7px 2px 0;color:#ef4444;font-size:12px;line-height:1.45;font-weight:600}
+.auth-field-error[data-state="valid"]{color:#34d399}.auth-field-error[data-state="checking"]{color:#a5b4fc}.auth-field-error[data-state="invalid"]{color:#fb7185}
 .auth-email-conflict{margin:10px 0 14px;padding:13px 14px;border:1px solid rgba(239,68,68,.28);border-radius:14px;background:rgba(239,68,68,.08);color:#fca5a5;font-size:13px;line-height:1.5}
 .auth-email-conflict button{display:inline-flex;margin-top:9px;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:10px;background:rgba(124,58,237,.18);color:#c4b5fd;font-weight:700;cursor:pointer}
 

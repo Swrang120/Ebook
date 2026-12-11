@@ -49,6 +49,7 @@
 .withdrawal-review-field input:focus{outline:2px solid #9b8cff;outline-offset:1px}
 .withdrawal-review-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}
 .withdrawal-review-actions .btn{min-height:44px;flex:1 1 150px}
+.history-danger{background:#57283b!important;color:#ffdce5!important}.history-edit{background:#26385b!important;color:#e7efff!important}.history-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.history-tools .btn{min-height:40px}
 
 /* Request dashboard inspired by the supplied reference: clear panels and compact table-like cards. */
 .workspace-hidden{display:none!important}
@@ -305,12 +306,13 @@ function updateDashboardStats(){
 }
 async function bookCard(b,mode,seller){const cover=b.cover_path?db.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"";let manuscript="";if(b.manuscript_path){const x=await db.storage.from("ebook-seller-files").createSignedUrl(b.manuscript_path,600);manuscript=x.data?.signedUrl||"";}
 let buttons=mode==="pending"?'<button class="btn" data-id="'+esc(b.id)+'" data-status="approved">✓ Approve & publish</button><button class="btn danger" data-id="'+esc(b.id)+'" data-status="rejected">Reject</button>':mode==="published"?'<button class="btn danger" data-id="'+esc(b.id)+'" data-status="suspended">Unpublish / hide book</button><button class="btn danger" data-id="'+esc(b.id)+'" data-status="suspended" data-copyright="1">Copyright takedown</button>':'<button class="btn" data-id="'+esc(b.id)+'" data-status="approved">Restore & publish</button>';
+if(mode!=="pending")buttons+='<button type="button" class="btn danger" data-archive-book="'+esc(b.id)+'">Delete / Archive history</button>';
 return '<article class="row"><img class="cover" src="'+esc(cover)+'" alt=""><div class="info"><b>'+esc(b.title)+'</b><span class="meta">Author: '+esc(b.author_name)+' · '+esc(b.category)+' · '+inr(b.price)+'</span><span class="meta">Description: '+esc(b.description||"No description provided.")+'</span><span class="meta">Seller: '+esc(seller?.display_name||"Creator")+' · '+esc(seller?.seller_code||"")+' · '+esc(seller?.contact_email||"")+'</span><span class="meta">Status: '+esc(b.status)+' · '+new Date(b.created_at).toLocaleDateString()+'</span>'+(b.review_note?'<span class="meta">Note: '+esc(b.review_note)+'</span>':'')+(manuscript?'<a class="meta" target="_blank" rel="noopener" href="'+esc(manuscript)+'">Open manuscript ↗</a>':'<span class="meta">Manuscript unavailable</span>')+'<div class="actions">'+buttons+'</div></div></article>';}
 async function loadBooks(){
  const ids=["bookRequestPendingList","bookRequestPublishedList","bookRequestRemovedList"];
  ids.forEach(id=>$(id).innerHTML=empty("Loading book submissions…"));
  try{
-  const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,description,price,cover_path,manuscript_path,status,review_note,created_at").order("created_at",{ascending:false}).limit(200);
+  const {data,error}=await db.from("ebook_seller_books").select("id,seller_id,title,author_name,category,description,price,cover_path,manuscript_path,status,review_note,created_at,archived_at").is("archived_at",null).order("created_at",{ascending:false}).limit(200);
   if(error)throw error;  const rows=data||[],sellerIds=[...new Set(rows.map(x=>x.seller_id).filter(Boolean))];let sellers=[];
   if(sellerIds.length){const result=await db.from("ebook_seller_profiles").select("id,seller_code,display_name,contact_email").in("id",sellerIds);if(result.error)throw result.error;sellers=result.data||[];}  const seller=id=>sellers.find(x=>x.id===id)||{};
   const pending=rows.filter(x=>x.status==="pending"),published=rows.filter(x=>x.status==="approved"),removed=rows.filter(x=>["rejected","suspended"].includes(x.status));
@@ -327,11 +329,11 @@ async function loadSellerRecords(){
  const ids=["sellerList","sellerPaymentList","activeSellerList","sellerEarningsList","sellerWithdrawalList"];ids.forEach(id=>$(id).innerHTML=empty("Loading seller records…"));
  try{
   const [apps,sellers,payments,ledger,withdrawals,bookRows]=await Promise.all([
-   db.from("ebook_seller_applications").select("id,user_id,full_name,market_name,whatsapp_number,category,email,registration_fee,payment_status,application_status,review_note,submitted_at,reviewed_at,payment_utr,payment_transaction_at,payment_screenshot_path,payment_upi_app,payment_receiver_upi_id,seller_profile_id").order("submitted_at",{ascending:false}).limit(100),
+   db.from("ebook_seller_applications").select("id,user_id,full_name,market_name,whatsapp_number,category,email,registration_fee,payment_status,application_status,review_note,submitted_at,reviewed_at,payment_utr,payment_transaction_at,payment_screenshot_path,payment_upi_app,payment_receiver_upi_id,seller_profile_id,archived_at").is("archived_at",null).order("submitted_at",{ascending:false}).limit(100),
    db.from("ebook_seller_profiles").select("id,user_id,seller_code,display_name,status,created_at,contact_email").order("created_at",{ascending:false}).limit(200),
    db.from("ebook_payments").select("id,user_id,book_id,amount,payment_method,payer_name,utr,transaction_at,status,review_note,created_at,reviewed_at,screenshot_path,receiver_name,receiver_upi_id,verification_details,seller_id,platform_commission,seller_earning").order("created_at",{ascending:false}).limit(200),
    db.from("ebook_seller_ledger").select("id,seller_id,book_id,payment_id,gross_amount,platform_commission,seller_earning,created_at,is_reversed").order("created_at",{ascending:false}).limit(200),
-   db.from("ebook_seller_withdrawals").select("id,seller_id,amount,status,admin_note,created_at,reviewed_at").order("created_at",{ascending:false}).limit(100),
+   db.from("ebook_seller_withdrawals").select("id,seller_id,amount,status,admin_note,created_at,reviewed_at,archived_at").is("archived_at",null).order("created_at",{ascending:false}).limit(100),
    db.from("ebook_seller_books").select("id,title,author_name").limit(500)
   ]);
   for(const r of [apps,sellers,payments,ledger,withdrawals,bookRows])if(r.error)throw r.error;
@@ -340,7 +342,7 @@ async function loadSellerRecords(){
   let payoutRows=[],payoutAccessError="";
   if(withdrawalSellerIds.length){
    const payoutResult=await db.from("ebook_seller_payout_profiles")
-    .select("seller_id,account_holder_name,bank_name,ifsc_code")
+    .select("seller_id,account_holder_name,bank_name,account_number,ifsc_code")
     .in("seller_id",withdrawalSellerIds);
    if(payoutResult.error)payoutAccessError=payoutResult.error.message||"Payout profile access restricted by database policy.";
    else payoutRows=payoutResult.data||[];
@@ -370,7 +372,7 @@ async function loadSellerRecords(){
   }));
   const pendingPaymentCards=appRows.map((a,i)=>({a,html:paymentCards[i]})).filter(x=>x.a.application_status==="pending").map(x=>x.html);
   $("sellerPaymentList").innerHTML=pendingPaymentCards.length?pendingPaymentCards.join(""):empty("No pending seller payment proofs.");
-  const decidedApps=appRows.filter(a=>["approved","rejected"].includes(a.application_status)).sort((a,b)=>new Date(b.reviewed_at||b.submitted_at)-new Date(a.reviewed_at||a.submitted_at));
+  const decidedApps=appRows.filter(a=>["approved","rejected"].includes(a.application_status)&&!a.archived_at).sort((a,b)=>new Date(b.reviewed_at||b.submitted_at)-new Date(a.reviewed_at||a.submitted_at));
   $("sellerHistoryNavCount").textContent=decidedApps.length;
   const paymentCardByApp=new Map(appRows.map((a,i)=>[a.id,paymentCards[i]]));
   $("activatedSellerHistoryList").innerHTML=decidedApps.length?decidedApps.map(a=>{const seller=a.seller_profile_id?sellerById(a.seller_profile_id):{},payment=paymentCardByApp.get(a.id)||"",approved=a.application_status==="approved";return '<details class="activated-seller-item"><summary><span><b>'+esc(a.market_name||a.full_name||"Seller")+'</b><small>'+esc(a.email||"—")+' · Reviewed '+esc(fmtDate(a.reviewed_at||a.submitted_at))+'</small></span>'+state(a.application_status)+'</summary><div class="activated-seller-details"><div class="seller-detail-grid"><div><small>Seller name</small><b>'+esc(a.full_name||"—")+'</b></div><div><small>Verified account email</small><b>'+esc(a.email||"—")+'</b></div><div><small>WhatsApp</small><b>'+esc(a.whatsapp_number||"—")+'</b></div><div><small>Category</small><b>'+esc(a.category||"—")+'</b></div><div><small>Registration fee</small><b>'+inr(a.registration_fee)+'</b></div><div><small>Application submitted</small><b>'+esc(fmtDate(a.submitted_at))+'</b></div><div><small>Seller ID</small><b>'+esc(seller.seller_code||"—")+'</b></div><div><small>Decision date</small><b>'+esc(fmtDate(a.reviewed_at))+'</b></div><div><small>Payment</small><b>'+esc(a.payment_status||"—")+'</b></div><div><small>Application</small><b>'+esc(a.application_status)+'</b></div></div>'+(a.review_note?'<p class="seller-note">Review note: '+esc(a.review_note)+'</p>':'')+(approved?'<h3 class="history-proof-title">Registration Payment Record</h3>'+payment+'<div class="seller-action-bar"><button type="button" class="btn '+(String(seller.status||"").toLowerCase()==="suspended"?"":"danger")+'" data-seller-status-toggle="1" data-seller-profile-id="'+esc(seller.id||"")+'" data-next-status="'+(String(seller.status||"").toLowerCase()==="suspended"?"active":"suspended")+'">'+(String(seller.status||"").toLowerCase()==="suspended"?"↻ Unsuspend Account":"⏸ Suspend Account")+'</button></div>':'')+'</div></details>';}).join(""):empty("No seller decision history yet.");

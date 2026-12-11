@@ -20,11 +20,11 @@
 </section>
 <section class="card hidden" id="statusCard">
 <div class="eyebrow">ACCOUNT STATUS</div><h1>Guardian Status</h1><p class="muted" id="identity"></p>
-<div class="status-grid"><div class="status ok" id="guardianConsentBadge"><i class="dot"></i><span><small class="status-label">GUARDIAN CONSENT</small>RECORDED</span></div><div class="status" id="identityBadge"><i class="dot"></i><span><small class="status-label">EXTERNAL ID CHECK</small>NOT CONNECTED</span></div></div>
+<div class="status-grid"><div class="status" id="guardianConsentBadge"><i class="dot"></i><span><small class="status-label">GUARDIAN CONSENT</small>CHECKING…</span></div><div class="status" id="identityBadge"><i class="dot"></i><span><small class="status-label">EXTERNAL ID CHECK</small>PROVIDER SETUP REQUIRED</span></div></div>
 <div class="steps">
 <div class="step"><b>1. Account sign-in</b><small id="accountState">Checking…</small></div>
 <div class="step"><b>2. Guardian consent</b><small id="consentState">Checking consent record…</small></div>
-<div class="step"><b>3. External identity check — not connected</b><small>Abhi is website mein Aadhaar/PAN ya kisi external identity-check service ka connection nahi hai. Isliye Refresh karne se identity status change nahi hoga. Guardian consent already recorded ho to is step ke liye dobara kuch upload na karein.</small></div>
+<div class="step"><b>3. External identity check — provider setup required</b><small>External verification provider abhi configured nahi hai. Isliye identity status VERIFIED nahi ho sakta. Isko activate karne ke liye provider selection, guardian ke naam par provider account/approval, aur server-side secret configuration zaroori hai. Aadhaar/PAN ya bank documents is page par upload na karein; browser code mein API secret kabhi na daalein.</small></div>
 <div class="step"><b>4. Financial permissions</b><small>Bank details and withdrawal decisions remain unavailable on this page.</small></div>
 </div>
 <div class="step" id="consentBox">
@@ -39,7 +39,7 @@
 </div>
 <button class="btn alt" id="refreshBtn">Refresh status</button><button class="btn alt" id="logoutBtn">Sign out</button>
 </section>
-<p class="foot">This page does not grant admin privileges, change account roles, or approve payouts. Never upload Aadhaar, PAN, bank documents, or passwords here.</p>
+<p class="foot">Consent record aur external identity check alag hain. Provider integration complete hone tak identity NOT VERIFIED rahegi. This page does not grant admin privileges, change account roles, or approve payouts. Never upload Aadhaar, PAN, bank documents, or passwords here.</p>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

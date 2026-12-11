@@ -65,15 +65,42 @@ async function sendEmail(email: string, otp: string, recipientName: string) {
     throw new Error("EmailJS error (" + response.status + "): " + detail.slice(0, 500));
   }
 }
-async function findUser(email: string) {
+function normalizeMobile(value: string) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.length === 10) return "91" + digits;
+  if (digits.length === 11 && digits.startsWith("0")) return "91" + digits.slice(1);
+  if (digits.length === 12 && digits.startsWith("91")) return digits;
+  return "";
+}
+async function findUser(email: string, mobile = "") {
   for (let page = 1; page <= 20; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 500 });
     if (error) throw error;
-    const found = data.users.find(user => user.email?.toLowerCase() === email);
-    if (found) return found;
+    for (const user of data.users) {
+      if (user.email?.toLowerCase() === email) return { ...user, _signupConflict: "email" };
+      if (mobile) {
+        const savedMobile = normalizeMobile(String(user.user_metadata?.mobile || user.user_metadata?.mobile_number || user.phone || ""));
+        if (savedMobile && savedMobile === mobile) return { ...user, _signupConflict: "mobile" };
+      }
+    }
     if (data.users.length < 500) break;
   }
   return null;
+}
+async function signupConflict(email: string, mobile: string) {
+  const { data: emailRow, error: emailError } = await admin.from("ebook_user_contacts").select("user_id").eq("email", email).maybeSingle();
+  if (emailError) throw emailError;
+  if (emailRow) return "email";
+  const { data: mobileRow, error: mobileError } = await admin.from("ebook_user_contacts").select("user_id").eq("mobile_number", mobile).maybeSingle();
+  if (mobileError) throw mobileError;
+  if (mobileRow) return "mobile";
+  const legacy = await findUser(email, mobile);
+  return legacy?._signupConflict || "";
+}
+function conflictResponse(kind: string) {
+  return kind === "email"
+    ? json({ code: "email_exists", error: "यह Gmail पहले से रजिस्टर्ड है। कृपया सीधे Login करें।" }, 409)
+    : json({ code: "mobile_exists", error: "यह मोबाइल नंबर पहले से किसी अकाउंट में जुड़ा हुआ है। कृपया दूसरा नंबर डालें या पुराने अकाउंट से Login करें।" }, 409);
 }
 async function issueOtp(email: string, purpose: "signup" | "reset", payload?: string) {
   const { data: old } = await admin.from("ebook_email_otps").select("last_sent_at").eq("email", email).eq("purpose", purpose).maybeSingle();
@@ -126,20 +153,23 @@ Deno.serve(async (req) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
 
     if (action === "send_signup_otp") {
-      const fullName = String(body.fullName || "").trim(), mobile = String(body.mobile || "").trim();
-      if (!fullName || fullName.length > 80 || !/^[+()\d\s-]{7,16}$/.test(mobile)) {
-        return json({ error: "Please check your full name and mobile number." }, 400);
+      const fullName = String(body.fullName || "").trim(), mobileInput = String(body.mobile || "").trim();
+      const mobile = normalizeMobile(mobileInput);
+      if (!fullName || fullName.length > 80 || !mobile) {
+        return json({ code: "invalid_mobile", error: "कृपया सही 10-digit Indian mobile number या +91 के साथ नंबर डालें।" }, 400);
       }
-      if (await sha(otpPepper + ":" + ticket) !== verification.ticket_hash) return json({ error: "Your Gmail verification session is invalid. Please verify again." }, 403);
-      if (await findUser(email)) return json({ error: "An account already exists for this Gmail. Please login instead." }, 409);
+      const conflict = await signupConflict(email, mobile);
+      if (conflict) return conflictResponse(conflict);
       await issueOtp(email, "signup", JSON.stringify({ fullName, mobile }));
       return json({ ok: true, expiresIn: 300, resendAfter: 60 });
     }
     if (action === "verify_signup_otp") {
       const otp = String(body.otp || "");
-      if (!/^\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
+      if (!/^\\d{6}$/.test(otp)) return json({ error: "Enter the 6-digit code." }, 400);
       const row = await consumeOtp(email, "signup", otp);
       const details = JSON.parse(await decrypt(row.payload_ciphertext));
+      const conflict = await signupConflict(email, details.mobile);
+      if (conflict) return conflictResponse(conflict);
       const ticket = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
       const { error } = await admin.from("ebook_signup_verifications").upsert({
         email, full_name: details.fullName, mobile: details.mobile,
@@ -160,12 +190,28 @@ Deno.serve(async (req) => {
         if (verification) await admin.from("ebook_signup_verifications").delete().eq("email", email);
         return json({ error: "Your verified session expired. Please verify your Gmail again." }, 400);
       }
-      if (await findUser(email)) return json({ error: "An account already exists for this Gmail. Please login instead." }, 409);
+      if (!verification.ticket_hash || await sha(otpPepper + ":" + ticket) !== verification.ticket_hash) {
+        return json({ error: "Your verified session is invalid. Please verify your Gmail again." }, 403);
+      }
+      const conflict = await signupConflict(email, verification.mobile);
+      if (conflict) return conflictResponse(conflict);
       const { data, error } = await admin.auth.admin.createUser({
         email, password, email_confirm: true,
-        user_metadata: { full_name: verification.full_name, mobile: verification.mobile },
+        user_metadata: { full_name: verification.full_name, mobile: verification.mobile, mobile_number: verification.mobile },
       });
-      if (error) throw new Error(error.message);
+      if (error) {
+        if (String(error.message || "").toLowerCase().includes("already")) return conflictResponse("email");
+        throw new Error(error.message);
+      }
+      const { error: contactError } = await admin.from("ebook_user_contacts").insert({
+        user_id: data.user.id, email, mobile_number: verification.mobile,
+      });
+      if (contactError) {
+        await admin.auth.admin.deleteUser(data.user.id);
+        if (contactError.code === "23505" && String(contactError.message || "").toLowerCase().includes("mobile")) return conflictResponse("mobile");
+        if (contactError.code === "23505") return conflictResponse("email");
+        throw contactError;
+      }
       await admin.from("ebook_signup_verifications").delete().eq("email", email);
       return json({ ok: true, userId: data.user.id });
     }

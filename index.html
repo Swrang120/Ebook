@@ -165,6 +165,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 <form id="signupForm">
 <label class="auth-field"><span>Full name</span><span class="auth-input-wrap"><i aria-hidden="true">👤</i><input name="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Your full name" required></span></label>
 <label class="auth-field"><span>Mobile number</span><span class="auth-input-wrap"><i aria-hidden="true">📱</i><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="+91 98765 43210" required></span><small class="auth-field-error" id="signupMobileError" hidden></small></label>
+<label class="auth-field"><span>Referral code (optional)</span><span class="auth-input-wrap"><i aria-hidden="true">⌁</i><input name="referralCode" type="text" autocomplete="off" maxlength="24" placeholder="Enter referral ID"></span><small class="auth-field-error" id="signupReferralStatus" role="status" aria-live="polite">Referral code is optional.</small></label>
 <label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label>
 <button class="auth-submit" type="submit">Send Gmail OTP <span>→</span></button></form></div>
 <div class="auth-panel" id="verifyPanel" hidden><span class="section-kicker">STEP 1 OF 2 · EMAIL CHECK</span><h2>Verify your Gmail</h2><p class="auth-subtitle" id="verifyMessage">Enter the 6-digit code sent to your inbox.</p>

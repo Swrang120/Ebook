@@ -443,4 +443,27 @@ async function reviewWithdrawal(btn){
  }
 }
 async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=btn.dataset.status;const note=prompt(copyright?"Enter copyright claim / notice reference (required):":"Optional moderation note:",copyright?"Copyright claim: ":"");if(note===null)return;if(copyright&&!note.trim()){alert("A copyright reason is required.");return;}const question=status==="approved"?"Approve and publish this book?":copyright?"Confirm copyright takedown? This revokes access to the book.":"Remove this book from the public catalogue and revoke access?";if(!confirm(question))return;btn.disabled=true;try{const {data,error}=await db.rpc("ebook_admin_review_seller_book",{p_book_id:btn.dataset.id,p_status:status,p_note:note.trim()});if(error)throw error;alert(status==="approved"?"Book published.":"Book moderation completed.");await loadBooks();}catch(e){alert(e.message||"Moderation failed.");}finally{btn.disabled=false;}}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("loginButton");b.disabled=true;$("loginMsg").textContent="Verifying owner credentials…";try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;$("password").value="";await guard();}catch(err){$("loginMsg").textContent=err.message||"Login failed.";}finally{b.disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const b=$("loginButton"),msg=$("loginMsg");
+ b.disabled=true;msg.textContent="Clearing previous local session…";
+ try{
+  const {error:signOutError}=await db.auth.signOut({scope:"local"});
+  if(signOutError)throw new Error("Previous session could not be cleared: "+signOutError.message);
+  msg.textContent="Verifying owner credentials…";
+  const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){
+   const code=error.code||"";
+   if(code==="invalid_credentials")throw new Error("Email या password सही नहीं है।");
+   if(code==="email_not_confirmed")throw new Error("इस account का email अभी confirm नहीं है। Supabase Auth में confirmation status जाँचें।");
+   throw new Error(error.message||"Supabase sign-in failed.");
+  }
+  $("password").value="";
+  msg.textContent="Login successful. Checking owner authorization…";
+  const allowed=await guard();
+  if(!allowed)msg.textContent="Sign-in सफल हुआ, लेकिन यह account Owner authorization check पास नहीं कर पाया।";
+ }catch(err){
+  $("password").value="";
+  msg.textContent="Login / authorization error: "+(err?.message||"Unknown error. Browser console और Supabase Auth logs जाँचें।");
+ }finally{b.disabled=false;}
+});

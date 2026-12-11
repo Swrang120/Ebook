@@ -1204,7 +1204,7 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
  const detectCommunityIssue=text=>{for(const pattern of communityIssuePatterns){const match=String(text||"").match(pattern);if(match)return{term:String(match[0]).trim()};}return null;};
  const clearIssueHighlight=()=>{editor.querySelectorAll(".knowledge-flagged-term").forEach(mark=>mark.replaceWith(document.createTextNode(mark.textContent||"")));editor.normalize();};
  const highlightIssue=term=>{clearIssueHighlight();if(!term)return;const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);let node;while((node=walker.nextNode())){const index=(node.nodeValue||"").toLowerCase().indexOf(term.toLowerCase());if(index<0)continue;const range=document.createRange();range.setStart(node,index);range.setEnd(node,index+term.length);const mark=document.createElement("mark");mark.className="knowledge-flagged-term";try{range.surroundContents(mark);}catch{}break;}};
- const showPostIssue=term=>{issueBox.replaceChildren();const label=document.createTextNode("Your post contains a blocked term: ");const strong=document.createElement("strong");strong.textContent=term||"संदिग्ध सामग्री";issueBox.append(label,strong);issueBox.hidden=false;highlightIssue(term);};
+ const showPostIssue=term=>{issueBox.replaceChildren();const label=document.createTextNode("Your post contains a blocked term: ");const strong=document.createElement("strong");strong.textContent=term||"flagged content";issueBox.append(label,strong);issueBox.hidden=false;highlightIssue(term);};
  editor.addEventListener("input",()=>{clearIssueHighlight();issueBox.hidden=true;});
 
 

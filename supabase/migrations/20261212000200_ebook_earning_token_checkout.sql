@@ -348,7 +348,7 @@ begin
   end if;
 
   for v_amount_text in
-    select m[1] from regexp_matches(replace(replace(v_text,',',''),'₹',' '),
+    select m[2] from regexp_matches(replace(replace(v_text,',',''),'₹',' '),
       '(^|[^0-9])([0-9]{1,7}([.][0-9]{1,2})?)([^0-9]|$)','g') as m
   loop
     if round(v_amount_text::numeric,2)=round(v_payment.cash_amount,2) then

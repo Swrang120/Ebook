@@ -26,6 +26,35 @@ async function performLogout(){
  authPanel("loginPanel");
 }
 function setMobileNavActive(key){document.querySelectorAll('.mobile-bottom-nav a,.mobile-bottom-nav button').forEach(el=>{const active=(el.tagName==='A'&&el.getAttribute('href')==='#'+key)||(key==='account'&&el.id==='mobileAccountButton')||(key==='seller'&&el.id==='mobileSellButton');el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});document.querySelectorAll('.account-fixed-bottom-nav [data-account-bottom]').forEach(el=>{const active=el.dataset.accountBottom===key;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});}
+
+function googleProfileDetails(user){
+ const metadata=user?.user_metadata||{};
+ const identity=(user?.identities||[]).find(item=>item.provider==="google")?.identity_data||{};
+ const google=user?.app_metadata?.provider==="google"||(user?.app_metadata?.providers||[]).includes("google")||(user?.identities||[]).some(item=>item.provider==="google");
+ const name=String(metadata.full_name||metadata.name||identity.full_name||identity.name||[identity.given_name,identity.family_name].filter(Boolean).join(" ")||user?.email?.split("@")[0]||"Reader").trim().slice(0,80)||"Reader";
+ let avatar=google?(metadata.avatar_url||metadata.picture||identity.avatar_url||identity.picture||identity.photo_url||""):"";
+ try{const parsed=new URL(avatar);if(parsed.protocol!=="https:"||!/(^|\.)googleusercontent\.com$/i.test(parsed.hostname))avatar="";else avatar=parsed.href;}catch{avatar="";}
+ return {name,avatar,google};
+}
+function setAvatarElement(element,name,avatarUrl,showPhoto=true){
+ if(!element)return;
+ const initial=String(name||"R").trim().charAt(0).toUpperCase()||"R";
+ element.replaceChildren();element.textContent=initial;
+ if(!showPhoto||!avatarUrl)return;
+ const image=document.createElement("img");
+ image.src=avatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.loading="lazy";image.decoding="async";image.className="google-profile-image";image.setAttribute("aria-hidden","true");
+ image.addEventListener("error",()=>{image.remove();element.textContent=initial;},{once:true});
+ element.textContent="";element.appendChild(image);
+}
+async function syncKnowledgePublicProfile(user,showPhotoOverride){
+ if(!authClient||!user?.id)return;
+ const details=googleProfileDetails(user);
+ const show=typeof showPhotoOverride==="boolean"?showPhotoOverride:user.user_metadata?.show_google_avatar!==false;
+ const row={user_id:user.id,display_name:details.name,avatar_url:show&&details.google?details.avatar:null,show_google_avatar:show,updated_at:new Date().toISOString()};
+ const {error}=await authClient.from("knowledge_public_profiles").upsert(row,{onConflict:"user_id"});
+ if(error)console.warn("Community profile sync skipped:",error.message);
+}
+
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
  const sellerPanel=document.getElementById("sellerPanel");
@@ -55,19 +84,24 @@ function initAuth(){
    const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=true;
    return;
   }
-  const name=user.user_metadata?.full_name||"Reader";
+  const details=googleProfileDetails(user);
+  const name=details.name;
+  const showGooglePhoto=user.user_metadata?.show_google_avatar!==false;
+  syncKnowledgePublicProfile(user).catch(error=>console.warn("Community profile sync skipped:",error));
+  const avatarUrl=showGooglePhoto&&details.google?details.avatar:"";
   const isOwner=user.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(user.email||"").toLowerCase()==="sboro3235@gmail.com"&&user.app_metadata?.role==="admin"&&(user.app_metadata?.owner===true||user.app_metadata?.owner==="true");
   const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=!isOwner;
   document.getElementById("accountName").textContent=name;
   const dashboardName=document.getElementById("dashboardName");if(dashboardName)dashboardName.textContent=name.split(" ")[0];
   document.getElementById("accountEmail").textContent=user.email||"";
-  document.getElementById("accountAvatar").textContent=name.trim().charAt(0).toUpperCase()||"R";
-  const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)dashAvatar.textContent=name.trim().charAt(0).toUpperCase()||"R";
+  setAvatarElement(document.getElementById("accountAvatar"),name,avatarUrl,showGooglePhoto);
+  const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)setAvatarElement(dashAvatar,name,avatarUrl,showGooglePhoto);
   document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";
   document.getElementById("profileEmail").value=user.email||"";
+  const avatarToggle=document.getElementById("showGoogleAvatar");if(avatarToggle)avatarToggle.checked=showGooglePhoto;
   document.getElementById("sidebarUserName").textContent=name;
   document.getElementById("sidebarUserEmail").textContent=user.email||"";
-  const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial)sidebarInitial.textContent=name.trim().charAt(0).toUpperCase()||"R";
+  const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial)setAvatarElement(sidebarInitial,name,avatarUrl,showGooglePhoto);
   document.getElementById("sidebarSignOut").hidden=false;
  };
  renderAuthUser=showUser;
@@ -102,7 +136,20 @@ function initAuth(){
  document.getElementById("sellerBackButton")?.addEventListener("click",()=>{sellerPanel.classList.remove("seller-menu-open","seller-screen-open");document.getElementById("sellerMenuToggle")?.setAttribute("aria-expanded","false");sellerPanel.hidden=true;sellerPanel.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active");signed.hidden=false;openAuth();document.querySelector('[data-account-tab="dashboard"]')?.click();window.dispatchEvent(new Event("ebook:account-open"));});
  document.getElementById("sellerLogoutButton").addEventListener("click",performLogout);
  document.getElementById("browseBooksLink").addEventListener("click",()=>closeAuth());
- document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim();if(!fullName){authFeedback("Please enter your full name.",true);return;}const button=document.getElementById("saveProfileButton");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await authClient.auth.updateUser({data:{full_name:fullName}});if(error)throw error;showUser(data.user);authFeedback("Profile updated successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save Profile <span>→</span>";}});
+ document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim();if(!fullName){authFeedback("Please enter your full name.",true);return;}const button=document.getElementById("saveProfileButton");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await authClient.auth.updateUser({data:{full_name:fullName}});if(error)throw error;showUser(data.user);await syncKnowledgePublicProfile(data.user);authFeedback("Profile updated successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save Profile <span>→</span>";}});
+
+ document.getElementById("showGoogleAvatar")?.addEventListener("change",async e=>{
+  const toggle=e.currentTarget,enabled=toggle.checked;toggle.disabled=true;
+  try{
+   const {data,error}=await authClient.auth.updateUser({data:{show_google_avatar:enabled}});
+   if(error)throw error;
+   showUser(data.user);
+   await syncKnowledgePublicProfile(data.user,enabled);
+   authFeedback(enabled?"Google profile photo is now visible in the community.":"Your profile photo is hidden; your initial will be shown instead.");
+  }catch(error){toggle.checked=!enabled;authFeedback(errorText(error),true);}
+  finally{toggle.disabled=false;}
+ });
+
  document.getElementById("changePasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,currentPassword=f.elements.currentPassword.value,newPassword=f.elements.newPassword.value,confirmPassword=f.elements.confirmPassword.value;if(newPassword.length<8){authFeedback("New password must be at least 8 characters.",true);return;}if(newPassword!==confirmPassword){authFeedback("New password and confirmation do not match.",true);return;}if(currentPassword===newPassword){authFeedback("Choose a different new password.",true);return;}const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Updating…";try{const {error}=await authClient.auth.updateUser({current_password:currentPassword,password:newPassword});if(error)throw error;f.reset();authFeedback("Password changed successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save New Password <span>→</span>";}});
  document.getElementById("sidebarSignOut").addEventListener("click",performLogout);
  

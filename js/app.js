@@ -428,8 +428,8 @@ function ensurePaymentModal(){
  if(paymentVerificationOverlay)document.body.appendChild(paymentVerificationOverlay);
  modal.querySelector("#paymentMethodSelect").addEventListener("change",e=>{selectedUpiMethod=e.target.value;updatePaymentMerchant(modal);});
  modal.querySelector("#paymentGuideToggle").addEventListener("click",()=>{const t=modal.querySelector("#paymentGuideToggle"),body=modal.querySelector("#paymentGuideContent"),open=t.getAttribute("aria-expanded")==="true";t.setAttribute("aria-expanded",String(!open));body.hidden=open;});
- modal.querySelector("#paymentClose").addEventListener("click",()=>{savePurchaseDraft();modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
- modal.addEventListener("click",e=>{if(e.target===modal){savePurchaseDraft();modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
+ modal.querySelector("#paymentClose").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
+ modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
  modal.querySelector("#copyPaymentUpi").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(getEbookUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("UPI ID copy nahi hua.");}});
  modal.querySelector("#downloadPaymentQr").addEventListener("click",async()=>{
   const src=getEbookUpiConfig()?.qrImage;if(!src)return;
@@ -445,40 +445,29 @@ function ensurePaymentModal(){
   const img=preview.querySelector("img");if(img.dataset.objectUrl)URL.revokeObjectURL(img.dataset.objectUrl);const url=URL.createObjectURL(file);img.src=url;img.dataset.objectUrl=url;
  });
 
- modal.querySelector("#manualPaymentForm").addEventListener("submit",submitManualPayment);modal.querySelector("#manualPaymentForm").addEventListener("input",savePurchaseDraft);modal.querySelector("#manualPaymentForm").addEventListener("change",savePurchaseDraft);modal.querySelector("#paymentOpenUpi").addEventListener("click",()=>{savePurchaseDraft();modal.querySelector("#paymentResumeNote").textContent="UPI app opened or switching. Return here after payment; your checkout details remain saved.";});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&modal.classList.contains("open"))modal.querySelector("#paymentResumeNote").textContent="Welcome back. If payment is complete, enter the UTR and attach the receipt. Otherwise you can open a UPI app again.";});return modal;
+ modal.querySelector("#manualPaymentForm").addEventListener("submit",submitManualPayment);modal.querySelector("#paymentOpenUpi").addEventListener("click",()=>{modal.querySelector("#paymentResumeNote").textContent="Return here after completing the UPI payment, then enter the UTR and attach your receipt. Details are kept only while this page remains open.";});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&modal.classList.contains("open"))modal.querySelector("#paymentResumeNote").textContent="Welcome back. If payment is complete, enter the UTR and attach the receipt. Otherwise you can open a UPI app again.";});return modal;
 }
-const PURCHASE_DRAFT_KEY="ebook-purchase-payment-draft-v1";
-function updatePaymentMerchant(modal){
- const cfg=getEbookUpiConfig();modal.querySelector("#paymentPayee").textContent=cfg.payeeName;
- modal.querySelector("#paymentUpi").textContent=cfg.upiId;
- modal.querySelector("#paymentQrWrap").innerHTML='<img src="'+cfg.qrImage+'" alt="'+selectedUpiMethod+' UPI QR code">';
- const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:Number(selectedBook?.price||0).toFixed(2),cu:"INR",tn:"EBOOK LEARN "+(selectedBook?.title||"Book")});
- modal.querySelector("#paymentOpenUpi").href="upi://pay?"+params.toString();
- modal.querySelector("#paymentConfigNote").textContent="Pay the exact amount to "+cfg.payeeName+" using "+selectedUpiMethod+".";
-}
-function savePurchaseDraft(){
- const modal=document.getElementById("manualPaymentModal"),form=modal?.querySelector("#manualPaymentForm");if(!form||!selectedBook)return;
- const d={bookId:selectedBook.id,upiApp:selectedUpiMethod,payerName:form.elements.payerName.value,utr:form.elements.utr.value,transactionAt:form.elements.transactionAt.value,savedAt:Date.now()};
- try{localStorage.setItem(PURCHASE_DRAFT_KEY,JSON.stringify(d));}catch(e){}
-}
+const PURCHASE_DRAFT_KEY="ebook-purchase-payment-draft-v1";try{localStorage.removeItem(PURCHASE_DRAFT_KEY);}catch(e){}
 function localDateTimeValue(){const now=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return now.toISOString().slice(0,16);}
-function restorePurchaseDraft(modal){
- const form=modal.querySelector("#manualPaymentForm");
- try{const d=JSON.parse(localStorage.getItem(PURCHASE_DRAFT_KEY)||"null");if(!d||d.bookId!==selectedBook?.id)return false;
- if(d.upiApp&&EBOOK_UPI_METHODS[d.upiApp]){selectedUpiMethod=d.upiApp;modal.querySelector("#paymentMethodSelect").value=d.upiApp;}
- form.elements.payerName.value=d.payerName||"";form.elements.utr.value=d.utr||"";form.elements.transactionAt.value=d.transactionAt||localDateTimeValue();
- modal.querySelector("#paymentResumeNote").textContent="Your saved checkout details were restored. If the page refreshed, select the payment screenshot again.";
- return true;
- }catch(e){return false;}
-}
 function openManualPayment(){
- if(!selectedBook)return;const modal=ensurePaymentModal();
- currentAuthUser().then(user=>{if(!user){notify("Payment se pehle account login karein.");window.EbookAuth?.open();return;}
- modal.querySelector("#paymentBookTitle").textContent=selectedBook.title;modal.querySelector("#paymentBookPrice").textContent="₹"+selectedBook.price;
- modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;updatePaymentMerchant(modal);
- modal.querySelector("#manualPaymentForm").reset();modal.querySelector("#manualPaymentForm").elements.transactionAt.value=localDateTimeValue();const restored=restorePurchaseDraft(modal);if(!modal.querySelector("#manualPaymentForm").elements.transactionAt.value)modal.querySelector("#manualPaymentForm").elements.transactionAt.value=localDateTimeValue();modal.querySelector("#manualPaymentForm button[type=submit]").disabled=!getEbookUpiConfig()?.upiId;modal.querySelector("#paymentFeedback").textContent="";if(!restored)modal.querySelector("#paymentResumeNote").textContent="Your checkout details will be saved on this device while you complete payment.";
- const guide=modal.querySelector("#paymentGuideToggle"),guideBody=modal.querySelector("#paymentGuideContent");guide.setAttribute("aria-expanded","false");guideBody.hidden=true;
- modal.classList.add("open");modal.setAttribute("aria-hidden","false");});
+ if(!selectedBook)return;const modal=ensurePaymentModal(),bookAtOpen=selectedBook;
+ currentAuthUser().then(async user=>{
+  if(!user){notify("Please log in before making a purchase.");window.EbookAuth?.open();return;}
+  const client=getAnnotationClient();if(!client){notify("Payment service is unavailable. Please refresh and try again.","error");return;}
+  try{
+   const {data:ownedRows,error:ownedError}=await client.from("ebook_book_entitlements").select("id,expires_at").eq("user_id",user.id).eq("book_id",bookAtOpen.id).eq("status","active");
+   if(ownedError)throw ownedError;
+   if((ownedRows||[]).some(row=>!row.expires_at||new Date(row.expires_at).getTime()>Date.now())){notify("You already own this book. Find it in My Account → Active Books.");return;}
+  }catch(error){console.error("Could not verify existing book access:",error);notify("We couldn't verify your library access. Please retry before paying.","error");return;}
+  if(selectedBook?.id!==bookAtOpen.id)return;
+  modal.querySelector("#paymentBookTitle").textContent=bookAtOpen.title;modal.querySelector("#paymentBookPrice").textContent="₹"+bookAtOpen.price;
+  modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;updatePaymentMerchant(modal);
+  const form=modal.querySelector("#manualPaymentForm");form.reset();form.elements.transactionAt.value=localDateTimeValue();
+  modal.querySelector("#paymentResumeNote").textContent="Checkout details are kept only while this page stays open. Refreshing or closing the page clears them.";
+  modal.querySelector("#paymentFeedback").textContent="";modal.querySelector("#manualPaymentForm button[type=submit]").disabled=!getEbookUpiConfig()?.upiId;
+  const guide=modal.querySelector("#paymentGuideToggle"),guideBody=modal.querySelector("#paymentGuideContent");guide.setAttribute("aria-expanded","false");guideBody.hidden=true;
+  modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+ }).catch(error=>{console.error("Could not open checkout:",error);notify("Checkout could not be opened. Please try again.","error");});
 }
 let ebookOcrWorkerPromise=null;
 function loadEbookOcr(){

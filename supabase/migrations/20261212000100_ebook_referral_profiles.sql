@@ -97,7 +97,8 @@ returns trigger language plpgsql security definer set search_path=public
 as $$
 declare v_referrer uuid; v_reward numeric(12,2);
 begin
-  if new.status='verified' and (tg_op='INSERT' or old.status is distinct from 'verified') then
+  if new.status='verified' then
+    if tg_op='UPDATE' and old.status='verified' then return new; end if;
     select referred_by into v_referrer
       from public.ebook_referral_profiles where user_id=new.user_id;
     if v_referrer is not null then

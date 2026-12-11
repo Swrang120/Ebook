@@ -20,12 +20,22 @@
 </section>
 <section class="card hidden" id="statusCard">
 <div class="eyebrow">ACCOUNT STATUS</div><h1>Guardian Status</h1><p class="muted" id="identity"></p>
-<div class="status"><i class="dot"></i><span>Independent verification: NOT CONFIGURED</span></div>
+<div class="status"><i class="dot"></i><span>Identity verification: NOT VERIFIED</span></div>
 <div class="steps">
 <div class="step"><b>1. Account sign-in</b><small id="accountState">Checking…</small></div>
-<div class="step"><b>2. Guardian consent</b><small>Consent workflow is not yet connected to a secure, auditable approval record.</small></div>
+<div class="step"><b>2. Guardian consent</b><small id="consentState">Checking consent record…</small></div>
 <div class="step"><b>3. Independent verification</b><small>No identity documents are collected here. A verified status must come from a suitable independent adult-verification process, not merely an email login.</small></div>
 <div class="step"><b>4. Financial permissions</b><small>Bank details and withdrawal decisions remain unavailable on this page.</small></div>
+</div>
+<div class="step" id="consentBox">
+<b>Adult acknowledgment</b>
+<p class="muted" style="font-size:13px;margin:7px 0 12px">This step must be completed by the adult account holder personally. It records a self-attested acknowledgment only; it does not independently verify identity or legal status.</p>
+<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#dce2f6">
+<input id="adultConsent" type="checkbox" style="margin-top:3px;accent-color:#a18cff">
+<span>I confirm that I am an adult, that the parent(s) have authorized me to take responsibility for this account, and I agree to this limited acknowledgment. I understand this does not grant admin or financial permissions.</span>
+</label>
+<button class="btn" id="consentBtn" style="margin-top:14px" disabled>Record my consent</button>
+<div class="msg" id="consentMsg" role="status"></div>
 </div>
 <button class="btn alt" id="refreshBtn">Refresh status</button><button class="btn alt" id="logoutBtn">Sign out</button>
 </section>
@@ -38,8 +48,10 @@ const URL="https://qlavjubddlihifeenhyw.supabase.co",KEY="sb_publishable_cIyLlR7
 const db=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 function show(user){$("loginCard").classList.toggle("hidden",!!user);$("statusCard").classList.toggle("hidden",!user);if(user){$("identity").textContent="Signed in as "+(user.email||"authenticated account");$("accountState").textContent=user.email_confirmed_at?"Email account is confirmed. This confirms account access only, not independent Guardian identity.":"Account signed in; email confirmation status is not confirmed.";}}
-async function refresh(){const {data,error}=await db.auth.getUser();if(error)throw error;show(data.user||null);}
+async function refresh(){const {data,error}=await db.auth.getUser();if(error)throw error;const user=data.user||null;show(user);if(user){const q=await db.from("ebook_guardian_consent").select("consented_at,consent_version").eq("guardian_user_id",user.id).maybeSingle();if(q.error)throw q.error;if(q.data){$("consentState").textContent="Self-attested consent recorded on "+new Date(q.data.consented_at).toLocaleString()+". Identity is still not independently verified.";$("consentBox").classList.add("hidden");}else{$("consentState").textContent="No consent record yet.";$("consentBox").classList.remove("hidden");}}}
 $("loginBtn").addEventListener("click",async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){$("loginMsg").textContent="Enter your email and password.";return;}const b=$("loginBtn");b.disabled=true;b.textContent="Signing in…";$("loginMsg").textContent="";try{const {data,error}=await db.auth.signInWithPassword({email,password});if(error)throw error;show(data.user);}catch(e){$("loginMsg").textContent=e.message||"Sign-in failed.";}finally{b.disabled=false;b.textContent="Sign in securely";}});
+$("adultConsent").addEventListener("change",()=>{$("consentBtn").disabled=!$("adultConsent").checked;});
+$("consentBtn").addEventListener("click",async()=>{if(!$("adultConsent").checked)return;const b=$("consentBtn");b.disabled=true;b.textContent="Saving…";$("consentMsg").textContent="";try{const {data,error}=await db.auth.getUser();if(error||!data.user)throw error||new Error("Please sign in again.");const {error:saveError}=await db.from("ebook_guardian_consent").insert({guardian_user_id:data.user.id,relationship:"parent_authorized_adult"});if(saveError)throw saveError;$("consentMsg").style.color="#79e0bd";$("consentMsg").textContent="Consent acknowledgment recorded. Identity remains unverified.";await refresh();}catch(e){$("consentMsg").style.color="#ffb7c4";$("consentMsg").textContent=e.message||"Could not save consent.";}finally{b.textContent="Record my consent";b.disabled=!$("adultConsent").checked;}});
 $("refreshBtn").addEventListener("click",async()=>{try{await refresh();}catch(e){$("accountState").textContent=e.message;}});
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();show(null);});
 refresh().catch(e=>{$("loginMsg").textContent=e.message||"Could not check session.";});

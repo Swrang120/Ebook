@@ -235,3 +235,150 @@ create policy "Users can insert pending manual payments"
 on public.ebook_payments for insert to authenticated
 with check (user_id=(select auth.uid()) and status='pending' and payment_method='upi_manual'
   and token_amount=0 and cash_amount=amount);
+
+
+-- Enforce authoritative book prices for both seller and platform catalogues.
+create or replace function public.ebook_attach_seller_to_payment()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_book public.ebook_seller_books%rowtype;
+  v_platform_price numeric(12,2);
+begin
+  if new.payment_method = 'token_wallet' then
+    if new.cash_amount <> 0 or new.token_amount <> new.amount then
+      raise exception 'Invalid token-only checkout amounts' using errcode='22023';
+    end if;
+    select * into v_book from public.ebook_seller_books
+      where id=new.book_id and status='approved' for share;
+    if found then
+      if round(new.amount,2)<>round(v_book.price,2) then
+        raise exception 'Order total does not match the current seller book price' using errcode='22023';
+      end if;
+      new.seller_id:=v_book.seller_id;
+    else
+      select price into v_platform_price from public.ebook_platform_books
+       where book_id=new.book_id and active=true for share;
+      if v_platform_price is null or round(new.amount,2)<>round(v_platform_price,2) then
+        raise exception 'Book is not available or its price has changed' using errcode='22023';
+      end if;
+      new.seller_id:=null;
+    end if;
+    return new;
+  end if;
+
+  if new.payment_method <> 'upi_manual' then
+    raise exception 'Unsupported payment method' using errcode='22023';
+  end if;
+  select * into v_book from public.ebook_seller_books
+    where id=new.book_id and status='approved' for share;
+  if found then
+    if round(new.amount,2)<>round(v_book.price,2) then
+      raise exception 'Order total does not match the current seller book price' using errcode='22023';
+    end if;
+    new.seller_id:=v_book.seller_id;
+  else
+    select price into v_platform_price from public.ebook_platform_books
+     where book_id=new.book_id and active=true for share;
+    if v_platform_price is null or round(new.amount,2)<>round(v_platform_price,2) then
+      raise exception 'Book is not available or its price has changed' using errcode='22023';
+    end if;
+    new.seller_id:=null;
+  end if;
+  return new;
+end;
+$$;
+
+-- OCR auto-verification checks the actual cash portion, never the token-funded part.
+create or replace function public.ebook_auto_verify_payment_from_ocr(p_payment_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_payment public.ebook_payments%rowtype;
+  v_book public.ebook_seller_books%rowtype;
+  v_platform_price numeric(12,2);
+  v_text text;
+  v_key text;
+  v_utr text;
+  v_payer text;
+  v_receiver text;
+  v_receiver_upi text;
+  v_amount_text text;
+  v_amount_found boolean := false;
+begin
+  if auth.uid() is null then raise exception 'Login required' using errcode='42501'; end if;
+  select * into v_payment from public.ebook_payments
+   where id=p_payment_id and user_id=auth.uid() for update;
+  if not found then raise exception 'Payment request not found for this account' using errcode='P0002'; end if;
+  if v_payment.status<>'pending' or v_payment.payment_method<>'upi_manual' or v_payment.cash_amount<=0 then
+    raise exception 'Only pending cash-paid manual UPI requests can be auto-verified' using errcode='22023';
+  end if;
+
+  v_text:=coalesce(v_payment.ocr_text,'');
+  v_key:=regexp_replace(lower(v_text),'[^a-z0-9]','','g');
+  v_utr:=regexp_replace(coalesce(v_payment.utr,''),'[^0-9]','','g');
+  v_payer:=regexp_replace(lower(coalesce(v_payment.payer_name,'')),'[^a-z0-9]','','g');
+  v_receiver:=regexp_replace(lower(coalesce(v_payment.receiver_name,'')),'[^a-z0-9]','','g');
+  v_receiver_upi:=regexp_replace(lower(coalesce(v_payment.receiver_upi_id,'')),'[^a-z0-9]','','g');
+
+  if length(v_utr)<>12 or position(v_utr in v_key)=0 then
+    raise exception 'OCR did not confirm the exact 12-digit UTR' using errcode='22023';
+  end if;
+  if coalesce(v_payment.ocr_match,false) is not true
+     or coalesce(v_payment.ocr_confidence,0)<40
+     or coalesce((v_payment.verification_details->>'receiver')::boolean,false) is not true
+     or coalesce((v_payment.verification_details->>'amount')::boolean,false) is not true
+     or coalesce((v_payment.verification_details->>'utr')::boolean,false) is not true
+     or coalesce((v_payment.verification_details->>'payer')::boolean,false) is not true
+     or coalesce((v_payment.verification_details->>'date')::boolean,false) is not true
+     or coalesce((v_payment.verification_details->>'success')::boolean,false) is not true then
+    raise exception 'Receipt fields are incomplete or do not match; keep this request pending for Admin review' using errcode='22023';
+  end if;
+  if v_payer='' or position(v_payer in v_key)=0 then raise exception 'Payer name was not confirmed by OCR' using errcode='22023'; end if;
+  if not ((v_receiver<>'' and position(v_receiver in v_key)>0) or (v_receiver_upi<>'' and position(v_receiver_upi in v_key)>0)) then
+    raise exception 'Receiver name or UPI ID was not confirmed by OCR' using errcode='22023';
+  end if;
+  if v_text !~* '(transaction|payment)[[:space:]]*(successful|success|completed)|(paid)[[:space:]]*successfully' then
+    raise exception 'Receipt does not show a successful or completed payment status' using errcode='22023';
+  end if;
+
+  for v_amount_text in
+    select m[1] from regexp_matches(replace(replace(v_text,',',''),'₹',' '),
+      '(^|[^0-9])([0-9]{1,7}([.][0-9]{1,2})?)([^0-9]|$)','g') as m
+  loop
+    if round(v_amount_text::numeric,2)=round(v_payment.cash_amount,2) then
+      v_amount_found:=true;
+      exit;
+    end if;
+  end loop;
+  if not v_amount_found then
+    raise exception 'Receipt does not contain the exact cash-paid amount' using errcode='22023';
+  end if;
+
+  select * into v_book from public.ebook_seller_books where id=v_payment.book_id for share;
+  if found then
+    if v_book.status<>'approved' or round(v_payment.amount,2)<>round(v_book.price,2) then
+      raise exception 'Order total does not match the current approved seller book price' using errcode='22023';
+    end if;
+  else
+    select price into v_platform_price from public.ebook_platform_books
+     where book_id=v_payment.book_id and active=true for share;
+    if v_platform_price is null or round(v_payment.amount,2)<>round(v_platform_price,2) then
+      raise exception 'Order total does not match the current platform book price' using errcode='22023';
+    end if;
+  end if;
+  if exists(select 1 from public.ebook_payments p where p.utr=v_payment.utr and p.id<>v_payment.id and p.status='verified') then
+    raise exception 'This UTR has already been used by another verified payment' using errcode='23505';
+  end if;
+
+  update public.ebook_payments set status='verified',reviewed_at=now(),
+    review_note='Auto-activated: OCR matched receiver, cash amount, payer, UTR and successful payment status.'
+   where id=p_payment_id returning * into v_payment;
+  return jsonb_build_object('id',v_payment.id,'status',v_payment.status,'verified_at',v_payment.reviewed_at,'method','ocr_match');
+end;
+$$;

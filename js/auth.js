@@ -17,6 +17,19 @@ function startResetOtpTimer(seconds=300,resendAfter=60){clearInterval(resetOtpTi
 function emailValue(form){return form.elements.email.value.trim().toLowerCase();}
 function errorText(error){return error?.message||"Something went wrong. Please try again.";}
 async function otpRequest(action,payload={}){const response=await fetch(OTP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...payload})});let data={};try{data=await response.json();}catch{}if(!response.ok||data.error){const error=new Error(data.error||"OTP service is unavailable. Please try again.");error.code=data.code||"";throw error;}return data;}
+function showStatusCard(title,message,kind="success",duration=1800){
+ const overlay=document.createElement("div");
+ overlay.className="ebook-status-overlay";
+ overlay.innerHTML='<section class="ebook-status-card '+(kind==="error"?"is-error":"")+'" role="status" aria-live="polite"><span class="ebook-status-icon">'+(kind==="error"?"!":"✓")+'</span><h3></h3><p></p></section>';
+ overlay.querySelector("h3").textContent=title;
+ overlay.querySelector("p").textContent=message;
+ document.body.appendChild(overlay);
+ setTimeout(()=>{overlay.classList.add("is-leaving");setTimeout(()=>overlay.remove(),220);},duration);
+}
+function showLoginRequiredCard(){
+ showStatusCard("Login required","You are logged out. Please log in to continue.","error",1500);
+ openAuth();authPanel("loginPanel");document.getElementById("authGuest").hidden=false;
+}
 async function performLogout(){
  if(!authClient)return;
  const {error}=await authClient.auth.signOut();
@@ -28,6 +41,7 @@ async function performLogout(){
  document.body.classList.remove("seller-screen-active");
  closeAuth();
  authPanel("loginPanel");
+ showStatusCard("Logged out successfully","You have been safely signed out.","success",1800);
 }
 function setMobileNavActive(key){document.querySelectorAll('.mobile-bottom-nav a,.mobile-bottom-nav button').forEach(el=>{const active=(el.tagName==='A'&&el.getAttribute('href')==='#'+key)||(key==='account'&&el.id==='mobileAccountButton')||(key==='seller'&&el.id==='mobileSellButton');el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});document.querySelectorAll('.account-fixed-bottom-nav [data-account-bottom]').forEach(el=>{const active=el.dataset.accountBottom===key;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});}
 
@@ -75,7 +89,7 @@ function initAuth(){
    document.body.classList.remove("account-screen-active","seller-screen-active");
    document.getElementById("sidebarUserName").textContent="Welcome";
    document.getElementById("sidebarUserEmail").textContent="Explore your library";
-   const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial)sidebarInitial.textContent="E";
+   const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial){sidebarInitial.innerHTML='<svg class="guest-avatar-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg>';sidebarInitial.classList.add("is-guest-avatar");}
    document.getElementById("sidebarSignOut").hidden=true;
    const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=true;
    return;
@@ -106,12 +120,18 @@ function initAuth(){
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.querySelectorAll('.mobile-bottom-nav a[href="#home"],.mobile-bottom-nav a[href="#books"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const dest=link.getAttribute('href')==='#books'?'books':'home';const account=document.getElementById('signedInPanel'),seller=document.getElementById('sellerPanel');account?.classList.remove('account-screen-open','account-menu-open');if(account){account.hidden=true;account.setAttribute('aria-hidden','true');}seller?.classList.remove('seller-screen-open','seller-menu-open');if(seller){seller.hidden=true;seller.removeAttribute('style');seller.setAttribute('aria-hidden','true');}document.body.classList.remove('account-screen-active','seller-screen-active');setMobileNavActive(dest);document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'});}));
  document.addEventListener("click",event=>{const link=event.target.closest('a[href="#community"],a[href="#home"],a[href="#books"]');if(!link)return;const destination=link.getAttribute("href").slice(1);event.preventDefault();const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}seller?.classList.remove("seller-screen-open","seller-menu-open");if(seller){seller.hidden=true;seller.removeAttribute("style");seller.setAttribute("aria-hidden","true");}document.body.classList.remove("account-screen-active","seller-screen-active");document.body.classList.toggle("community-screen-active",destination==="community");setMobileNavActive(destination);if(destination==="community"){window.scrollTo({top:0,behavior:"smooth"});window.dispatchEvent(new Event("ebook:community-open"));}else document.getElementById(destination)?.scrollIntoView({behavior:"smooth",block:"start"});});
+document.addEventListener("click",event=>{
+ const target=event.target.closest("#mobileSellButton,#knowledgeShareStart,#knowledgeWriteBtn,#knowledgePublishBtn,.buy-btn,[data-buy],[data-buy-book]");
+ if(!target||window.currentEbookUser)return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+ showLoginRequiredCard();
+},true);
 document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
  document.querySelectorAll("[data-auth-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.toggle("active",x===btn));authPanel(btn.dataset.authTab==="login"?"loginPanel":"signupPanel");}));
  document.getElementById("forgotOpen").addEventListener("click",()=>authPanel("forgotPanel"));
  document.getElementById("backToLogin").addEventListener("click",()=>authPanel("loginPanel"));
- document.getElementById("signupForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim(),mobile=f.elements.mobile.value.trim(),email=emailValue(f),mobileError=document.getElementById("signupMobileError"),emailConflict=document.getElementById("signupEmailConflict");mobileError.hidden=true;mobileError.textContent="";emailConflict.hidden=true;if(!/^[+()\d\s-]{7,16}$/.test(mobile)){mobileError.textContent="कृपया सही मोबाइल नंबर डालें।";mobileError.hidden=false;return;}pendingSignup={fullName,mobile,email};setAuthBusy(f,true);try{await otpRequest("send_signup_otp",pendingSignup);pendingSignupEmail=email;clearOtpBoxes("signupToken");document.getElementById("verifyMessage").textContent="A 6-digit code has been sent to "+email+". Check your inbox and spam folder.";authPanel("verifyPanel");startSignupOtpTimer(300,60);document.querySelector('[data-otp-hidden="signupToken"] input')?.focus();}catch(err){if(err.code==="email_exists"){emailConflict.hidden=false;authFeedback("");}else if(err.code==="mobile_exists"){mobileError.textContent=err.message;mobileError.hidden=false;authFeedback("");}else authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
+ document.getElementById("signupForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim(),mobile=f.elements.mobile.value.trim(),email=emailValue(f),mobileError=document.getElementById("signupMobileError"),emailConflict=document.getElementById("signupEmailConflict");mobileError.hidden=true;mobileError.textContent="";emailConflict.hidden=true;if(!/^[+()\d\s-]{7,16}$/.test(mobile)){mobileError.textContent="Please enter a valid mobile number.";mobileError.hidden=false;return;}pendingSignup={fullName,mobile,email};setAuthBusy(f,true);try{await otpRequest("send_signup_otp",pendingSignup);pendingSignupEmail=email;clearOtpBoxes("signupToken");document.getElementById("verifyMessage").textContent="A 6-digit code has been sent to "+email+". Check your inbox and spam folder.";authPanel("verifyPanel");startSignupOtpTimer(300,60);document.querySelector('[data-otp-hidden="signupToken"] input')?.focus();}catch(err){if(err.code==="email_exists"){emailConflict.hidden=false;authFeedback("");}else if(err.code==="mobile_exists"){mobileError.textContent=err.message;mobileError.hidden=false;authFeedback("");}else authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
  document.getElementById("verifyForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,otp=f.elements.token.value.trim();if(!/^\d{6}$/.test(otp)){authFeedback("Enter all 6 digits of your Gmail code.",true);return;}setAuthBusy(f,true);try{const verified=await otpRequest("verify_signup_otp",{email:pendingSignupEmail,otp});pendingSignupTicket=verified.ticket||"";if(!pendingSignupTicket)throw new Error("Gmail verification ticket was not received. Please try again.");clearInterval(signupOtpTimer);authPanel("signupPasswordPanel");}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
 
  document.getElementById("signupGoLogin").addEventListener("click",()=>{document.getElementById("signupEmailConflict").hidden=true;authPanel("loginPanel");});

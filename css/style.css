@@ -3365,7 +3365,7 @@ body.reader-open #sellerPanel .seller-bottom-nav{display:none!important;visibili
 .knowledge-avatar.knowledge-avatar-small{width:28px;height:28px;flex-basis:28px;border-radius:50%;font-size:11px}
 .knowledge-comment-head{display:flex;align-items:center;gap:8px}
 .knowledge-comment-head>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.google-avatar-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:15px;max-width:540px;padding:14px 15px;border:1px solid #dfe5f0;border-radius:15px;background:linear-gradient(120deg,#f8faff,#f5f3fc);cursor:pointer}
+.google-avatar-toggle{position:relative;display:flex!important;align-items:center;justify-content:space-between;gap:15px;max-width:540px;padding:14px 15px;border:1px solid #dfe5f0;border-radius:15px;background:linear-gradient(120deg,#f8faff,#f5f3fc);cursor:pointer}
 .google-avatar-toggle>span{display:grid;gap:5px}.google-avatar-toggle strong{color:#283750;font-size:13px}.google-avatar-toggle small{color:#77849b;font-size:11px;line-height:1.5;font-weight:500}
 .google-avatar-toggle input{width:1px;height:1px;position:absolute;opacity:0}
 .google-avatar-toggle i{position:relative;flex:0 0 44px;width:44px;height:25px;border-radius:999px;background:#cbd3e2;transition:background .2s}

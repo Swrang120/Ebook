@@ -36,24 +36,10 @@ function googleProfileDetails(user){
  try{const parsed=new URL(avatar);if(parsed.protocol!=="https:"||!/(^|\.)googleusercontent\.com$/i.test(parsed.hostname))avatar="";else avatar=parsed.href;}catch{avatar="";}
  return {name,avatar,google};
 }
-function setAvatarElement(element,name,avatarUrl,showPhoto=true){
- if(!element)return;
- const initial=String(name||"R").trim().charAt(0).toUpperCase()||"R";
- element.replaceChildren();element.textContent=initial;
- if(!showPhoto||!avatarUrl)return;
- const image=document.createElement("img");
- image.src=avatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.loading="lazy";image.decoding="async";image.className="google-profile-image";image.setAttribute("aria-hidden","true");
- image.addEventListener("error",()=>{image.remove();element.textContent=initial;},{once:true});
- element.textContent="";element.appendChild(image);
-}
-async function syncKnowledgePublicProfile(user,showPhotoOverride){
- if(!authClient||!user?.id)return;
- const details=googleProfileDetails(user);
- const show=typeof showPhotoOverride==="boolean"?showPhotoOverride:user.user_metadata?.show_google_avatar!==false;
- const row={user_id:user.id,display_name:details.name,avatar_url:show&&details.google?details.avatar:null,show_google_avatar:show,updated_at:new Date().toISOString()};
- const {error}=await authClient.from("knowledge_public_profiles").upsert(row,{onConflict:"user_id"});
- if(error)console.warn("Community profile sync skipped:",error.message);
-}
+const PRESET_AVATARS=[["avatar-01","Reader"],["avatar-02","Student"],["avatar-03","Writer"],["avatar-04","Artist"],["avatar-05","Scholar"],["avatar-06","Explorer"],["avatar-07","Creator"],["avatar-08","Dreamer"],["avatar-09","Thinker"],["avatar-10","Poet"],["avatar-11","Mentor"],["avatar-12","Researcher"]].map(([id,label])=>({id,label}));
+function presetAvatarMarkup(id){return '<span class="preset-face '+id+'" aria-hidden="true"></span>';}
+function setAvatarElement(element,name,avatarUrl,showPhoto=true,presetId=null){if(!element)return;const initial=String(name||"R").trim().charAt(0).toUpperCase()||"R";element.replaceChildren();element.textContent=initial;if(!showPhoto&&presetId&&PRESET_AVATARS.some(x=>x.id===presetId)){element.innerHTML=presetAvatarMarkup(presetId);element.classList.add("has-preset-avatar");return;}element.classList.remove("has-preset-avatar");if(!showPhoto||!avatarUrl)return;const image=document.createElement("img");image.src=avatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.loading="lazy";image.decoding="async";image.className="google-profile-image";image.setAttribute("aria-hidden","true");image.addEventListener("error",()=>{image.remove();element.textContent=initial;},{once:true});element.textContent="";element.appendChild(image);}
+async function syncKnowledgePublicProfile(user,showPhotoOverride){if(!authClient||!user?.id)return;const details=googleProfileDetails(user),show=typeof showPhotoOverride==="boolean"?showPhotoOverride:user.user_metadata?.show_google_avatar!==false,preset=show?null:(user.user_metadata?.preset_avatar_id||null);const row={user_id:user.id,display_name:details.name,avatar_url:show&&details.google?details.avatar:null,show_google_avatar:show,preset_avatar_id:preset,updated_at:new Date().toISOString()};const {error}=await authClient.from("knowledge_public_profiles").upsert(row,{onConflict:"user_id"});if(error)console.warn("Community profile sync skipped:",error.message);}
 
 function initAuth(){
  const guest=document.getElementById("authGuest"),signed=document.getElementById("signedInPanel");
@@ -94,20 +80,21 @@ function initAuth(){
   document.getElementById("accountName").textContent=name;
   const dashboardName=document.getElementById("dashboardName");if(dashboardName)dashboardName.textContent=name.split(" ")[0];
   document.getElementById("accountEmail").textContent=user.email||"";
-  setAvatarElement(document.getElementById("accountAvatar"),name,avatarUrl,showGooglePhoto);
-  const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)setAvatarElement(dashAvatar,name,avatarUrl,showGooglePhoto);
+  setAvatarElement(document.getElementById("accountAvatar"),name,avatarUrl,showGooglePhoto,presetAvatarId);
+  const dashAvatar=document.getElementById("dashboardAvatar");if(dashAvatar)setAvatarElement(dashAvatar,name,avatarUrl,showGooglePhoto,presetAvatarId);
   document.getElementById("profileFullName").value=user.user_metadata?.full_name||"";
   document.getElementById("profileEmail").value=user.email||"";
-  const avatarToggle=document.getElementById("showGoogleAvatar");if(avatarToggle)avatarToggle.checked=showGooglePhoto;
+  const avatarToggle=document.getElementById("showGoogleAvatar");if(avatarToggle)avatarToggle.checked=showGooglePhoto;document.querySelectorAll("[data-preset-avatar]").forEach(button=>{const active=button.dataset.presetAvatar===presetAvatarId;button.classList.toggle("selected",active);button.setAttribute("aria-pressed",String(active));});
   document.getElementById("sidebarUserName").textContent=name;
   document.getElementById("sidebarUserEmail").textContent=user.email||"";
-  const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial)setAvatarElement(sidebarInitial,name,avatarUrl,showGooglePhoto);
+  const sidebarInitial=document.getElementById("sidebarUserInitial");if(sidebarInitial)setAvatarElement(sidebarInitial,name,avatarUrl,showGooglePhoto,presetAvatarId);
   document.getElementById("sidebarSignOut").hidden=false;
  };
  renderAuthUser=showUser;
  if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.querySelectorAll('.mobile-bottom-nav a[href="#home"],.mobile-bottom-nav a[href="#books"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const dest=link.getAttribute('href')==='#books'?'books':'home';const account=document.getElementById('signedInPanel'),seller=document.getElementById('sellerPanel');account?.classList.remove('account-screen-open','account-menu-open');if(account){account.hidden=true;account.setAttribute('aria-hidden','true');}seller?.classList.remove('seller-screen-open','seller-menu-open');if(seller){seller.hidden=true;seller.removeAttribute('style');seller.setAttribute('aria-hidden','true');}document.body.classList.remove('account-screen-active','seller-screen-active');setMobileNavActive(dest);document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'});}));
- document.getElementById("authClose").addEventListener("click",closeAuth);
+ document.addEventListener("click",event=>{const link=event.target.closest('a[href="#community"],a[href="#home"],a[href="#books"]');if(!link)return;const destination=link.getAttribute("href").slice(1);event.preventDefault();const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}seller?.classList.remove("seller-screen-open","seller-menu-open");if(seller){seller.hidden=true;seller.removeAttribute("style");seller.setAttribute("aria-hidden","true");}document.body.classList.remove("account-screen-active","seller-screen-active");document.body.classList.toggle("community-screen-active",destination==="community");setMobileNavActive(destination);if(destination==="community"){window.scrollTo({top:0,behavior:"smooth"});window.dispatchEvent(new Event("ebook:community-open"));}else document.getElementById(destination)?.scrollIntoView({behavior:"smooth",block:"start"});});
+document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
  document.querySelectorAll("[data-auth-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.toggle("active",x===btn));authPanel(btn.dataset.authTab==="login"?"loginPanel":"signupPanel");}));
  document.getElementById("forgotOpen").addEventListener("click",()=>authPanel("forgotPanel"));
@@ -136,12 +123,15 @@ function initAuth(){
  document.getElementById("sellerBackButton")?.addEventListener("click",()=>{sellerPanel.classList.remove("seller-menu-open","seller-screen-open");document.getElementById("sellerMenuToggle")?.setAttribute("aria-expanded","false");sellerPanel.hidden=true;sellerPanel.setAttribute("aria-hidden","true");document.body.classList.remove("seller-screen-active");signed.hidden=false;openAuth();document.querySelector('[data-account-tab="dashboard"]')?.click();window.dispatchEvent(new Event("ebook:account-open"));});
  document.getElementById("sellerLogoutButton").addEventListener("click",performLogout);
  document.getElementById("browseBooksLink").addEventListener("click",()=>closeAuth());
- document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim();if(!fullName){authFeedback("Please enter your full name.",true);return;}const button=document.getElementById("saveProfileButton");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await authClient.auth.updateUser({data:{full_name:fullName}});if(error)throw error;showUser(data.user);await syncKnowledgePublicProfile(data.user);authFeedback("Profile updated successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save Profile <span>→</span>";}});
+ document.getElementById("profileForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,fullName=f.elements.fullName.value.trim();if(!fullName){authFeedback("Please enter your full name.",true);return;}const button=document.getElementById("saveProfileButton");button.disabled=true;button.textContent="Saving…";try{const {data,error}=await authClient.auth.updateUser({data:{full_name:fullName}});
+ const avatarGrid=document.getElementById("presetAvatarGrid");if(avatarGrid)avatarGrid.innerHTML=PRESET_AVATARS.map(p=>'<button type="button" class="preset-avatar-option" data-preset-avatar="'+p.id+'" aria-pressed="false"><span class="preset-face '+p.id+'"></span><small>'+p.label+'</small></button>').join("");
+ avatarGrid?.addEventListener("click",async event=>{const button=event.target.closest("[data-preset-avatar]");if(!button)return;const id=button.dataset.presetAvatar;avatarGrid.querySelectorAll("[data-preset-avatar]").forEach(x=>{x.classList.toggle("selected",x===button);x.setAttribute("aria-pressed",String(x===button));});const toggle=document.getElementById("showGoogleAvatar");if(toggle){toggle.checked=false;toggle.disabled=true;}button.disabled=true;try{const {data,error}=await authClient.auth.updateUser({data:{show_google_avatar:false,preset_avatar_id:id}});if(error)throw error;showUser(data.user);await syncKnowledgePublicProfile(data.user,false);document.getElementById("presetAvatarFeedback").textContent="Avatar saved. It will appear on your posts and comments.";authFeedback("Profile avatar saved successfully.");}catch(error){authFeedback(errorText(error),true);document.getElementById("presetAvatarFeedback").textContent="Could not save avatar. Please try again.";}finally{if(toggle)toggle.disabled=false;button.disabled=false;}});
+if(error)throw error;showUser(data.user);await syncKnowledgePublicProfile(data.user);authFeedback("Profile updated successfully.");}catch(err){authFeedback(errorText(err),true);}finally{button.disabled=false;button.innerHTML="Save Profile <span>→</span>";}});
 
  document.getElementById("showGoogleAvatar")?.addEventListener("change",async e=>{
   const toggle=e.currentTarget,enabled=toggle.checked;toggle.disabled=true;
   try{
-   const {data,error}=await authClient.auth.updateUser({data:{show_google_avatar:enabled}});
+   const {data,error}=await authClient.auth.updateUser({data:{show_google_avatar:enabled,preset_avatar_id:null}});
    if(error)throw error;
    showUser(data.user);
    await syncKnowledgePublicProfile(data.user,enabled);

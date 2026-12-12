@@ -1079,7 +1079,7 @@ async function submitSellerBook(e){
  const previewWords=[...manuscriptText.matchAll(/\S+/g)].slice(0,500);
  let previewPages=[];
  if(category==="Lyrics"){
-  previewPages=manuscriptText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,6);
+  previewPages=[manuscriptText.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).slice(0,6).join("\n")].filter(Boolean);
  }else if(previewEnabled&&previewWords.length){
   const end=previewWords[previewWords.length-1].index+previewWords[previewWords.length-1][0].length;
   const previewText=manuscriptText.slice(0,end).trim();

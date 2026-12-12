@@ -32,14 +32,16 @@
   const lyricIds=new Set(lyricBooks.map(b=>String(b.id)));
   const orders=(payments||[]).filter(p=>lyricIds.has(String(p.book_id))&&["verified","completed"].includes(p.status));
   const orderIds=orders.map(p=>p.id);
-  const result=orderIds.length?await client.from("ebook_lyrics_order_messages").select("id,order_id,sender_id,message_type,body,attachment_name,created_at").in("order_id",orderIds).order("created_at",{ascending:true}):{data:[],error:null};
+  const result=orderIds.length?await client.from("ebook_lyrics_order_messages").select("id,order_id,sender_id,message_type,body,attachment_path,attachment_name,created_at").in("order_id",orderIds).order("created_at",{ascending:true}):{data:[],error:null};
   if(result.error)throw result.error;
-  const messages=result.data||[],titles=new Map(lyricBooks.map(b=>[String(b.id),b.title]));
+  const messages=result.data||[],titles=new Map(lyricBooks.map(b=>[String(b.id),b.title])),attachmentUrls=new Map();
+  for(const message of messages){if(!message.attachment_path)continue;const signed=await client.storage.from("ebook-lyrics-order-chat").createSignedUrl(message.attachment_path,300);if(!signed.error&&signed.data?.signedUrl)attachmentUrls.set(message.id,signed.data.signedUrl);}
+
   panel.innerHTML='<div class="owner-admin-card-head"><div><span class="section-kicker">05 · DISPUTE REVIEW</span><h4>Lyrics Order Messages · Read Only</h4><p>Owner can inspect conversations for disputes. Messages cannot be edited or sent from this panel.</p></div><span class="owner-count">'+orders.length+'</span></div>'+
    (orders.length?orders.map(p=>{
     const rows=messages.filter(m=>String(m.order_id)===String(p.id));
     return '<details class="owner-lyrics-dispute"><summary><b>'+escapeHtml(titles.get(String(p.book_id))||"Lyrics order")+'</b><small>Order '+escapeHtml(String(p.id).slice(0,8).toUpperCase())+' · '+escapeHtml(p.status.toUpperCase())+' · '+rows.length+' messages</small></summary>'+
-    (rows.length?rows.map(m=>'<article class="owner-lyrics-message"><b>'+escapeHtml(m.sender_id===p.user_id?"Buyer":"Seller")+' · '+escapeHtml(m.message_type.toUpperCase())+'</b><p>'+escapeHtml(m.body||m.attachment_name||"Attachment")+'</p><small>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</small></article>').join(""):'<p class="owner-empty">No messages in this order.</p>')+'</details>';
+    (rows.length?rows.map(m=>'<article class="owner-lyrics-message"><b>'+escapeHtml(m.sender_id===p.user_id?"Buyer":"Seller")+' · '+escapeHtml(m.message_type.toUpperCase())+'</b><p>'+escapeHtml(m.body||m.attachment_name||"Attachment")+'</p>'+(attachmentUrls.has(m.id)?'<a class="owner-manuscript-link" href="'+escapeHtml(attachmentUrls.get(m.id))+'" target="_blank" rel="noopener">Open attachment ↗</a>':"")+'<small>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</small></article>').join(""):'<p class="owner-empty">No messages in this order.</p>')+'</details>';
    }).join(""):'<div class="owner-empty">No verified Lyrics orders to review.</div>');
  }
  async function load(){

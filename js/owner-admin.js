@@ -20,6 +20,28 @@
   panel.classList.add("owner-authorized");panel.hidden=false;return true;
  };
  const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+ async function renderLyricsDisputeReadOnly(client,payments,host){
+  const ids=[...new Set((payments||[]).filter(p=>["verified","completed"].includes(p.status)).map(p=>p.book_id).filter(Boolean))];
+  let panel=document.getElementById("ownerLyricsDisputes");
+  if(!panel){panel=document.createElement("section");panel.id="ownerLyricsDisputes";panel.className="owner-admin-card";host?.appendChild(panel);}
+  if(!ids.length){panel.innerHTML='<div class="owner-admin-card-head"><div><span class="section-kicker">05 · DISPUTE REVIEW</span><h4>Lyrics Order Messages · Read Only</h4></div></div><div class="owner-empty">No verified Lyrics orders to review.</div>';return;}
+  const booksResult=await client.from("ebook_seller_books").select("id,title,category").in("id",ids);
+  if(booksResult.error)throw booksResult.error;
+  const lyricBooks=(booksResult.data||[]).filter(b=>b.category==="Lyrics");
+  const lyricIds=new Set(lyricBooks.map(b=>String(b.id)));
+  const orders=(payments||[]).filter(p=>lyricIds.has(String(p.book_id))&&["verified","completed"].includes(p.status));
+  const orderIds=orders.map(p=>p.id);
+  const result=orderIds.length?await client.from("ebook_lyrics_order_messages").select("id,order_id,sender_id,message_type,body,attachment_name,created_at").in("order_id",orderIds).order("created_at",{ascending:true}):{data:[],error:null};
+  if(result.error)throw result.error;
+  const messages=result.data||[],titles=new Map(lyricBooks.map(b=>[String(b.id),b.title]));
+  panel.innerHTML='<div class="owner-admin-card-head"><div><span class="section-kicker">05 · DISPUTE REVIEW</span><h4>Lyrics Order Messages · Read Only</h4><p>Owner can inspect conversations for disputes. Messages cannot be edited or sent from this panel.</p></div><span class="owner-count">'+orders.length+'</span></div>'+
+   (orders.length?orders.map(p=>{
+    const rows=messages.filter(m=>String(m.order_id)===String(p.id));
+    return '<details class="owner-lyrics-dispute"><summary><b>'+escapeHtml(titles.get(String(p.book_id))||"Lyrics order")+'</b><small>Order '+escapeHtml(String(p.id).slice(0,8).toUpperCase())+' · '+escapeHtml(p.status.toUpperCase())+' · '+rows.length+' messages</small></summary>'+
+    (rows.length?rows.map(m=>'<article class="owner-lyrics-message"><b>'+escapeHtml(m.sender_id===p.user_id?"Buyer":"Seller")+' · '+escapeHtml(m.message_type.toUpperCase())+'</b><p>'+escapeHtml(m.body||m.attachment_name||"Attachment")+'</p><small>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</small></article>').join(""):'<p class="owner-empty">No messages in this order.</p>')+'</details>';
+   }).join(""):'<div class="owner-empty">No verified Lyrics orders to review.</div>');
+ }
  async function load(){
   let paymentPanelHandled=false;
   const pendingHost=$("ownerAdminPending"),publishedHost=$("ownerAdminPublished"),removedHost=$("ownerAdminRemoved"),paymentsHost=$("ownerAdminPayments");
@@ -41,6 +63,7 @@
      const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);const actions=state==="pending"?'<div class="owner-book-actions"><button type="button" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="verified">✓ Approve & Unlock</button><button type="button" class="danger" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="rejected">Reject</button></div>':'';return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · Total ₹'+Number(p.amount||0).toFixed(2)+' · Tokens ₹'+Number(p.token_amount||0).toFixed(2)+' · Cash ₹'+Number(p.cash_amount??p.amount??0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><small>OCR confidence: '+Number(p.ocr_confidence||0).toFixed(1)+'% · OCR match: '+(p.ocr_match?"Yes":"No")+' (evidence only)</small>'+(p.review_note?'<small class="owner-pay-reason">'+escapeHtml(p.review_note)+'</small>':'')+(receiptUrl?'<a class="owner-manuscript-link" href="'+escapeHtml(receiptUrl)+'" target="_blank" rel="noopener">View payment receipt ↗</a>':'<small>Receipt image unavailable</small>')+'<div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · OCR evidence</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending owner review":state==="verified"?"Owner approved":"Rejected")+'</span></div>'+actions+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }))).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }
+   await renderLyricsDisputeReadOnly(client,paymentResult.data||[],paymentsHost);
    const {data,error}=await client.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,price,cover_path,manuscript_path,status,review_note,created_at,content_hash").order("created_at",{ascending:false}).limit(200);
    if(error)throw error;
    const rows=data||[];

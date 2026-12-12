@@ -1399,3 +1399,127 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
   catch(error){const input=el("affiliateLinkInput");input.focus();input.select();notify("Select and copy the link manually.","error");}
  });
 })();
+
+
+/* Secure, order-linked Lyrics chat UI. Access is enforced again by database RLS. */
+(function(){
+ const bucket="ebook-lyrics-order-chat",maxBytes=5*1024*1024;
+ let activeOrder=null,chatChannel=null,refreshTimer=null;
+ const safe=s=>esc(String(s??""));
+ const contactText=s=>/(?:^|\D)(?:\+?91[\s.-]?)?[6-9]\d{9}(?:\D|$)|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|whats\s*app|whatsapp|wa\.me|telegram|instagram|insta\s*gram|call me|phone number|mobile number/i.test(String(s||""));
+ function styles(){
+  if(document.getElementById("lyricsChatStyles"))return;
+  const st=document.createElement("style");st.id="lyricsChatStyles";st.textContent=`
+  .lyrics-order-panel{margin:18px 0;padding:18px;border:1px solid #e4e8f2;border-radius:18px;background:#fff}
+  .lyrics-order-panel h4{margin:0 0 12px;color:#26334a}.lyrics-order-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid #edf0f5}.lyrics-order-row>div{min-width:0}.lyrics-order-row strong,.lyrics-order-row small{display:block}.lyrics-order-row small{color:#718096;margin-top:4px}.lyrics-chat-open,.lyrics-chat-send,.lyrics-chat-complete{border:0;border-radius:10px;padding:10px 14px;background:#344e82;color:#fff;font-weight:700}.lyrics-chat-open:disabled,.lyrics-chat-send:disabled{opacity:.45}
+  .lyrics-chat-overlay{position:fixed;inset:0;z-index:10050;background:#11182799;display:flex;align-items:center;justify-content:center;padding:14px}.lyrics-chat-box{width:min(100%,620px);height:min(82vh,720px);background:#fff;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #11182744}.lyrics-chat-head{padding:16px 18px;border-bottom:1px solid #edf0f5;display:flex;justify-content:space-between;align-items:center}.lyrics-chat-head strong{display:block}.lyrics-chat-head small{color:#718096}.lyrics-chat-close{border:0;background:#f1f4f8;border-radius:9px;padding:8px 12px}.lyrics-chat-messages{flex:1;overflow:auto;padding:16px;background:#f7f9fc}.lyrics-chat-message{max-width:88%;margin:8px 0;padding:11px 13px;background:#fff;border:1px solid #e8edf4;border-radius:14px;overflow-wrap:anywhere}.lyrics-chat-message.mine{margin-left:auto;background:#eaf1ff}.lyrics-chat-message small{display:block;color:#718096;margin-top:6px}.lyrics-chat-message a{color:#315a9b}.lyrics-chat-compose{padding:12px;border-top:1px solid #edf0f5;display:grid;gap:8px}.lyrics-chat-compose textarea{width:100%;min-height:68px;resize:vertical;border:1px solid #dce3ed;border-radius:11px;padding:10px}.lyrics-chat-compose-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lyrics-chat-compose input[type=file]{max-width:100%;font-size:12px}.lyrics-chat-note{font-size:11px;color:#718096}.lyrics-chat-closed{padding:12px;background:#fff6e6;color:#805b18;font-size:13px}
+  @media(max-width:520px){.lyrics-chat-overlay{padding:0}.lyrics-chat-box{height:100%;width:100%;border-radius:0}.lyrics-order-row{align-items:flex-start;flex-direction:column}.lyrics-order-row button{width:100%}}
+  `;document.head.appendChild(st);
+ }
+ function ensureModal(){
+  styles();if(document.getElementById("lyricsChatOverlay"))return;
+  const root=document.createElement("div");root.id="lyricsChatOverlay";root.className="lyrics-chat-overlay";root.hidden=true;
+  root.innerHTML='<section class="lyrics-chat-box" role="dialog" aria-modal="true" aria-label="Lyrics order chat"><header class="lyrics-chat-head"><div><strong id="lyricsChatTitle">Order conversation</strong><small id="lyricsChatStatus">Verified order</small></div><button type="button" class="lyrics-chat-close" id="lyricsChatClose">Close ×</button></header><div id="lyricsChatMessages" class="lyrics-chat-messages" aria-live="polite"></div><div id="lyricsChatLocked" class="lyrics-chat-closed" hidden>This chat is read-only. Messages remain available to the order participants.</div><form id="lyricsChatCompose" class="lyrics-chat-compose"><textarea name="body" maxlength="2000" placeholder="Write a message…" aria-label="Message"></textarea><div class="lyrics-chat-compose-row"><input type="file" name="attachment" accept="audio/mpeg,audio/mp4,audio/wav,audio/ogg,audio/webm,audio/aac,.mp3,.m4a,.wav,.ogg,.webm,.aac,.txt,.pdf" aria-label="Attach short audio or lyrics file"><button class="lyrics-chat-send" type="submit">Send message →</button></div><small class="lyrics-chat-note">Text, short audio, TXT or PDF · max 5 MB. Contact details and off-platform contact requests are blocked.</small></form></section>';
+  document.body.appendChild(root);
+  root.addEventListener("click",e=>{if(e.target===root||e.target.closest("#lyricsChatClose"))closeChat();});
+  root.querySelector("#lyricsChatCompose").addEventListener("submit",sendMessage);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!root.hidden)closeChat();});
+ }
+ function closeChat(){const root=document.getElementById("lyricsChatOverlay");if(root)root.hidden=true;activeOrder=null;if(chatChannel){getAnnotationClient()?.removeChannel(chatChannel);chatChannel=null;}}
+ function chatWritable(order){return ["verified","completed"].includes(order.status)&&(!order.completed_at||Date.now()<new Date(order.completed_at).getTime()+48*3600000);}
+ async function orderBooks(client,rows){
+  const ids=[...new Set(rows.map(r=>r.book_id).filter(Boolean))];if(!ids.length)return new Map();
+  const {data,error}=await client.from("ebook_seller_books").select("id,title,category").in("id",ids);
+  if(error)throw error;return new Map((data||[]).map(b=>[String(b.id),b]));
+ }
+ function orderRow(order,book,role){
+  const deadline=order.completed_at?new Date(new Date(order.completed_at).getTime()+48*3600000):null;
+  const subtitle=order.status==="completed"?(deadline&&Date.now()<deadline.getTime()?"Completed · chat closes "+deadline.toLocaleString():"Completed · read-only"):"Verified · chat open";
+  return '<article class="lyrics-order-row"><div><strong>'+safe(book?.title||"Lyrics order")+'</strong><small>'+safe(subtitle)+' · Order '+safe(String(order.id).slice(0,8).toUpperCase())+'</small></div><button type="button" class="lyrics-chat-open" data-lyrics-chat="'+safe(order.id)+'" data-lyrics-title="'+safe(book?.title||"Lyrics order")+'">Open chat →</button>'+(role==="buyer"&&order.status==="verified"?'<button type="button" class="lyrics-chat-complete" data-lyrics-complete="'+safe(order.id)+'">Mark completed</button>':"")+'</article>';
+ }
+ async function refreshBuyerOrders(){
+  const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null);if(!client||!user)return;
+  const host=document.getElementById("paymentHistory");if(!host)return;
+  const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at").eq("user_id",user.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
+  if(error){console.warn("Buyer Lyrics orders:",error.message);return;}
+  const booksById=await orderBooks(client,data||[]);const rows=(data||[]).filter(p=>booksById.get(String(p.book_id))?.category==="Lyrics");
+  let panel=document.getElementById("buyerLyricsOrders");if(!panel){panel=document.createElement("section");panel.id="buyerLyricsOrders";panel.className="lyrics-order-panel";host.appendChild(panel);}
+  panel.innerHTML='<h4>Lyrics order conversations</h4>'+(rows.length?rows.map(p=>orderRow(p,booksById.get(String(p.book_id)),"buyer")).join(""):'<small>Your verified Lyrics orders will appear here.</small>');
+ }
+ async function refreshSellerOrders(){
+  const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null),host=document.getElementById("sellerHistoryList");if(!client||!user||!host)return;
+  if(!sellerProfile?.id)return;
+  const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at").eq("seller_id",sellerProfile.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
+  if(error){console.warn("Seller Lyrics orders:",error.message);return;}
+  const booksById=await orderBooks(client,data||[]),rows=(data||[]).filter(p=>booksById.get(String(p.book_id))?.category==="Lyrics");
+  let panel=document.getElementById("sellerLyricsOrders");if(!panel){panel=document.createElement("section");panel.id="sellerLyricsOrders";panel.className="lyrics-order-panel";host.prepend(panel);}
+  panel.innerHTML='<h4>Verified Lyrics orders · Buyer conversations</h4>'+(rows.length?rows.map(p=>orderRow(p,booksById.get(String(p.book_id)),"seller")).join(""):'<small>Verified Lyrics orders will appear here.</small>');
+ }
+ async function openChat(orderId,title){
+  const client=getAnnotationClient(),user=await currentAuthUser();if(!client||!user)throw new Error("Please sign in again.");
+  const {data:order,error}=await client.from("ebook_payments").select("id,user_id,seller_id,status,completed_at,chat_locked_at,book_id").eq("id",orderId).maybeSingle();
+  if(error)throw error;if(!order||!["verified","completed"].includes(order.status))throw new Error("Only a verified Lyrics order can open chat.");
+  const booksById=await orderBooks(client,[order]);if(booksById.get(String(order.book_id))?.category!=="Lyrics")throw new Error("This conversation is only for Lyrics orders.");
+  activeOrder={...order,title,userId:user.id};ensureModal();
+  document.getElementById("lyricsChatTitle").textContent=title||booksById.get(String(order.book_id))?.title||"Lyrics order";
+  document.getElementById("lyricsChatStatus").textContent=order.status==="completed"?"Completed · 48-hour support window":"Verified order · secure chat";
+  document.getElementById("lyricsChatOverlay").hidden=false;
+  await loadMessages();
+  if(chatChannel)client.removeChannel(chatChannel);
+  chatChannel=client.channel("lyrics-chat-"+orderId).on("postgres_changes",{event:"INSERT",schema:"public",table:"ebook_lyrics_order_messages",filter:"order_id=eq."+orderId},()=>loadMessages()).subscribe();
+ }
+ async function loadMessages(){
+  if(!activeOrder)return;const client=getAnnotationClient(),host=document.getElementById("lyricsChatMessages"),locked=!chatWritable(activeOrder);
+  document.getElementById("lyricsChatLocked").hidden=!locked;
+  const form=document.getElementById("lyricsChatCompose");form.hidden=locked;
+  const {data,error}=await client.from("ebook_lyrics_order_messages").select("id,sender_id,message_type,body,attachment_path,attachment_name,attachment_mime,created_at").eq("order_id",activeOrder.id).order("created_at",{ascending:true}).limit(300);
+  if(error){host.innerHTML='<p>Messages could not load. Please retry.</p>';console.warn(error);return;}
+  const rows=data||[];
+  const html=await Promise.all(rows.map(async m=>{
+   let body=safe(m.body),attachment="";
+   if(m.attachment_path){const {data:signed,error:signError}=await client.storage.from(bucket).createSignedUrl(m.attachment_path,300);if(!signError&&signed?.signedUrl){attachment=m.message_type==="audio"?'<audio controls preload="none" src="'+safe(signed.signedUrl)+'"></audio>':'<a href="'+safe(signed.signedUrl)+'" target="_blank" rel="noopener">Open '+safe(m.attachment_name||"attachment")+' ↗</a>';}}
+   return '<article class="lyrics-chat-message '+(m.sender_id===activeOrder.userId?"mine":"")+'">'+(m.message_type==="text"?body.replace(/\n/g,"<br>"):attachment)+'<small>'+safe(new Date(m.created_at).toLocaleString())+'</small></article>';
+  }));
+  host.innerHTML=html.join("")||'<p class="lyrics-chat-note">No messages yet. Keep all order discussion here.</p>';host.scrollTop=host.scrollHeight;
+ }
+ async function sendMessage(event){
+  event.preventDefault();if(!activeOrder)return;const form=event.currentTarget,button=form.querySelector("button[type=submit]"),client=getAnnotationClient(),user=await currentAuthUser();
+  const body=String(form.elements.body.value||"").trim(),file=form.elements.attachment.files?.[0];
+  if(body&&contactText(body)){notify("Phone numbers, email and off-platform contact details are blocked in order chat.","error");return;}
+  if(!body&&!file){notify("Write a message or attach a file.","error");return;}
+  if(file){const audio=file.type.startsWith("audio/"),allowedAudio=["audio/mpeg","audio/mp4","audio/wav","audio/ogg","audio/webm","audio/aac"].includes(file.type),allowedFile=["text/plain","application/pdf"].includes(file.type);if(file.size>maxBytes||(!audio&&!allowedFile)||(audio&&!allowedAudio)){notify("Attach MP3/M4A/WAV/OGG/WEBM/AAC audio or TXT/PDF up to 5 MB.","error");return;}}
+  button.disabled=true;
+  try{
+   let payload={order_id:activeOrder.id,sender_id:user.id,message_type:"text",body};
+   if(file){
+    const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";
+    const path=activeOrder.id+"/"+crypto.randomUUID()+"."+ext;
+    const upload=await client.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;
+    payload={...payload,message_type:file.type.startsWith("audio/")?"audio":"file",body:"",attachment_path:path,attachment_name:file.name.slice(0,160),attachment_mime:file.type,attachment_size:file.size};
+   }
+   const {error}=await client.from("ebook_lyrics_order_messages").insert(payload);if(error)throw error;
+   form.reset();await loadMessages();
+  }catch(error){console.error("Lyrics chat send failed:",error);notify(error.message||"Message could not be sent.","error");}
+  finally{button.disabled=false;}
+ }
+ async function completeOrder(id){
+  const ok=await EbookDialog.confirm("Mark this Lyrics order as completed? Chat will stay open for 48 hours, then become read-only.");if(!ok)return;
+  const client=getAnnotationClient(),{data,error}=await client.rpc("ebook_complete_lyrics_order",{p_order_id:id});
+  if(error){notify(error.message||"Order could not be completed.","error");return;}
+  notify("Order completed. Chat remains open for 48 hours.");await refreshBuyerOrders();await refreshSellerOrders();
+ }
+ document.addEventListener("click",async event=>{
+  const open=event.target.closest("[data-lyrics-chat]"),complete=event.target.closest("[data-lyrics-complete]");
+  if(open){try{await openChat(open.dataset.lyricsChat,open.dataset.lyricsTitle);}catch(error){notify(error.message||"Chat could not open.","error");}}
+  if(complete)await completeOrder(complete.dataset.lyricsComplete);
+ });
+ const oldBuyerRefresh=refreshMyPurchases;
+ refreshMyPurchases=async function(){const result=await oldBuyerRefresh.apply(this,arguments);await refreshBuyerOrders().catch(e=>console.warn(e));return result;};
+ const oldSellerRefresh=loadSellerStudio;
+ loadSellerStudio=async function(){const result=await oldSellerRefresh.apply(this,arguments);await refreshSellerOrders().catch(e=>console.warn(e));return result;};
+ window.addEventListener("online",()=>{refreshBuyerOrders();refreshSellerOrders();});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(!document.getElementById("lyricsChatOverlay")?.hidden)loadMessages();}});
+ refreshTimer=setInterval(()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(activeOrder)loadMessages();}},15000);
+ window.addEventListener("beforeunload",()=>{if(chatChannel)getAnnotationClient()?.removeChannel(chatChannel);clearInterval(refreshTimer);});
+})();
+

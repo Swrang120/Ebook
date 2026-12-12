@@ -3620,3 +3620,29 @@ body.community-screen-active #home>#community{display:block!important}
 .lyrics-terms-check{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:12px;border:1px solid #cfc8f1;border-radius:11px;background:#fff;color:#302b58;font-size:12px;font-weight:800}
 .lyrics-terms-check input{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#725bd0}
 .lyrics-terms-version{display:block;margin:8px 2px 0;color:#77758e;font-size:10px}
+
+
+/* EBOOK LEARN universal content-rights declaration */
+.content-rights-panel{margin:17px 0;padding:18px;border:1px solid #dcd8ef;border-radius:18px;background:linear-gradient(145deg,#fbfaff,#f2f6ff);color:#302b4d;box-shadow:0 10px 28px rgba(62,55,115,.07)}
+.content-rights-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#71649b;font-size:9px;font-weight:900;letter-spacing:1.4px}
+.content-rights-heading b{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#e9e4fa;color:#594a8c;font-size:19px}
+.content-rights-panel h5{margin:10px 0 6px;color:#282442;font-size:16px}
+.content-rights-lead{margin:0 0 12px;color:#5f5a78;font-size:12px;line-height:1.6}
+.content-rights-panel ul{display:grid;gap:8px;margin:0;padding-left:19px;color:#5d5a70;font-size:11px;line-height:1.6}
+.content-rights-check{display:flex;align-items:flex-start;gap:10px;margin-top:15px;padding:13px;border:1px solid #c9c1e8;border-radius:12px;background:#fff;color:#373052;font-size:11px;line-height:1.55}
+.content-rights-check input{flex:0 0 auto;width:17px;height:17px;margin-top:1px;accent-color:#65518e}
+.content-rights-panel>small{display:block;margin-top:9px;color:#807a98;font-size:9px}
+#sellerPanel .certificate-copyright-note{margin-top:12px;padding:11px 13px;border:1px solid #e4d9c2;border-radius:10px;background:#f7f3e9}
+#sellerPanel .certificate-copyright-note b{display:block;margin-bottom:4px;color:#8b7448;font-size:8px;letter-spacing:1.4px}
+#sellerPanel .certificate-copyright-note p{color:#626779;font-size:8px;line-height:1.55}
+#sellerPanel .certificate-policy-panel{max-width:900px;margin:17px auto 0;padding:19px;border:1px solid #e5e0f0;border-radius:18px;background:linear-gradient(145deg,#fff,#faf9ff);box-shadow:0 10px 28px rgba(34,40,70,.05)}
+#sellerPanel .certificate-policy-panel h5{margin:6px 0;color:#292641;font:800 17px "Manrope",sans-serif}
+#sellerPanel .certificate-policy-panel p{margin:0 0 11px;color:#6e7183;font-size:12px;line-height:1.6}
+#sellerPanel .certificate-policy-panel ul{display:grid;gap:7px;margin:0;padding-left:19px;color:#555b70;font-size:11px;line-height:1.6}
+#sellerPanel .certificate-policy-panel>small{display:block;margin-top:13px;padding-top:11px;border-top:1px solid #ece8f3;color:#858197;font-size:10px;line-height:1.6}
+#sellerPanel .seller-order-chat-view .seller-card{min-height:220px}
+@media(max-width:600px){
+ .content-rights-panel{padding:14px}
+ .content-rights-panel ul{font-size:10px}
+ #sellerPanel .certificate-policy-panel{padding:15px}
+}

@@ -1478,7 +1478,7 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
   const html=await Promise.all(rows.map(async m=>{
    let body=safe(m.body),attachment="";
    if(m.attachment_path){const {data:signed,error:signError}=await client.storage.from(bucket).createSignedUrl(m.attachment_path,300);if(!signError&&signed?.signedUrl){attachment=m.message_type==="audio"?'<audio controls preload="none" src="'+safe(signed.signedUrl)+'"></audio>':'<a href="'+safe(signed.signedUrl)+'" target="_blank" rel="noopener">Open '+safe(m.attachment_name||"attachment")+' ↗</a>';}}
-   return '<article class="lyrics-chat-message '+(m.sender_id===activeOrder.userId?"mine":"")+'">'+(m.message_type==="text"?body.replace(/\n/g,"<br>"):attachment)+'<small>'+safe(new Date(m.created_at).toLocaleString())+'</small></article>';
+   return '<article class="lyrics-chat-message '+(m.sender_id===activeOrder.userId?"mine":"")+'">'+(body?body.replace(/\n/g,"<br>"):"")+attachment+'<small>'+safe(new Date(m.created_at).toLocaleString())+'</small></article>';
   }));
   host.innerHTML=html.join("")||'<p class="lyrics-chat-note">No messages yet. Keep all order discussion here.</p>';host.scrollTop=host.scrollHeight;
  }
@@ -1495,7 +1495,7 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
     const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";
     const path=activeOrder.id+"/"+crypto.randomUUID()+"."+ext;
     const upload=await client.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});if(upload.error)throw upload.error;
-    payload={...payload,message_type:file.type.startsWith("audio/")?"audio":"file",body:"",attachment_path:path,attachment_name:file.name.slice(0,160),attachment_mime:file.type,attachment_size:file.size};
+    payload={...payload,message_type:file.type.startsWith("audio/")?"audio":"file",body:body.slice(0,2000),attachment_path:path,attachment_name:file.name.slice(0,160),attachment_mime:file.type,attachment_size:file.size};
    }
    const {error}=await client.from("ebook_lyrics_order_messages").insert(payload);if(error)throw error;
    form.reset();await loadMessages();

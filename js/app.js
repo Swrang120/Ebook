@@ -768,7 +768,7 @@ async function loadSellerCertificate(){
   sellerCertificateText("certificateSellerId",profile.seller_code);
   sellerCertificateText("certificateStore",profile.display_name||application.market_name||"Creator Store");
   sellerCertificateText("certificateEmail",application.email||u.email);
-  sellerCertificateText("certificatePhone",application.whatsapp_number?("••••••"+String(application.whatsapp_number).replace(/\\D/g,"").slice(-4)):"Not provided");
+  sellerCertificateText("certificatePhone",application.whatsapp_number?("••••••"+String(application.whatsapp_number).replace(/\D/g,"").slice(-4)):"Not provided");
   sellerCertificateText("certificateCategory",category);
   sellerCertificateText("certificateDate",date);
   sellerCertificateText("certificateFee",fee+" · PAID");

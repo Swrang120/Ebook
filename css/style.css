@@ -4143,3 +4143,17 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
   margin-top:0!important;
  }
 }
+
+
+/* v182 — reserve enough scroll room for the fixed bottom navigation on book cards */
+@media(max-width:760px){
+ #home #books.book-section,
+ #books.book-section{
+  padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;
+  scroll-margin-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;
+ }
+ #home{
+  padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important;
+ }
+ .book-grid{padding-bottom:10px!important}
+}

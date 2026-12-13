@@ -4041,7 +4041,7 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .book-sample-btn{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 11px;border:1px solid #d9cbed;border-radius:11px;background:linear-gradient(135deg,#fbf9ff,#f0eaff);color:#62469b;font-size:10px;font-weight:850;white-space:nowrap;cursor:pointer}
 .book-sample-btn:disabled{opacity:.55;cursor:not-allowed}
 .preview-end-card[hidden]{display:none!important}
-#readerOverlay .preview-end-card{position:absolute;z-index:120;left:50%;bottom:12px;transform:translateX(-50%);display:grid;gap:8px;width:min(420px,calc(100% - 24px));padding:14px 16px;border:1px solid #e2d8f4;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#f5f0ff 100%);box-shadow:0 16px 42px rgba(27,20,48,.24);text-align:center}
+#readerOverlay .preview-end-card{position:absolute;z-index:120;left:50%;bottom:calc(68px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:grid;gap:8px;width:min(420px,calc(100% - 24px));padding:14px 16px;border:1px solid #e2d8f4;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#f5f0ff 100%);box-shadow:0 16px 42px rgba(27,20,48,.24);text-align:center}
 #readerOverlay .preview-end-kicker{color:#7956b5;font-size:9px;font-weight:900;letter-spacing:1.6px}
 #readerOverlay .preview-end-card strong{color:#29243b;font-size:13px;line-height:1.4}
 #readerOverlay #previewBuyFullBook{min-height:43px;border:0;border-radius:12px;background:linear-gradient(110deg,#7350b4,#9874d1);color:#fff;font-size:12px;font-weight:900;box-shadow:0 7px 18px rgba(115,80,180,.25)}

@@ -4075,3 +4075,46 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
   body:has(select:focus)>.mobile-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
   .payment-card,.policy-dialog,.knowledge-input-dialog,.knowledge-comments-dialog,.auth-card,.auth-modal,.modal-dialog,.book-modal{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
 }
+
+
+/* v180 — Account header clearance, premium reader loading state and compact library rows */
+@media(max-width:760px){
+ #signedInPanel.account-screen-open{
+  top:calc(64px + env(safe-area-inset-top,0px))!important;
+  height:calc(100dvh - 64px - env(safe-area-inset-top,0px))!important;
+  max-height:calc(100dvh - 64px - env(safe-area-inset-top,0px))!important;
+  padding-top:10px!important;
+ }
+ #signedInPanel>.account-user-strip{top:0!important;margin-top:0!important}
+}
+.reader-stage{position:relative!important}
+.reader-loading[hidden]{display:none!important}
+.reader-loading{position:absolute;z-index:40;inset:0;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 38%,#282244 0%,#151329 60%,#101326 100%);transition:opacity .2s ease}
+.reader-loading-card{width:min(280px,82vw);display:grid;justify-items:center;gap:14px;padding:25px 20px;border:1px solid rgba(221,207,255,.18);border-radius:23px;background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.045));box-shadow:0 22px 65px rgba(0,0,0,.3);text-align:center;backdrop-filter:blur(16px)}
+.reader-loading-cover{width:82px;height:112px;display:grid;place-items:center;overflow:hidden;border-radius:7px 12px 12px 7px;background:linear-gradient(145deg,#9074c6,#40335f);box-shadow:7px 10px 24px rgba(0,0,0,.34);color:#fff}
+.reader-loading-cover img{width:100%;height:100%;object-fit:cover}
+.reader-loading-cover .cover-kicker{font-size:6px}.reader-loading-cover .cover-art{font-size:22px}.reader-loading-cover .cover-name{font-size:9px}
+.reader-loading-card>strong{max-width:100%;color:#fff;font:800 15px/1.35 var(--display);overflow-wrap:anywhere}
+.reader-loading-spinner{width:34px;height:34px;border:3px solid rgba(219,204,255,.2);border-top-color:#c5a9ff;border-right-color:#8fc5ff;border-radius:50%;animation:readerLoadingSpin .8s linear infinite}
+.reader-loading-caption{color:#c5bddb;font-size:11px;font-weight:700;letter-spacing:.35px}
+@keyframes readerLoadingSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.reader-loading-spinner{animation-duration:2.5s}}
+#activeBooksList,.dashboard-bookshelf{display:grid!important;grid-template-columns:1fr!important;gap:9px!important}
+.owned-book-card.owned-book-card-compact{position:relative;display:grid!important;grid-template-columns:54px minmax(0,1fr) 34px!important;align-items:center!important;gap:10px!important;min-width:0;padding:9px!important;margin:0!important;border:1px solid #e9e4f1!important;border-radius:15px!important;background:linear-gradient(120deg,#fff,#fbfaff)!important;box-shadow:0 5px 16px rgba(47,35,75,.055)!important}
+.owned-book-card-compact .owned-book-cover{width:54px!important;height:72px!important;min-width:54px!important;overflow:hidden!important;border:0!important;border-radius:5px 8px 8px 5px!important;box-shadow:3px 5px 10px rgba(31,22,55,.18)!important}
+.owned-book-card-compact .owned-book-cover .book-cover-image{width:100%;height:100%;object-fit:cover}
+.owned-book-card-compact .owned-book-cover .cover-kicker{font-size:5px}.owned-book-card-compact .owned-book-cover .cover-art{font-size:18px}.owned-book-card-compact .owned-book-cover .cover-name{font-size:7px;line-height:1.2}
+.owned-book-card-compact .owned-book-info{display:grid!important;gap:4px!important;min-width:0!important}
+.owned-book-card-compact .owned-book-info h4{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;margin:0!important;font-size:12px!important;line-height:1.25!important}
+.owned-book-card-compact .owned-book-info>p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px!important}
+.owned-book-card-compact .owned-reading-progress{margin-top:1px!important}
+.owned-book-card-compact .owned-reading-progress .owned-last-read{margin-top:2px!important;font-size:8px!important}
+.owned-book-card-compact .owned-book-actions{margin:2px 0 0!important}
+.owned-book-card-compact .owned-book-actions .owned-read-btn{min-height:32px!important;padding:6px 12px!important;border-radius:9px!important;font-size:9px!important}
+.owned-book-menu{position:relative;align-self:start;justify-self:end}
+.owned-book-menu>summary{display:grid;place-items:center;width:34px;height:36px;list-style:none;border:1px solid #ebe6f2;border-radius:10px;background:#f8f6fc;color:#665582;font-size:23px;font-weight:800;line-height:1;cursor:pointer}
+.owned-book-menu>summary::-webkit-details-marker{display:none}
+.owned-book-menu[open]>summary{background:#eee8fa;color:#60449b}
+.owned-book-menu-pop{position:absolute;z-index:20;right:0;top:40px;min-width:158px;padding:5px;border:1px solid #ebe5f2;border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(35,25,58,.16)}
+.owned-book-menu-pop button{width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:8px;background:#fff;text-align:left;color:#a34c58;font-size:10px;font-weight:800}
+.owned-book-menu-pop button:active{background:#fff1f2}

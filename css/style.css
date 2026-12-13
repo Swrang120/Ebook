@@ -4032,5 +4032,5 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 }
 .payment-card,.auth-card,.book-modal,.policy-dialog{
   scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom));
-  padding-bottom:max(24px,env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(100px + env(safe-area-inset-bottom))!important;
 }

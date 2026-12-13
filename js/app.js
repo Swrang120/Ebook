@@ -538,13 +538,13 @@ function updatePaymentMerchant(modal){
  if(!book||!Number.isFinite(amount)||amount<=0)throw new Error("This book has an invalid price. Please refresh and try again.");
  const payee=modal.querySelector("#paymentPayee"),upi=modal.querySelector("#paymentUpi"),qr=modal.querySelector("#paymentQrWrap"),payLink=modal.querySelector("#paymentOpenUpi"),configNote=modal.querySelector("#paymentConfigNote");
  if(!payee||!upi||!qr||!payLink)throw new Error("The checkout payment details could not be prepared.");
- payee.textContent=cfg.payeeName;upi.textContent=cfg.upiId;
- const image=document.createElement("img");image.src=cfg.qrImage;image.alt="UPI payment QR code for "+cfg.payeeName;image.loading="eager";image.referrerPolicy="no-referrer";
+ payee.textContent="Secure UPI Payment";upi.textContent=cfg.upiId;
+ const image=document.createElement("img");image.src=cfg.qrImage;image.alt="EBOOK LEARN UPI payment QR code";image.loading="eager";image.referrerPolicy="no-referrer";
  image.addEventListener("error",()=>{qr.textContent="QR image unavailable. You can still use the UPI ID or Pay Now link.";},{once:true});
  qr.replaceChildren(image);
  const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:amount.toFixed(2),cu:"INR",tn:"EBOOK LEARN - "+String(book.title||"Book").slice(0,60)});
  payLink.href="upi://pay?"+params.toString();
- payLink.setAttribute("aria-label","Pay ₹"+amount.toFixed(2)+" to "+cfg.payeeName+" using UPI");
+ payLink.setAttribute("aria-label","Pay ₹"+amount.toFixed(2)+" using UPI");
  if(configNote)configNote.textContent="";
  return true;
 }

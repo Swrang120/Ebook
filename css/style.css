@@ -3793,3 +3793,14 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
  .flip-book .page .reader-chapter-heading{font-size:20px;margin-bottom:14px;padding-bottom:10px;}
  .flip-book .page .reader-page-body p{font-size:13.5px;line-height:1.68;margin-bottom:11px;}
 }
+
+/* Self-contained ink sketches and page insight card for naturally open page space. */
+.flip-book .page .reader-smart-fill[hidden]{display:none!important}
+.flip-book .page .reader-smart-fill{display:flex;align-items:center;justify-content:center;gap:15px;width:100%;max-width:100%;min-height:104px;margin:17px auto 5px;padding:12px 13px;border:1px solid rgba(58,53,66,.18);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(246,243,237,.62));color:#4b4650;box-sizing:border-box;overflow:hidden}
+.flip-book .page .reader-smart-art{display:flex;flex:0 0 66px;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#514b58}
+.flip-book .page .reader-smart-art svg{display:block;width:58px;height:58px;overflow:visible}
+.flip-book .page .reader-smart-art span{font:700 7px/1.2 Arial,sans-serif;letter-spacing:1.1px;text-transform:uppercase;color:#8a8290}
+.flip-book .page .reader-smart-meaning{flex:1;min-width:0;padding:1px 0}
+.flip-book .page .reader-smart-meaning small{display:block;margin-bottom:5px;color:#66577a;font:800 9px/1.2 Arial,sans-serif;letter-spacing:1.4px}
+.flip-book .page .reader-smart-meaning p{margin:0;color:#514b5c;font:italic 12px/1.5 Georgia,"Times New Roman",serif;text-align:left;overflow-wrap:anywhere}
+@media(max-width:760px){.flip-book .page .reader-smart-fill{gap:10px;min-height:94px;margin-top:13px;padding:10px;border-radius:12px}.flip-book .page .reader-smart-art{flex-basis:54px}.flip-book .page .reader-smart-art svg{width:48px;height:48px}.flip-book .page .reader-smart-meaning p{font-size:11px;line-height:1.42}}

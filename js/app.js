@@ -1515,34 +1515,91 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
 
 (function(){
  const el=id=>document.getElementById(id);
- const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,function(ch){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];});
+ const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const tokenText=value=>"ET "+Number(value||0).toFixed(2);
- let busy=false;
+ let busy=false,storeBusy=false,tokenBalance=0,ownedBookIds=new Set();
+ function setAffiliateTab(name){
+  const history=name==="history";
+  const rTab=el("affiliateReferralsTab"),hTab=el("affiliateHistoryTab"),rPanel=el("affiliateReferralsPanel"),hPanel=el("affiliateHistoryPanel");
+  if(!rTab||!hTab||!rPanel||!hPanel)return;
+  rTab.classList.toggle("active",!history);hTab.classList.toggle("active",history);
+  rTab.setAttribute("aria-selected",String(!history));hTab.setAttribute("aria-selected",String(history));
+  rPanel.hidden=history;hPanel.hidden=!history;
+ }
+ function affiliateBookMarkup(book){
+  const owned=ownedBookIds.has(String(book.id)),sold=!!book.soldOut;
+  const canAfford=tokenBalance+0.0001>=Number(book.price||0);
+  const unavailable=owned||sold||!canAfford;
+  const label=owned?"Already Unlocked":sold?"Sold Out":!canAfford?"Need "+tokenText(Math.max(0,Number(book.price||0)-tokenBalance)):"Redeem · "+tokenText(book.price);
+  const cover=book.coverImage?'<img src="'+esc(book.coverImage)+'" alt="'+esc(book.title)+' cover" loading="lazy">':'<span class="affiliate-cover-placeholder">E</span>';
+  return '<article class="affiliate-redeem-book"><div class="affiliate-redeem-cover">'+cover+'</div><div class="affiliate-redeem-info"><small>'+esc(book.category||"EBOOK LEARN")+' · '+esc(book.languageLabel||book.language||"")+'</small><strong>'+esc(book.title)+'</strong><span>By '+esc(book.author||"EBOOK LEARN")+'</span><div class="affiliate-redeem-price"><b>'+tokenText(book.price)+'</b><button type="button" data-affiliate-redeem="'+esc(book.id)+'" '+(unavailable?'disabled':'')+'>'+label+'</button></div></div></article>';
+ }
+ async function loadRedeemStore(){
+  const host=el("affiliateRedeemStore");if(!host||storeBusy)return;storeBusy=true;
+  host.innerHTML='<p class="affiliate-empty">Loading eligible books…</p>';
+  try{
+   const client=getAnnotationClient(),user=await currentAuthUser();
+   if(!client||!user)throw new Error("Please sign in to redeem books.");
+   await loadMarketplaceBooks();
+   const [platformResult,sellerResult,ownedResult,balanceResult]=await Promise.all([
+    client.from("ebook_platform_books").select("book_id,title,price").eq("active",true).order("title"),
+    client.from("ebook_seller_books").select("id,title,author_name,category,language,price,cover_path,status").eq("status","approved").order("published_at",{ascending:false}).limit(100),
+    client.from("ebook_book_entitlements").select("book_id,status,expires_at").eq("user_id",user.id).eq("status","active"),
+    client.rpc("ebook_available_tokens",{p_user_id:user.id})
+   ]);
+   if(platformResult.error)throw platformResult.error;if(sellerResult.error)throw sellerResult.error;if(ownedResult.error)throw ownedResult.error;if(balanceResult.error)throw balanceResult.error;
+   tokenBalance=Number(balanceResult.data||0);
+   ownedBookIds=new Set((ownedResult.data||[]).filter(x=>!x.expires_at||new Date(x.expires_at)>new Date()).map(x=>String(x.book_id)));
+   const catalog=new Map(books.filter(b=>!b.sellerBook).map(b=>[String(b.id),b]));
+   const platform=(platformResult.data||[]).map(row=>({...catalog.get(String(row.book_id)),id:String(row.book_id),title:row.title,price:Number(row.price),sellerBook:false,soldOut:false}));
+   const sellerRows=(sellerResult.data||[]).map(row=>{
+    const found=books.find(b=>b.sellerBook&&String(b.id)===String(row.id));
+    const cover=found?.coverImage||(row.cover_path?client.storage.from("ebook-seller-covers").getPublicUrl(row.cover_path).data.publicUrl:"");
+    return {...(found||{}),id:String(row.id),title:row.title,author:row.author_name,category:row.category,language:row.language||"English",languageLabel:row.language||"English",price:Number(row.price),coverImage:cover,sellerBook:true,soldOut:false};
+   });
+   const all=[...platform,...sellerRows];
+   el("affiliateStoreBalance").textContent=tokenText(tokenBalance);
+   el("affiliateRedeemStore").innerHTML=all.length?all.map(affiliateBookMarkup).join(""):'<p class="affiliate-empty">No books are currently available for token redemption. Please check back later.</p>';
+  }catch(error){console.error("Token Redeem Store load failed:",error);host.innerHTML='<p class="affiliate-empty">'+esc(error.message||"Could not load token store.")+'</p>';}
+  finally{storeBusy=false;}
+ }
+ async function redeemBook(bookId,button){
+  if(button.disabled||button.dataset.busy==="true")return;
+  const book=books.find(item=>String(item.id)===String(bookId))||null;
+  const price=Number(button.closest(".affiliate-redeem-book")?.querySelector(".affiliate-redeem-price b")?.textContent?.replace(/[^d.]/g,"")||0);
+  if(!bookId||!Number.isFinite(price)||price<=0){notify("Book details are unavailable. Refresh the store.","error");return;}
+  const user=await currentAuthUser().catch(()=>null),client=getAnnotationClient();
+  if(!user||!client){notify("Please sign in to redeem a book.","error");return;}
+  if(tokenBalance+0.0001<price){notify("Your available Earning Token balance is not enough.","error");return;}
+  if(!await window.EbookDialog.confirm("Redeem this book for "+tokenText(price)+"? The tokens will be used and the book will be added to your library."))return;
+  button.dataset.busy="true";button.disabled=true;button.textContent="Unlocking…";
+  try{
+   const args={p_book_id:String(bookId),p_token_amount:price,p_payer_name:null,p_utr:null,p_transaction_at:null,p_receiver_name:"EBOOK LEARN Token Store",p_screenshot_path:null,p_ocr_text:"",p_ocr_match:false,p_upi_app:"TOKEN_WALLET",p_receiver_upi_id:"",p_sender_upi_id:null,p_ocr_confidence:0,p_verification_details:{checkout_source:"affiliate_token_redeem_store"}};
+   const {data,error}=await client.rpc("ebook_create_token_checkout",args);if(error)throw error;
+   if(data?.status!=="verified")throw new Error("Redemption was not confirmed. Please check your Purchase History.");
+   notify("Book unlocked successfully with Earning Tokens.");
+   await Promise.all([refreshMyPurchases(),loadAffiliate(),loadRedeemStore()]);
+  }catch(error){console.error("Affiliate token redemption failed:",error);notify(error.message||"Book redemption failed. Please try again.","error");button.disabled=false;button.textContent="Redeem · "+tokenText(price);}
+  finally{delete button.dataset.busy;}
+ }
  async function loadAffiliate(){
   if(busy)return;busy=true;
   try{
    const client=getAnnotationClient(),user=await currentAuthUser();
    if(!client||!user)throw new Error("Please sign in to view your Affiliate dashboard.");
-   const result=await client.rpc("ebook_get_affiliate_summary");
-   if(result.error)throw result.error;
+   const result=await client.rpc("ebook_get_affiliate_summary");if(result.error)throw result.error;
    const data=result.data||{},code=String(data.referral_code||"");
-   if(!code)throw new Error("Your Affiliate ID is not ready yet. Refresh in a moment.");
-   const link=new URL(window.location.pathname,window.location.origin);
-   link.search="";link.hash="";link.searchParams.set("ref",code);
-   el("affiliateCodeDisplay").textContent=code;
-   el("affiliateLinkInput").value=link.toString();
-   el("affiliateReferralCount").textContent=String(data.referral_count||0);
-   el("affiliateTokenBalance").textContent=tokenText(data.token_balance);
+   if(!code)throw new Error("Your Affiliate ID is not ready yet. Please refresh in a moment.");
+   const link=new URL(window.location.pathname,window.location.origin);link.search="";link.hash="";link.searchParams.set("ref",code);
+   el("affiliateCodeDisplay").textContent=code;el("affiliateLinkInput").value=link.toString();
+   el("affiliateReferralCount").textContent=String(data.referral_count||0);el("affiliateTokenBalance").textContent=tokenText(data.token_balance);
    const referrals=Array.isArray(data.referrals)?data.referrals:[];
    el("affiliateReferralListCount").textContent=String(referrals.length);
-   el("affiliateReferralList").innerHTML=referrals.length?referrals.map(function(row){
-    return '<div class="affiliate-history-row"><div><strong>'+esc(row.name||"Reader")+'</strong><small>Joined '+esc(row.joined_at?new Date(row.joined_at).toLocaleDateString():"—")+'</small></div><span class="affiliate-joined-pill">Joined</span></div>';
-   }).join(""):'<p class="affiliate-empty">No referred readers yet. Share your link to get started.</p>';
+   el("affiliateReferralList").innerHTML=referrals.length?referrals.map(row=>'<div class="affiliate-history-row"><div><strong>'+esc(row.name||"Reader")+'</strong><small>Joined '+esc(row.joined_at?new Date(row.joined_at).toLocaleDateString():"—")+'</small></div><span class="affiliate-joined-pill">Joined</span></div>').join(""):'<p class="affiliate-empty">No referred readers yet. Share your link to get started.</p>';
    const ledger=Array.isArray(data.ledger)?data.ledger:[];
-   el("affiliateLedgerList").innerHTML=ledger.length?ledger.map(function(row){
-    const credit=row.entry_type==="credit";
-    return '<div class="affiliate-history-row"><div><strong>'+esc(row.reason||"Token activity")+'</strong><small>'+esc(row.created_at?new Date(row.created_at).toLocaleString():"—")+'</small></div><span class="affiliate-token-'+(credit?"credit":"debit")+'">'+(credit?"+":"−")+tokenText(row.amount)+'</span></div>';
-   }).join(""):'<p class="affiliate-empty">Your token transactions will appear here.</p>';
+   el("affiliateLedgerList").innerHTML=ledger.length?ledger.map(row=>{const credit=row.entry_type==="credit";return '<div class="affiliate-history-row"><div><strong>'+esc(row.reason||"Token activity")+'</strong><small>'+esc(row.created_at?new Date(row.created_at).toLocaleString():"—")+'</small></div><span class="affiliate-token-'+(credit?"credit":"debit")+'">'+(credit?"+":"−")+tokenText(row.amount)+'</span></div>';}).join(""):'<p class="affiliate-empty">Your token transactions will appear here.</p>';
+   tokenBalance=Number(data.token_balance||0);el("affiliateStoreBalance").textContent=tokenText(tokenBalance);
+   await loadRedeemStore();
   }catch(error){
    console.error("Affiliate dashboard load failed:",error);
    if(el("affiliateReferralList"))el("affiliateReferralList").innerHTML='<p class="affiliate-empty">'+esc(error.message||"Could not load Affiliate details.")+'</p>';
@@ -1552,23 +1609,19 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
  }
  window.loadEbookAffiliateDashboard=loadAffiliate;
  window.addEventListener("ebook:affiliate-open",loadAffiliate);
- document.addEventListener("click",async function(event){
-  const button=event.target.closest("#affiliateCopyCode,#affiliateCopyLink,#affiliateShareButton,#affiliateRefresh");
-  if(!button)return;
-  if(button.id==="affiliateRefresh"){loadAffiliate();return;}
-  const code=el("affiliateCodeDisplay")&&el("affiliateCodeDisplay").textContent;
-  const url=el("affiliateLinkInput")&&el("affiliateLinkInput").value;
-  if(!url||!code||code==="Loading…"||code==="Unavailable"){notify("Affiliate link is not ready yet. Refresh and try again.","error");return;}
-  if(button.id==="affiliateShareButton"&&navigator.share){
-   try{await navigator.share({title:"Join EBOOK LEARN",text:"Sign up on EBOOK LEARN using my Affiliate Link:",url:url});}
-   catch(error){if(error.name!=="AbortError")notify("Share could not be opened. Copy the link instead.","error");}
-   return;
-  }
-  const value=button.id==="affiliateCopyCode"?code:url;
-  try{await navigator.clipboard.writeText(value);notify(button.id==="affiliateCopyCode"?"Affiliate ID copied.":"Affiliate link copied.");}
+ document.addEventListener("click",async event=>{
+  const tab=event.target.closest("[data-affiliate-tab]");if(tab){setAffiliateTab(tab.dataset.affiliateTab);return;}
+  const redeem=event.target.closest("[data-affiliate-redeem]");if(redeem){await redeemBook(redeem.dataset.affiliateRedeem,redeem);return;}
+  const refresh=event.target.closest("#affiliateRefreshIcon");if(refresh){refresh.classList.add("is-refreshing");await loadAffiliate();refresh.classList.remove("is-refreshing");return;}
+  const button=event.target.closest("#affiliateCopyCode,#affiliateCopyLink,#affiliateShareButton");if(!button)return;
+  const code=el("affiliateCodeDisplay")?.textContent,url=el("affiliateLinkInput")?.value;
+  if(!url||!code||code==="Loading…"||code==="Unavailable"){notify("Affiliate link is not ready yet. Please wait and try again.","error");return;}
+  if(button.id==="affiliateShareButton"&&navigator.share){try{await navigator.share({title:"Join EBOOK LEARN",text:"Sign up on EBOOK LEARN using my Affiliate Link:",url});}catch(error){if(error.name!=="AbortError")notify("Share could not be opened. Copy the link instead.","error");}return;}
+  try{await navigator.clipboard.writeText(button.id==="affiliateCopyCode"?code:url);notify(button.id==="affiliateCopyCode"?"Affiliate ID copied.":"Affiliate link copied.");}
   catch(error){const input=el("affiliateLinkInput");input.focus();input.select();notify("Select and copy the link manually.","error");}
  });
-})();
+ setAffiliateTab("referrals");
+})();;
 
 
 /* Secure, order-linked Lyrics chat UI. Access is enforced again by database RLS. */

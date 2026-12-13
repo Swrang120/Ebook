@@ -4046,3 +4046,32 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 #readerOverlay .preview-end-card strong{color:#29243b;font-size:13px;line-height:1.4}
 #readerOverlay #previewBuyFullBook{min-height:43px;border:0;border-radius:12px;background:linear-gradient(110deg,#7350b4,#9874d1);color:#fff;font-size:12px;font-weight:900;box-shadow:0 7px 18px rgba(115,80,180,.25)}
 @media(max-width:600px){#readerOverlay .preview-end-card{bottom:8px;padding:11px 12px;border-radius:14px}#readerOverlay .preview-end-card strong{font-size:12px}}
+
+
+/* v179 — keep the global app navigation visible; reserve only real keyboard/full-screen flows */
+@media(max-width:760px){
+  html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  body{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  main,#mainContent,.main-content,.app-main,#home,#books,#community,#sellerPanel,#signedInPanel{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  #home,#books,#community,#sellerPanel,#signedInPanel.account-screen-open,#signedInPanel .account-main,#sellerPanel.seller-screen-open .seller-dashboard-content,#sellerPanel.seller-screen-open .seller-main-content{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+  .mobile-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:1000!important;display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+  /* Ordinary dialogs, reader and status sheets must not remove the app navigation. */
+  body:has(.policy-backdrop.open)>.mobile-bottom-nav,
+  body:has(.knowledge-comments-sheet)>.mobile-bottom-nav,
+  body:has(.knowledge-input-modal)>.mobile-bottom-nav,
+  body:has(.ebook-status-overlay)>.mobile-bottom-nav,
+  body:has(#readerOverlay.reader-overlay:not([hidden]))>.mobile-bottom-nav,
+  body:has(#readerOverlay.open)>.mobile-bottom-nav,
+  body:has([aria-modal="true"]:not([aria-hidden="true"]))>.mobile-bottom-nav,
+  body:has(.modal-backdrop.open)>.mobile-bottom-nav,
+  body:has(.auth-backdrop.open)>.mobile-bottom-nav,
+  body:has(.reader-guide-backdrop:not([hidden]))>.mobile-bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+  /* Only full-screen payment and private chat overlays hide the global bar. */
+  body:has(.payment-backdrop.open)>.mobile-bottom-nav,
+  body:has(.lyrics-chat-overlay:not([hidden]))>.mobile-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  /* Hide while a mobile keyboard is likely open. */
+  body:has(input:focus)>.mobile-bottom-nav,
+  body:has(textarea:focus)>.mobile-bottom-nav,
+  body:has(select:focus)>.mobile-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+  .payment-card,.policy-dialog,.knowledge-input-dialog,.knowledge-comments-dialog,.auth-card,.auth-modal,.modal-dialog,.book-modal{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))!important}
+}

@@ -3708,3 +3708,21 @@ body.knowledge-comment-focus .mobile-bottom-nav{display:none!important}
 body.knowledge-comment-focus{overscroll-behavior:none}
 @media(max-width:650px){.knowledge-comments-dialog{width:100%;height:min(82dvh,760px);border-radius:22px 22px 0 0}.knowledge-comments-sheet-body{padding-inline:12px}}
 @supports(height:100svh){.knowledge-comments-dialog{height:min(78svh,760px)}@media(max-width:650px){.knowledge-comments-dialog{height:min(82svh,760px)}}}
+
+/* Dedicated premium comment input modal */
+.knowledge-comment-trigger{display:flex;width:100%;align-items:center;text-align:left;min-height:46px;padding:0 17px;border:1px solid rgba(120,160,220,.2);border-radius:15px;background:rgba(255,255,255,.075);color:var(--muted,#aab8cc);font:inherit;cursor:pointer}
+.knowledge-input-modal{position:fixed;inset:0;z-index:10080;display:flex;align-items:center;justify-content:center;padding:18px}
+.knowledge-input-backdrop{position:absolute;inset:0;background:rgba(3,8,20,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.knowledge-input-dialog{position:relative;z-index:1;width:min(100%,560px);max-height:calc(var(--knowledge-input-vh,100dvh) - 28px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(150,185,235,.2);border-radius:25px;background:linear-gradient(155deg,#17263d,#0b1425 72%);box-shadow:0 28px 90px rgba(0,0,0,.5);color:#f4f7ff}
+.knowledge-input-head{display:flex;align-items:center;justify-content:space-between;padding:19px 20px;border-bottom:1px solid rgba(255,255,255,.09)}
+.knowledge-input-head strong{display:block;font-size:17px}.knowledge-input-head small{display:block;margin-top:4px;color:#aab8cc;font-size:12px}
+.knowledge-input-head>button{width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:white;font-size:25px;cursor:pointer}
+.knowledge-comment-compose{display:flex;min-height:0;flex-direction:column;padding:17px 18px 14px;gap:14px}
+.knowledge-compose-author{display:flex;align-items:center;gap:10px;font-size:14px}
+.knowledge-comment-compose textarea{width:100%;min-height:145px;max-height:35dvh;resize:vertical;border:1px solid rgba(160,190,235,.2);border-radius:16px;padding:15px;background:rgba(3,10,22,.55);color:#fff;font:inherit;font-size:16px;line-height:1.55;outline:none}
+.knowledge-comment-compose textarea:focus{border-color:#76a9ff;box-shadow:0 0 0 3px rgba(93,150,255,.14)}
+.knowledge-comment-compose footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.knowledge-compose-hint{font-size:11px;color:#9cabc1}
+.knowledge-comment-compose footer button{min-width:104px;min-height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#5c9cff,#3475e8);color:white;font-weight:750;font-size:14px;box-shadow:0 8px 24px rgba(52,117,232,.3);cursor:pointer}
+body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom-nav{display:none!important}
+@media(max-width:600px){.knowledge-input-modal{align-items:flex-end;padding:0}.knowledge-input-dialog{width:100%;max-height:calc(var(--knowledge-input-vh,100dvh) - env(safe-area-inset-top) - 8px);border-radius:25px 25px 0 0;padding-bottom:env(safe-area-inset-bottom)}.knowledge-comment-compose{padding:15px 16px 12px}.knowledge-comment-compose textarea{min-height:130px;max-height:30dvh;font-size:16px}}

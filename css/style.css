@@ -3853,3 +3853,36 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 #sellerPanel .earning-filter-custom button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:#1d6658;color:#fff;font-size:10px;font-weight:800}
 @media(max-width:560px){#sellerPanel .seller-stats-grid-clean{gap:9px!important}#sellerPanel .seller-stats-grid-clean .seller-stat-card{min-height:140px;padding:14px!important;border-radius:17px!important}#sellerPanel .seller-stat-card>b{font-size:22px!important}#sellerPanel .earning-filter-bar{align-items:stretch}#sellerPanel .earning-filter-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#sellerPanel .earning-filter-btn{padding:0 6px;font-size:9px}#sellerPanel .earning-filter-custom>div{justify-content:flex-start}}
 @media(max-width:360px){#sellerPanel .seller-stats-grid-clean .seller-stat-card{min-height:132px;padding:11px!important}#sellerPanel .seller-stat-card>b{font-size:19px!important}}
+
+
+/* Compact midnight fintech wallet */
+#sellerPanel #sellerWallet{display:grid!important;gap:12px!important;padding:15px!important;border:1px solid #dfe6ef!important;border-radius:20px!important;background:linear-gradient(155deg,#fff 0%,#f7f9fc 100%)!important;box-shadow:0 12px 32px rgba(18,35,62,.075)!important}
+#sellerPanel #sellerWallet .wallet-heading{align-items:center;margin:0!important}
+#sellerPanel #sellerWallet .wallet-heading h4{margin:3px 0!important;color:#172a45!important;font-size:18px!important}
+#sellerPanel #sellerWallet .wallet-balance-card{padding:17px 19px!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:17px!important;background:linear-gradient(125deg,#101e36 0%,#1d3454 60%,#244b57 100%)!important;box-shadow:0 12px 25px rgba(16,31,54,.16)!important}
+#sellerPanel #sellerWallet .wallet-balance-card small{color:#b9c9dc!important;letter-spacing:1.5px!important}
+#sellerPanel #sellerWallet .wallet-balance-card strong{margin:6px 0 0!important;color:#fff!important;font:800 31px/1.12 "Manrope",sans-serif!important;letter-spacing:-.8px}
+#sellerPanel #sellerWallet .wallet-balance-card p{display:none!important}
+#sellerPanel #sellerWallet .wallet-withdraw-form{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px!important;margin:0!important;padding:12px!important;border:1px solid #e2e8f0!important;border-radius:15px!important;background:#fff!important;opacity:1!important}
+#sellerPanel #sellerWallet .wallet-withdraw-form label{display:grid;gap:6px;margin:0!important;color:#34445c!important;font-size:11px!important;font-weight:800!important}
+#sellerPanel #sellerWallet .wallet-withdraw-form input{min-width:0;min-height:43px!important;padding:0 12px!important;border:1px solid #d8e0eb!important;border-radius:10px!important;background:#f8fafc!important;color:#1b2d46!important;font-size:14px!important;font-weight:700}
+#sellerPanel #sellerWallet .wallet-withdraw-form .auth-submit{min-height:43px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:10px!important;background:linear-gradient(120deg,#174c49,#16745c)!important;color:#fff!important;font-size:11px!important;font-weight:850!important;white-space:nowrap;box-shadow:0 6px 15px rgba(22,105,81,.18)}
+#sellerPanel #sellerWallet .wallet-withdraw-form .auth-submit:disabled{background:#aab6c3!important;color:#fff!important;box-shadow:none!important}
+#sellerPanel #sellerWallet .wallet-minimum-note{grid-column:1/-1;margin:0!important;padding-left:2px;color:#738196!important;font-size:10px!important;font-weight:650}
+#sellerPanel #sellerWallet .wallet-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+#sellerPanel #sellerWallet .wallet-breakdown-grid article{padding:11px 12px!important;border:1px solid #e2e8ef!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#f7f9fc)!important;gap:4px!important}
+#sellerPanel #sellerWallet .wallet-breakdown-grid small{color:#728198!important;font-size:8px!important;letter-spacing:.7px!important}
+#sellerPanel #sellerWallet .wallet-breakdown-grid strong{color:#17334b!important;font-size:17px!important}
+#sellerPanel #sellerWallet .wallet-breakdown-grid span{color:#8793a4!important;font-size:9px!important}
+#sellerPanel #sellerWallet .wallet-bank-compact{display:flex;align-items:center;gap:10px;min-height:51px;padding:9px 12px;border:1px solid #dce8e2;border-radius:13px;background:linear-gradient(110deg,#f7fbf8,#fff)}
+#sellerPanel #sellerWallet .wallet-bank-check{display:grid;place-items:center;flex:0 0 27px;height:27px;border-radius:50%;background:#e1f3e9;color:#16754d;font-weight:900}
+#sellerPanel #sellerWallet .wallet-bank-compact>div{display:grid;gap:3px;min-width:0}
+#sellerPanel #sellerWallet .wallet-bank-compact small{color:#778a83;font-size:8px;font-weight:850;letter-spacing:.8px}
+#sellerPanel #sellerWallet .wallet-bank-compact strong{color:#1e3b36;font-size:11px;font-weight:850;overflow-wrap:anywhere}
+#sellerPanel #sellerWallet .wallet-bank-saved{margin-left:auto;color:#168253;font-size:8px;font-weight:900;letter-spacing:.6px}
+#sellerPanel #sellerWallet .wallet-support-note{padding:9px 11px;border:1px solid #e2e8ef;border-radius:11px;background:#f6f8fb;color:#64748b;font-size:10px}
+#sellerPanel #sellerWallet .wallet-support-note b{color:#1c3b54}
+#sellerPanel #sellerWallet .wallet-payout-form{margin:0!important;padding:13px!important;border:1px solid #e2e8ef!important;border-radius:14px!important;background:#fff!important}
+#sellerPanel #sellerWallet .wallet-withdraw-form.is-locked{opacity:1!important;border-style:solid!important;background:#fff!important}
+#sellerPanel #sellerWallet .wallet-withdraw-form.is-locked input:disabled{background:#f0f3f7!important;color:#8793a4!important}
+@media(max-width:430px){#sellerPanel #sellerWallet{padding:12px!important;gap:10px!important}#sellerPanel #sellerWallet .wallet-balance-card{padding:15px!important}#sellerPanel #sellerWallet .wallet-balance-card strong{font-size:28px!important}#sellerPanel #sellerWallet .wallet-withdraw-form{grid-template-columns:minmax(0,1fr) 116px!important;padding:10px!important;gap:7px!important}#sellerPanel #sellerWallet .wallet-withdraw-form .auth-submit{padding:0 8px!important;font-size:10px!important}#sellerPanel #sellerWallet .wallet-breakdown-grid article{padding:9px!important}}

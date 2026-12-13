@@ -229,6 +229,62 @@ let readerOpenToken=0,readerHistoryState=false,readerPageIndex=0;
 function getReaderProgress(bookId){try{const all=JSON.parse(localStorage.getItem("ebook_reading_progress_v1")||"{}");return all[String(bookId)]||null;}catch(e){return null;}}
 function saveReaderProgress(bookId,page,total){if(!bookId||!Number.isFinite(page)||!Number.isFinite(total)||total<1)return;try{const all=JSON.parse(localStorage.getItem("ebook_reading_progress_v1")||"{}");all[String(bookId)]={page:Math.max(1,Math.min(total,page)),total,updatedAt:Date.now()};localStorage.setItem("ebook_reading_progress_v1",JSON.stringify(all));}catch(e){}}
 function readerProgressMarkup(bookId){const p=getReaderProgress(bookId);if(!p||!p.total)return "";const percent=Math.max(0,Math.min(100,Math.round(p.page/p.total*100)));const readDate=p.updatedAt?new Date(p.updatedAt):null;const validDate=readDate&&!Number.isNaN(readDate.getTime());const today=validDate&&readDate.toDateString()===new Date().toDateString();const lastRead=validDate?(today?"Last read today":"Last read "+readDate.toLocaleDateString(undefined,{day:"numeric",month:"short",year:readDate.getFullYear()===new Date().getFullYear()?undefined:"numeric"})):"";return '<div class="owned-reading-progress"><div><span>Page '+p.page+' of '+p.total+'</span><b>'+percent+'% completed</b></div><i><span style="width:'+percent+'%"></span></i>'+(lastRead?'<small class="owned-last-read">'+lastRead+'</small>':"")+'</div>';}
+
+/* Clean seller TXT manuscripts and repaginate them at read time.
+   This deliberately runs for every seller book, including older approved uploads. */
+function paginateSellerManuscript(raw){
+ const source=String(raw||"").replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").replace(/[\u00a0\u2007\u202f]/g," ");
+ const lines=source.split("\n").map(line=>line.replace(/[\t ]+/g," ").trim());
+ const cleaned=[];
+ for(const line of lines){
+  if(!line||/^[-_=~*·•.]{3,}$/.test(line)) { if(cleaned.length&&cleaned[cleaned.length-1]!=="")cleaned.push(""); continue; }
+  cleaned.push(line);
+ }
+ const isHeading=line=>{
+  if(!line||line.length>110)return false;
+  if(/^(?:adhyay(?:a)?|अध्याय|अध्यायः|chapter|part|भाग|खंड|खण्ड)\s*(?:no\.?\s*)?[0-9०-९ivxlcdm]*\s*[:.\-–—]?\s*.*$/i.test(line))return true;
+  if(/^(?:प्रस्तावना|भूमिका|परिचय|निष्कर्ष|उपसंहार|समापन|introduction|conclusion|preface|foreword|epilogue|contents|अनुक्रमणिका)$/i.test(line))return true;
+  return line.length>=4&&line.length<=78&&/[A-Z]/.test(line)&&line===line.toLocaleUpperCase()&&!/[.!?।]$/.test(line)&&line.split(/\s+/).length<=10;
+ };
+ const blocks=[];let paragraph=[],pendingHeading="";
+ const flushParagraph=()=>{const text=paragraph.join(" ").replace(/\s+/g," ").trim();if(text){blocks.push({heading:pendingHeading, text});pendingHeading="";}paragraph=[];};
+ for(const line of cleaned){
+  if(!line){flushParagraph();continue;}
+  if(isHeading(line)){flushParagraph();if(pendingHeading)blocks.push({heading:pendingHeading,text:""});pendingHeading=line.replace(/\s*[:\-–—]+$/,"").trim();continue;}
+  paragraph.push(line);
+ }
+ flushParagraph();if(pendingHeading)blocks.push({heading:pendingHeading,text:""});
+ const maxChars=1850,maxWords=300,pages=[];let current={title:"",paragraphs:[],chars:0,words:0};
+ const flushPage=()=>{if(current.paragraphs.length){pages.push({title:current.title,paragraphs:current.paragraphs});current={title:"",paragraphs:[],chars:0,words:0};}};
+ const countWords=s=>(s.match(/\S+/g)||[]).length;
+ const addText=text=>{
+  let rest=String(text||"").trim();if(!rest)return;
+  const sentences=rest.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g)||[rest];let chunk="";
+  const pushChunk=part=>{
+   const words=countWords(part);
+   if(current.paragraphs.length&&(current.chars+part.length+1>maxChars||current.words+words>maxWords))flushPage();
+   current.paragraphs.push(part.trim());current.chars+=part.length;current.words+=words;
+  };
+  for(const sentence of sentences){
+   const s=sentence.trim();if(!s)continue;
+   if(s.length>maxChars){
+    if(chunk){pushChunk(chunk);chunk="";}
+    const words=s.split(/\s+/);let piece="";
+    for(const word of words){if(piece&&(piece.length+word.length+1>maxChars||countWords(piece)>=maxWords)){pushChunk(piece);piece="";}piece+=(piece?" ":"")+word;}
+    if(piece)chunk=piece;
+   }else if(chunk&&(chunk.length+s.length+1>maxChars||countWords(chunk)+countWords(s)>maxWords)){pushChunk(chunk);chunk=s;}
+   else chunk+=(chunk?" ":"")+s;
+  }
+  if(chunk)pushChunk(chunk);
+ };
+ for(const block of blocks){
+  if(block.heading){if(current.paragraphs.length)flushPage();current.title=block.heading;}
+  if(block.text)addText(block.text);
+ }
+ flushPage();
+ return pages;
+}
+
 function resetReaderHost(){
  const overlay=$("readerOverlay");
  const stage=overlay?.querySelector(".reader-stage");
@@ -276,8 +332,8 @@ async function openReader(book,options={}){
    const result=await c.storage.from("ebook-seller-files").createSignedUrl(book.sellerFilePath,300);
    if(result.error||!result.data?.signedUrl)throw result.error||new Error("Book file unavailable");
    const res=await fetch(result.data.signedUrl);if(!res.ok)throw new Error("Book file unavailable");
-   const raw=await res.text();const paragraphs=raw.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-   pages=paragraphs.map((body,i)=>({title:i===0?book.title:"Section "+(i+1),body}));
+   const raw=await res.text();
+   pages=paginateSellerManuscript(raw);
    if(!pages.length)throw new Error("Empty manuscript");
   }catch(error){if(token!==readerOpenToken)return;console.error(error);notify("This eBook could not be opened. Check your purchase access.","error");closeReader();return;}
  }else if(book.manuscriptUrl){
@@ -308,7 +364,8 @@ async function openReader(book,options={}){
  pages=[{cover:true,title:book.title},...pages];
  pages.forEach((p,i)=>{
   const el=document.createElement("div");el.className="page"+(p.cover?" cover-page":"")+" mode-"+readerMode;
-  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':(readerMode==="lyrics"?'<div class="reader-lyrics-mark" aria-hidden="true">♫</div>':"")+'<div class="reader-content-kicker">'+esc(String(book.category||"eBook").toUpperCase())+'</div><h3>'+esc(p.title)+'</h3><p>'+esc(p.body).replace(/\n/g,"<br>")+'</p><div class="reader-page-number">'+(i+1)+'</div>';
+  const pageParagraphs=Array.isArray(p.paragraphs)?p.paragraphs:(p.body?[String(p.body)]:[]);
+  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':(readerMode==="lyrics"?'<div class="reader-lyrics-mark" aria-hidden="true">♫</div>':"")+(p.title?'<h3 class="reader-chapter-heading">'+esc(p.title)+'</h3>':"")+'<div class="reader-page-body">'+pageParagraphs.map(text=>'<p>'+esc(text).replace(/\n/g,"<br>")+'</p>').join("")+'</div><div class="reader-page-number">'+(i+1)+'</div>';
   host.appendChild(el);
  });
  // Initialise the reader immediately. Annotation permission is checked in the background;

@@ -3770,3 +3770,26 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 .seller-welcome-apply span{font-size:19px}
 .seller-welcome-footer>small{display:block;margin-top:10px;color:#9692a4;font-size:10px}
 @media(max-width:560px){#sellerPanel .seller-welcome-panel{margin:8px 0 20px;border-radius:21px}.seller-welcome-benefits{grid-template-columns:1fr;gap:9px;padding:15px}.seller-welcome-benefits article{min-height:0;padding:13px}.seller-welcome-footer{padding:0 15px 18px}.seller-welcome-hero{padding:25px 20px}}
+
+/* Premium typography for automatically formatted creator manuscripts. */
+.flip-book .page .reader-chapter-heading{
+ display:block;margin:2px 0 18px;padding:0 0 12px;
+ border-bottom:1px solid rgba(91,73,125,.16);
+ color:#30284a;text-align:center;
+ font-family:Georgia,"Times New Roman",serif;font-size:22px;
+ line-height:1.28;font-weight:800;letter-spacing:.01em;
+ overflow-wrap:anywhere;
+}
+.flip-book .page .reader-page-body{display:block;max-width:100%;color:#514b5c;}
+.flip-book .page .reader-page-body p{
+ margin:0 0 13px;color:#514b5c;
+ font-family:Georgia,"Times New Roman",serif;
+ font-size:14px;line-height:1.72;font-weight:400;
+ text-align:justify;overflow-wrap:anywhere;word-break:normal;
+}
+.flip-book .page .reader-page-body p:last-child{margin-bottom:0;}
+@media(max-width:760px){
+ .flip-book .page{padding:24px 22px 30px;}
+ .flip-book .page .reader-chapter-heading{font-size:20px;margin-bottom:14px;padding-bottom:10px;}
+ .flip-book .page .reader-page-body p{font-size:13.5px;line-height:1.68;margin-bottom:11px;}
+}

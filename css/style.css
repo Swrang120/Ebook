@@ -3726,3 +3726,15 @@ body.knowledge-comment-focus{overscroll-behavior:none}
 .knowledge-comment-compose footer button{min-width:104px;min-height:44px;border:0;border-radius:14px;background:linear-gradient(135deg,#5c9cff,#3475e8);color:white;font-weight:750;font-size:14px;box-shadow:0 8px 24px rgba(52,117,232,.3);cursor:pointer}
 body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom-nav{display:none!important}
 @media(max-width:600px){.knowledge-input-modal{align-items:flex-end;padding:0}.knowledge-input-dialog{width:100%;max-height:calc(var(--knowledge-input-vh,100dvh) - env(safe-area-inset-top) - 8px);border-radius:25px 25px 0 0;padding-bottom:env(safe-area-inset-bottom)}.knowledge-comment-compose{padding:15px 16px 12px}.knowledge-comment-compose textarea{min-height:130px;max-height:30dvh;font-size:16px}}
+
+/* Comment composer refinements: compact growing field and always-visible Post */
+.knowledge-input-actions{display:flex;align-items:center;gap:9px}
+.knowledge-input-head{padding:14px 16px}
+.knowledge-input-actions .knowledge-send-top{min-width:82px;height:38px;padding:0 14px;border:0;border-radius:13px;background:linear-gradient(135deg,#68a8ff,#3475e8);color:#fff;font-size:13px;font-weight:800;box-shadow:0 7px 20px rgba(52,117,232,.3);cursor:pointer}
+.knowledge-input-actions .knowledge-send-top span{margin-left:4px}
+.knowledge-input-actions .knowledge-send-top:disabled{opacity:.55}
+.knowledge-comment-compose{gap:12px}
+.knowledge-comment-compose textarea{min-height:44px;height:44px;max-height:30dvh;resize:none;overflow-y:auto;padding:11px 14px}
+.knowledge-comment-compose footer{min-height:20px;justify-content:flex-end}
+.knowledge-compose-hint{font-size:10px}
+@media(max-width:600px){.knowledge-input-head{padding:13px 15px}.knowledge-comment-compose textarea{min-height:44px;max-height:28dvh}.knowledge-comment-compose{gap:12px}}

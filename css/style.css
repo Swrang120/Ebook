@@ -3996,3 +3996,41 @@ main,#mainContent,.main-content,.app-main,#home,#books,#community,#sellerPanel,#
  .payment-backdrop.open,.policy-backdrop.open,.knowledge-comments-sheet,.knowledge-input-modal{z-index:2147483200!important}
  .payment-card,.policy-dialog,.knowledge-input-dialog{max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding-bottom:var(--ebook-bottom-clearance)!important}
 }
+
+
+/* v175 — global safe-area clearance and modal navigation isolation */
+@media(max-width:760px){
+  html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  main#home{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  #signedInPanel .account-main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  #sellerPanel.seller-screen-open .seller-dashboard-content,
+  #sellerPanel.seller-screen-open .seller-main-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+}
+.modal-backdrop.open,.auth-backdrop.open,.payment-backdrop.open,.policy-backdrop.open,
+.knowledge-comments-sheet,.knowledge-input-modal,.lyrics-chat-overlay:not([hidden]){
+  z-index:100500!important;
+}
+body:has(.modal-backdrop.open)>.mobile-bottom-nav,
+body:has(.auth-backdrop.open)>.mobile-bottom-nav,
+body:has(.payment-backdrop.open)>.mobile-bottom-nav,
+body:has(.policy-backdrop.open)>.mobile-bottom-nav,
+body:has(#readerOverlay.open)>.mobile-bottom-nav,
+body:has(.reader-guide-backdrop:not([hidden]))>.mobile-bottom-nav,
+body:has(.knowledge-comments-sheet)>.mobile-bottom-nav,
+body:has(.knowledge-input-modal)>.mobile-bottom-nav,
+body:has(.lyrics-chat-overlay:not([hidden]))>.mobile-bottom-nav,
+body:has(.modal-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+body:has(.auth-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+body:has(.payment-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+body:has(.policy-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+body:has(#readerOverlay.open) #signedInPanel .account-fixed-bottom-nav,
+body:has(.knowledge-comments-sheet) #signedInPanel .account-fixed-bottom-nav,
+body:has(.knowledge-input-modal) #signedInPanel .account-fixed-bottom-nav,
+body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-bottom-nav{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+}
+.payment-card,.auth-card,.book-modal,.policy-dialog{
+  scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom));
+  padding-bottom:max(24px,env(safe-area-inset-bottom))!important;
+}

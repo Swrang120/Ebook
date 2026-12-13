@@ -4181,3 +4181,12 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
  }
  #signedInPanel.account-screen-open{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
 }
+
+
+/* v184 — hide the large desktop footer on mobile; bottom navigation is the mobile app footer */
+@media(max-width:760px){
+ body>footer,
+ footer{
+  display:none!important;
+ }
+}

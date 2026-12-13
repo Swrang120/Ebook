@@ -4157,3 +4157,27 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
  }
  .book-grid{padding-bottom:10px!important}
 }
+
+
+/* v183 — keep Account's own bottom navigation visible above the dashboard */
+@media(max-width:760px){
+ body.account-screen-active #signedInPanel.account-screen-open .account-fixed-bottom-nav{
+  display:grid!important;
+  visibility:visible!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  position:fixed!important;
+  left:10px!important;
+  right:10px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;
+  z-index:2147483000!important;
+ }
+ body.account-screen-active:has(.payment-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+ body.account-screen-active:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-bottom-nav,
+ body.account-screen-active:has(#readerOverlay.reader-overlay:not([hidden])) #signedInPanel .account-fixed-bottom-nav,
+ body.account-screen-active:has(.knowledge-comments-sheet) #signedInPanel .account-fixed-bottom-nav,
+ body.account-screen-active:has(.knowledge-input-modal) #signedInPanel .account-fixed-bottom-nav{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+ }
+ #signedInPanel.account-screen-open{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+}

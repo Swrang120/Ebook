@@ -223,16 +223,25 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    <button type="button" id="affiliateShareButton" class="affiliate-share-btn">↗ Share Affiliate Link</button>
    <p class="affiliate-hint">New users who sign up through this link will have your affiliate ID attached to their account.</p>
   </div>
-  <div class="affiliate-stats-grid">
-   <article class="affiliate-stat-card"><small>REFERRED READERS</small><strong id="affiliateReferralCount">—</strong><span>Successful signups</span></article>
-   <article class="affiliate-stat-card"><small>EARNING TOKENS</small><strong id="affiliateTokenBalance">—</strong><span>Available for EBOOK book redemption</span></article>
+  <div class="affiliate-stats-grid affiliate-stats-premium">
+   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">↗</span><small>REFERRED READERS</small><strong id="affiliateReferralCount">—</strong><span>Successful signups</span></article>
+   <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">✦</span><small>EARNING TOKENS</small><strong id="affiliateTokenBalance">—</strong><span>Ready to redeem books</span></article>
   </div>
-  <div class="affiliate-lists-grid">
-   <section class="affiliate-list-card"><div class="affiliate-list-head"><h4>Your Referrals</h4><span id="affiliateReferralListCount">0</span></div><div id="affiliateReferralList" class="affiliate-list-body"><p class="affiliate-empty">Loading referred readers…</p></div></section>
-   <section class="affiliate-list-card"><div class="affiliate-list-head"><h4>Token History</h4><span>Latest 50</span></div><div id="affiliateLedgerList" class="affiliate-list-body"><p class="affiliate-empty">Loading token history…</p></div></section>
-  </div>
-  <p class="affiliate-footnote">Earning Tokens are platform credits only. They cannot be withdrawn as cash or transferred to another user; they are intended for eligible EBOOK LEARN book purchases.</p>
-  <button type="button" id="affiliateRefresh" class="seller-step-back">↻ Refresh Affiliate Summary</button>
+  <section class="affiliate-store-card">
+   <div class="affiliate-store-heading"><div><span class="section-kicker">EXCLUSIVE TOKEN COLLECTION</span><h4>Token Redeem Store</h4><p>Unlock eligible books directly with your Earning Tokens. No UPI payment needed when your balance covers the full price.</p></div><span class="affiliate-store-mark">ET</span></div>
+   <div class="affiliate-store-balance"><span>Available to spend</span><strong id="affiliateStoreBalance">ET —</strong></div>
+   <div id="affiliateRedeemStore" class="affiliate-redeem-grid"><p class="affiliate-empty">Loading books available for token redemption…</p></div>
+  </section>
+  <section class="affiliate-activity-card">
+   <div class="affiliate-tabs" role="tablist" aria-label="Affiliate activity">
+    <button type="button" class="affiliate-tab active" id="affiliateReferralsTab" role="tab" aria-selected="true" aria-controls="affiliateReferralsPanel" data-affiliate-tab="referrals">Your Referrals <span id="affiliateReferralListCount">0</span></button>
+    <button type="button" class="affiliate-tab" id="affiliateHistoryTab" role="tab" aria-selected="false" aria-controls="affiliateHistoryPanel" data-affiliate-tab="history">Token History</button>
+   </div>
+   <section id="affiliateReferralsPanel" class="affiliate-tab-panel" role="tabpanel" aria-labelledby="affiliateReferralsTab"><div id="affiliateReferralList" class="affiliate-list-body"><p class="affiliate-empty">Loading referred readers…</p></div></section>
+   <section id="affiliateHistoryPanel" class="affiliate-tab-panel" role="tabpanel" aria-labelledby="affiliateHistoryTab" hidden><div id="affiliateLedgerList" class="affiliate-list-body"><p class="affiliate-empty">Loading token history…</p></div></section>
+  </section>
+  <p class="affiliate-footnote">Earning Tokens are platform credits only. They cannot be withdrawn as cash or transferred to another user. They can be used only for eligible EBOOK LEARN books.</p>
+  <button type="button" id="affiliateRefreshIcon" class="affiliate-refresh-icon" aria-label="Refresh Affiliate summary" title="Refresh summary">↻</button>
  </section>
  <section class="account-section" id="highlightsSection" hidden><div class="account-section-title"><div><span class="section-kicker">YOUR READING COLLECTION</span><h3>Saved Highlights &amp; Notes</h3><p class="account-help">Lines and pages you have saved while reading.</p></div><span class="purchase-count" id="marksCount">0 saved</span></div><div id="myMarksList" class="my-marks-list"><div class="marks-empty">Loading your saved reading items…</div></div></section>
  <section class="account-section" id="purchasesSection" hidden><div class="account-section-title"><div><span class="section-kicker">YOUR LIBRARY</span><h3>Active Books</h3></div><span class="purchase-count" id="purchaseCount">0 books</span></div><div class="purchases-empty" id="activeBooksList"><span class="empty-book-icon">▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a></div></section>
@@ -335,5 +344,5 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 </section></main></div>
 
 </div>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=2"></script><script src="js/auth.js?v=68"></script><script src="js/app.js?v=186"></script><script src="js/owner-admin.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=2"></script><script src="js/auth.js?v=68"></script><script src="js/app.js?v=187"></script><script src="js/owner-admin.js?v=12"></script>
 </body></html>

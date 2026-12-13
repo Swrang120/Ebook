@@ -285,6 +285,53 @@ function paginateSellerManuscript(raw){
  return pages;
 }
 
+
+/* Offline ink-art library and page insight generator. */
+const READER_INK_ART=[
+{id:"book",keys:/book|read|page|ज्ञान|किताब|पुस्तक|पढ़|अध्ययन/i,label:"ज्ञान",svg:'<path d="M12 6C9 3 5 3 2 5v14c4-2 7-1 10 2 3-3 6-4 10-2V5c-3-2-7-2-10 1Z"/><path d="M12 6v15"/>'
+},{id:"peace",keys:/peace|calm|शांति|सुकून|मन|ध्यान|चिंता/i,label:"शांति",svg:'<path d="M12 21s-8-4.5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6.5-8 11-8 11Z"/><path d="M3 4c2 0 3 1 4 3"/>'
+},{id:"time",keys:/time|समय|वक्त|क्षण|घड़ी|clock/i,label:"समय",svg:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2M5 3 3 5M19 3l2 2"/>'
+},{id:"lamp",keys:/light|lamp|दीप|दीया|रोशनी|अंधेरा|उम्मीद/i,label:"प्रकाश",svg:'<path d="M12 3c-4 4-5 7-5 10a5 5 0 0 0 10 0c0-3-1-6-5-10Z"/><path d="M5 19h14M8 22h8"/>'
+},{id:"idea",keys:/idea|thought|विचार|सोच|कल्पना|mind|मनन/i,label:"विचार",svg:'<path d="M8 17c0-2-3-3-3-7a7 7 0 1 1 14 0c0 4-3 5-3 7Z"/><path d="M9 20h6M10 23h4M12 1v2"/>'
+},{id:"tree",keys:/nature|tree|पेड़|वृक्ष|प्रकृति|जड़|पत्ता/i,label:"प्रकृति",svg:'<path d="M12 21V9M12 13c-7 0-9-4-8-8 5 0 8 2 8 8ZM12 10c0-6 3-9 8-8 1 5-2 8-8 8Z"/>'
+},{id:"heart",keys:/love|प्रेम|प्यार|दिल|हृदय|रिश्ता|परिवार/i,label:"भावना",svg:'<path d="M12 21S3 15 3 8a4 4 0 0 1 9-2 4 4 0 0 1 9 2c0 7-9 13-9 13Z"/>'
+},{id:"mountain",keys:/journey|सफर|यात्रा|रास्ता|मंजिल|पहाड़|संघर्ष/i,label:"यात्रा",svg:'<path d="m2 20 7-13 4 7 3-5 6 11H2Z"/><path d="m15 4 1-2 1 2 2 1-2 1-1 2-1-2-2-1Z"/>'
+},{id:"seed",keys:/growth|बीज|विकास|सीख|शुरुआत|बदलाव|परिवर्तन/i,label:"विकास",svg:'<path d="M12 21V10M12 14C5 14 3 9 4 5c5 0 8 3 8 9ZM12 11c0-6 4-9 8-8 1 5-2 8-8 8Z"/>'
+},{id:"feather",keys:/write|लेखन|शब्द|कहानी|लेख|कलम|कविता/i,label:"लेखन",svg:'<path d="M20 3C10 2 4 7 4 14c0 3 2 5 5 5 7 0 12-6 11-16Z"/><path d="M3 22 14 10M8 17l-1-5"/>'
+},{id:"sun",keys:/hope|सूरज|सूर्य|सुबह|आशा|प्रकाश/i,label:"आशा",svg:'<circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3"/>'
+},{id:"bridge",keys:/trust|विश्वास|भरोसा|सेतु|संबंध|साथ/i,label:"विश्वास",svg:'<path d="M2 19h20M4 19V9c4-5 12-5 16 0v10M4 12h16M8 9v10M16 9v10"/>'
+},{id:"compass",keys:/goal|लक्ष्य|दिशा|निर्णय|चुनाव|मकसद/i,label:"दिशा",svg:'<circle cx="12" cy="12" r="10"/><path d="m15.5 8.5-2.5 7-4.5 1 2-5.5 5-2.5Z"/>'
+},{id:"rain",keys:/rain|बारिश|वर्षा|आंसू|दुख|कठिन/i,label:"धैर्य",svg:'<path d="M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 1 6Z"/><path d="m8 17-2 4m8-4-2 4m8-4-2 4"/>'
+},{id:"flower",keys:/beauty|फूल|खुशी|सुंदर|मुस्कान|जीवन/i,label:"जीवन",svg:'<circle cx="12" cy="12" r="2.5"/><path d="M12 9C5 8 7 2 12 4c5-2 7 4 0 5ZM15 12c1-7 7-5 5 0 2 5-4 7-5 0ZM12 15c7 1 5 7 0 5-5 2-7-4 0-5ZM9 12c-1 7-7 5-5 0-2-5 4-7 5 0Z"/>'
+},{id:"candle",keys:/truth|सच|सत्य|ईमान|नैतिक|चरित्र/i,label:"सत्य",svg:'<path d="M8 21h8l-1-12H9L8 21ZM12 9c-3-3 1-5 0-8 4 3 3 6 0 8Z"/><path d="M6 22h12"/>'
+},{id:"birds",keys:/freedom|स्वतंत्र|आज़ादी|उड़ान|सपना|आकाश/i,label:"उड़ान",svg:'<path d="M2 14c4-7 8-7 10-1 2-6 6-6 10 1M5 18c3-3 5-3 7 0 2-3 4-3 7 0"/>'
+},{id:"hands",keys:/help|सेवा|मदद|करुणा|दयालु|दान/i,label:"करुणा",svg:'<path d="m3 13 5-5 4 2 4-2 5 5-7 7-4-3-3 2-4-6Z"/><path d="m8 8 2-3 3 2 3-2 2 3"/>'
+},{id:"balance",keys:/balance|संतुलन|न्याय|समानता|सही|गलत/i,label:"संतुलन",svg:'<path d="M12 3v18M5 7h14M5 7l-4 8h8L5 7ZM19 7l-4 8h8l-4-8ZM7 22h10"/>'
+}];
+function readerSmartMeaning(paragraphs){
+ const text=paragraphs.join(" ").replace(/\\s+/g," ").trim();
+ const sentences=text.match(/[^.!?।]+[.!?।]+|[^.!?।]+$/g)||[];
+ const candidates=sentences.map(s=>s.trim()).filter(s=>s.length>=34&&s.length<=190);
+ if(!candidates.length)return text.length>190?text.slice(0,187).trim()+"…":text;
+ const score=s=>Math.min(s.length,130)/12+(/[—,:;]/.test(s)?1:0)+(/(?:क्योंकि|इसलिए|लेकिन|यही|अर्थ|मतलब|सीख|याद|जरूरी|महत्व|because|therefore|however|means|remember|important|learn)/i.test(s)?2:0);
+ return candidates.sort((a,b)=>score(b)-score(a))[0];
+}
+function applyReaderSmartFill(host){
+ if(!host)return;
+ host.querySelectorAll(".page:not(.cover-page)").forEach(page=>{
+  const slot=page.querySelector(".reader-smart-fill"),body=page.querySelector(".reader-page-body");
+  if(!slot||!body)return;
+  const paragraphs=[...body.querySelectorAll("p")].map(p=>p.textContent.trim()).filter(Boolean);
+  if(!paragraphs.length)return;
+  const gap=page.clientHeight-(body.offsetTop+body.offsetHeight)-54;
+  if(gap<126){slot.hidden=true;return;}
+  const allText=paragraphs.join(" "),art=READER_INK_ART.find(item=>item.keys.test(allText))||READER_INK_ART[0];
+  const meaning=readerSmartMeaning(paragraphs);
+  slot.innerHTML='<div class="reader-smart-art"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round">'+art.svg+'</g></svg><span>INK NOTE · '+esc(art.label)+'</span></div><div class="reader-smart-meaning"><small>मुख्य विचार</small><p>'+esc(meaning)+'</p></div>';
+  slot.hidden=false;if(slot.offsetHeight>gap-8)slot.hidden=true;
+ });
+}
+
 function resetReaderHost(){
  const overlay=$("readerOverlay");
  const stage=overlay?.querySelector(".reader-stage");
@@ -365,7 +412,7 @@ async function openReader(book,options={}){
  pages.forEach((p,i)=>{
   const el=document.createElement("div");el.className="page"+(p.cover?" cover-page":"")+" mode-"+readerMode;
   const pageParagraphs=Array.isArray(p.paragraphs)?p.paragraphs:(p.body?[String(p.body)]:[]);
-  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':(readerMode==="lyrics"?'<div class="reader-lyrics-mark" aria-hidden="true">♫</div>':"")+(p.title?'<h3 class="reader-chapter-heading">'+esc(p.title)+'</h3>':"")+'<div class="reader-page-body">'+pageParagraphs.map(text=>'<p>'+esc(text).replace(/\n/g,"<br>")+'</p>').join("")+'</div><div class="reader-page-number">'+(i+1)+'</div>';
+  el.innerHTML=p.cover?'<div>EBOOK LEARN</div><div style="font-size:42px;margin:20px">❝</div><h2>'+esc(p.title)+'</h2><small>100-PAGE DIGITAL EDITION</small>':(readerMode==="lyrics"?'<div class="reader-lyrics-mark" aria-hidden="true">♫</div>':"")+(p.title?'<h3 class="reader-chapter-heading">'+esc(p.title)+'</h3>':"")+'<div class="reader-page-body">'+pageParagraphs.map(text=>'<p>'+esc(text).replace(/\n/g,"<br>")+'</p>').join("")+'</div><aside class="reader-smart-fill" hidden aria-label="Page insight and illustration"></aside><div class="reader-page-number">'+(i+1)+'</div>';
   host.appendChild(el);
  });
  // Initialise the reader immediately. Annotation permission is checked in the background;
@@ -433,7 +480,7 @@ async function openReader(book,options={}){
    host.scrollTop=0;host.dataset.readerPage="1";
    notify("Page-turn mode unavailable. Opening the readable book view instead.");
   }
- } $("pageCounter").textContent=(readerPageIndex||1)+" / "+pages.length;
+ } requestAnimationFrame(()=>requestAnimationFrame(()=>applyReaderSmartFill(host))); $("pageCounter").textContent=(readerPageIndex||1)+" / "+pages.length;
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
  try{if(localStorage.getItem("ebook_reader_guide_seen")!=="1")setTimeout(()=>{if(token===readerOpenToken&&$("readerOverlay").classList.contains("open"))openReaderGuide("all");},650);}catch(e){}

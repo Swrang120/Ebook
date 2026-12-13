@@ -254,7 +254,7 @@ function paginateSellerManuscript(raw){
   paragraph.push(line);
  }
  flushParagraph();if(pendingHeading)blocks.push({heading:pendingHeading,text:""});
- const maxChars=1850,maxWords=300,pages=[];let current={title:"",paragraphs:[],chars:0,words:0};
+ const maxChars=1200,maxWords=160,pages=[];let current={title:"",paragraphs:[],chars:0,words:0};
  const flushPage=()=>{if(current.paragraphs.length){pages.push({title:current.title,paragraphs:current.paragraphs});current={title:"",paragraphs:[],chars:0,words:0};}};
  const countWords=s=>(s.match(/\S+/g)||[]).length;
  const addText=text=>{

@@ -3738,3 +3738,12 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 .knowledge-comment-compose footer{min-height:20px;justify-content:flex-end}
 .knowledge-compose-hint{font-size:10px}
 @media(max-width:600px){.knowledge-input-head{padding:13px 15px}.knowledge-comment-compose textarea{min-height:44px;max-height:28dvh}.knowledge-comment-compose{gap:12px}}
+
+
+/* Long-press delete for the signed-in comment author (or verified owner admin) */
+.knowledge-comment{position:relative;transition:opacity .24s ease,transform .24s ease,max-height .26s ease,margin .26s ease,padding .26s ease}
+.knowledge-comment-delete-menu{display:flex;justify-content:flex-end;margin:8px 0 2px;animation:knowledgeDeleteMenuIn .16s ease-out}
+.knowledge-comment-delete-menu button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid rgba(255,112,130,.24);border-radius:12px;background:linear-gradient(135deg,rgba(111,29,48,.96),rgba(72,25,44,.96));color:#ffe8ed;font-size:12px;font-weight:750;box-shadow:0 8px 22px rgba(0,0,0,.2);cursor:pointer}
+.knowledge-comment-delete-menu button span{font-size:16px}
+.knowledge-comment-removing{opacity:0!important;transform:translateX(24px) scale(.97)!important;max-height:0!important;margin-block:0!important;padding-block:0!important;overflow:hidden!important;pointer-events:none}
+@keyframes knowledgeDeleteMenuIn{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}

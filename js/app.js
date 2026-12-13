@@ -337,7 +337,7 @@ function applyReaderSmartFill(host){
 }
 
 function resetReaderHost(){
- const overlay=$("readerOverlay");
+ setReaderLoading(selectedBook,false);const overlay=$("readerOverlay");
  const stage=overlay?.querySelector(".reader-stage");
  const current=$("flipBook");
  // PageFlip may detach or wrap its mount while cleaning up. Always put
@@ -350,6 +350,15 @@ function resetReaderHost(){
  else throw new Error("Reader stage is unavailable. Please reload the page.");
  
  return clean;
+}
+function setReaderLoading(book,visible){
+ const panel=$("readerLoading");if(!panel)return;
+ if(visible){
+  const cover=$("readerLoadingCover"),title=$("readerLoadingTitle");
+  if(title)title.textContent=book?.title||"Your book";
+  if(cover)cover.innerHTML=book?.coverImage?'<img src="'+esc(book.coverImage)+'" alt="" loading="eager">':coverMarkup(book||{title:"EBOOK LEARN",icon:"▤"});
+  panel.hidden=false;
+ }else panel.hidden=true;
 }
 async function openReader(book,options={}){
  if(!book)return;
@@ -371,7 +380,7 @@ async function openReader(book,options={}){
  $("readerAnnotationActions").hidden=true;$("readerTitle").textContent=book.title;
  $("readerOverlay").classList.add("open");document.body.classList.add("reader-open");$("readerOverlay").setAttribute("aria-hidden","false");
  document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";
- $("pageCounter").textContent="Loading book…";
+ $("pageCounter").textContent="Loading book…";setReaderLoading(book,true);
  const accessCheck=checkAnnotationAccess(book).catch(error=>{console.warn("Book annotation access check failed:",error);return false;});
  let pages=[];
  if(book.sellerBook&&options.preview){
@@ -485,7 +494,7 @@ async function openReader(book,options={}){
    host.scrollTop=0;host.dataset.readerPage="1";
    notify("Page-turn mode unavailable. Opening the readable book view instead.");
   }
- } requestAnimationFrame(()=>requestAnimationFrame(()=>applyReaderSmartFill(host))); $("pageCounter").textContent=(readerPageIndex||1)+" / "+pages.length;
+ } requestAnimationFrame(()=>requestAnimationFrame(()=>applyReaderSmartFill(host))); $("pageCounter").textContent=(readerPageIndex||1)+" / "+pages.length;setReaderLoading(book,false);
  if(readerFallback){host.scrollTop=0;host.dataset.readerPage="1";}
  if(options.preview&&readerFallback){host.addEventListener("scroll",()=>{const atEnd=host.scrollTop+host.clientHeight>=host.scrollHeight-24;updatePreviewEndCard(true,atEnd?pages.length:readerPageIndex,pages.length);},{passive:true});}
  if(!readerHistoryState){history.pushState({...(history.state||{}),ebookReader:true},"","#reader");readerHistoryState=true;}
@@ -808,7 +817,7 @@ async function refreshMyPurchases(){
    const activeBooksMarkup=active.length?active.map(x=>{
     const b=books.find(v=>String(v.id)===String(x.book_id))||{id:x.book_id,title:"E-book",author:"EBOOK LEARN Edition",category:"Digital edition",colors:["#c6b8df","#65528d"],icon:"▤"};
     const cover=coverMarkup(b);
-    return '<article class="owned-book-card"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+cover+'<span class="owned-cover-open">OPEN BOOK ↗</span></button><div class="owned-book-info"><span class="owned-active-label"><i></i> ACTIVE IN YOUR LIBRARY</span><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p>'+readerProgressMarkup(b.id)+'<div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read book <span>→</span></button><button type="button" class="archive-book" data-archive-book="'+esc(x.id)+'">Remove</button></div></div></article>';
+    return '<article class="owned-book-card owned-book-card-compact"><button type="button" class="owned-book-cover" data-read-owned="'+esc(x.book_id)+'" aria-label="Read '+esc(b.title)+'" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+cover+'</button><div class="owned-book-info"><h4>'+esc(b.title)+'</h4><p>'+esc(b.author||"EBOOK LEARN Edition")+'</p>'+readerProgressMarkup(b.id)+'<div class="owned-book-actions"><button type="button" class="owned-read-btn" data-read-owned="'+esc(x.book_id)+'">Read <span>→</span></button></div></div><details class="owned-book-menu"><summary aria-label="Book options" title="Book options">⋮</summary><div class="owned-book-menu-pop"><button type="button" data-archive-book="'+esc(x.id)+'">Remove from library</button></div></details></article>';
    }).join(""):'<div class="library-empty-state"><span>▤</span><strong>Your bookshelf is waiting</strong><p>Active books you own will appear here.</p><a href="#books" id="browseBooksLink">Explore books →</a></div>';
    activeHost.innerHTML=activeBooksMarkup;
    if(overviewShelf)overviewShelf.innerHTML=activeBooksMarkup;
@@ -842,7 +851,7 @@ async function refreshMyPurchases(){
 document.addEventListener("click",async e=>{
  if(e.target.closest("[data-retry-library]")){await refreshMyPurchases();return;}
  const read=e.target.closest("[data-read-owned]");if(read){const id=read.dataset.readOwned;try{let b=books.find(v=>String(v.id)===String(id));if(!b){await hydrateOwnedSellerBooks([id]);b=books.find(v=>String(v.id)===String(id));}if(!b){notify("This book file is not available yet. Please contact support.");return;}await openReader(b,{requireAccess:true});}catch(err){console.error("Could not open owned book:",err);notify("Book open nahi hui: "+(err?.message||"Please try again."),"error");}return;}
- const archive=e.target.closest("[data-archive-book]");if(archive){if(!await EbookDialog.confirm("Remove this book from Active Books? You can restore it for 30 days."))return;const c=getAnnotationClient(),{error}=await c.rpc("ebook_archive_entitlement",{p_entitlement_id:archive.dataset.archiveBook});if(error)notify(error.message);else{notify("Book moved to Recently Removed for 30 days.");await refreshMyPurchases();}return;}
+ const archive=e.target.closest("[data-archive-book]");if(archive){archive.closest("details")?.removeAttribute("open");if(!await EbookDialog.confirm("Remove this book from Active Books? You can restore it for 30 days."))return;const c=getAnnotationClient(),{error}=await c.rpc("ebook_archive_entitlement",{p_entitlement_id:archive.dataset.archiveBook});if(error)notify(error.message);else{notify("Book moved to Recently Removed for 30 days.");await refreshMyPurchases();}return;}
  const restore=e.target.closest("[data-restore-book]");if(restore){const c=getAnnotationClient(),{error}=await c.rpc("ebook_restore_entitlement",{p_entitlement_id:restore.dataset.restoreBook});if(error)notify(error.message);else{notify("Book restored to Active Books.");await refreshMyPurchases();}}
 });
 

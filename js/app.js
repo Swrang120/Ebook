@@ -1578,7 +1578,7 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
    const {data,error}=await client.rpc("ebook_create_token_checkout",args);if(error)throw error;
    if(data?.status!=="verified")throw new Error("Redemption was not confirmed. Please check your Purchase History.");
    notify("Book unlocked successfully with Earning Tokens.");
-   await Promise.all([refreshMyPurchases(),loadAffiliate(),loadRedeemStore()]);
+   await Promise.all([refreshMyPurchases(),loadAffiliate()]);
   }catch(error){console.error("Affiliate token redemption failed:",error);notify(error.message||"Book redemption failed. Please try again.","error");button.disabled=false;button.textContent="Redeem · "+tokenText(price);}
   finally{delete button.dataset.busy;}
  }

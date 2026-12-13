@@ -3968,3 +3968,31 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 #manualPaymentModal .payment-form .auth-submit{grid-column:1/-1;min-height:46px!important;margin-top:1px!important}
 #manualPaymentModal .payment-config-note,#manualPaymentModal .payment-resume-note,#manualPaymentModal .payment-safety-note{display:none!important}
 @media(max-width:420px){#manualPaymentModal .payment-card{padding:15px!important}#manualPaymentModal .payment-merchant{grid-template-columns:96px minmax(0,1fr)!important;gap:9px!important;padding:9px!important}#manualPaymentModal .payment-qr-wrap{width:94px!important;height:94px!important}#manualPaymentModal .payment-form{gap:8px!important}#manualPaymentModal .payment-method-label select{max-width:145px}}
+
+
+/* Global mobile bottom-nav clearance + modal navigation lock */
+:root{--ebook-bottom-clearance:calc(110px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-bottom:var(--ebook-bottom-clearance)}
+body{padding-bottom:var(--ebook-bottom-clearance)!important}
+main,#mainContent,.main-content,.app-main,#home,#books,#community,#sellerPanel,#signedInPanel{scroll-padding-bottom:var(--ebook-bottom-clearance)!important}
+#home,#books,#community,#sellerPanel{padding-bottom:max(24px,var(--ebook-bottom-clearance))!important}
+#signedInPanel.account-screen-open{padding-bottom:var(--ebook-bottom-clearance)!important}
+.payment-card,.policy-dialog,.knowledge-input-dialog,.knowledge-comments-dialog,.auth-card,.auth-modal,.modal-dialog,.ebook-status-card{scroll-padding-bottom:var(--ebook-bottom-clearance)!important}
+.payment-card,.policy-dialog,.knowledge-input-dialog,.auth-card,.auth-modal,.modal-dialog{padding-bottom:max(28px,var(--ebook-bottom-clearance))!important}
+@media(max-width:760px){
+ body:has(.payment-backdrop.open)>.mobile-bottom-nav,
+ body:has(.policy-backdrop.open)>.mobile-bottom-nav,
+ body:has(.knowledge-comments-sheet)>.mobile-bottom-nav,
+ body:has(.knowledge-input-modal)>.mobile-bottom-nav,
+ body:has(.ebook-status-overlay)>.mobile-bottom-nav,
+ body:has(#readerOverlay.reader-overlay:not([hidden]))>.mobile-bottom-nav,
+ body:has([aria-modal="true"]:not([aria-hidden="true"]))>.mobile-bottom-nav{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+ body:has(.payment-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+ body:has(.policy-backdrop.open) #signedInPanel .account-fixed-bottom-nav,
+ body:has(.knowledge-comments-sheet) #signedInPanel .account-fixed-bottom-nav,
+ body:has(.knowledge-input-modal) #signedInPanel .account-fixed-bottom-nav,
+ body:has(.ebook-status-overlay) #signedInPanel .account-fixed-bottom-nav,
+ body:has([aria-modal="true"]:not([aria-hidden="true"])) #signedInPanel .account-fixed-bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important}
+ .payment-backdrop.open,.policy-backdrop.open,.knowledge-comments-sheet,.knowledge-input-modal{z-index:2147483200!important}
+ .payment-card,.policy-dialog,.knowledge-input-dialog{max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding-bottom:var(--ebook-bottom-clearance)!important}
+}

@@ -3826,3 +3826,30 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 #sellerPanel .withdrawal-team-note p{margin:0;color:#514b5d;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 #sellerPanel .withdrawal-refund-note{display:flex;align-items:flex-start;gap:8px;margin:10px 0 0;padding:10px 12px;border:1px solid #cfe8d7;border-radius:12px;background:#eff9f2;color:#2d7148;font-size:10px;line-height:1.5}
 @media(max-width:520px){#sellerPanel .withdrawal-history-item{padding:13px}#sellerPanel .withdrawal-history-top{align-items:flex-start;flex-direction:column}#sellerPanel .withdrawal-status{max-width:100%;align-self:flex-start}}
+
+
+/* Seller dashboard: premium midnight creator finance overview */
+#sellerPanel .seller-stats-grid-clean{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;margin:14px 0 22px!important}
+#sellerPanel .seller-stats-grid-clean .seller-stat-card{position:relative;display:flex;min-width:0;min-height:150px;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;overflow:hidden;padding:18px 19px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:21px!important;background:linear-gradient(145deg,#17243d 0%,#202f4c 58%,#263b53 100%)!important;box-shadow:0 13px 28px rgba(16,29,52,.16)!important;color:#fff}
+#sellerPanel .seller-stats-grid-clean .seller-stat-card:after{content:"";position:absolute;width:115px;height:115px;right:-38px;top:-45px;border:1px solid rgba(205,178,118,.2);border-radius:50%;box-shadow:0 0 0 13px rgba(205,178,118,.035),0 0 0 27px rgba(205,178,118,.025);pointer-events:none}
+#sellerPanel .seller-stat-card .seller-stat-icon{display:grid;place-items:center;width:31px;height:31px;border:1px solid rgba(218,192,139,.34);border-radius:10px;background:rgba(218,192,139,.1);color:#e3c98f;font-size:16px}
+#sellerPanel .seller-stat-card small{color:#b7c4d5!important;font-size:9px!important;font-weight:850!important;letter-spacing:1.25px}
+#sellerPanel .seller-stat-card>b{color:#fff!important;font:800 clamp(23px,5vw,30px)/1.15 "Manrope",sans-serif!important;letter-spacing:-.7px;overflow-wrap:anywhere}
+#sellerPanel .seller-stat-caption{color:#9cacc0;font-size:10px}
+#sellerPanel .seller-stat-available{background:linear-gradient(145deg,#102f37,#17464a 60%,#1d5650)!important;border-color:rgba(132,206,171,.22)!important}
+#sellerPanel .seller-stat-available .seller-stat-icon{color:#9de0bf;border-color:rgba(157,224,191,.3);background:rgba(157,224,191,.1)}
+#sellerPanel .seller-stat-action{display:inline-flex;align-items:center;gap:10px;min-height:37px;margin-top:2px;padding:0 13px;border:1px solid rgba(157,224,191,.28);border-radius:11px;background:rgba(157,224,191,.12);color:#d6f4e4;font-size:11px;font-weight:800}
+#sellerPanel .seller-stat-action span{font-size:15px}
+#sellerPanel .seller-stat-sales{background:linear-gradient(145deg,#27324c,#303b5a 60%,#41415f)!important}
+#sellerPanel .earning-filter-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;margin:15px 0 17px;padding:13px;border:1px solid #e3e8f0;border-radius:17px;background:linear-gradient(145deg,#fff,#f5f7fb);box-shadow:0 8px 22px rgba(25,42,67,.045)}
+#sellerPanel .earning-filter-presets{display:flex;flex-wrap:wrap;gap:7px}
+#sellerPanel .earning-filter-btn{min-height:37px;padding:0 12px;border:1px solid #dce3ec;border-radius:11px;background:#fff;color:#536178;font-size:10px;font-weight:800}
+#sellerPanel .earning-filter-btn.active{border-color:#1d6658;background:#173d43;color:#e5f6ed;box-shadow:0 5px 13px rgba(20,75,65,.16)}
+#sellerPanel .earning-filter-custom{display:grid;gap:5px}
+#sellerPanel .earning-filter-custom>label{color:#6d788b;font-size:9px;font-weight:850;letter-spacing:.7px}
+#sellerPanel .earning-filter-custom>div{display:flex;align-items:center;gap:6px}
+#sellerPanel .earning-filter-custom input{width:57px;min-height:36px;padding:0 8px;border:1px solid #dce3ec;border-radius:9px;background:#fff;color:#23324a;font-weight:800}
+#sellerPanel .earning-filter-custom span{color:#738096;font-size:10px}
+#sellerPanel .earning-filter-custom button{min-height:36px;padding:0 12px;border:0;border-radius:9px;background:#1d6658;color:#fff;font-size:10px;font-weight:800}
+@media(max-width:560px){#sellerPanel .seller-stats-grid-clean{gap:9px!important}#sellerPanel .seller-stats-grid-clean .seller-stat-card{min-height:140px;padding:14px!important;border-radius:17px!important}#sellerPanel .seller-stat-card>b{font-size:22px!important}#sellerPanel .earning-filter-bar{align-items:stretch}#sellerPanel .earning-filter-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#sellerPanel .earning-filter-btn{padding:0 6px;font-size:9px}#sellerPanel .earning-filter-custom>div{justify-content:flex-start}}
+@media(max-width:360px){#sellerPanel .seller-stats-grid-clean .seller-stat-card{min-height:132px;padding:11px!important}#sellerPanel .seller-stat-card>b{font-size:19px!important}}

@@ -3747,3 +3747,26 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 .knowledge-comment-delete-menu button span{font-size:16px}
 .knowledge-comment-removing{opacity:0!important;transform:translateX(24px) scale(.97)!important;max-height:0!important;margin-block:0!important;padding-block:0!important;overflow:hidden!important;pointer-events:none}
 @keyframes knowledgeDeleteMenuIn{from{opacity:0;transform:translateY(-5px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* Premium seller onboarding welcome screen */
+#sellerPanel #sellerWelcomePanel[hidden]{display:none!important}
+#sellerPanel .seller-welcome-panel{max-width:860px;margin:12px auto 26px;overflow:hidden;border:1px solid #e5e2ef;border-radius:26px;background:linear-gradient(155deg,#fff 0%,#f8f6ff 58%,#f1f5ff 100%);box-shadow:0 22px 60px rgba(45,35,80,.10);color:#25233a}
+.seller-welcome-hero{position:relative;padding:clamp(24px,5vw,42px);background:radial-gradient(circle at 88% 10%,rgba(194,174,255,.42),transparent 34%),linear-gradient(130deg,#211b38,#453363 65%,#5a4a83);color:#fff}
+.seller-welcome-eyebrow{font-size:10px;font-weight:850;letter-spacing:2px;color:#d8caff}
+.seller-welcome-mark{display:grid;place-items:center;width:42px;height:42px;margin:20px 0 14px;border:1px solid #ffffff50;border-radius:14px;background:#ffffff18;font:800 27px Georgia,serif}
+.seller-welcome-hero h3{max-width:620px;margin:0 0 11px;font-size:clamp(25px,5vw,39px);line-height:1.12;letter-spacing:-1.2px;color:#fff}
+.seller-welcome-hero>p{max-width:600px;margin:0;color:#e5def4;font-size:13px;line-height:1.7}
+.seller-welcome-status{display:inline-flex;align-items:center;gap:9px;margin-top:22px;padding:10px 13px;border:1px solid #ffffff30;border-radius:999px;background:#ffffff13;color:#fff;font-size:11px;font-weight:750}
+.seller-status-dot{width:7px;height:7px;border-radius:50%;background:#c9f4d8;box-shadow:0 0 0 4px #c9f4d820}
+.seller-welcome-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px}
+.seller-welcome-benefits article{display:flex;gap:13px;align-items:flex-start;min-height:92px;padding:16px;border:1px solid #e9e6f1;border-radius:17px;background:#fff}
+.seller-welcome-benefits article>span{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:10px;background:#f0ebfb;color:#66518f;font-size:10px;font-weight:850}
+.seller-welcome-benefits article b{display:block;margin:2px 0 5px;color:#29243a;font-size:13px}
+.seller-welcome-benefits article small{display:block;color:#77758a;font-size:11px;line-height:1.55}
+.seller-welcome-footer{padding:0 22px 24px;text-align:center}
+.seller-welcome-footer>p{margin:0 auto 15px;max-width:650px;color:#7a778b;font-size:10px;line-height:1.6}
+.seller-welcome-apply{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:54px;border:0;border-radius:15px;background:linear-gradient(110deg,#5b477f,#7962a8);color:#fff;font-size:14px;font-weight:850;box-shadow:0 12px 26px rgba(82,62,123,.23);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.seller-welcome-apply:active{transform:scale(.985)}
+.seller-welcome-apply span{font-size:19px}
+.seller-welcome-footer>small{display:block;margin-top:10px;color:#9692a4;font-size:10px}
+@media(max-width:560px){#sellerPanel .seller-welcome-panel{margin:8px 0 20px;border-radius:21px}.seller-welcome-benefits{grid-template-columns:1fr;gap:9px;padding:15px}.seller-welcome-benefits article{min-height:0;padding:13px}.seller-welcome-footer{padding:0 15px 18px}.seller-welcome-hero{padding:25px 20px}}

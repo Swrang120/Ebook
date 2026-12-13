@@ -3937,3 +3937,34 @@ body.knowledge-input-focus .mobile-bottom-nav,body.knowledge-input-focus .bottom
 /* Community feed loading state */
 .knowledge-loading-state{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:17px;padding:36px 18px;border:1px solid rgba(150,175,230,.13);border-radius:20px;background:radial-gradient(circle at 50% 35%,rgba(65,101,183,.16),transparent 62%),linear-gradient(145deg,rgba(29,40,68,.78),rgba(16,23,42,.94));color:#eaf0ff;text-align:center}.knowledge-loading-spinner{width:48px;height:48px;border:4px solid rgba(173,194,238,.2);border-top-color:#83aaff;border-right-color:#5ce0b0;border-radius:50%;animation:knowledgeSpin .78s linear infinite;box-shadow:0 0 22px rgba(94,143,255,.18)}.knowledge-loading-state strong{font-size:13px;font-weight:750;letter-spacing:.025em;color:#dbe6ff}.knowledge-loading-error{padding:28px 16px;text-align:center;color:#ffb5b5;font-size:13px}@keyframes knowledgeSpin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.knowledge-loading-spinner{animation-duration:2.5s}}
+
+/* Compact premium UPI checkout */
+#manualPaymentModal .payment-card{width:min(100% - 24px,540px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:20px!important;border-radius:22px!important}
+#manualPaymentModal #paymentHeading{margin:2px 0 12px!important;font-size:22px!important}
+#manualPaymentModal .payment-summary{margin:0 0 10px!important;padding:11px 13px!important;border-radius:13px!important}
+#manualPaymentModal .payment-method-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0!important;font-size:11px!important}
+#manualPaymentModal .payment-method-label select{max-width:175px;min-height:38px;padding:0 10px;border-radius:10px}
+#manualPaymentModal .payment-merchant{display:grid!important;grid-template-columns:116px minmax(0,1fr)!important;align-items:center!important;gap:13px!important;margin:10px 0!important;padding:12px!important;border-radius:15px!important}
+#manualPaymentModal .payment-qr-wrap{width:112px!important;height:112px!important;margin:0!important}
+#manualPaymentModal .payment-qr-wrap img{width:100%;height:100%;object-fit:contain}
+#manualPaymentModal .payment-merchant>div:last-child{min-width:0}
+#manualPaymentModal .payment-merchant>div:last-child>strong{font-size:12px!important}
+#manualPaymentModal .payment-upi-row{gap:5px!important}
+#manualPaymentModal .payment-upi-row code{font-size:10px!important;overflow-wrap:anywhere}
+#manualPaymentModal .payment-qr-download{margin-top:6px!important;padding:6px 8px!important;font-size:9px!important}
+#manualPaymentModal .payment-open-upi{min-height:45px!important;margin:9px 0 13px!important;border-radius:12px!important}
+#manualPaymentModal .payment-form{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:8px!important}
+#manualPaymentModal .payment-form>label{min-width:0;margin:0!important;font-size:10px!important}
+#manualPaymentModal .payment-form>label:nth-child(1),#manualPaymentModal .payment-form>label:nth-child(2),#manualPaymentModal .payment-form>.payment-verification-note,#manualPaymentModal .payment-form>button{grid-column:1/-1}
+#manualPaymentModal .payment-form input:not([type=file]){min-height:42px!important;padding:0 11px!important;border-radius:10px!important}
+#manualPaymentModal .payment-upload-box{position:relative;display:flex;align-items:center;gap:11px;min-height:62px;margin-top:6px;padding:10px 12px;border:1.5px dashed #a99bd4;border-radius:13px;background:linear-gradient(120deg,#faf8ff,#f1f5ff);color:#4f3b86;cursor:pointer}
+#manualPaymentModal .payment-upload-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:#e9e3fb;font-size:20px;font-weight:800}
+#manualPaymentModal .payment-upload-box strong{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#manualPaymentModal .payment-upload-box small{display:block;margin-top:3px;color:#77738c;font-size:9px}
+#manualPaymentModal .payment-upload-box input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#manualPaymentModal .payment-verification-note{margin:0!important;color:#267451!important;font-size:10px!important;font-weight:700!important;text-align:center}
+#manualPaymentModal .payment-help-icon{position:absolute;top:17px;right:56px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #ded7ee;border-radius:50%;background:#f8f5ff;color:#6848a7;font-weight:900}
+#manualPaymentModal .payment-howto[hidden]{display:none!important}
+#manualPaymentModal .payment-form .auth-submit{grid-column:1/-1;min-height:46px!important;margin-top:1px!important}
+#manualPaymentModal .payment-config-note,#manualPaymentModal .payment-resume-note,#manualPaymentModal .payment-safety-note{display:none!important}
+@media(max-width:420px){#manualPaymentModal .payment-card{padding:15px!important}#manualPaymentModal .payment-merchant{grid-template-columns:96px minmax(0,1fr)!important;gap:9px!important;padding:9px!important}#manualPaymentModal .payment-qr-wrap{width:94px!important;height:94px!important}#manualPaymentModal .payment-form{gap:8px!important}#manualPaymentModal .payment-method-label select{max-width:145px}}

@@ -4257,3 +4257,22 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 }
 .book-card-info .book-buy-row .book-sample-btn:disabled{opacity:.52!important;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.book-card-info .book-buy-row .buy-btn,.book-card-top-meta .book-like-btn,.book-card-top-meta .book-like-btn.pop-like{animation:none!important;transition:none!important}}
+
+/* v187 — definitive premium amber Buy button + Privacy Policy contact card */
+#bookGrid .book-card .book-card-info .book-buy-row>button.buy-btn,
+#bookGrid .book-card .book-buy-row>button.buy-btn,
+.book-modal .modal-actions>button.buy-btn{
+ background:linear-gradient(135deg,#fff0a8 0%,#ffd45a 38%,#ffb52e 72%,#e99a18 100%)!important;
+ background-color:#ffc64b!important;color:#352006!important;-webkit-text-fill-color:#352006!important;
+ border:1px solid #f2c45b!important;border-radius:13px!important;font-weight:900!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.5)!important;
+ box-shadow:0 7px 18px rgba(204,139,25,.28),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+#bookGrid .book-card .book-card-info .book-buy-row>button.buy-btn:not(:disabled):active,
+#bookGrid .book-card .book-buy-row>button.buy-btn:not(:disabled):active,
+.book-modal .modal-actions>button.buy-btn:not(:disabled):active{transform:scale(.96)!important}
+.policy-contact-card{margin:24px 0 4px;padding:20px;border:1px solid #e5dcfa;border-radius:18px;background:linear-gradient(145deg,#fbf9ff,#f1ecff);box-shadow:0 8px 24px rgba(73,51,132,.08)}
+.policy-contact-card h3{margin:7px 0 5px;color:#2d2545;font-size:20px}
+.policy-contact-card p{margin:0 0 13px;color:#69647a;font-size:13px;line-height:1.6}
+.policy-contact-email{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:12px;background:linear-gradient(120deg,#6541b8,#4057c8);color:#fff!important;font-weight:800;text-decoration:none;overflow-wrap:anywhere;box-shadow:0 5px 14px rgba(91,65,181,.2)}
+.policy-content a:not(.policy-contact-email){color:#6345ad;font-weight:700;overflow-wrap:anywhere}

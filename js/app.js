@@ -800,9 +800,8 @@ async function refreshMyPurchases(){
    const user=await currentAuthUser();
    if(!user)throw new Error("Your login session has expired. Please sign in again.");
    if(!activeHost||!removedHost)throw new Error("Library screen is unavailable. Reload the page.");
-   const {data:rows,error}=await client.from("ebook_book_entitlements")
-    .select("id,book_id,status,expires_at,granted_at,archived_at,purge_after")
-    .eq("user_id",user.id).order("granted_at",{ascending:false});
+   const {data:rows,error}=await Promise.race([client.from("ebook_book_entitlements").select("id,book_id,status,expires_at,granted_at,archived_at,purge_after").eq("user_id",user.id).order("granted_at",{ascending:false}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Library request timed out. Check your connection and try again.")),12000))]);
+   if(error)throw error;
    if(error)throw error;
    const allRows=rows||[];
    await hydrateOwnedSellerBooks(allRows.filter(x=>x.status==="active").map(x=>x.book_id));
@@ -1404,13 +1403,15 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
  <div class="policy-note">Seller registration fee: ₹49 · Seller share: 70% · Platform share: 30% · Minimum withdrawal: ₹100 · Processing estimate: 1–7 working days. These operational terms are subject to applicable law and any updated notice shown in the seller dashboard.</div>`}
  };
  const modal=$("policyModal"),title=$("policyTitle"),body=$("policyContent"),toggle=$("sidebarAboutToggle"),submenu=$("sidebarAboutSubmenu");
- if(!modal||!toggle||!submenu)return;
+ if(!modal||!title||!body)return;
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("policy-open");};
- const open=key=>{const item=policyContent[key];if(!item)return;title.textContent=item.title;body.innerHTML=item.html;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("policy-open");$("sidebarClose")?.click();$("policyClose")?.focus();};
- toggle.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));submenu.setAttribute("aria-hidden",String(expanded));});
- submenu.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>open(button.dataset.policy)));
+ const open=key=>{const item=policyContent[key];if(!item)return;title.textContent=item.title;body.innerHTML=item.html;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("policy-open");toggle?.setAttribute("aria-expanded","false");if(submenu)submenu.setAttribute("aria-hidden","true");$("sidebarClose")?.click();$("policyClose")?.focus();};
+ toggle?.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));submenu?.setAttribute("aria-hidden",String(expanded));});
+ submenu?.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>open(button.dataset.policy)));
+ document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("[data-policy]"):null;if(button){event.preventDefault();open(button.dataset.policy);}});
  $("policyClose")?.addEventListener("click",close);
  modal.addEventListener("click",event=>{if(event.target===modal)close();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
 })();
 
@@ -1456,7 +1457,7 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
   try{
    await refreshUser();let query=client.from("knowledge_posts").select("id,author_id,author_name,content_html,content_text,created_at,updated_at,moderation_hidden").eq("moderation_hidden",false).order("created_at",{ascending:false}).range(offset,offset+pageSize-1);
    if(filter==="mine"){if(!user){list.innerHTML="";list.removeAttribute("aria-busy");$id("knowledgeEmpty").hidden=false;status.textContent="Log in to view your posts.";return;}query=query.eq("author_id",user.id);}
-   const{data:posts,error}=await query;if(error)throw error;const rows=posts||[];hasMore=rows.length===pageSize;offset+=rows.length;cache=cache.concat(rows);
+   const{data:posts,error}=await Promise.race([query,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Community request timed out. Please retry.")),12000))]);if(error)throw error;const rows=posts||[];hasMore=rows.length===pageSize;offset+=rows.length;cache=cache.concat(rows);
    if(!rows.length&&!cache.length){list.innerHTML="";list.removeAttribute("aria-busy");$id("knowledgeEmpty").hidden=false;status.textContent="0 posts";return;}
    $id("knowledgeEmpty").hidden=cache.length>0;const ids=rows.map(p=>p.id),comments=[],likes=[],replies=[];
    if(ids.length){const[cr,lr]=await Promise.all([client.from("knowledge_post_comments").select("id,post_id,author_id,author_name,body,created_at").in("post_id",ids).order("created_at",{ascending:true}),client.from("knowledge_post_likes").select("post_id,user_id").in("post_id",ids)]);if(cr.error)throw cr.error;if(lr.error)throw lr.error;comments.push(...(cr.data||[]));likes.push(...(lr.data||[]));const cids=comments.map(c=>c.id);if(cids.length){const rr=await client.from("knowledge_author_replies").select("id,comment_id,post_id,author_id,body,created_at").in("comment_id",cids);if(rr.error)throw rr.error;replies.push(...(rr.data||[]));}}

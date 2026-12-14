@@ -4220,3 +4220,40 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .topbar .account-btn:focus-visible{outline:3px solid rgba(126,103,226,.35);outline-offset:3px}
 @keyframes accountButtonShimmer{0%,58%{left:-65%;opacity:0}68%{opacity:1}90%,100%{left:130%;opacity:0}}
 @media(prefers-reduced-motion:reduce){.topbar .account-btn,.topbar .account-btn::after{animation:none!important;transition:none!important}}
+
+
+/* v186 — premium golden Buy CTA and heart-shaped book Like pill */
+.book-card-info .book-buy-row .buy-btn,
+.book-buy-row>.buy-btn{
+ min-height:42px!important;padding:10px 14px!important;border:1px solid #f7d47b!important;
+ border-radius:13px!important;background:linear-gradient(135deg,#ffe89a 0%,#ffc94f 48%,#f2a72e 100%)!important;
+ color:#38220a!important;font-size:11px!important;font-weight:900!important;letter-spacing:.1px;
+ text-shadow:0 1px 0 rgba(255,255,255,.45);
+ box-shadow:0 6px 16px rgba(211,145,31,.25),inset 0 1px 0 rgba(255,255,255,.72)!important;
+ transition:transform .16s ease,box-shadow .2s ease,filter .2s ease;
+}
+.book-card-info .book-buy-row .buy-btn:not(:disabled):active{transform:scale(.96);box-shadow:0 2px 7px rgba(211,145,31,.2)!important}
+.book-card-info .book-buy-row .buy-btn:disabled{opacity:.58!important;filter:saturate(.65)}
+.book-card-info .book-card-top-meta .book-like-btn{
+ display:inline-flex!important;align-items:center;justify-content:center;gap:5px;
+ width:auto!important;min-width:54px!important;min-height:36px!important;padding:7px 11px!important;
+ border:1px solid #eadce5!important;border-radius:999px!important;
+ background:linear-gradient(145deg,#fff,#fff7fb)!important;color:#8a7182!important;
+ box-shadow:0 3px 10px rgba(81,43,74,.07)!important;
+ font-size:11px!important;font-weight:800!important;line-height:1;
+ transition:background .2s ease,color .2s ease,border-color .2s ease,transform .18s ease;
+}
+.book-card-top-meta .book-like-btn .heart-icon{width:15px;height:15px;fill:transparent;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:fill .2s ease,transform .2s ease}
+.book-card-top-meta .book-like-btn.liked{background:linear-gradient(135deg,#fff0f4,#ffdce7)!important;border-color:#f4a9c0!important;color:#e34272!important;box-shadow:0 4px 13px rgba(227,66,114,.16)!important}
+.book-card-top-meta .book-like-btn.liked .heart-icon{fill:#e34272;stroke:#e34272}
+.book-card-top-meta .book-like-btn.pop-like{animation:bookHeartPop .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes bookHeartPop{0%{transform:scale(1)}42%{transform:scale(1.2)}72%{transform:scale(.94)}100%{transform:scale(1)}}
+.book-card-top-meta .book-like-btn:disabled{opacity:.58;cursor:wait}
+.book-card-info .book-buy-row .book-sample-btn{
+ min-height:38px!important;padding:8px 10px!important;border:1px solid #d9c9f1!important;
+ border-radius:11px!important;background:linear-gradient(145deg,#fff,#f4efff)!important;
+ color:#6747a5!important;font-size:9px!important;font-weight:850!important;
+ box-shadow:0 3px 10px rgba(91,65,145,.08)!important;
+}
+.book-card-info .book-buy-row .book-sample-btn:disabled{opacity:.52!important;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.book-card-info .book-buy-row .buy-btn,.book-card-top-meta .book-like-btn,.book-card-top-meta .book-like-btn.pop-like{animation:none!important;transition:none!important}}

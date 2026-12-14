@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return profile ? json({ valid: true, referrerName: profile.display_name }) : json({ valid: false, error: "Referral ID not found." });
     }
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
 
     if (action === "send_signup_otp") {
       const fullName = String(body.fullName || "").trim(), mobileInput = String(body.mobile || "").trim(), referralCode = String(body.referralCode || "").trim().toUpperCase();

@@ -4308,3 +4308,16 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .ebook-founder-copy p{margin:3px 0;line-height:1.55}
 .ebook-founder-copy p strong{color:#d9c8ff}
 @media(max-width:520px){.ebook-founder-card{gap:13px;padding:17px;border-radius:16px}.ebook-founder-card:before{flex-basis:48px;width:48px;height:48px;border-radius:15px;font-size:16px}.ebook-founder-copy h3{font-size:17px}}
+
+
+/* Founder card visibility and real portrait */
+.ebook-founder-card{display:flex!important;align-items:center!important;gap:22px!important;padding:22px!important;background:linear-gradient(135deg,#17213b 0%,#24204a 100%)!important;border:1px solid rgba(164,145,255,.34)!important;border-radius:22px!important;overflow:hidden}
+.ebook-founder-card:before{display:none!important;content:none!important}
+.ebook-founder-photo{display:block!important;flex:0 0 132px!important;width:132px!important;height:158px!important;object-fit:cover!important;object-position:center 28%!important;border-radius:16px!important;border:2px solid rgba(255,255,255,.22)!important;box-shadow:0 12px 28px rgba(0,0,0,.35)!important}
+.ebook-founder-copy{min-width:0!important;flex:1}
+.ebook-founder-label{display:inline-block;margin:0 0 8px;color:#b9a7ff!important;font:800 11px/1.2 system-ui;letter-spacing:.2em}
+.ebook-founder-copy h3{display:block!important;margin:0 0 8px!important;color:#fff!important;font-size:clamp(21px,3vw,28px)!important;font-weight:850!important;line-height:1.25!important;opacity:1!important;visibility:visible!important;text-shadow:0 1px 8px #0005}
+.ebook-founder-copy p{color:#e3e8f6!important;opacity:1!important}
+.ebook-founder-copy p strong{color:#e2d5ff!important}
+@media(max-width:520px){.ebook-founder-card{align-items:center!important;gap:15px!important;padding:15px!important}.ebook-founder-photo{flex-basis:104px!important;width:104px!important;height:132px!important;border-radius:13px!important}.ebook-founder-copy h3{font-size:20px!important}}
+@media(max-width:360px){.ebook-founder-card{align-items:flex-start!important;flex-direction:column!important}.ebook-founder-photo{width:112px!important;height:136px!important}}

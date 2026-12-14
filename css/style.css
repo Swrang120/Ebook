@@ -4276,3 +4276,26 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .policy-contact-card p{margin:0 0 13px;color:#69647a;font-size:13px;line-height:1.6}
 .policy-contact-email{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:12px;background:linear-gradient(120deg,#6541b8,#4057c8);color:#fff!important;font-weight:800;text-decoration:none;overflow-wrap:anywhere;box-shadow:0 5px 14px rgba(91,65,181,.2)}
 .policy-content a:not(.policy-contact-email){color:#6345ad;font-weight:700;overflow-wrap:anywhere}
+
+
+/* v188 — enforce visible golden-amber Buy buttons over legacy card styles */
+#bookGrid .book-card .book-card-info .book-buy-row>button.buy-btn,
+#bookGrid .book-card .book-buy-row>button.buy-btn,
+#bookGrid .book-buy-row>button.buy-btn,
+.book-modal .modal-actions .modal-book-actions>button.buy-btn,
+.book-modal .modal-actions>button.buy-btn{
+ background-color:#ffc64b!important;
+ background-image:linear-gradient(115deg,#fff3b8 0%,#ffdc70 30%,#ffc247 62%,#f2a326 100%)!important;
+ color:#302006!important;-webkit-text-fill-color:#302006!important;
+ border:1px solid #efbd4d!important;border-radius:13px!important;
+ font-weight:900!important;
+ box-shadow:0 7px 18px rgba(205,142,25,.32),inset 0 1px 0 rgba(255,255,255,.85)!important;
+ text-shadow:0 1px 0 rgba(255,255,255,.55)!important;
+}
+#bookGrid .book-card .book-buy-row>button.buy-btn:not(:disabled):active,
+.book-modal .modal-actions>button.buy-btn:not(:disabled):active{
+ transform:scale(.96)!important;filter:brightness(.97);
+}
+.policy-contact-card{margin-top:26px!important;padding:21px!important}
+.policy-contact-card .section-kicker{display:inline-flex;letter-spacing:1.5px;color:#7252bd;font-weight:900}
+.policy-contact-email{max-width:100%;overflow-wrap:anywhere}

@@ -1350,6 +1350,10 @@ $("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadM
  const policyContent={
  about:{title:"About EBOOK LEARN",html:`
  <p><b>EBOOK LEARN</b> is a digital bookshelf and creator marketplace where readers can discover and read digital books, and approved creators can publish eligible eBooks.</p>
+ <section class="ebook-founder-card" aria-label="Founder of EBOOK LEARN">
+  <span class="section-kicker">FOUNDER</span>
+  <div class="ebook-founder-copy"><h3>Swrang Swargiary</h3><p><strong>Founder of EBOOK LEARN</strong></p><p>Created EBOOK LEARN to make digital reading, learning and independent publishing more accessible through one simple platform.</p></div>
+ </section>
  <h3>For readers</h3><p>Browse the catalogue, review book details and previews where available, and purchase books through the checkout options shown on the platform. Purchased access is linked to the reader account and platform records.</p>
  <h3>For creators</h3><p>Eligible creators can apply for a seller account, submit original digital manuscripts for review, and receive a share of eligible completed book sales after payment verification.</p>
  <h3>Our approach</h3><p>We aim to provide a clear reading experience, transparent seller terms, responsible handling of account information, and a review process for submitted books.</p>

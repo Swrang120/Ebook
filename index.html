@@ -111,6 +111,9 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
  retry.addEventListener("click",()=>{if(!navigator.onLine){desc.textContent="Still offline. Turn on mobile data or Wi-Fi, then try again.";return;}title.textContent="Reconnecting…";desc.textContent="Refreshing EBOOK LEARN securely.";retry.hidden=true;screen.classList.remove("is-network-state");screen.querySelector(".loader-spinner").style.display="block";location.reload();});
  if(!navigator.onLine)showNetwork(false);
  slowTimer=setTimeout(()=>{if(!ready)showNetwork(true);},9000);
+// Do not let a slow third-party script (reader/CDN) trap the storefront
+// behind the network preloader. Reveal it once the local stylesheet is ready.
+setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelector('link[href*="css/style.css"]');if(css&&css.sheet){ready=true;networkBlocked=false;hideLoader();}},4500);
  window.addEventListener("offline",()=>showNetwork(false));
  window.addEventListener("online",()=>{networkBlocked=false;title.textContent="Connection Restored";desc.textContent="Refreshing your digital bookshelf…";screen.classList.remove("is-network-state");screen.classList.remove("hidden");document.body.classList.add("app-loading");document.body.classList.remove("app-network-blocked");screen.querySelector(".loader-spinner").style.display="block";retry.hidden=true;setTimeout(()=>location.reload(),500);});
  window.addEventListener("load",async()=>{

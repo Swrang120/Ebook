@@ -4299,3 +4299,12 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .policy-contact-card{margin-top:26px!important;padding:21px!important}
 .policy-contact-card .section-kicker{display:inline-flex;letter-spacing:1.5px;color:#7252bd;font-weight:900}
 .policy-contact-email{max-width:100%;overflow-wrap:anywhere}
+
+
+/* Founder identity card in About EBOOK LEARN */
+.ebook-founder-card{display:flex;align-items:center;gap:18px;margin:24px 0;padding:22px 24px;border:1px solid rgba(167,139,250,.28);border-radius:20px;background:linear-gradient(125deg,rgba(91,75,180,.16),rgba(22,29,58,.78));box-shadow:0 14px 34px rgba(7,10,28,.12)}
+.ebook-founder-card:before{content:"SW";display:grid;place-items:center;flex:0 0 58px;width:58px;height:58px;border-radius:18px;background:linear-gradient(140deg,#8172f5,#4536a7);color:#fff;font:800 18px/1 system-ui;letter-spacing:.5px;box-shadow:0 8px 22px rgba(93,75,220,.3)}
+.ebook-founder-copy h3{margin:3px 0 4px;font-size:20px;color:var(--text,#fff)}
+.ebook-founder-copy p{margin:3px 0;line-height:1.55}
+.ebook-founder-copy p strong{color:#d9c8ff}
+@media(max-width:520px){.ebook-founder-card{gap:13px;padding:17px;border-radius:16px}.ebook-founder-card:before{flex-basis:48px;width:48px;height:48px;border-radius:15px;font-size:16px}.ebook-founder-copy h3{font-size:17px}}

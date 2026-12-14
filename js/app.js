@@ -1021,11 +1021,23 @@ const SELLER_DRAFT_KEY="ebook-seller-application-draft-v1";
 function updateSellerFeeQr(){
  const cfg=sellerFeeUpiConfig();if(!cfg)return;
  const qr=$("sellerFeeQr");
- qr.onerror=()=>{qr.alt="QR image could not be loaded. Please use the displayed UPI ID only after an adult verifies the payee details.";qr.classList.add("qr-load-error");};
- qr.onload=()=>qr.classList.remove("qr-load-error");
- qr.src=cfg.qrImage;$("sellerFeeUpi").textContent=cfg.upiId;
  const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:"49.00",cu:"INR",tn:"EBOOK LEARN Seller Registration"});
- $("sellerOpenUpi").href="upi://pay?"+params.toString();
+ const upiPayload="upi://pay?"+params.toString();
+ let usedFallback=false;
+ qr.onerror=()=>{
+  if(!usedFallback){
+   usedFallback=true;
+   const fallback="https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data="+encodeURIComponent(upiPayload);
+   qr.src=fallback;
+   return;
+  }
+  qr.alt="QR image unavailable. You can use the displayed UPI ID after verifying the receiver details.";
+  qr.classList.add("qr-load-error");
+ };
+ qr.onload=()=>qr.classList.remove("qr-load-error");
+ qr.src=cfg.qrImage;
+ $("sellerFeeUpi").textContent=cfg.upiId;
+ $("sellerOpenUpi").href=upiPayload;
 }
 function saveSellerDraft(){
  const f=$("sellerJoinForm");if(!f)return;

@@ -46,7 +46,7 @@ window.EbookDialog=window.EbookDialog||(()=>{
  return {alert:message=>show({kind:"alert",message}),confirm:message=>show({kind:"confirm",message}),prompt:(message,value="")=>show({kind:"prompt",message,value})};
 })();
 
-function bookSupportsFreePreview(book){if(!book)return false;if(book.sellerBook)return book.previewEnabled===true&&Array.isArray(book.previewPages)&&book.previewPages.some(page=>String(page||"").trim().length>0);return !!(book.manuscriptUrl||(Array.isArray(book.chapters)&&book.chapters.length));}
+function bookSupportsFreePreview(book){if(!book)return false;if(book.sellerBook)return book.previewEnabled===true&&Array.isArray(book.previewPages)&&book.previewPages.some(page=>String(page||"").trim().length>0);return (Array.isArray(book.previewPages)&&book.previewPages.some(page=>String(page||"").trim().length>0))||(Array.isArray(book.chapters)&&book.chapters.length>0);}
 function coverFrameClass(category){
  const value=String(category||"").trim().toLowerCase();
  return value==="lyrics"?"frame-lyrics":value==="poetry"?"frame-poetry":"frame-ebook";
@@ -403,11 +403,19 @@ async function openReader(book,options={}){
    else pages=paginateSellerManuscript(await res.text());
    if(!pages.length)throw new Error("Empty manuscript");
   }catch(error){if(token!==readerOpenToken)return;console.error(error);notify("This eBook could not be opened. Check your purchase access.","error");closeReader();return;}
- }else if(book.manuscriptUrl){
+ }else if(book.manuscriptId&&options.preview){
+  const previews=Array.isArray(book.previewPages)&&book.previewPages.length?book.previewPages:(book.chapters||[]).map(chapter=>chapter[1]);
+  pages=previews.slice(0,2).map((body,i)=>({title:"Free Preview · Page "+(i+1),body:String(body||"")}));
+  if(!pages.length){notify("A public preview is not available for this book.","error");closeReader();return;}
+ }else if(book.manuscriptId){
   try{
-   const manuscriptUrl=new URL(book.manuscriptUrl,document.baseURI).href;
-   const res=await fetch(manuscriptUrl,{cache:"no-store"});if(!res.ok)throw new Error("Manuscript unavailable");
-   const raw=await res.text(),parts=raw.split(/\n[-=]{10,}\n(?=(?:PART \d+ \(PAGES|অংশ [০-৯]+ \(পৃষ্ঠা))/).slice(1);
+   const c=getAnnotationClient(),user=await currentAuthUser();
+   if(!c||!user)throw new Error("Please sign in to read your purchased book.");
+   const result=await c.rpc("ebook_read_book_manuscript",{p_book_id:String(book.manuscriptId)});
+   if(result.error)throw result.error;
+   const raw=String(result.data||"");
+   if(!raw.trim())throw new Error("Book manuscript is empty.");
+   const parts=raw.split(/\n[-=]{10,}\n(?=(?:PART \d+ \(PAGES|অংশ [০-৯]+ \(পৃষ্ঠা))/).slice(1);
    let expectedSection=1;
    for(let i=0;i<parts.length;i++){
     const part=parts[i].trim();if(!part)continue;
@@ -421,7 +429,8 @@ async function openReader(book,options={}){
    }
    if(!pages.length){pages=parts.map((part,i)=>part.trim()?{title:"Part "+(i+1),body:part.trim()}:null).filter(Boolean);}
    if(!pages.length)throw new Error("The manuscript file contains no readable sections.");
-  }catch(error){if(token!==readerOpenToken)return;console.error("Book manuscript parsing failed:",error);notify("Book file load nahi hui: "+(error?.message||"Please try again."),"error");closeReader();return;}
+  }catch(error){if(token!==readerOpenToken)return;console.error("Protected manuscript access failed:",error);notify("Full book access requires a verified purchase. Please sign in and check your payment status.","error");closeReader();return;}
+
  }else{
   pages=(book.chapters||[]).map(chapter=>({title:chapter[0],body:chapter[1]}));
   if(!pages.length){notify("This book has no readable content yet.","error");closeReader();return;}
@@ -543,11 +552,14 @@ document.addEventListener("click",e=>{const preview=e.target.closest("[data-prev
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".book-card[data-open-book]")){e.preventDefault();showBook(e.target.dataset.openBook);}});
 $("bookSearch").addEventListener("input",renderBooks);
 const EBOOK_UPI_METHODS={
- "Super Money":{upiId:"smartmoney7@nyes",payeeName:"SANTIRAM SWARGIARY",qrImage:"https://raw.githubusercontent.com/Swrang120/Smart_Money/main/IMG_20260826_034558.png"},
- "PhonePe":{upiId:"smartmoney7@nyes",payeeName:"SANTIRAM SWARGIARY",qrImage:"https://raw.githubusercontent.com/Swrang120/Smart_Money/main/Screenshot_2026-09-04-01-43-38-47_96b26121e545231a3c569311a54cda96.jpg"},
- "Google Pay":{upiId:"andw7642-4@okhdfcbank",payeeName:"SANTIRAM SWARGIARY",qrImage:"https://raw.githubusercontent.com/Swrang120/Smart_Money/main/IMG_20260904_015405.png"},
- "BharatPe":{upiId:"BHARATPE2U0V0S7G2D90659@unitype",payeeName:"SANTIRAM SWARGIARY",qrImage:"https://raw.githubusercontent.com/Swrang120/Smart_Money/main/IMG_20260826_034524.jpg"}
+ "Super Money":{upiId:"smartmoney7@nyes"},
+ "PhonePe":{upiId:"smartmoney7@nyes"},
+ "Google Pay":{upiId:"andw7642-4@okhdfcbank"},
+ "BharatPe":{upiId:"BHARATPE2U0V0S7G2D90659@unitype"}
 };
+function ebookQrImageUrl(payload,size=320){
+ return "https://api.qrserver.com/v1/create-qr-code/?size="+size+"x"+size+"&format=png&data="+encodeURIComponent(payload);
+}
 let selectedUpiMethod="Super Money";
 function getEbookUpiConfig(){return EBOOK_UPI_METHODS[selectedUpiMethod];}
 function updatePaymentMerchant(modal){
@@ -557,19 +569,20 @@ function updatePaymentMerchant(modal){
  const payee=modal.querySelector("#paymentPayee"),upi=modal.querySelector("#paymentUpi"),qr=modal.querySelector("#paymentQrWrap"),payLink=modal.querySelector("#paymentOpenUpi"),configNote=modal.querySelector("#paymentConfigNote");
  if(!payee||!upi||!qr||!payLink)throw new Error("The checkout payment details could not be prepared.");
  payee.textContent="Secure UPI Payment";upi.textContent=cfg.upiId;
- const image=document.createElement("img");image.src=cfg.qrImage;image.alt="EBOOK LEARN UPI payment QR code";image.loading="eager";image.referrerPolicy="no-referrer";
+ const params=new URLSearchParams({pa:cfg.upiId,am:amount.toFixed(2),cu:"INR",tn:"EBOOK LEARN - "+String(book.title||"Book").slice(0,60)});
+ const upiPayload="upi://pay?"+params.toString();
+ payLink.href=upiPayload;
+ const image=document.createElement("img");image.src=ebookQrImageUrl(upiPayload);image.alt="EBOOK LEARN UPI payment QR code";image.loading="eager";image.referrerPolicy="no-referrer";
  image.addEventListener("error",()=>{qr.textContent="QR image unavailable. You can still use the UPI ID or Pay Now link.";},{once:true});
  qr.replaceChildren(image);
- const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:amount.toFixed(2),cu:"INR",tn:"EBOOK LEARN - "+String(book.title||"Book").slice(0,60)});
- payLink.href="upi://pay?"+params.toString();
- payLink.setAttribute("aria-label","Pay ₹"+amount.toFixed(2)+" using UPI");
+ payLink.setAttribute("aria-label","Pay ₹"+amount+" using UPI");
  if(configNote)configNote.textContent="";
  return true;
 }
 function ensurePaymentModal(){
  let modal=document.getElementById("manualPaymentModal");if(modal)return modal;
  modal=document.createElement("div");modal.id="manualPaymentModal";modal.className="payment-backdrop";modal.setAttribute("aria-hidden","true");
- modal.innerHTML='<section class="payment-card" role="dialog" aria-modal="true" aria-labelledby="paymentHeading"><button class="close-btn" id="paymentClose" aria-label="Close">×</button><span class="section-kicker">SECURE MANUAL CHECKOUT</span><h2 id="paymentHeading">Pay by UPI</h2><div class="payment-summary"><strong id="paymentBookTitle"></strong><b id="paymentBookPrice"></b></div><label class="payment-method-label">Choose UPI app<select id="paymentMethodSelect"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label><div class="payment-merchant"><div id="paymentQrWrap" class="payment-qr-wrap"></div><div><small>PAY TO</small><strong id="paymentPayee"></strong><div class="payment-upi-row"><code id="paymentUpi"></code><button type="button" id="copyPaymentUpi">Copy</button></div><button type="button" class="payment-qr-download" id="downloadPaymentQr">↓ Download QR</button></div></div><a id="paymentOpenUpi" class="payment-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="payment-help-icon" id="paymentHelpToggle" aria-label="Payment help" title="Payment help">?</button><section class="payment-howto" aria-labelledby="paymentHowtoTitle" hidden><button type="button" class="payment-guide-toggle" id="paymentGuideToggle" aria-expanded="false" aria-controls="paymentGuideContent"><span><small>PAYMENT GUIDE</small><b id="paymentHowtoTitle">How to Submit Your Payment</b></span><i aria-hidden="true">⌄</i></button><div class="payment-guide-content" id="paymentGuideContent" hidden><p class="payment-guide-intro">Follow these steps carefully before sending your payment request.</p><ol><li><b>Choose your UPI app.</b><span>Select PhonePe, Google Pay, Super Money or BharatPe. Scan the QR code or copy the UPI ID.</span></li><li><b>Check the receiver details.</b><span>Before paying, confirm the receiver name is <strong>SANTIRAM SWARGIARY</strong> and the amount matches the book price above.</span></li><li><b>Complete the payment.</b><span>Pay from your UPI app. Wait until the app shows <strong>Transaction Successful</strong>.</span></li><li><b>Open your successful receipt.</b><span>Find the <strong>UTR / Transaction ID</strong> and payment date and time on the receipt. Do not use the message or note text as the UTR.</span></li><li><b>Fill in the form below.</b><span>Enter your payer name, UTR, date and time exactly as shown. Upload the full receipt screenshot (JPG, PNG or WebP, up to 5 MB).</span></li><li><b>Submit for verification.</b><span>The receipt scanner reads the details and submits your request for owner verification. Your book unlocks only after payment approval.</span></li></ol><div class="payment-example"><div class="payment-example-label">SAMPLE RECEIPT · FOR REFERENCE ONLY</div><div class="sample-receipt"><div class="sample-success"><span>✓</span><div><b>Transaction Successful</b><small>08:25 PM · 10 Nov 2026</small></div></div><div class="sample-receipt-body"><small>PAID TO</small><strong>SANTIRAM SWARGIARY</strong><div class="sample-receipt-row"><span>Amount</span><b>₹55.00 (sample)</b></div><div class="sample-receipt-row"><span>UPI Transaction ID / UTR</span><b>123456789012 (sample)</b></div><div class="sample-receipt-row"><span>Payment date &amp; time</span><b>10 Nov 2026 · 08:25 PM</b></div></div></div><p>This is a visual example only. Enter the details from your own successful receipt. Your actual UTR and payment time will be different.</p></div></div></section><form id="manualPaymentForm" class="payment-form"><label>Your name as shown in UPI<input name="payerName" maxlength="90" required placeholder="Full name"></label><label>UPI UTR / Transaction ID<input name="utr" type="text" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" required autocomplete="off" spellcheck="false" placeholder="Enter 12-digit UTR"><small>Enter the 12-digit UPI UTR shown on your successful payment receipt.</small></label><input name="transactionAt" type="hidden" aria-label="Payment date and time captured automatically"><label class="payment-upload-label">Payment screenshot<span class="payment-upload-box"><span class="payment-upload-icon">↑</span><strong class="payment-upload-title">Upload payment screenshot</strong><small class="payment-upload-meta">JPG, PNG or WebP · Max 5 MB</small><input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></span></label><p class="payment-verification-note">Verification takes 5–15 minutes by our Support Team. Need help? <a href="mailto:ebooklearnofficial@gmail.com">Contact Support</a>.</p><button class="auth-submit" type="submit">Submit payment for verification <span>→</span></button></form><p class="payment-feedback" id="paymentFeedback" role="status"></p><div class="payment-submit-overlay" id="paymentSubmitOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentSubmitTitle" aria-live="polite" aria-hidden="true"><div class="payment-submit-panel"><div class="payment-submit-spinner" id="paymentSubmitSpinner"></div><div class="payment-submit-check" id="paymentSubmitCheck">✓</div><h3 id="paymentSubmitTitle">Submitting your request</h3><p id="paymentSubmitText">Please wait while we securely upload your receipt.</p></div></div></section>'
+ modal.innerHTML='<section class="payment-card" role="dialog" aria-modal="true" aria-labelledby="paymentHeading"><button class="close-btn" id="paymentClose" aria-label="Close">×</button><span class="section-kicker">SECURE MANUAL CHECKOUT</span><h2 id="paymentHeading">Pay by UPI</h2><div class="payment-summary"><strong id="paymentBookTitle"></strong><b id="paymentBookPrice"></b></div><label class="payment-method-label">Choose UPI app<select id="paymentMethodSelect"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label><div class="payment-merchant"><div id="paymentQrWrap" class="payment-qr-wrap"></div><div><small>PAY TO</small><strong id="paymentPayee"></strong><div class="payment-upi-row"><code id="paymentUpi"></code><button type="button" id="copyPaymentUpi">Copy</button></div><button type="button" class="payment-qr-download" id="downloadPaymentQr">↓ Download QR</button></div></div><a id="paymentOpenUpi" class="payment-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="payment-help-icon" id="paymentHelpToggle" aria-label="Payment help" title="Payment help">?</button><section class="payment-howto" aria-labelledby="paymentHowtoTitle" hidden><button type="button" class="payment-guide-toggle" id="paymentGuideToggle" aria-expanded="false" aria-controls="paymentGuideContent"><span><small>PAYMENT GUIDE</small><b id="paymentHowtoTitle">How to Submit Your Payment</b></span><i aria-hidden="true">⌄</i></button><div class="payment-guide-content" id="paymentGuideContent" hidden><p class="payment-guide-intro">Follow these steps carefully before sending your payment request.</p><ol><li><b>Choose your UPI app.</b><span>Select PhonePe, Google Pay, Super Money or BharatPe. Scan the QR code or copy the UPI ID.</span></li><li><b>Check the receiver details.</b><span>Before paying, confirm the receiver name is <strong>EBOOK LEARN</strong> and the amount matches the book price above.</span></li><li><b>Complete the payment.</b><span>Pay from your UPI app. Wait until the app shows <strong>Transaction Successful</strong>.</span></li><li><b>Open your successful receipt.</b><span>Find the <strong>UTR / Transaction ID</strong> and payment date and time on the receipt. Do not use the message or note text as the UTR.</span></li><li><b>Fill in the form below.</b><span>Enter your payer name, UTR, date and time exactly as shown. Upload the full receipt screenshot (JPG, PNG or WebP, up to 5 MB).</span></li><li><b>Submit for verification.</b><span>The receipt scanner reads the details and submits your request for owner verification. Your book unlocks only after payment approval.</span></li></ol><div class="payment-example"><div class="payment-example-label">SAMPLE RECEIPT · FOR REFERENCE ONLY</div><div class="sample-receipt"><div class="sample-success"><span>✓</span><div><b>Transaction Successful</b><small>08:25 PM · 10 Nov 2026</small></div></div><div class="sample-receipt-body"><small>PAID TO</small><strong>EBOOK LEARN</strong><div class="sample-receipt-row"><span>Amount</span><b>₹55.00 (sample)</b></div><div class="sample-receipt-row"><span>UPI Transaction ID / UTR</span><b>123456789012 (sample)</b></div><div class="sample-receipt-row"><span>Payment date &amp; time</span><b>10 Nov 2026 · 08:25 PM</b></div></div></div><p>This is a visual example only. Enter the details from your own successful receipt. Your actual UTR and payment time will be different.</p></div></div></section><form id="manualPaymentForm" class="payment-form"><label>Your name as shown in UPI<input name="payerName" maxlength="90" required placeholder="Full name"></label><label>UPI UTR / Transaction ID<input name="utr" type="text" maxlength="12" inputmode="numeric" pattern="[0-9]{12}" required autocomplete="off" spellcheck="false" placeholder="Enter 12-digit UTR"><small>Enter the 12-digit UPI UTR shown on your successful payment receipt.</small></label><input name="transactionAt" type="hidden" aria-label="Payment date and time captured automatically"><label class="payment-upload-label">Payment screenshot<span class="payment-upload-box"><span class="payment-upload-icon">↑</span><strong class="payment-upload-title">Upload payment screenshot</strong><small class="payment-upload-meta">JPG, PNG or WebP · Max 5 MB</small><input name="receipt" type="file" accept="image/jpeg,image/png,image/webp" required></span></label><p class="payment-verification-note">Verification takes 5–15 minutes by our Support Team. Need help? <a href="mailto:ebooklearnofficial@gmail.com">Contact Support</a>.</p><button class="auth-submit" type="submit">Submit payment for verification <span>→</span></button></form><p class="payment-feedback" id="paymentFeedback" role="status"></p><div class="payment-submit-overlay" id="paymentSubmitOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentSubmitTitle" aria-live="polite" aria-hidden="true"><div class="payment-submit-panel"><div class="payment-submit-spinner" id="paymentSubmitSpinner"></div><div class="payment-submit-check" id="paymentSubmitCheck">✓</div><h3 id="paymentSubmitTitle">Submitting your request</h3><p id="paymentSubmitText">Please wait while we securely upload your receipt.</p></div></div></section>'
  document.body.appendChild(modal);
  // Keep the verification dialog outside the transformed checkout modal so fixed positioning is viewport-relative on mobile.
  const paymentVerificationOverlay=modal.querySelector("#paymentSubmitOverlay");
@@ -1026,21 +1039,14 @@ const SELLER_DRAFT_KEY="ebook-seller-application-draft-v1";
 function updateSellerFeeQr(){
  const cfg=sellerFeeUpiConfig();if(!cfg)return;
  const qr=$("sellerFeeQr");
- const params=new URLSearchParams({pa:cfg.upiId,pn:cfg.payeeName,am:"49.00",cu:"INR",tn:"EBOOK LEARN Seller Registration"});
+ const params=new URLSearchParams({pa:cfg.upiId,am:"49.00",cu:"INR",tn:"EBOOK LEARN Seller Registration"});
  const upiPayload="upi://pay?"+params.toString();
- let usedFallback=false;
  qr.onerror=()=>{
-  if(!usedFallback){
-   usedFallback=true;
-   const fallback="https://api.qrserver.com/v1/create-qr-code/?size=320x320&format=png&data="+encodeURIComponent(upiPayload);
-   qr.src=fallback;
-   return;
-  }
-  qr.alt="QR image unavailable. You can use the displayed UPI ID after verifying the receiver details.";
+  qr.alt="QR image unavailable. You can use the displayed UPI ID and Pay Now link.";
   qr.classList.add("qr-load-error");
  };
  qr.onload=()=>qr.classList.remove("qr-load-error");
- qr.src=cfg.qrImage;
+ qr.src=ebookQrImageUrl(upiPayload);
  $("sellerFeeUpi").textContent=cfg.upiId;
  $("sellerOpenUpi").href=upiPayload;
 }

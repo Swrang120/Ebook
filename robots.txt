@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://swrang120.github.io/Ebook/sitemap.xml
+Sitemap: https://ebooklearn.us.cc/sitemap.xml

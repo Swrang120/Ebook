@@ -4338,3 +4338,10 @@ body:has(.lyrics-chat-overlay:not([hidden])) #signedInPanel .account-fixed-botto
 .checkout-trust-row{display:flex;align-items:center;gap:9px;margin-top:14px;padding:11px 12px;border:1px solid #e2eee8;border-radius:12px;background:#f4faf6}.checkout-lock{font-size:17px}.checkout-trust-row>div{display:grid;gap:3px;min-width:0}.checkout-trust-row strong{color:#276449;font-size:10px;font-weight:900}.checkout-trust-row small{color:#7c9187;font-size:9px;line-height:1.4}.checkout-razorpay-wordmark{margin-left:auto;color:#244e85;font-size:12px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}.checkout-payment-feedback{min-height:0;margin:7px 0 0;text-align:center;color:#9a4b43;font-size:10px}.legacy-payment-fields{display:none!important}
 @media(max-width:520px){.payment-backdrop{padding:10px}.payment-card-premium{max-height:94dvh;padding:18px 15px 14px;border-radius:20px}.checkout-heading{padding:14px 0 11px}.checkout-heading h2{font-size:21px}.checkout-product-card{gap:11px;padding:10px}.checkout-product-card>img{width:64px;height:88px;flex-basis:64px}.checkout-method-chip{min-height:32px;padding:4px 7px;font-size:8px}.checkout-trust-row{gap:7px;padding:9px}.checkout-trust-row small{font-size:8px}}
 @media(prefers-reduced-motion:no-preference){.payment-card-premium{animation:checkoutCardIn .22s ease-out}@keyframes checkoutCardIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
+
+
+/* Razorpay checkout brand alignment */
+.checkout-pay-action .auth-submit{background:linear-gradient(110deg,#4f46e5,#6d5dfc);box-shadow:0 9px 20px rgba(79,70,229,.24)}
+.checkout-product-price{background:#eef0ff;color:#4f46e5}
+.checkout-order-total strong{color:#4f46e5}
+.checkout-method-chip:focus-visible,.checkout-pay-action .auth-submit:focus-visible{outline:3px solid rgba(79,70,229,.28);outline-offset:3px}

@@ -1104,7 +1104,7 @@ async function createSellerProfile(e){
  if(fullName.length<2||marketName.length<2||!/\+?[0-9]{10,15}/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please go back and check Step 1.";setSellerApplicationStep(1);return;}
  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Upload a JPG, PNG or WebP payment screenshot up to 5 MB.";return;}
  if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)||!paidAt||new Date(paidAt)>new Date(Date.now()+5*60*1000)){feedback.textContent="Enter the successful payment UTR and correct transaction date/time.";return;}
- if(!f.elements.guardianConsent.checked){feedback.textContent="A parent or legal guardian must complete this payment.";return;}
+ if(!f.elements.guardianConsent.checked){feedback.textContent="If you are under 18, a parent or legal guardian must complete or supervise this payment. Please confirm the applicable requirement.";return;}
  saveSellerDraft();const button=f.querySelector('button[type="submit"]');button.disabled=true;button.textContent="Submitting securely…";feedback.textContent="Submitting your application for manual review…";
  let uploadedPath="";
  try{
@@ -1122,7 +1122,7 @@ async function createSellerProfile(e){
  }catch(err){
   if(uploadedPath){try{await c.storage.from("ebook-payment-receipts").remove([uploadedPath]);}catch(cleanupError){console.warn("Receipt cleanup failed",cleanupError);}}
   const duplicate=err?.code==="23505"||/duplicate key|unique constraint/i.test(err?.message||"");
-  feedback.textContent=duplicate?"This UTR has already been submitted. Please check the transaction reference with your parent or legal guardian.":(err.message||"Could not submit the application. Please try again.");
+  feedback.textContent=duplicate?"This UTR has already been submitted. Please verify the transaction reference and try again.":(err.message||"Could not submit the application. Please try again.");
   feedback.classList.add("error");hideSellerReviewOverlay();
  }finally{button.disabled=false;button.innerHTML="Submit Paid Seller Application <span>→</span>";}
 }
@@ -1289,8 +1289,8 @@ $("adminSellerApplications")?.addEventListener("click",async e=>{
  const approve=e.target.closest("[data-seller-app-approve]"),reject=e.target.closest("[data-seller-app-reject]");if(!approve&&!reject)return;
  const id=(approve||reject).dataset.sellerAppApprove||(approve?null:reject.dataset.sellerAppReject);
  if(!id)return;
- const decision=approve?"approved":"rejected",note=reject?((await EbookDialog.prompt("Reason for rejection (optional):"))||"Application not approved."):"Guardian-managed ₹49 fee confirmed by admin.";
- if(approve&&!await EbookDialog.confirm("Confirm the parent / legal guardian's ₹49 fee was received, then approve and generate a unique Seller ID?"))return;
+ const decision=approve?"approved":"rejected",note=reject?((await EbookDialog.prompt("Reason for rejection (optional):"))||"Application not approved."):"₹49 seller registration fee confirmed by admin.";
+ if(approve&&!await EbookDialog.confirm("Confirm the ₹49 seller registration fee was received, then approve and generate a unique Seller ID?"))return;
  const btn=approve||reject;btn.disabled=true;
  const {data,error}=await getAnnotationClient().rpc("ebook_admin_review_seller_application",{p_application_id:id,p_payment_verified:!!approve,p_decision:decision,p_note:note});
  btn.disabled=false;if(error){notify(error.message);return;}

@@ -88,7 +88,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @keyframes ebookLoaderPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=193">
+<link rel="stylesheet" href="css/style.css?v=194">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="razorpay-only-checkout">#manualPaymentModal.razorpay-only-checkout .payment-method-label,#manualPaymentModal.razorpay-only-checkout .payment-merchant,#manualPaymentModal.razorpay-only-checkout #paymentOpenUpi,#manualPaymentModal.razorpay-only-checkout #paymentHelpToggle,#manualPaymentModal.razorpay-only-checkout .payment-howto,#manualPaymentModal.razorpay-only-checkout #manualPaymentForm{display:none!important;visibility:hidden!important;pointer-events:none!important}#manualPaymentModal.razorpay-only-checkout .razorpay-checkout-option{display:block!important;visibility:visible!important}.seller-form-step[data-seller-step="3"] .seller-fee-notice,.seller-form-step[data-seller-step="3"] label:has(#sellerUpiApp),.seller-form-step[data-seller-step="3"] .seller-payment-qr,.seller-form-step[data-seller-step="3"] #sellerOpenUpi,.seller-form-step[data-seller-step="3"] label:has([name="sellerUtr"]),.seller-form-step[data-seller-step="3"] label:has([name="sellerPaidAt"]),.seller-form-step[data-seller-step="3"] label:has([name="sellerReceipt"]),.seller-form-step[data-seller-step="3"]>button[type="submit"]{display:none!important}.seller-form-step[data-seller-step="3"] .seller-fee-notice{display:none!important}</style></head>
 <body class="app-loading">
@@ -196,8 +196,8 @@ setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelec
 </section></div>
 
 <div class="account-panel" id="signedInPanel" hidden>
- <div class="account-screen-header"><div><span class="section-kicker">YOUR EBOOK LEARN ACCOUNT</span><h2 class="account-heading">My Account</h2></div></div>
- <div class="account-user-strip"><button type="button" class="account-menu-toggle" id="accountMenuToggle" aria-expanded="false" aria-controls="accountSidebar">☰ <span>Menu</span></button><div class="account-avatar" id="accountAvatar">R</div><div><strong id="accountName">Reader</strong><p id="accountEmail"></p></div><span class="account-status">✓ Verified</span></div>
+ <div class="account-screen-header"><button type="button" id="accountBackButton" class="account-back-home" aria-label="Back to EBOOK LEARN home">← <span>Home</span></button><div class="account-screen-title"><span class="section-kicker">PERSONAL LIBRARY</span><h2 class="account-heading">My Account</h2></div><button type="button" class="account-menu-toggle" id="accountMenuToggle" aria-expanded="false" aria-controls="accountSidebar" aria-label="Open dashboard sidebar">☰ <span>Menu</span></button></div>
+ <div class="account-user-strip" aria-hidden="true"><div class="account-avatar" id="accountAvatar">R</div><div><strong id="accountName">Reader</strong><p id="accountEmail"></p></div><span class="account-status">✓ Verified</span></div>
  <div class="account-sidebar-scrim" id="accountSidebarScrim" aria-hidden="true"></div><div class="account-workspace">
  <aside class="account-sidebar" id="accountSidebar">
   <div class="account-sidebar-heading"><div><span class="account-sidebar-kicker">WORKSPACE</span><strong>My Dashboard</strong></div><button type="button" class="account-sidebar-close" id="accountSidebarClose" aria-label="Close dashboard menu">×</button></div>
@@ -205,7 +205,6 @@ setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelec
   <nav class="account-tabs" role="tablist" aria-label="Reader dashboard">
    <div class="account-nav-group-label">MY LIBRARY</div>
    <button class="account-tab active" type="button" data-account-tab="dashboard"><span class="account-tab-icon" aria-hidden="true">⌂</span><span class="account-nav-label">Overview</span></button>
-   <button class="account-tab" type="button" data-account-global="home"><span class="account-tab-icon" aria-hidden="true">🏠</span><span class="account-nav-label">Home</span></button>
    <button class="account-tab" type="button" data-account-tab="purchases"><span class="account-tab-icon" aria-hidden="true">📚</span><span class="account-nav-label">Active Books</span><span class="sidebar-count" id="sidebarActiveBooksCount">0</span></button>
    <button class="account-tab" type="button" data-account-tab="highlights"><span class="account-tab-icon" aria-hidden="true">✦</span><span class="account-nav-label">Saved Highlights</span></button>
    <button class="account-tab" type="button" data-account-tab="removed"><span class="account-tab-icon" aria-hidden="true">🗑️</span><span class="account-nav-label">Recently Removed</span></button>
@@ -353,5 +352,5 @@ setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelec
 </section></main></div>
 
 </div>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=3"></script><script src="js/auth.js?v=71"></script><script src="js/app.js?v=214"></script><script src="js/owner-admin.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=3"></script><script src="js/auth.js?v=72"></script><script src="js/app.js?v=214"></script><script src="js/owner-admin.js?v=12"></script>
 </body></html>

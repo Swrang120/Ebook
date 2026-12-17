@@ -3500,8 +3500,10 @@ body.community-screen-active #home>#community{display:block!important}
 @media(max-width:700px){.affiliate-stats-grid,.affiliate-lists-grid{grid-template-columns:1fr}.affiliate-share-card,.affiliate-list-card{padding:15px}.affiliate-link-row{align-items:stretch;flex-direction:column}.affiliate-link-row .affiliate-action-btn{width:100%}}
 
 /* Signup duplicate-contact feedback */
-.auth-field-error{display:block;margin:7px 2px 0;color:#ef4444;font-size:12px;line-height:1.45;font-weight:600}
-.auth-field-error[data-state="valid"]{color:#34d399}.auth-field-error[data-state="checking"]{color:#a5b4fc}.auth-field-error[data-state="invalid"]{color:#fb7185}
+.auth-field-error{display:block;width:fit-content;max-width:100%;margin:8px 2px 0;padding:0;color:#ef4444;font-size:12px;line-height:1.45;font-weight:650;transition:all .2s ease}
+.auth-field-error[data-state="valid"]{padding:7px 11px;border:1px solid rgba(52,211,153,.3);border-radius:10px;background:rgba(16,185,129,.10);color:#34d399;box-shadow:0 4px 16px rgba(16,185,129,.08)}
+.auth-field-error[data-state="checking"]{color:#a5b4fc}
+.auth-field-error[data-state="invalid"]{padding:7px 11px;border:1px solid rgba(251,113,133,.28);border-radius:10px;background:rgba(244,63,94,.09);color:#fb7185}
 .auth-email-conflict{margin:10px 0 14px;padding:13px 14px;border:1px solid rgba(239,68,68,.28);border-radius:14px;background:rgba(239,68,68,.08);color:#fca5a5;font-size:13px;line-height:1.5}
 .auth-email-conflict button{display:inline-flex;margin-top:9px;padding:8px 13px;border:1px solid rgba(167,139,250,.4);border-radius:10px;background:rgba(124,58,237,.18);color:#c4b5fd;font-weight:700;cursor:pointer}
 

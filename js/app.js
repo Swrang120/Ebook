@@ -604,8 +604,14 @@ async function startRazorpayCheckout(purpose,details,feedback,button,onPaid){
     key:order.keyId,amount:order.amount,currency:order.currency,order_id:order.orderId,
     name:"EBOOK LEARN",description:order.description,
     image:new URL("ebook-marketplace-logo.png",document.baseURI).href,
-    prefill:{email:user.email||""},
-    theme:{color:"#7357c8"},
+    prefill:(()=>{
+     const metadata=user.user_metadata||{},identity=user.identities?.[0]?.identity_data||{};
+     const name=String(metadata.full_name||metadata.name||identity.full_name||identity.name||"").trim().slice(0,80);
+     const rawContact=String(metadata.mobile||metadata.phone||user.phone||"").replace(/[^0-9]/g,"");
+     const contact=/^(?:91)?[6-9][0-9]{9}$/.test(rawContact)?rawContact:"";
+     return {name,email:user.email||"",...(contact?{contact}:{})};
+    })(),
+    theme:{color:"#4f46e5"},
     handler:finish,
     modal:{ondismiss:()=>{if(!settled){settled=true;if(button){button.disabled=false;button.textContent=original;}if(feedback)feedback.textContent="Checkout closed. No book or seller access was granted.";resolve(null);}}}
    });

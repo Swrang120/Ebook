@@ -619,7 +619,13 @@ async function startRazorpayCheckout(purpose,details,feedback,button,onPaid){
     modal:{ondismiss:()=>{if(!settled){settled=true;if(button){button.disabled=false;button.textContent=original;}if(feedback)feedback.textContent="Checkout closed. No book or seller access was granted.";resolve(null);}}}
    });
    checkout.on("payment.failed",event=>{
+    if(settled)return;
+    settled=true;
     if(feedback)feedback.textContent=event?.error?.description||"Payment was not completed. Please retry.";
+    if(button){button.disabled=false;button.textContent=original;}
+    // Finish this attempt so the caller is not left waiting forever.
+    // The user can close the Razorpay sheet and safely retry from the checkout.
+    resolve(null);
    });
    checkout.open();
   });

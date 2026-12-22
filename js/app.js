@@ -603,7 +603,7 @@ async function startRazorpayCheckout(purpose,details,feedback,button,onPaid){
    const checkout=new RazorpayCheckout({
     key:order.keyId,amount:order.amount,currency:order.currency,order_id:order.orderId,
     name:"EBOOK LEARN",description:order.description,
-    image:new URL("ebook-marketplace-logo.png",document.baseURI).href,
+    image:"https://ebooklearn.us.cc/ebook-marketplace-logo.png", // Canonical absolute HTTPS URL avoids route/WebView base-path resolution issues.
     prefill:(()=>{
      const metadata=user.user_metadata||{},identity=user.identities?.[0]?.identity_data||{};
      const name=String(metadata.full_name||metadata.name||identity.full_name||identity.name||"").trim().slice(0,80);

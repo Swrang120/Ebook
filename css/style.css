@@ -4631,3 +4631,19 @@ body[data-app-view="account"] #home,body[data-app-view="seller"] #home{visibilit
 body[data-app-view="home"] #home>.hero,body[data-app-view="books"] #home>#books,body[data-app-view="community"] #home>#community{animation:ebookRouteEnter .24s cubic-bezier(.2,.7,.25,1) both}
 @keyframes ebookRouteEnter{from{opacity:.72;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){body[data-app-view] #home>.hero,body[data-app-view] #home>#books,body[data-app-view] #home>#community{animation:none!important}}
+
+
+/* Mobile account dashboard: keep every sidebar item in one vertical column. */
+@media(max-width:760px){
+ #signedInPanel .account-workspace{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+ #signedInPanel .account-sidebar{position:relative!important;top:auto!important;width:100%!important;min-height:0!important}
+ #signedInPanel .account-sidebar .account-tabs{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:6px!important}
+ #signedInPanel .account-sidebar .account-tab{display:flex!important;flex:0 0 auto!important;width:100%!important;min-height:44px!important;white-space:nowrap!important}
+ #signedInPanel .account-sidebar .account-nav-group-label{display:block!important;width:100%!important}
+ #signedInPanel .account-sidebar .account-whatsapp-link{background:#241b38!important;border:1px solid #55416f!important;color:#fff!important}
+ #signedInPanel .account-sidebar .account-whatsapp-link .account-nav-label{color:#fff!important}
+ #signedInPanel .account-sidebar .account-tab-icon{color:#d8c5ff!important}
+ body.community-screen-active #community{padding-bottom:90px!important;margin-bottom:24px!important}
+ body.community-screen-active #home{padding-bottom:90px!important}
+ #signedInPanel .account-screen-header{position:sticky!important;top:0!important;z-index:40!important;background:#f7f8fd!important;background-image:none!important;box-shadow:0 8px 18px rgba(31,38,65,.10)!important;isolation:isolate!important}
+}

@@ -907,22 +907,38 @@ async function refreshMyPurchases(){
  if(libraryRefreshPromise)return libraryRefreshPromise;
  libraryRefreshPromise=(async()=>{
   const activeHost=$("activeBooksList"),removedHost=$("removedBooksList"),overviewShelf=$("dashboardBookshelf");
+  const refreshButtons=[...document.querySelectorAll("[data-retry-library]")];
+  const skeleton='<div class="library-skeleton-grid" aria-label="Loading your library"><span class="library-skeleton-card"></span><span class="library-skeleton-card"></span></div>';
+  const setBusy=busy=>{
+   [activeHost,overviewShelf].filter(Boolean).forEach(host=>host.setAttribute("aria-busy",String(busy)));
+   refreshButtons.forEach(button=>{button.disabled=busy;button.classList.toggle("is-loading",busy);button.setAttribute("aria-busy",String(busy));});
+  };
   const showLibraryError=message=>{
-   const markup='<div class="marks-empty library-load-error"><strong>Library could not load</strong><p>'+esc(message)+'</p><button type="button" data-retry-library>Try again</button></div>';
+   const markup='<div class="marks-empty library-load-error" role="alert"><strong>Library could not load</strong><p>'+esc(message)+'</p><button type="button" data-retry-library>↻ Retry / Refresh</button></div>';
    if(activeHost)activeHost.innerHTML=markup;
    if(overviewShelf)overviewShelf.innerHTML=markup;
+   const count=$("purchaseCount"),dashboardCount=$("dashboardBooksCount");
+   if(count&&count.textContent.includes("—"))count.textContent="Unavailable";
+   if(dashboardCount&&dashboardCount.textContent==="0")dashboardCount.textContent="—";
   };
+  setBusy(true);
+  if(activeHost)activeHost.innerHTML=skeleton;
+  if(overviewShelf)overviewShelf.innerHTML=skeleton;
   try{
    const client=getAnnotationClient();
    if(!client)throw new Error("Login service is not ready. Refresh the page and sign in again.");
-   const user=await currentAuthUser();
+   const user=await Promise.race([currentAuthUser(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Login check timed out. Please retry.")),7000))]);
    if(!user)throw new Error("Your login session has expired. Please sign in again.");
    if(!activeHost||!removedHost)throw new Error("Library screen is unavailable. Reload the page.");
-   const {data:rows,error}=await Promise.race([client.from("ebook_book_entitlements").select("id,book_id,status,expires_at,granted_at,archived_at,purge_after").eq("user_id",user.id).order("granted_at",{ascending:false}),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Library request timed out. Check your connection and try again.")),12000))]);
-   if(error)throw error;
+   const controller=new AbortController(),requestTimer=setTimeout(()=>controller.abort(),7000);
+   let entitlementResult;
+   try{
+    entitlementResult=await client.from("ebook_book_entitlements").select("id,book_id,status,expires_at,granted_at,archived_at,purge_after").eq("user_id",user.id).order("granted_at",{ascending:false}).abortSignal(controller.signal);
+   }finally{clearTimeout(requestTimer);}
+   const {data:rows,error}=entitlementResult;
    if(error)throw error;
    const allRows=rows||[];
-   await hydrateOwnedSellerBooks(allRows.filter(x=>x.status==="active").map(x=>x.book_id));
+   await Promise.race([hydrateOwnedSellerBooks(allRows.filter(x=>x.status==="active").map(x=>x.book_id)),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Book details are taking longer than expected.")),7000))]).catch(error=>console.warn("Seller book details were not fully hydrated:",error));
    const now=Date.now();
    const active=allRows.filter(x=>x.status==="active"&&(!x.expires_at||new Date(x.expires_at).getTime()>now));
    const removed=allRows.filter(x=>x.status==="revoked"&&x.archived_at&&x.purge_after&&new Date(x.purge_after).getTime()>now);
@@ -944,9 +960,14 @@ async function refreshMyPurchases(){
     return '<article class="removed-book-card"><div class="removed-cover-mini" style="background:linear-gradient(145deg,'+(b.colors?.[0]||"#c6b8df")+","+(b.colors?.[1]||"#65528d")+ ')">'+coverMarkup(b)+'</div><div class="removed-book-info"><strong>'+esc(b.title||x.book_id)+'</strong><small class="permanent-note">Auto-delete in '+days+' day'+(days===1?"":"s")+'</small><button type="button" class="restore-book" data-restore-book="'+esc(x.id)+'">Restore to library</button></div></article>';
    }).join(""):'<div class="marks-empty"><strong>No recently removed books</strong><p>Books you remove will stay here for 30 days.</p></div>';
    try{
-    const {data:payments,error:paymentError}=await client.from("ebook_payments")
-     .select("id,book_id,amount,token_amount,cash_amount,payment_method,status,review_note,verification_details,ocr_confidence,ocr_match,utr,upi_app,created_at,reviewed_at")
-     .eq("user_id",user.id).order("created_at",{ascending:false});
+    const paymentController=new AbortController(),paymentTimer=setTimeout(()=>paymentController.abort(),7000);
+    let paymentResult;
+    try{
+     paymentResult=await client.from("ebook_payments")
+      .select("id,book_id,amount,token_amount,cash_amount,payment_method,status,review_note,verification_details,ocr_confidence,ocr_match,utr,upi_app,created_at,reviewed_at")
+      .eq("user_id",user.id).order("created_at",{ascending:false}).abortSignal(paymentController.signal);
+    }finally{clearTimeout(paymentTimer);}
+    const {data:payments,error:paymentError}=paymentResult;
     if(paymentError)throw paymentError;
     let history=document.getElementById("paymentHistory");
     if(!history){history=document.createElement("div");history.id="paymentHistory";history.className="payment-history";document.getElementById("paymentSection")?.appendChild(history);}
@@ -959,8 +980,10 @@ async function refreshMyPurchases(){
    }catch(paymentError){console.warn("Payment history could not load:",paymentError);const history=document.getElementById("paymentHistory");if(history)history.innerHTML='<div class="marks-empty"><strong>Payment history is temporarily unavailable.</strong></div>';}
   }catch(error){
    console.error("Library refresh failed:",error);
-   showLibraryError(error?.message||"Please check your connection and try again.");
+   showLibraryError(error?.name==="AbortError"?"The library request took too long. Check your connection and retry.":(error?.message||"Please check your connection and try again."));
    notify("Library load nahi hui. Try Again par tap karein.","error");
+  }finally{
+   setBusy(false);
   }
  })();
  try{return await libraryRefreshPromise;}finally{libraryRefreshPromise=null;}

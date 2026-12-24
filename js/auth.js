@@ -67,6 +67,36 @@ async function validateSignupReferral(input){const code=String(input.value||"").
 function applyReferralFromAffiliateLink(){const params=new URLSearchParams(window.location.search);const code=String(params.get("ref")||"").trim().toUpperCase();if(!code)return;const input=document.querySelector('#signupForm [name="referralCode"]');if(!input)return;input.value=code;input.dispatchEvent(new Event("input",{bubbles:true}));}
 const accountSectionMap={dashboard:"dashboardSection",purchases:"purchasesSection",highlights:"highlightsSection",removed:"removedSection",payments:"paymentSection",profile:"profileSection",security:"securitySection",admin:"adminSection",affiliate:"affiliateSection"};
 window.showAccountView=function(key){if(!accountSectionMap[key])return;document.querySelectorAll("[data-account-tab]").forEach(x=>{const active=x.dataset.accountTab===key;x.classList.toggle("active",active);if(x.matches(".account-sidebar [data-account-tab]")){if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");}});Object.entries(accountSectionMap).forEach(([name,id])=>{const el=document.getElementById(id);if(el){el.hidden=name!==key;el.setAttribute("aria-hidden",String(name!==key));}});const toolbar=document.getElementById("accountViewToolbar");if(toolbar)toolbar.hidden=key==="dashboard";const panel=document.getElementById("signedInPanel");if(panel)panel.scrollTop=0;const main=document.querySelector(".account-main");if(main)main.scrollTop=0;if(key==="affiliate")window.dispatchEvent(new Event("ebook:affiliate-open"));};
+
+window.EbookNavigate=function(view,options={}){
+ const allowed=["home","books","community","account","seller"];
+ if(!allowed.includes(view))return;
+ if(view==="account"){window.EbookAuth?.open?.();return;}
+ if(view==="seller"){window.EbookAuth?.openSeller?.();return;}
+ const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");
+ if(account){account.classList.remove("account-screen-open","account-menu-open");account.hidden=true;account.setAttribute("aria-hidden","true");}
+ if(seller){seller.classList.remove("seller-screen-open","seller-menu-open");seller.hidden=true;seller.setAttribute("aria-hidden","true");}
+ document.body.classList.remove("account-screen-active","seller-screen-active","community-screen-active");
+ document.body.dataset.appView=view;
+ document.body.classList.toggle("community-screen-active",view==="community");
+ if(options.history!==false)history.pushState({ebookView:view},"","#"+view);
+ setMobileNavActive(view);
+ document.querySelectorAll(".desktop-nav a,.sidebar-links .sidebar-link[href]").forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+view));
+ window.scrollTo({top:0,left:0,behavior:options.scroll===false?"instant":"smooth"});
+ if(view==="community")window.dispatchEvent(new Event("ebook:community-open"));
+};
+document.addEventListener("click",event=>{
+ const link=event.target.closest('a[href="#home"],a[href="#books"],a[href="#community"]');
+ if(!link)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ window.EbookNavigate(link.getAttribute("href").slice(1));
+},true);
+window.addEventListener("popstate",()=>{
+ const route=location.hash.replace(/^#/,"");
+ if(route==="account"){window.EbookNavigate("account",{history:false});return;}
+ if(route==="seller"){window.EbookNavigate("seller",{history:false});return;}
+ window.EbookNavigate(["home","books","community"].includes(route)?route:"home",{history:false,scroll:false});
+});
 function initAuth(){
  initOtpBoxes();
  document.addEventListener("click",event=>{const toggle=event.target.closest("[data-password-toggle]");if(!toggle)return;const input=toggle.parentElement.querySelector("input");if(!input)return;input.type=input.type==="password"?"text":"password";toggle.setAttribute("aria-label",input.type==="password"?"Show password":"Hide password");toggle.textContent=input.type==="password"?"◉":"◎";});
@@ -156,7 +186,7 @@ document.getElementById("authClose").addEventListener("click",closeAuth);
  const accountPanel=document.getElementById("signedInPanel"),accountMenu=document.getElementById("accountMenuToggle"),accountScrim=document.getElementById("accountSidebarScrim"),accountSidebar=document.getElementById("accountSidebar");
  document.querySelectorAll("[data-account-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.accountGlobal;if(dest==="account")return;if(dest==="seller"){window.EbookAuth?.openSeller();return;}closeAccountScreen();document.querySelectorAll(".account-global-links [data-account-global]").forEach(x=>x.classList.toggle("active",x===btn));document.getElementById(dest==="home"?"home":"books")?.scrollIntoView({behavior:"smooth",block:"start"});}));
   const accountBack=document.getElementById("accountBackButton");
- const closeAccountScreen=()=>{accountPanel.classList.remove("account-screen-open","account-menu-open");accountPanel.hidden=true;accountPanel.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");history.replaceState(null,"",new URL("./",document.baseURI).pathname+"#home");};
+ const closeAccountScreen=()=>{accountPanel.classList.remove("account-screen-open","account-menu-open");accountPanel.hidden=true;accountPanel.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");document.body.dataset.appView="home";history.replaceState({ebookView:"home"},"",new URL("./",document.baseURI).pathname+"#home");};
  document.querySelectorAll(".mobile-bottom-nav a").forEach(link=>link.addEventListener("click",event=>{if(!accountPanel.classList.contains("account-screen-open"))return;event.preventDefault();const target=link.getAttribute("href")?.slice(1);closeAccountScreen();setMobileNavActive(target==="books"?"books":"home");document.getElementById(target==="books"?"books":"home")?.scrollIntoView({behavior:"smooth",block:"start"});}));
  accountBack?.addEventListener("click",closeAccountScreen);
 
@@ -183,7 +213,7 @@ window.EbookAuth={
   // Detach the full-screen account workspace from the auth modal. The modal can
   // have its own clipping/stacking context, which was cutting off the welcome card.
   if(account.parentElement!==document.body)document.body.appendChild(account);
-  account.hidden=false;account.classList.add("account-screen-open");document.getElementById("accountSidebar")?.removeAttribute("inert");account.setAttribute("aria-hidden","false");window.showAccountView("dashboard");account.scrollTop=0;window.scrollTo({top:0,left:0,behavior:"instant"});document.body.classList.remove("community-screen-active");document.body.classList.add("account-screen-active");history.replaceState(null,"",new URL("account/",document.baseURI).pathname);setMobileNavActive("account");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){console.error("Could not open your Account:",error);closeAuth();showStatusCard("Account temporarily unavailable",errorText(error)+" Please retry in a moment.","error",3200);}},
+  account.hidden=false;account.classList.add("account-screen-open");document.getElementById("accountSidebar")?.removeAttribute("inert");account.setAttribute("aria-hidden","false");window.showAccountView("dashboard");account.scrollTop=0;window.scrollTo({top:0,left:0,behavior:"instant"});document.body.classList.remove("community-screen-active","seller-screen-active");document.body.classList.add("account-screen-active");document.body.dataset.appView="account";const accountPath=new URL("account/",document.baseURI).pathname;if(accountRouteRequested())history.replaceState({ebookView:"account"},"",accountPath);else history.pushState({ebookView:"account"},"",accountPath);setMobileNavActive("account");window.dispatchEvent(new Event("ebook:account-open"));}catch(error){console.error("Could not open your Account:",error);closeAuth();showStatusCard("Account temporarily unavailable",errorText(error)+" Please retry in a moment.","error",3200);}},
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");
   if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
@@ -198,7 +228,7 @@ window.EbookAuth={
   seller.scrollTop=0;window.scrollTo({top:0,behavior:"instant"});
   account.hidden=true;account.classList.remove("account-screen-open","account-menu-open");account.setAttribute("aria-hidden","true");
   menu?.setAttribute("aria-expanded","false");
-  document.body.classList.remove("account-screen-active","community-screen-active");document.body.classList.add("seller-screen-active");setMobileNavActive("seller");
+  document.body.classList.remove("account-screen-active","community-screen-active");document.body.classList.add("seller-screen-active");document.body.dataset.appView="seller";if(location.hash!=="#seller")history.pushState({ebookView:"seller"},"","#seller");setMobileNavActive("seller");
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
   if(greeting)greeting.textContent="Opening your Seller Dashboard…";
   if(status)status.textContent="Opening workspace";

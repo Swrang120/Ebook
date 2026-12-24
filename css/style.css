@@ -4626,3 +4626,8 @@ body[data-app-view="account"] #home,body[data-app-view="seller"] #home{visibilit
  body[data-app-view="books"] #home>#books .section-head{align-items:flex-start;gap:14px}
  body[data-app-view="books"] #home>#books .book-search-tools{width:100%}
 }
+
+/* Smooth transitions between the app's full-screen public destinations */
+body[data-app-view="home"] #home>.hero,body[data-app-view="books"] #home>#books,body[data-app-view="community"] #home>#community{animation:ebookRouteEnter .24s cubic-bezier(.2,.7,.25,1) both}
+@keyframes ebookRouteEnter{from{opacity:.72;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){body[data-app-view] #home>.hero,body[data-app-view] #home>#books,body[data-app-view] #home>#community{animation:none!important}}

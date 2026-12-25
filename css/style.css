@@ -5072,3 +5072,38 @@ button{touch-action:manipulation}
 .seller-identity-preview-cover{display:grid;place-items:center;width:36px;height:46px;border-radius:5px;background:linear-gradient(145deg,#d8c9f5,#7d9aab);color:#fff;font-size:20px}
 .seller-identity-preview-book-title{overflow:hidden;color:#29263b;font-size:12px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
 .seller-identity-preview-price{color:#343047;font-size:12px;font-weight:900}
+
+
+/* v219 · Immersive mobile Book Details screen */
+#bookModal.book-details-backdrop{position:fixed!important;inset:0!important;z-index:100500!important;display:none!important;align-items:stretch!important;justify-content:center!important;padding:0!important;background:#f7f8fc!important;backdrop-filter:none!important}
+#bookModal.book-details-backdrop.open{display:flex!important}
+#bookModal .book-details-screen{position:relative!important;display:grid!important;grid-template-rows:64px minmax(0,1fr) auto!important;width:100%!important;max-width:620px!important;height:100%!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:linear-gradient(180deg,#fff 0%,#f8f9fd 100%)!important;color:#202338!important;box-shadow:none!important}
+.book-details-topbar{position:relative;z-index:2;display:grid;grid-template-columns:44px 1fr 88px;align-items:center;min-height:64px;padding:env(safe-area-inset-top,0px) 14px 0;border-bottom:1px solid #ececf2;background:rgba(255,255,255,.97)}
+.book-details-topbar>strong{text-align:center;font-size:17px;font-weight:850;letter-spacing:-.3px}
+.book-details-back,.book-details-icon-button{display:grid;place-items:center;width:42px;height:42px;border:0;border-radius:13px;background:transparent;color:#33384b;cursor:pointer;touch-action:manipulation}
+.book-details-back svg,.book-details-icon-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.book-details-top-actions{display:flex;align-items:center;justify-content:flex-end;gap:3px}
+.book-details-icon-button.liked{color:#e34e78;background:#fff0f4}
+.book-details-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px));scrollbar-width:thin}
+.book-details-hero{display:flex;flex-direction:column;align-items:center;text-align:center}
+#bookModal .book-details-hero .modal-cover{display:grid;place-items:center;width:min(56vw,224px)!important;max-width:224px!important;aspect-ratio:3/4!important;height:auto!important;min-height:0!important;margin:2px auto 18px!important;padding:0!important;overflow:hidden;border-radius:11px!important;box-shadow:0 13px 26px rgba(31,40,67,.19)!important}
+#bookModal .book-details-hero .modal-cover .book-cover-image{display:block;width:100%;height:100%;object-fit:cover}
+#bookModal .book-details-hero h2{max-width:100%;margin:0;color:#202438;font-size:clamp(20px,5.5vw,27px);font-weight:900;line-height:1.25;letter-spacing:-.65px}
+.book-details-author{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 15px;color:#707588;font-size:13px}
+.book-details-author .book-shop-verified{width:16px;height:16px;flex-basis:16px}
+.book-details-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0 0 17px}
+.book-details-pill{display:inline-flex;align-items:center;min-height:29px;padding:6px 11px;border-radius:999px;background:#eeebfb;color:#5b4b91;font-size:11px;font-weight:750;line-height:1.2}
+.book-details-pill.pill-1{background:#edf0f4;color:#495365}.book-details-pill.pill-2{background:#e5f5f7;color:#316c78}
+.book-details-shop-card{display:grid;grid-template-columns:44px minmax(0,1fr) 18px auto;align-items:center;gap:9px;margin:2px 0 20px;padding:12px;border:1px solid #e7e6ed;border-radius:16px;background:#fff;box-shadow:0 4px 13px rgba(36,40,62,.06)}
+.book-details-shop-logo{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#f0ebff,#e6f8f1);color:#59459d;border:1px solid #e7e2f1}
+.book-details-shop-logo svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.book-details-shop-copy{display:grid;gap:3px;min-width:0}.book-details-shop-copy strong{overflow:hidden;color:#282b3d;font-size:13px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}.book-details-shop-copy span{color:#74798a;font-size:10px}
+#bookDetailsViewShop{min-height:38px;padding:0 10px;border:1px solid #dcd5ef;border-radius:999px;background:#f7f4ff;color:#5b4a9b;font-size:11px;font-weight:850;white-space:nowrap;cursor:pointer}
+.book-details-about,.book-details-reviews{margin:0 0 18px}.book-details-about h3,.book-details-reviews h3{margin:0 0 8px;color:#25283a;font-size:16px;font-weight:850}.book-details-about p{display:-webkit-box;margin:0;color:#4e5364;font-size:13px;line-height:1.65;overflow:hidden;-webkit-line-clamp:4;-webkit-box-orient:vertical}.book-details-about p.expanded{display:block;overflow:visible}.book-details-about>button{margin-top:5px;padding:3px 0;border:0;background:none;color:#6652b0;font-size:12px;font-weight:800}
+.book-details-cta{position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));border-top:1px solid #e8e8ef;background:rgba(255,255,255,.98);box-shadow:0 -7px 22px rgba(34,37,57,.07)}
+.book-details-cta button{min-width:0;min-height:48px;padding:10px 8px;border-radius:12px;font-size:12px;font-weight:850;white-space:nowrap}
+.book-details-cta .sample-btn{border:1px solid #d9d3e9;background:#f7f5fc;color:#574b8b}.book-details-cta .buy-btn{border:1px solid transparent;background:linear-gradient(120deg,#5947d5,#6b55e7);color:#fff;box-shadow:0 5px 13px rgba(87,70,205,.22)}
+body.book-details-open{overflow:hidden!important}body.book-details-open>.topbar,body.book-details-open>.catalog-tools,body.book-details-open>.mobile-bottom-nav{visibility:hidden!important}
+#bookModal .close-btn{display:none!important}
+@media(min-width:621px){#bookModal.book-details-backdrop{background:rgba(15,18,35,.62)!important;backdrop-filter:blur(9px)!important}#bookModal .book-details-screen{height:min(900px,94dvh)!important;margin:auto!important;border-radius:22px!important;box-shadow:0 25px 90px rgba(8,10,25,.28)!important}body.book-details-open>.topbar,body.book-details-open>.catalog-tools,body.book-details-open>.mobile-bottom-nav{visibility:visible!important}}
+@media(max-width:380px){.book-details-scroll{padding-left:14px;padding-right:14px}#bookModal .book-details-hero .modal-cover{width:min(54vw,190px)!important}.book-details-shop-card{grid-template-columns:40px minmax(0,1fr) 16px auto;gap:7px;padding:10px}.book-details-shop-logo{width:38px;height:38px}#bookDetailsViewShop{padding:0 8px;font-size:10px}.book-details-cta{gap:7px;padding-left:11px;padding-right:11px}.book-details-cta button{font-size:11px}}

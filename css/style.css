@@ -5388,3 +5388,16 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 .ebook-international-notice strong{color:#e5e7ff;font-size:10px;font-weight:850}
 .ebook-international-notice small{color:#aeb5d0;font-size:9px;line-height:1.5}
 @media(max-width:380px){.ebook-payment-region-tab{font-size:9px;padding-inline:4px}}
+
+/* Fiat currency preview only; international payment remains unavailable. */
+.ebook-payment-region-tabs{grid-template-columns:1fr 1fr}
+.ebook-payment-region-tab{width:100%;border:1px solid transparent;background:transparent;color:#aeb4cc;cursor:pointer;font:inherit}
+.ebook-payment-region-tab.is-active{background:linear-gradient(110deg,#4f46e5,#6d5dfc);color:#fff}
+.ebook-international-panel{display:grid;gap:9px;margin:0 0 13px;padding:14px;border:1px solid rgba(129,140,248,.28);border-radius:14px;background:rgba(99,102,241,.08)}
+.ebook-international-panel[hidden]{display:none}
+.ebook-international-panel label{color:#c7cbea;font-size:11px;font-weight:800}
+.ebook-international-panel select{width:100%;min-height:44px;padding:0 12px;border:1px solid rgba(170,177,220,.28);border-radius:10px;background:#17182c;color:#fff;font:inherit}
+.ebook-international-estimate{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:10px;background:rgba(255,255,255,.055);color:#c8cce0;font-size:12px}
+.ebook-international-estimate strong{color:#fff;font-size:17px}
+.ebook-international-disclaimer,.ebook-international-status{margin:0;color:#aeb5d0;font-size:10px;line-height:1.5}
+.ebook-international-status{padding-top:8px;border-top:1px solid rgba(255,255,255,.09);color:#f2d9a0}

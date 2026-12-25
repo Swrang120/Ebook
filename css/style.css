@@ -5205,3 +5205,13 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
  #signedInPanel .owned-book-card-compact{grid-template-columns:66px minmax(0,1fr) 18px!important;padding:9px!important;gap:8px!important}
  #signedInPanel .owned-book-cover{width:66px!important;height:98px!important;min-height:98px!important}
 }
+
+/* Checkout contrast, tappable payment choices and seller identity */
+.ebook-payment-sheet,.ebook-payment-sheet .ebook-pay-brand b,.ebook-payment-sheet .ebook-pay-order h2,.ebook-payment-sheet .ebook-pay-item strong,.ebook-payment-sheet .ebook-pay-methods h3,.ebook-payment-sheet .ebook-pay-trust strong{color:#fff!important}
+.ebook-payment-sheet .ebook-pay-order>div:first-child>p{color:#fff!important}
+.ebook-payment-sheet .ebook-pay-kicker{color:#d7d8f0!important}
+.ebook-payment-sheet .ebook-pay-method-pills button{appearance:none;cursor:pointer;padding:8px 11px;border:1px solid rgba(255,255,255,.24);border-radius:99px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:10px;font-weight:800}
+.ebook-payment-sheet .ebook-pay-method-pills button:focus-visible,.ebook-payment-sheet .ebook-pay-method-pills button.active{outline:2px solid #a99bff;outline-offset:2px;background:#5142c8;color:#fff}
+.ebook-payment-sheet #razorpayBookPay{background:linear-gradient(100deg,#6b4eff,#4c39c9)!important;color:#fff!important;box-shadow:0 8px 22px #5946df66,0 0 20px #7867ff55!important;font-weight:900!important}
+.ebook-pay-seller{width:100%;display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:13px;background:rgba(255,255,255,.07);color:#fff;text-align:left;cursor:pointer}
+.ebook-pay-seller[hidden]{display:none!important}.ebook-pay-seller>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}.ebook-pay-seller b{color:#fff;font-size:12px}.ebook-pay-seller small{color:#d6d8ed;font-size:10px}.ebook-pay-seller-logo{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#f6f2ff;color:#34246d}.ebook-pay-seller-logo svg{width:23px;height:23px}.ebook-pay-seller-tick{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#2588f5;color:#fff;font-size:12px;font-weight:900}

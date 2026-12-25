@@ -761,6 +761,14 @@ function ensurePaymentModal(){
    <div class="ebook-pay-total"><span>Total payable</span><strong id="paymentTotal"></strong></div>
    <div class="ebook-pay-fees"><span>Book price</span><b id="paymentItemPrice"></b><span>Platform fee</span><b id="paymentPlatformFee">₹0</b></div>
   </section>
+  <nav class="ebook-payment-region-tabs" aria-label="Payment region">
+   <span class="ebook-payment-region-tab is-active" aria-current="page">India · UPI / Cards</span>
+   <span class="ebook-payment-region-tab is-disabled" aria-disabled="true">International · Coming soon</span>
+  </nav>
+  <section class="ebook-international-notice" aria-label="International payments availability">
+   <strong>International checkout is being prepared</strong>
+   <small>International card and local-currency payments will appear here after an eligible fiat payment provider and merchant account are configured. No crypto or wallet transfer is requested.</small>
+  </section>
   <section class="ebook-pay-methods">
    <span class="ebook-pay-kicker">PAYMENT METHODS</span>
    <h3>Choose how you want to pay</h3>

@@ -655,8 +655,8 @@ async function startRazorpayCheckout(purpose,details,feedback,button,onPaid){
  if(feedback)feedback.textContent="";
  try{
   const {data:order,error}=await client.functions.invoke("razorpay-checkout",{body:{action:"create_order",purpose,...details}});
-  if(error)throw new Error(error.message||"Could not create payment order.");
-  if(!order?.keyId||!order?.orderId)throw new Error(order?.error||"Secure payment order was not created.");
+  if(error){let detail=error.message||"Could not create payment order.";try{const response=error.context;if(response&&typeof response.json==="function"){const body=await response.clone().json();if(body?.error)detail=body.error;}}catch{}throw new Error(detail);}
+  if(!order?.keyId||!order?.orderId)throw new Error(order?.error||"Secure payment order was not created. Please check your login and try again.");
   const RazorpayCheckout=await loadRazorpaySdk();
   return await new Promise((resolve,reject)=>{
    let settled=false;
@@ -665,7 +665,7 @@ async function startRazorpayCheckout(purpose,details,feedback,button,onPaid){
     try{
      if(button)button.textContent="Verifying payment securely…";
      const {data:verified,error:verifyError}=await client.functions.invoke("razorpay-checkout",{body:{action:"verify_payment",razorpay_order_id:response.razorpay_order_id,razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature}});
-     if(verifyError)throw new Error(verifyError.message||"Payment verification failed.");
+     if(verifyError){let detail=verifyError.message||"Payment verification failed.";try{const response=verifyError.context;if(response&&typeof response.json==="function"){const body=await response.clone().json();if(body?.error)detail=body.error;}}catch{}throw new Error(detail);}
      if(!verified?.ok)throw new Error(verified?.error||"Payment has not been verified. Access remains locked.");
      if(feedback)feedback.textContent="Payment verified successfully.";
      if(typeof onPaid==="function")await onPaid(verified);
@@ -765,7 +765,7 @@ function ensurePaymentModal(){
  // Keep the verification dialog outside the transformed checkout modal so fixed positioning is viewport-relative on mobile.
  const paymentVerificationOverlay=modal.querySelector("#paymentSubmitOverlay");
  if(paymentVerificationOverlay)document.body.appendChild(paymentVerificationOverlay);
- modal.querySelector("#paymentMethodSelect").addEventListener("change",e=>{selectedUpiMethod=e.target.value;updatePaymentMerchant(modal);});
+ modal.querySelector("#paymentMethodSelect").addEventListener("change",e=>{selectedUpiMethod=e.target.value;try{if(getEbookUpiConfig()?.upiId)updatePaymentMerchant(modal);}catch(error){console.warn("Legacy UPI details are unavailable; Razorpay checkout remains available.",error);}});
  modal.querySelector("#paymentHelpToggle").addEventListener("click",()=>{const guide=modal.querySelector(".payment-howto"),content=modal.querySelector("#paymentGuideContent");guide.hidden=!guide.hidden;content.hidden=guide.hidden;});
  modal.querySelector("#paymentClose").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
  modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
@@ -808,7 +808,7 @@ function openManualPayment(){
   }catch(error){console.error("Could not verify existing book access:",error);notify("We couldn't verify your library access. Please retry before paying.","error");return;}
   if(selectedBook?.id!==bookAtOpen.id)return;
   modal.querySelector("#paymentBookTitle").textContent=bookAtOpen.title;const displayAmount="₹"+Number(bookAtOpen.price).toLocaleString("en-IN",{maximumFractionDigits:2});modal.querySelector("#paymentBookPrice").textContent=displayAmount;modal.querySelector("#paymentItemPrice").textContent=displayAmount;modal.querySelector("#paymentTotal").textContent=displayAmount;const cover=modal.querySelector("#paymentBookCover");cover.src=bookAtOpen.coverImage||"ebook-marketplace-logo.png";cover.alt=bookAtOpen.title+" eBook cover";cover.onerror=()=>{cover.onerror=null;cover.src="ebook-marketplace-logo.png";};modal.querySelector("#paymentBookDescription").textContent="Instant library access after successful payment · Read online in your account.";const razorpayButton=modal.querySelector("#razorpayBookPay");if(razorpayButton){razorpayButton.disabled=false;razorpayButton.textContent="Pay ₹"+bookAtOpen.price+" securely with Razorpay →";}
-  modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;updatePaymentMerchant(modal);
+  modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;try{if(getEbookUpiConfig()?.upiId){updatePaymentMerchant(modal);}else{const note=modal.querySelector("#paymentConfigNote");if(note)note.textContent="Razorpay secure checkout is available. Legacy manual UPI is not configured.";}}catch(error){console.warn("Optional manual UPI setup skipped; Razorpay checkout can continue.",error);const note=modal.querySelector("#paymentConfigNote");if(note)note.textContent="Razorpay secure checkout is available. Manual UPI details could not be loaded."; }
   const form=modal.querySelector("#manualPaymentForm");form.reset();form.elements.transactionAt.value=localDateTimeValue();
   
   modal.querySelector("#paymentFeedback").textContent="";modal.querySelector("#manualPaymentForm button[type=submit]").disabled=!getEbookUpiConfig()?.upiId;

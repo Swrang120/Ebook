@@ -749,7 +749,8 @@ let ebookCheckoutRegion="INDIA",ebookCheckoutCurrency="USD";
 function updateInternationalEstimate(modal,book){
  const rates={USD:0.0125,EUR:0.0115,GBP:0.0100},symbols={USD:"$",EUR:"€",GBP:"£"};
  const currency=modal.querySelector("#ebookInternationalCurrency")?.value||"USD";
- const estimate=Math.max(0,Number(book?.price)||0)*rates[currency];
+ const baseEstimate=Math.max(0,Number(book?.price)||0)*rates[currency];
+ const estimate=baseEstimate*1.10; // Add 10% international pricing margin.
  const output=modal.querySelector("#ebookInternationalEstimate");
  if(output)output.textContent=symbols[currency]+estimate.toFixed(2)+" "+currency;
 }

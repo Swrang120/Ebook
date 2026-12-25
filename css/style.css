@@ -5225,3 +5225,96 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 
 /* Ensure the illustrated sprite is visible above all legacy logo fallback colors. */
 .seller-shop-logo-preview{position:relative;overflow:hidden}.seller-shop-logo-preview .shop-sprite-tile,#sellerIdentityPreviewLogo .shop-sprite-tile,.book-shop-avatar .shop-sprite-tile{display:block;width:100%;height:100%;min-width:100%;min-height:100%;background-image:url("/assets/shop-logos.svg?v=1") !important;background-size:400% 300% !important;background-repeat:no-repeat !important;}
+
+
+/* v232 · Account dashboard structural repair: predictable sizing, spacing and mobile flow */
+#signedInPanel,#signedInPanel *{box-sizing:border-box}
+#signedInPanel [hidden],#signedInPanel .account-section[hidden]{display:none!important}
+#signedInPanel.account-screen-open{isolation:isolate;background:#f4f6fb!important;color:#20243a}
+#signedInPanel .account-screen-header{z-index:260!important}
+#signedInPanel .account-workspace{display:block;min-width:0;width:100%;max-width:1120px;margin:0 auto}
+#signedInPanel .account-main{width:100%;min-width:0;max-width:100%;padding:0 0 24px}
+#signedInPanel .dashboard-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;width:100%;min-width:0;margin:0;padding:clamp(14px,2.5vw,24px);overflow:visible}
+#signedInPanel .dashboard-welcome{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:18px;min-width:0;min-height:142px;padding:22px;border:1px solid #6256bd;border-radius:22px;background:radial-gradient(circle at 88% 8%,rgba(142,126,255,.75),transparent 38%),linear-gradient(118deg,#211b55 0%,#4435a9 58%,#5d4bd0 100%);box-shadow:0 12px 28px rgba(47,39,119,.2);overflow:hidden}
+#signedInPanel .dashboard-welcome>div:first-child{min-width:0}
+#signedInPanel .dashboard-welcome .section-kicker{display:block;color:#d9d2ff;font-size:10px;font-weight:850;letter-spacing:.13em;margin:0 0 8px}
+#signedInPanel .dashboard-welcome h3{margin:0 0 7px;color:#fff;font-size:clamp(20px,3vw,27px);line-height:1.2;font-weight:850;overflow-wrap:anywhere}
+#signedInPanel .dashboard-welcome p{margin:0;color:#e5e1ff;font-size:13px;line-height:1.5;max-width:48ch}
+#signedInPanel .dashboard-avatar{display:grid;place-items:center;width:84px;height:84px;min-width:0;justify-self:end;overflow:hidden;border:4px solid #f5d98d;border-radius:50%;background:linear-gradient(145deg,#fff0be,#8d72d5);box-shadow:0 0 0 4px rgba(255,255,255,.18),0 8px 20px rgba(12,9,40,.3);color:#fff;font-size:25px;font-weight:850}
+#signedInPanel .dashboard-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#signedInPanel .dashboard-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#signedInPanel .dashboard-metric-card{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;align-content:start;gap:7px;min-width:0;min-height:150px;padding:17px;border:1px solid #e2e6f0;border-radius:19px;background:linear-gradient(155deg,#fff,#f8f9ff);box-shadow:0 7px 20px rgba(33,43,79,.06);text-align:left;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+#signedInPanel .dashboard-metric-card:active{transform:scale(.985)}
+#signedInPanel .dashboard-metric-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#eee9ff,#d9d0ff);color:#6049bd;box-shadow:inset 0 1px #fff,0 4px 12px rgba(89,68,171,.12)}
+#signedInPanel .dashboard-marks-metric .dashboard-metric-icon{background:linear-gradient(145deg,#dcfbf7,#bceee7);color:#148b88}
+#signedInPanel .dashboard-metric-icon svg{width:23px;height:23px;fill:currentColor;stroke:currentColor}
+#signedInPanel .dashboard-metric-card>b{font-size:27px;line-height:1.05;color:#20243a}
+#signedInPanel .dashboard-metric-card>small{font-size:12px;font-weight:850;line-height:1.35;color:#30334a}
+#signedInPanel .dashboard-metric-card>em{font-size:10px;line-height:1.4;color:#7c8295;font-style:normal}
+#signedInPanel .dashboard-library-preview{min-width:0;margin:0;padding:17px;border:1px solid #e1e6f0;border-radius:20px;background:linear-gradient(155deg,#fff,#f8f9ff);box-shadow:0 9px 25px rgba(34,45,83,.06)}
+#signedInPanel .dashboard-library-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:0 0 13px}
+#signedInPanel .dashboard-library-heading h4{margin:0;color:#20243a;font-size:18px;font-weight:850;line-height:1.25}
+#signedInPanel .dashboard-library-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+#signedInPanel .dashboard-library-actions button{min-height:36px;padding:7px 10px;border:1px solid #e2def4;border-radius:10px;background:#f5f3ff;color:#5144a0;font-size:11px;font-weight:800}
+#signedInPanel .dashboard-library-actions .library-refresh-btn{width:36px;padding:0;font-size:19px}
+#signedInPanel .dashboard-bookshelf{display:grid;gap:12px;min-width:0}
+#signedInPanel .owned-book-card-compact{display:grid;grid-template-columns:76px minmax(0,1fr) 24px;align-items:center;gap:13px;min-width:0;padding:13px;border:1px solid #e3e7f0;border-radius:17px;background:#fff;box-shadow:0 5px 15px rgba(34,43,76,.055)}
+#signedInPanel .owned-book-cover{display:block;width:76px;height:112px;min-width:0;min-height:0;padding:0;overflow:hidden;border:0;border-radius:9px;background:#eceaf4;box-shadow:0 4px 11px rgba(26,29,58,.16)}
+#signedInPanel .owned-book-cover img{display:block;width:100%;height:100%;object-fit:cover}
+#signedInPanel .owned-book-info{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+#signedInPanel .owned-book-info h4{margin:0;color:#20243a;font-size:14px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+#signedInPanel .owned-book-info p{margin:0;color:#7b8091;font-size:11px;line-height:1.35}
+#signedInPanel .owned-book-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}
+#signedInPanel .owned-book-actions .owned-read-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 13px;border:0;border-radius:999px;background:linear-gradient(105deg,#5544c5,#6554df);color:#fff;font-size:11px;font-weight:850;white-space:nowrap}
+#signedInPanel .owned-book-menu{align-self:start;min-width:24px}
+#signedInPanel .library-empty-state,#signedInPanel .library-load-error{min-width:0;padding:22px 15px;border:1px dashed #d8dced;border-radius:15px;background:#fafbff;text-align:center}
+#signedInPanel .account-fixed-bottom-nav{z-index:280}
+@media(min-width:761px){
+ #signedInPanel.account-screen-open{padding:0 22px 28px!important}
+ #signedInPanel .account-screen-header{max-width:1120px;margin:0 auto 14px}
+ #signedInPanel .dashboard-overview{padding:12px 0 24px}
+ #signedInPanel .dashboard-welcome{grid-template-columns:minmax(0,1fr) 92px}
+ #signedInPanel .account-fixed-bottom-nav{display:none!important}
+}
+@media(max-width:760px){
+ #signedInPanel.account-screen-open{padding:calc(8px + env(safe-area-inset-top,0px)) 0 calc(86px + env(safe-area-inset-bottom,0px))!important;overflow-x:hidden!important}
+ #signedInPanel .account-screen-header{position:sticky!important;top:0!important;display:grid!important;grid-template-columns:42px minmax(0,1fr) 42px!important;min-height:54px!important;height:54px!important;margin:0!important;padding:0 13px!important;background:rgba(249,250,255,.97)!important;border-bottom:1px solid #e6e9f2!important;backdrop-filter:blur(14px)}
+ #signedInPanel .account-workspace{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+ #signedInPanel .account-main{padding:0!important}
+ #signedInPanel .dashboard-overview{gap:13px;padding:13px 13px 18px}
+ #signedInPanel .dashboard-welcome{grid-template-columns:minmax(0,1fr) 72px;gap:11px;min-height:122px;padding:16px 14px;border-radius:18px}
+ #signedInPanel .dashboard-avatar{width:68px;height:68px;border-width:3px}
+ #signedInPanel .dashboard-welcome .section-kicker{font-size:9px;margin-bottom:5px}
+ #signedInPanel .dashboard-welcome h3{font-size:19px}
+ #signedInPanel .dashboard-welcome p{font-size:10px}
+ #signedInPanel .dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #signedInPanel .dashboard-metric-card{min-height:132px;padding:12px;border-radius:16px}
+ #signedInPanel .dashboard-metric-icon{width:38px;height:38px;border-radius:13px}
+ #signedInPanel .dashboard-metric-card>b{font-size:24px}
+ #signedInPanel .dashboard-metric-card>small{font-size:11px}
+ #signedInPanel .dashboard-metric-card>em{font-size:9px}
+ #signedInPanel .dashboard-library-preview{padding:13px;border-radius:17px}
+ #signedInPanel .dashboard-library-heading h4{font-size:16px}
+ #signedInPanel .owned-book-card-compact{grid-template-columns:64px minmax(0,1fr) 20px;gap:9px;padding:10px;border-radius:15px}
+ #signedInPanel .owned-book-cover{width:64px;height:94px}
+ #signedInPanel .owned-book-info h4{font-size:12px}
+ #signedInPanel .owned-book-info p{font-size:10px}
+ #signedInPanel .owned-book-actions .owned-read-btn{min-height:33px;padding:7px 10px;font-size:10px}
+ #signedInPanel .account-fixed-bottom-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;min-height:66px!important;padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(110deg,#211b50,#28215f)!important;border-top:1px solid #4b4380!important;box-shadow:0 -8px 24px rgba(23,19,60,.18)!important}
+ #signedInPanel .account-fixed-bottom-nav button{display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:5px 2px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:#aaa5d0!important}
+ #signedInPanel .account-fixed-bottom-nav button.active{background:#ffffff18!important;color:#fff!important;box-shadow:inset 0 2px #8e7bff!important}
+ #signedInPanel .account-fixed-bottom-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ #signedInPanel .account-fixed-bottom-nav .nav-label{font-size:10px;line-height:1.1}
+}
+@media(max-width:370px){
+ #signedInPanel .dashboard-overview{padding-left:10px;padding-right:10px}
+ #signedInPanel .dashboard-welcome{grid-template-columns:minmax(0,1fr) 60px;padding:13px 11px;gap:8px}
+ #signedInPanel .dashboard-avatar{width:58px;height:58px}
+ #signedInPanel .dashboard-welcome h3{font-size:17px}
+ #signedInPanel .dashboard-metrics{gap:7px}
+ #signedInPanel .dashboard-metric-card{min-height:124px;padding:10px}
+ #signedInPanel .owned-book-card-compact{grid-template-columns:56px minmax(0,1fr) 18px;gap:7px;padding:8px}
+ #signedInPanel .owned-book-cover{width:56px;height:83px}
+ #signedInPanel .dashboard-library-actions button{padding:6px 7px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#signedInPanel .dashboard-metric-card{transition:none!important}}

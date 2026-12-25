@@ -1158,6 +1158,20 @@ async function loadSellerStudio(){
  const ledger=lr.data||[],validLedger=ledger.filter(x=>!x.is_reversed),ws=wr.data||[],net=validLedger.reduce((n,x)=>n+Number(x.seller_earning||0),0),pendingClearance=ws.filter(x=>String(x.status||"").toLowerCase()==="pending").reduce((n,x)=>n+Number(x.amount||0),0),reserved=ws.filter(x=>["pending","approved"].includes(String(x.status||"").toLowerCase())).reduce((n,x)=>n+Number(x.amount||0),0),available=Math.max(0,net-reserved);
  const totalWithdrawn=ws.filter(x=>String(x.status||"").toLowerCase()==="approved").reduce((n,x)=>n+Number(x.amount||0),0);const withdrawnNode=$("walletTotalWithdrawn");if(withdrawnNode)withdrawnNode.textContent=moneyINR(totalWithdrawn);const pendingClearanceNode=$("walletPendingClearance");if(pendingClearanceNode)pendingClearanceNode.textContent=moneyINR(pendingClearance);$("sellerNet").textContent=moneyINR(net);$("sellerAvailable").textContent=moneyINR(available);$("sellerSalesCount").textContent=validLedger.length;
   const sellerBookRowsForHistory=br.data||[];
+ const approvedBooks=sellerBookRowsForHistory.filter(b=>["approved","sold"].includes(String(b.status||"").toLowerCase()));
+ const pendingBooks=sellerBookRowsForHistory.filter(b=>String(b.status||"").toLowerCase()==="pending");
+ const grossSales=validLedger.reduce((n,x)=>n+Number(x.gross_amount||0),0);
+ const overviewLogo=$("sellerOverviewLogo");if(overviewLogo){const logoId=Number(profile.shop_logo_id)||1;overviewLogo.className="seller-overview-logo shop-logo-"+logoId;overviewLogo.innerHTML=shopLogoSvg(logoId);}
+ const overviewName=$("sellerOverviewShopName");if(overviewName)overviewName.textContent=profile.display_name||"Your Shop";
+ const overviewCount=$("sellerOverviewBookCount");if(overviewCount)overviewCount.textContent=sellerBookRowsForHistory.length+" Books";
+ const overviewAvailable=$("sellerOverviewAvailable");if(overviewAvailable)overviewAvailable.textContent=moneyINR(available);
+ const overviewGross=$("sellerOverviewGross");if(overviewGross)overviewGross.textContent="Total Sales: "+moneyINR(grossSales);
+ const overviewLive=$("sellerOverviewLive");if(overviewLive)overviewLive.textContent=approvedBooks.length+" Live";
+ const overviewPending=$("sellerOverviewPending");if(overviewPending)overviewPending.textContent=pendingBooks.length+" Pending";
+ const overviewGrossStat=$("sellerOverviewGrossStat");if(overviewGrossStat)overviewGrossStat.textContent=moneyINR(grossSales);
+ const overviewAllCount=$("sellerOverviewAllCount");if(overviewAllCount)overviewAllCount.textContent="("+sellerBookRowsForHistory.length+")";
+ const overviewBookHost=$("sellerOverviewBooksList");if(overviewBookHost){const recentBooks=sellerBookRowsForHistory.filter(b=>["approved","sold","pending","rejected"].includes(String(b.status||"").toLowerCase())).slice(0,8);overviewBookHost.innerHTML=recentBooks.length?recentBooks.map(b=>{const image=b.cover_path?c.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"",status=String(b.status||"").toLowerCase(),label=status==="approved"||status==="sold"?"Approved / Live":status==="pending"?"In Review":status==="rejected"?"Rejected":"Unpublished";return '<article class="seller-overview-book-row"><img src="'+esc(image)+'" alt="" loading="lazy" onerror="this.hidden=true"><div><b>'+esc(b.title||"Untitled work")+'</b><small>'+moneyINR(b.price)+' · '+esc(b.author_name||"")+'</small></div><span class="seller-overview-status-badge '+(status==="approved"||status==="sold"?"approved":status==="pending"?"pending":status==="rejected"?"rejected":"paused")+'">'+label+'</span></article>';}).join(""):'<div class="seller-empty">No submitted books yet. Publish your first digital work.</div>';}
+ 
   const sellerLedgerStatsByBook=new Map();
   validLedger.forEach(row=>{const key=String(row.book_id);const current=sellerLedgerStatsByBook.get(key)||{sales:0,earned:0};current.sales++;current.earned+=Number(row.seller_earning||0);sellerLedgerStatsByBook.set(key,current);});
   const renderSellerBookCard=(b,history=false)=>{

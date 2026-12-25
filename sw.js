@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-seller-layer-v253";
+const CACHE_NAME = "ebook-learn-seller-layer-v254";
 const APP_FILES = [
   "./", "./index.html",
   "./avatar1.png",

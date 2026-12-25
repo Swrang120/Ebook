@@ -5352,3 +5352,28 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
  #signedInPanel .dashboard-metric-card>em{font-size:9px!important}
  #signedInPanel .owned-book-cover{width:64px!important;height:auto!important;aspect-ratio:3/4!important}
 }
+
+/* Checkout contrast and touch-target guardrails · v234 */
+#manualPaymentModal .ebook-payment-sheet,
+#manualPaymentModal .ebook-payment-sheet .ebook-pay-scroll{color:#fff!important}
+#manualPaymentModal .ebook-pay-brand b,
+#manualPaymentModal .ebook-pay-brand small,
+#manualPaymentModal .ebook-pay-order h2,
+#manualPaymentModal .ebook-pay-order p,
+#manualPaymentModal .ebook-pay-item strong,
+#manualPaymentModal .ebook-pay-methods h3,
+#manualPaymentModal .ebook-pay-methods .ebook-pay-kicker,
+#manualPaymentModal .ebook-pay-total span,
+#manualPaymentModal .ebook-pay-total strong,
+#manualPaymentModal .ebook-pay-fees,
+#manualPaymentModal .ebook-pay-fees b,
+#manualPaymentModal .ebook-pay-seller b,
+#manualPaymentModal .ebook-pay-seller small{color:#fff!important;opacity:1!important}
+#manualPaymentModal .ebook-pay-order h2{font-weight:850!important}
+#manualPaymentModal .ebook-pay-item strong{overflow-wrap:anywhere!important}
+#manualPaymentModal .ebook-pay-footer{position:sticky!important;bottom:0!important;z-index:3!important;background:#17152e!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+#manualPaymentModal #razorpayBookPay{width:100%!important;min-height:54px!important;background:linear-gradient(110deg,#6655e8,#8b5cf6)!important;color:#fff!important;font-weight:850!important}
+#manualPaymentModal .ebook-pay-method-pills button{cursor:pointer!important;min-height:38px!important}
+#manualPaymentModal .ebook-pay-method-pills button.active{border-color:#a99cff!important;background:rgba(124,105,255,.22)!important;color:#fff!important}
+#bookGrid .book-card h3,#bookGrid .book-card .book-cover,#sellerStoreBookGrid .seller-store-book-title{cursor:pointer!important}
+.seller-view-back{width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;border-radius:12px!important;display:inline-grid!important;place-items:center!important;font-size:22px!important}

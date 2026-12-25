@@ -118,7 +118,7 @@ function initAuth(){
   const mobileAccount=document.getElementById("mobileAccountButton");
   const sidebarSeller=document.getElementById("sidebarSellBook");
   const mobileSeller=document.getElementById("mobileSellButton");
-  if(topAuth){topAuth.textContent=loggedIn?"My Account":"Login / Signup";topAuth.setAttribute("aria-label",loggedIn?"Open my account":"Login or create an account");}
+  if(topAuth){const label=topAuth.querySelector(".account-btn-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";topAuth.setAttribute("aria-label",loggedIn?"Open my account":"Login or create an account");}
   if(sidebarAccount){const label=sidebarAccount.querySelector(".sidebar-item-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";}
   if(mobileAccount){const label=mobileAccount.querySelector("span:last-child");if(label)label.textContent=loggedIn?"Account":"Login / Signup";}
   if(sidebarSeller)sidebarSeller.hidden=!loggedIn;
@@ -141,7 +141,7 @@ function initAuth(){
   if(pendingAvatarUserId!==user.id){pendingAvatarUserId=user.id;pendingAvatarId=Number(user.user_metadata?.avatar_id)||1;}
   const selectedAvatarId=showGooglePhoto?null:(pendingAvatarId??(Number(user.user_metadata?.avatar_id)||1));
   syncKnowledgePublicProfile(user).catch(error=>console.warn("Community profile sync skipped:",error));
-  const avatarUrl=showGooglePhoto&&details.google?details.avatar:"";
+  const avatarUrl=showGooglePhoto&&details.google?details.avatar:"";const topAvatar=document.getElementById("topUserAvatar");if(topAvatar)setAvatarElement(topAvatar,name,avatarUrl,showGooglePhoto,selectedAvatarId);
   const isOwner=user.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(user.email||"").toLowerCase()==="sboro3235@gmail.com"&&user.app_metadata?.role==="admin"&&(user.app_metadata?.owner===true||user.app_metadata?.owner==="true");
   const adminTab=document.getElementById("adminAccountTab");if(adminTab)adminTab.hidden=!isOwner;
   document.getElementById("accountName").textContent=name;

@@ -58,7 +58,7 @@ function googleProfileDetails(user){
 }
 const PRESET_AVATARS=[["Reader Boy",1],["Reader Girl",2],["Scholar",3],["Writer",4],["Student",5],["Creator",6],["Thinker",7],["Artist",8],["Mentor",9],["Learner",10],["Explorer",11],["Author",12]].map(([label,id])=>({id,label}));
 function presetAvatarUrl(id){const n=Number(id);return Number.isInteger(n)&&n>=1&&n<=12 ? new URL("./avatar"+n+".png",document.baseURI).href : "";}
-function presetAvatarMarkup(id){const src=presetAvatarUrl(id);return src?'<img class="preset-human-avatar" src="'+src+'" alt="" loading="lazy" decoding="async">':"";}
+function presetAvatarMarkup(id){const src=presetAvatarUrl(id);return src?'<img class="preset-human-avatar" src="'+src+'" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.replaceWith(document.createTextNode((document.getElementById(\'dashboardName\')?.textContent||\'R\').trim().charAt(0).toUpperCase()||\'R\'))">':"";}
 function setAvatarElement(element,name,avatarUrl,showPhoto=true,avatarId=null){if(!element)return;const initial=String(name||"R").trim().charAt(0).toUpperCase()||"R";element.replaceChildren();element.textContent=initial;element.classList.remove("has-preset-avatar");if(!showPhoto&&avatarId!==null&&avatarId!==undefined&&PRESET_AVATARS.some(x=>x.id===Number(avatarId))){element.innerHTML=presetAvatarMarkup(avatarId);element.classList.add("has-preset-avatar");return;}if(!showPhoto||!avatarUrl)return;const image=document.createElement("img");image.src=avatarUrl;image.alt="";image.referrerPolicy="no-referrer";image.loading="lazy";image.decoding="async";image.className="google-profile-image";image.setAttribute("aria-hidden","true");image.addEventListener("error",()=>{image.remove();element.textContent=initial;},{once:true});element.textContent="";element.appendChild(image);}
 async function syncKnowledgePublicProfile(user,showPhotoOverride){if(!authClient||!user?.id)return;const details=googleProfileDetails(user),show=typeof showPhotoOverride==="boolean"?showPhotoOverride:user.user_metadata?.show_google_avatar!==false,avatarId=show?null:Number(user.user_metadata?.avatar_id)||null;const row={user_id:user.id,display_name:details.name,avatar_url:show&&details.google?details.avatar:null,show_google_avatar:show,avatar_id:avatarId,updated_at:new Date().toISOString()};const {error}=await authClient.from("knowledge_public_profiles").upsert(row,{onConflict:"user_id"});if(error)console.warn("Community profile sync skipped:",error.message);}
 
@@ -79,7 +79,7 @@ window.EbookNavigate=function(view,options={}){
  document.body.classList.remove("account-screen-active","seller-screen-active","community-screen-active");
  document.body.dataset.appView=view;
  document.body.classList.toggle("community-screen-active",view==="community");
- if(options.history!==false)history.pushState({ebookView:view},"","#"+view);
+ if(options.history!==false){const target=view==="home"?new URL("./",document.baseURI).pathname:"#"+view;history.pushState({ebookView:view},"",target);}
  setMobileNavActive(view);
  document.querySelectorAll(".desktop-nav a,.sidebar-links .sidebar-link[href]").forEach(link=>link.classList.toggle("active",link.getAttribute("href")==="#"+view));
  window.scrollTo({top:0,left:0,behavior:options.scroll===false?"instant":"smooth"});
@@ -92,7 +92,7 @@ document.addEventListener("click",event=>{
  window.EbookNavigate(link.getAttribute("href").slice(1));
 },true);
 window.addEventListener("popstate",()=>{
- const route=location.hash.replace(/^#/,"");
+ const route=location.hash.replace(/^#/,"")||"home";
  if(route==="account"){window.EbookNavigate("account",{history:false});return;}
  if(route==="seller"){window.EbookNavigate("seller",{history:false});return;}
  window.EbookNavigate(["home","books","community"].includes(route)?route:"home",{history:false,scroll:false});
@@ -187,7 +187,7 @@ document.getElementById("authClose").addEventListener("click",closeAuth);
  const accountPanel=document.getElementById("signedInPanel"),accountMenu=document.getElementById("accountMenuToggle"),accountScrim=document.getElementById("accountSidebarScrim"),accountSidebar=document.getElementById("accountSidebar");
  document.querySelectorAll("[data-account-global]").forEach(btn=>btn.addEventListener("click",()=>{const dest=btn.dataset.accountGlobal;if(dest==="account")return;document.querySelectorAll(".account-global-links [data-account-global]").forEach(x=>x.classList.toggle("active",x===btn));window.EbookNavigate(dest==="seller"?"seller":dest==="home"?"home":"books");}));
   const accountBack=document.getElementById("accountBackButton");
- const closeAccountScreen=()=>{accountPanel.classList.remove("account-screen-open","account-menu-open");accountPanel.hidden=true;accountPanel.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");document.body.dataset.appView="home";history.replaceState({ebookView:"home"},"",new URL("./",document.baseURI).pathname+"#home");};
+ const closeAccountScreen=()=>{accountPanel.classList.remove("account-screen-open","account-menu-open");accountPanel.hidden=true;accountPanel.setAttribute("aria-hidden","true");document.body.classList.remove("account-screen-active");document.body.dataset.appView="home";history.replaceState({ebookView:"home"},"",new URL("./",document.baseURI).pathname);};
  document.querySelectorAll(".mobile-bottom-nav a").forEach(link=>link.addEventListener("click",event=>{if(!accountPanel.classList.contains("account-screen-open"))return;event.preventDefault();const target=link.getAttribute("href")?.slice(1);closeAccountScreen();setMobileNavActive(target==="books"?"books":"home");document.getElementById(target==="books"?"books":"home")?.scrollIntoView({behavior:"smooth",block:"start"});}));
  accountBack?.addEventListener("click",closeAccountScreen);
 

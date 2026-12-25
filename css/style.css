@@ -5000,3 +5000,60 @@ button{touch-action:manipulation}
  #signedInPanel .dashboard-welcome{padding:12px}
 }
 @media(prefers-reduced-motion:reduce){.book-card,.hero,.dashboard-welcome{animation:none!important;transition:none!important}}
+
+
+/* v217 · Creator shop identity, compact book cards and safe mobile navigation */
+.topbar.app-topbar .top-actions{display:flex;align-items:center;gap:9px}
+.top-search-button{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #e5e0f3;border-radius:13px;background:linear-gradient(145deg,#fff,#f3f0ff);color:#5c4b9c;box-shadow:0 5px 14px rgba(63,47,118,.08);cursor:pointer}
+.top-search-button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.top-user-avatar{display:grid;place-items:center}
+.book-creator-header{display:flex;align-items:center;gap:7px;min-width:0;min-height:34px;margin:0 0 7px;padding:0 2px}
+.book-shop-avatar{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:1px solid rgba(118,91,185,.18);border-radius:50%;background:linear-gradient(145deg,#f0ebff,#e6f8f1);color:#59459d;box-shadow:0 3px 9px rgba(58,45,112,.09)}
+.book-shop-avatar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.book-shop-avatar.shop-logo-2,.seller-shop-logo-option.shop-logo-2 .seller-shop-logo-preview{background:linear-gradient(145deg,#e6f8f1,#d8e8ff);color:#227c68}
+.book-shop-avatar.shop-logo-3,.seller-shop-logo-option.shop-logo-3 .seller-shop-logo-preview{background:linear-gradient(145deg,#fff0dc,#ffe2e8);color:#9a5b3b}
+.book-shop-avatar.shop-logo-4,.seller-shop-logo-option.shop-logo-4 .seller-shop-logo-preview{background:linear-gradient(145deg,#e9e6ff,#dce8ff);color:#5145a5}
+.book-shop-avatar.shop-logo-5,.seller-shop-logo-option.shop-logo-5 .seller-shop-logo-preview{background:linear-gradient(145deg,#ffe8f1,#f2e4ff);color:#a34c85}
+.book-shop-avatar.shop-logo-6,.seller-shop-logo-option.shop-logo-6 .seller-shop-logo-preview{background:linear-gradient(145deg,#e1f7f4,#d9edff);color:#247e83}
+.book-shop-avatar.shop-logo-7,.seller-shop-logo-option.shop-logo-7 .seller-shop-logo-preview{background:linear-gradient(145deg,#fff4d9,#ffe9d9);color:#956b22}
+.book-shop-avatar.shop-logo-8,.seller-shop-logo-option.shop-logo-8 .seller-shop-logo-preview{background:linear-gradient(145deg,#f1eaff,#e6e4ff);color:#6948a5}
+.book-shop-avatar.shop-logo-9,.seller-shop-logo-option.shop-logo-9 .seller-shop-logo-preview{background:linear-gradient(145deg,#e6f7e9,#d9f2f0);color:#367b56}
+.book-shop-avatar.shop-logo-10,.seller-shop-logo-option.shop-logo-10 .seller-shop-logo-preview{background:linear-gradient(145deg,#e4f0ff,#e5eaff);color:#4165a8}
+.book-shop-avatar.shop-logo-11,.seller-shop-logo-option.shop-logo-11 .seller-shop-logo-preview{background:linear-gradient(145deg,#fce7f2,#f5e5ff);color:#9c4d85}
+.book-shop-avatar.shop-logo-12,.seller-shop-logo-option.shop-logo-12 .seller-shop-logo-preview{background:linear-gradient(145deg,#e9edff,#e0f5f2);color:#465e9c}
+.book-shop-name{min-width:0;flex:1;overflow:hidden;color:#51456f;font-size:10px;font-weight:850;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.book-shop-verified{display:grid;place-items:center;width:17px;height:17px;flex:0 0 17px;border-radius:50%;background:#e1f5ed;color:#18875c}
+.book-shop-verified svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.book-card .book-cover{margin-top:0}
+.seller-shop-profile-card{max-width:720px}
+.seller-shop-logo-field{min-width:0;margin:8px 0 16px;padding:14px;border:1px solid #e6e0f1;border-radius:16px;background:linear-gradient(145deg,#fbfaff,#f4f8ff)}
+.seller-shop-logo-field legend{padding:0 7px;color:#5c4b88;font-size:12px;font-weight:850}
+.seller-shop-logo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.seller-shop-logo-option{display:grid;justify-items:center;gap:7px;min-width:0;min-height:88px;padding:10px 5px;border:1px solid #e5e0ee;border-radius:13px;background:#fff;color:#655b78;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s}
+.seller-shop-logo-option.selected{border-color:#7058c9;background:#f5f1ff;box-shadow:0 0 0 2px rgba(112,88,201,.15)}
+.seller-shop-logo-preview{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#f0ebff,#e6f8f1);color:#59459d}
+.seller-shop-logo-preview svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.seller-shop-logo-option small{max-width:100%;overflow-wrap:anywhere;font-size:9px;font-weight:800;text-align:center;line-height:1.25}
+.seller-shop-logo-option:focus-visible,.top-search-button:focus-visible{outline:3px solid #a995ed;outline-offset:2px}
+@media(max-width:600px){
+ .top-search-button{width:38px;height:38px;flex-basis:38px;border-radius:11px}
+ .topbar.app-topbar .top-actions{gap:6px}
+ .book-grid{align-items:stretch}
+ .book-card{padding:7px!important}
+ .book-creator-header{min-height:30px;gap:5px;margin-bottom:5px}
+ .book-shop-avatar{width:26px;height:26px;flex-basis:26px}
+ .book-shop-avatar svg{width:15px;height:15px}
+ .book-shop-name{font-size:9px}
+ .book-shop-verified{width:15px;height:15px;flex-basis:15px}
+ .book-card .book-cover{aspect-ratio:4/5!important;max-height:205px!important;padding:5px!important}
+ .book-card-info{padding:7px 1px 2px!important}
+ .book-card-info h3{font-size:11px!important;min-height:2.55em!important}
+ .book-card-price{font-size:13px!important;margin-bottom:5px!important}
+ .book-buy-row{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:5px!important;margin-top:7px!important}
+ .book-buy-row>.book-sample-btn,.book-buy-row>.buy-btn{width:100%!important;min-width:0!important;min-height:36px!important;padding:6px 3px!important;font-size:9px!important;white-space:normal!important}
+ .book-section{padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
+ .mobile-bottom-nav{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+ .seller-shop-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .seller-shop-logo-option{min-height:82px;padding:8px 3px}
+}
+@media(max-width:360px){.book-shop-name{font-size:8px}.book-card .book-cover{max-height:185px!important}.book-buy-row>.book-sample-btn,.book-buy-row>.buy-btn{font-size:8px!important}}

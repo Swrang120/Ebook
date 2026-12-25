@@ -5125,3 +5125,6 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 @media(max-width:360px){.seller-store-content{padding:0 10px}.seller-store-grid{gap:8px}.seller-store-book-actions{grid-template-columns:1fr}.seller-store-profile h2{font-size:20px}}
 
 .book-shop-verified,.seller-store-verified,.book-details-shop-verified{background:#2388e8!important;color:#fff!important;border-color:#2388e8!important;box-shadow:0 1px 5px rgba(35,136,232,.28)}.book-shop-verified svg{display:block;width:12px;height:12px;stroke:#fff;stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* Seller identity row is a real, accessible shop link */
+.book-creator-header{width:100%;border:0;text-align:left;cursor:pointer;font:inherit;color:inherit;background:transparent;display:flex;align-items:center;gap:7px;min-height:40px;padding:7px 10px;position:relative;z-index:2}.book-creator-header:focus-visible{outline:2px solid #4b3ba8;outline-offset:2px;border-radius:10px}.seller-store-book-card .book-creator-header{min-height:36px;padding:6px 8px}

@@ -4920,3 +4920,8 @@ body.reader-open>.mobile-bottom-nav{display:none!important;visibility:hidden!imp
 #readerOverlay .preview-unlock-product b{font-size:18px;color:#bdf3e6}
 #readerOverlay #previewBuyFullBook{width:100%;min-height:46px;border:0;border-radius:12px;background:linear-gradient(110deg,#7960d7,#9279e9)!important;color:#fff!important;font-size:13px;font-weight:900}
 @media(max-width:600px){#readerOverlay.reader-overlay.open{grid-template-rows:88px minmax(0,1fr) 68px!important}#readerOverlay.reader-chrome-hidden{grid-template-rows:0 minmax(0,1fr) 0!important}#readerOverlay .reader-appearance-panel{top:calc(100% + 5px);right:8px}#readerOverlay .preview-end-card{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}}
+
+/* Reader appearance panel must float beyond the compact app bar */
+#readerOverlay .reader-top{overflow:visible!important}
+#readerOverlay .reader-top-actions{position:relative;overflow:visible!important}
+#readerOverlay .reader-appearance-panel{max-height:min(70vh,420px);overflow:auto}

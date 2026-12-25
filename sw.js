@@ -13,7 +13,7 @@ const APP_FILES = [
   "./avatar10.png",
   "./avatar11.png",
   "./avatar12.png", "./css/style.css", "./js/app.js", "./js/books.js",
-  "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./ebook-marketplace-logo.png", "./assets/ebook-hero-reader.webp", "./assets/ebook-marketplace-logo.jpg", "./assets/ebook-learn-social-preview.svg",
+  "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/shop-logos.webp", "./ebook-marketplace-logo.png", "./assets/ebook-hero-reader.webp", "./assets/ebook-marketplace-logo.jpg", "./assets/ebook-learn-social-preview.svg",
   "./assets/jeet-ya-rishta.svg", 
   "./assets/jeet-ya-rishta-assamese.svg", "./assets/winning-or-relationship-english.svg"
 ];

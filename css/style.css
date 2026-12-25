@@ -4663,8 +4663,9 @@ body[data-app-view="home"] #home>.hero,body[data-app-view="books"] #home>#books,
 
 /* Premium account branding and ready-made portrait avatar picker. */
 .account-header-brand-logo{display:block;width:30px;height:30px;object-fit:contain;border-radius:9px;box-shadow:0 3px 10px rgba(39,48,82,.12)}
-#signedInPanel .account-screen-title{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-#signedInPanel .account-screen-title .section-kicker{flex-basis:100%;text-align:center}
+#signedInPanel .account-screen-title{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#signedInPanel .account-title-brandline{display:flex;align-items:center;justify-content:center;gap:8px}
+#signedInPanel .account-title-brandline .section-kicker{flex:0 0 auto;text-align:left}
 #signedInPanel .dashboard-avatar[role=button]{cursor:pointer;outline-offset:4px;transition:transform .18s ease,box-shadow .18s ease}
 #signedInPanel .dashboard-avatar[role=button]:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(76,66,145,.22)}
 #signedInPanel .dashboard-avatar[role=button]:focus-visible{outline:3px solid #8d7ae8}

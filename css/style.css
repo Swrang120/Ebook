@@ -4684,3 +4684,66 @@ body[data-app-view="home"] #home>.hero,body[data-app-view="books"] #home>#books,
 #signedInPanel .account-header-brand-logo{object-fit:contain;background:#fff;padding:2px}
 .avatar-picker-card .preset-avatar-option img{display:block!important;visibility:visible!important;opacity:1!important}
 .avatar-picker-card .preset-avatar-option.avatar-image-failed{display:grid!important;place-items:center!important}
+
+
+/* v210 · Account avatar, route and dashboard visual corrections */
+#signedInPanel .dashboard-welcome{
+ background:
+  radial-gradient(circle at 88% 14%,rgba(255,255,255,.58),transparent 30%),
+  linear-gradient(118deg,#e9e6ff 0%,#e8f0ff 52%,#e1f7f4 100%)!important;
+ border:1px solid #d9def8!important;
+ box-shadow:0 14px 32px rgba(70,78,150,.10)!important;
+}
+#signedInPanel .dashboard-welcome .section-kicker{
+ display:inline-flex!important;align-items:center;gap:7px;
+ padding:6px 10px;border:1px solid rgba(104,88,190,.16);
+ border-radius:999px;background:rgba(255,255,255,.62);
+ color:#6254b2!important;font-weight:900;letter-spacing:1.1px;
+}
+#signedInPanel .dashboard-welcome .section-kicker:before{
+ content:"";width:7px;height:7px;border-radius:50%;
+ background:linear-gradient(135deg,#6d5ce7,#36b9a4);
+ box-shadow:0 0 0 4px rgba(109,92,231,.10);
+}
+#signedInPanel .dashboard-metric-card{
+ border:1px solid #e2e5f5!important;
+ background:linear-gradient(145deg,#fff 0%,#f7f8ff 100%)!important;
+ box-shadow:0 8px 22px rgba(47,58,105,.055)!important;
+}
+#signedInPanel .dashboard-metric-card:nth-child(2){
+ background:linear-gradient(145deg,#fff 0%,#f5f1ff 100%)!important;
+}
+#signedInPanel .dashboard-metric-icon{
+ background:linear-gradient(145deg,#eeeaff,#e2e9ff)!important;
+ color:#6254c8!important;
+}
+#signedInPanel .dashboard-marks-metric .dashboard-metric-icon{
+ background:linear-gradient(145deg,#e9f8f5,#e1edff)!important;
+ color:#269b8b!important;
+}
+#signedInPanel .dashboard-library-preview{
+ border:1px solid #e2e7f2!important;
+ background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(246,248,255,.96))!important;
+ box-shadow:0 12px 28px rgba(44,56,96,.06)!important;
+}
+#signedInPanel .account-screen-header{
+ background:linear-gradient(110deg,#f8f8ff 0%,#f0f2ff 55%,#effaf8 100%)!important;
+ border-bottom-color:#dfe4f4!important;
+}
+#signedInPanel .account-title-brandline .section-kicker{color:#6558bd!important}
+#signedInPanel .account-header-brand-logo{box-shadow:0 4px 12px rgba(75,73,150,.18)!important}
+.avatar-picker-card .preset-avatar-grid{display:grid!important;min-height:104px}
+.avatar-picker-card .preset-avatar-option{cursor:pointer!important;overflow:hidden}
+.avatar-picker-card .preset-avatar-option.selected:after{
+ content:"✓";position:absolute;top:6px;right:7px;display:grid;place-items:center;
+ width:20px;height:20px;border-radius:50%;background:#5e53c7;color:#fff;
+ font-size:12px;font-weight:900;box-shadow:0 2px 8px rgba(47,42,120,.2)
+}
+.avatar-picker-card .preset-avatar-option{position:relative}
+@media(max-width:760px){
+ #signedInPanel .account-screen-header{position:sticky!important;top:0!important;z-index:120!important;isolation:isolate!important;background:linear-gradient(110deg,#f8f8ff 0%,#f0f2ff 55%,#effaf8 100%)!important;box-shadow:0 9px 22px rgba(36,46,91,.10)!important}
+ #signedInPanel .account-main{max-height:none!important;overflow:visible!important;overscroll-behavior:initial!important;scroll-margin-top:72px}
+ #signedInPanel .account-main .account-section:not([hidden]){scroll-margin-top:74px}
+ #signedInPanel .dashboard-welcome{position:relative!important;z-index:0!important;margin-top:0!important}
+ #signedInPanel.account-screen-open{scroll-padding-top:72px!important}
+}

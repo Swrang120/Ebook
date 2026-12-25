@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="0;url=../#account">
 <title>My Account — EBOOK LEARN</title>
-<script>location.replace(new URL("../#account",location.href).href);</script>
+<script>
+(function(){
+ const target=new URL("../",location.href);
+ target.searchParams.set("view","account");
+ location.replace(target.href);
+})();
+</script>
 </head>
-<body><p>Opening your EBOOK LEARN dashboard… <a href="../#account">Continue</a></p></body>
+<body><p>Opening your EBOOK LEARN dashboard… <a href="../?view=account">Continue</a></p></body>
 </html>

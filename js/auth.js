@@ -98,7 +98,7 @@ window.addEventListener("popstate",()=>{
  window.EbookNavigate(["home","books","community"].includes(route)?route:"home",{history:false,scroll:false});
 });
 function initAuth(){
- const initialRoute=location.hash.replace(/^#/,"");window.EbookNavigate(["home","books","community"].includes(initialRoute)?initialRoute:"home",{history:false,scroll:false});
+ const initialRoute=location.hash.replace(/^#/,"");const firstRoute=["home","books","community"].includes(initialRoute)?initialRoute:"home";if(firstRoute==="home"&&location.hash)history.replaceState({ebookView:"home"},"",new URL("./",document.baseURI).pathname);window.EbookNavigate(firstRoute,{history:false,scroll:false});
  initOtpBoxes();
  document.addEventListener("click",event=>{const toggle=event.target.closest("[data-password-toggle]");if(!toggle)return;const input=toggle.parentElement.querySelector("input");if(!input)return;input.type=input.type==="password"?"text":"password";toggle.setAttribute("aria-label",input.type==="password"?"Show password":"Hide password");toggle.textContent=input.type==="password"?"◉":"◎";});
 

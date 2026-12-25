@@ -1506,7 +1506,7 @@ document.addEventListener("click",async e=>{
  const open=e.target.closest("[data-mark-open]");if(open){const book=books.find(v=>v.id===open.dataset.markOpen);if(!book)return;closeAuth();await openReader(book);setTimeout(()=>pageFlip?.flip?.(Math.max(0,Number(open.dataset.markPage)-1)),350);}
 });
 document.querySelector('[data-account-tab="highlights"]')?.addEventListener("click",refreshMyMarks);
-$("year").textContent=new Date().getFullYear();renderChips();renderBooks();loadMarketplaceBooks();if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if($("year"))$("year").textContent=new Date().getFullYear();try{renderChips();renderBooks();}catch(error){console.error("Initial catalogue render failed:",error);const grid=$("bookGrid");if(grid)grid.innerHTML='<div class="catalog-load-error" role="status">Books could not be displayed right now. Please refresh to try again.</div>';}loadMarketplaceBooks().catch(error=>{console.error("Catalogue load failed:",error);renderBooks();});if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* EBOOK LEARN: About & Policies navigation and readable policy sheets */
 (()=>{

@@ -5318,3 +5318,37 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
  #signedInPanel .dashboard-library-actions button{padding:6px 7px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#signedInPanel .dashboard-metric-card{transition:none!important}}
+
+
+/* v233 · Account dashboard mockup corrections */
+#signedInPanel .account-screen-header{position:sticky!important;z-index:40!important;isolation:auto!important}
+#signedInPanel .account-sidebar{position:fixed!important;z-index:9999!important;top:0!important;bottom:0!important;left:0!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#signedInPanel .account-sidebar-scrim{position:fixed!important;inset:0!important;z-index:9998!important;background:rgba(13,18,35,.62)!important}
+#signedInPanel.account-menu-open .account-sidebar{z-index:9999!important;display:flex!important;visibility:visible!important;pointer-events:auto!important}
+#signedInPanel .dashboard-welcome{background:radial-gradient(circle at 90% 8%,rgba(121,103,255,.62),transparent 40%),linear-gradient(118deg,#211b55 0%,#4435a9 58%,#5d4bd0 100%)!important}
+#signedInPanel .dashboard-welcome h3,
+#signedInPanel .dashboard-welcome h3 span,
+#signedInPanel .dashboard-welcome .welcome-user-name{color:#fff!important;opacity:1!important;background:transparent!important;-webkit-text-fill-color:#fff!important}
+#signedInPanel .dashboard-welcome .section-kicker{display:inline-flex!important;align-items:center!important;width:auto!important;max-width:100%!important;margin:0 0 7px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;background-image:none!important;box-shadow:none!important;color:#e7e2ff!important;line-height:1.35!important}
+#signedInPanel .dashboard-welcome .section-kicker:before,
+#signedInPanel .dashboard-welcome .section-kicker:after{content:none!important;display:none!important}
+#signedInPanel .dashboard-metric-card{min-width:0!important;overflow:hidden!important}
+#signedInPanel .dashboard-metric-card>small,
+#signedInPanel .dashboard-metric-card>em{display:block!important;max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;word-break:normal!important;white-space:normal!important;line-height:1.35!important}
+#signedInPanel .dashboard-metric-card>small{font-size:11px!important}
+#signedInPanel .dashboard-metric-card>em{font-size:9px!important}
+#signedInPanel .owned-book-cover{aspect-ratio:3/4!important;height:auto!important;min-height:0!important;align-self:start!important;padding:0!important;overflow:hidden!important}
+#signedInPanel .owned-book-cover img,
+#signedInPanel .owned-book-cover .book-cover-image{display:block!important;width:100%!important;height:100%!important;aspect-ratio:3/4!important;object-fit:cover!important;object-position:center!important}
+#signedInPanel .account-fixed-bottom-nav{z-index:50!important}
+@media(max-width:760px){
+ #signedInPanel .account-screen-header{z-index:40!important}
+ #signedInPanel .account-sidebar{width:min(300px,86vw)!important;max-width:86vw!important}
+ #signedInPanel .account-sidebar-scrim{z-index:9998!important}
+ #signedInPanel .account-fixed-bottom-nav{z-index:50!important}
+ #signedInPanel .dashboard-welcome h3{color:#fff!important}
+ #signedInPanel .dashboard-welcome h3 span{color:#fff!important}
+ #signedInPanel .dashboard-metric-card>small{font-size:10px!important}
+ #signedInPanel .dashboard-metric-card>em{font-size:9px!important}
+ #signedInPanel .owned-book-cover{width:64px!important;height:auto!important;aspect-ratio:3/4!important}
+}

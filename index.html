@@ -292,7 +292,7 @@ setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelec
    <article><span>03</span><div><b>Track your creator wallet</b><small>See sales, earnings and transaction history from your Seller Dashboard.</small></div></article>
    <article><span>04</span><div><b>Request bank withdrawals</b><small>Request eligible payouts from ₹100; requests are reviewed before payment.</small></div></article>
   </div>
-  <div class="seller-welcome-footer"><p>Registration requires a one-time ₹49 fee. Applicants under 18 need parent or legal-guardian supervision for registration and payment.</p><button type="button" id="sellerWelcomeApply" class="seller-welcome-apply">Create Seller Account <span>→</span></button><small>Seller access unlocks after application and owner approval.</small></div>
+  <div class="seller-welcome-footer"><p>Seller registration is available to applicants aged 18 years or older only. A one-time ₹49 registration fee applies.</p><button type="button" id="sellerWelcomeApply" class="seller-welcome-apply">Create Seller Account <span>→</span></button><small>Seller access unlocks after application and owner approval.</small></div>
  </section>
  <div id="sellerJoinPanel" class="seller-card seller-application-wizard" hidden>
  <span class="section-kicker">SELLER APPLICATION · 3 STEPS</span><h4>Apply for a Seller Account</h4>
@@ -314,20 +314,20 @@ setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelec
    <button class="seller-step-back" type="button" data-seller-back="1">← Back</button>
   </section>
   <section class="seller-form-step" data-seller-step="3" hidden>
-   <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay. If you are under 18, a parent or legal guardian must handle or supervise the payment.</p>
-   <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification. Applicants under 18 must complete this step with a parent or legal guardian.</span></div>
+   <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay. Seller registration is available to applicants aged 18 years or older only.</p>
+   <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification. Only applicants aged 18 years or older may apply.</span></div>
    <label>UPI App<select name="sellerUpiApp" id="sellerUpiApp"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label>
    <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR code" loading="eager" decoding="async" referrerpolicy="no-referrer"><div><small>VERIFY UPI ID IN YOUR PAYMENT APP</small><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div><a id="sellerOpenUpi" class="auth-submit seller-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p class="seller-payment-hint">Razorpay verifies the registration payment securely. If you are under 18, complete this step with a parent or legal guardian.</p><p id="sellerPaymentResume" class="seller-payment-resume">Your application details stay saved on this device until submitted or cancelled.</p>
    <label>UTR / Transaction Reference<input name="sellerUtr" maxlength="40" required placeholder="Enter UTR after successful payment"></label>
    <label>Transaction Date & Time<input name="sellerPaidAt" type="datetime-local" required></label>
    <label>Payment Screenshot<input name="sellerReceipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-   <label class="seller-consent"><input name="guardianConsent" type="checkbox" required><span>I confirm that, if I am under 18, my parent / legal guardian completed or supervised this payment and will supervise seller payout arrangements.</span></label>
+   <label class="seller-consent"><input name="sellerAdultConfirm" type="checkbox" required><span>I confirm that I am at least 18 years old and agree to the EBOOK LEARN Seller Terms &amp; Conditions.</span></label>
    <button class="auth-submit" type="submit">Submit Paid Seller Application <span>→</span></button>
    <button class="seller-step-back" type="button" data-seller-back="2">← Back</button>
   </section>
  </form><p id="sellerApplicationFeedback" class="auth-feedback" role="status"></p>
 </div>
-<div id="sellerApplicationStatus" class="seller-card" hidden><span class="section-kicker">APPLICATION STATUS</span><div class="seller-review-visual"><div class="seller-review-orbit"><span>✓</span></div><div class="seller-review-copy"><b id="sellerApplicationBadge">Pending review</b><p id="sellerApplicationStatusText">Your payment details and receipt are waiting for manual review by the authorised adult team.</p></div></div><div class="seller-review-progress" id="sellerReviewProgress"><span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="active"><i>2</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span></div><p class="seller-help">Your Seller ID, seller dashboard and book-upload tools unlock only after owner approval.</p></div>
+<div id="sellerApplicationStatus" class="seller-card" hidden><span class="section-kicker">APPLICATION STATUS</span><div class="seller-review-visual"><div class="seller-review-orbit"><span>✓</span></div><div class="seller-review-copy"><b id="sellerApplicationBadge">Pending review</b><p id="sellerApplicationStatusText">Your payment details and receipt are waiting for manual review by the admin review team.</p></div></div><div class="seller-review-progress" id="sellerReviewProgress"><span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="active"><i>2</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span></div><p class="seller-help">Your Seller ID, seller dashboard and book-upload tools unlock only after owner approval.</p></div>
 <div id="sellerWorkspace">
 
 <div class="seller-content-area">

@@ -216,17 +216,32 @@ function withdrawalDisplayId(id){const raw=String(id||"").replace(/[^a-f0-9]/gi,
 function cleanWithdrawalNote(value){return String(value||"").replace(/\b[\w.-]+\.(?:html|js|css|sql)\b/gi,"").replace(/\s+/g," ").trim();}
 function notify(t,type){const el=$("toast");if(!el)return;const message=String(t||"");const isError=type==="error"||/error|failed|invalid|could not|unable|not found|check /i.test(message);el.dataset.kind=isError?"error":"success";el.innerHTML=`<span class="toast-mark" aria-hidden="true">${isError?"!":"✓"}</span><span class="toast-message"></span>`;el.querySelector(".toast-message").textContent=message;el.setAttribute("role",isError?"alert":"status");el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3600);}
 function showBook(id){selectedBook=books.find(b=>String(b.id)===String(id));if(!selectedBook)return;
- $("modalCover").className="modal-cover "+coverFrameClass(selectedBook.category);
- $("modalCover").style.background=`linear-gradient(145deg,${selectedBook.colors[0]},${selectedBook.colors[1]})`;
- $("modalCover").innerHTML=coverMarkup(selectedBook);
- const category=[selectedBook.category,selectedBook.subcategory].filter(Boolean).join(" · ")||"Not specified";
- const writer=selectedBook.author||"Not specified";
- const shop=selectedBook.storeName||"Not specified";
- const language=selectedBook.language||selectedBook.languageLabel||"Not specified";
- $("modalCategory").textContent="";$("modalTitle").textContent=selectedBook.title;$("modalDescription").textContent=selectedBook.description||"";
- $("modalMeta").innerHTML=`<div class="book-detail-row"><span>Category</span><strong>${esc(category)}</strong></div><div class="book-detail-row"><span>Writer Name</span><strong>${esc(writer)}</strong></div><div class="book-detail-row"><span>Shop Name</span><strong>${esc(shop)}</strong></div><div class="book-detail-row"><span>Language</span><strong>${esc(language)}</strong></div><div class="book-detail-row book-detail-wide"><span>Book details</span><strong>${esc(selectedBook.level)}</strong></div>`;
- $("modalPrice").textContent="₹"+selectedBook.price;const previewBtn=$("previewBook");if(previewBtn){const categoryAllowsPreview=bookSupportsFreePreview(selectedBook);previewBtn.hidden=!categoryAllowsPreview||(!!selectedBook.sellerBook&&!selectedBook.previewEnabled);previewBtn.disabled=!categoryAllowsPreview||!!selectedBook.comingSoon||(!!selectedBook.sellerBook&&(!selectedBook.previewPages||!selectedBook.previewPages.length));previewBtn.textContent=selectedBook.sellerBook?"📖 Read 2-Page Preview":"Free Preview";previewBtn.title=!categoryAllowsPreview?"Free preview is available for eBooks only":selectedBook.sellerBook&&!selectedBook.previewEnabled?"Seller has disabled free preview":"";}$("buyBook").disabled=!!selectedBook.comingSoon||!!selectedBook.soldOut;$("buyBook").textContent=selectedBook.soldOut?"Sold Out":selectedBook.comingSoon?"Coming soon":"Buy book →";$("bookModal").classList.add("open");$("bookModal").setAttribute("aria-hidden","false");}
-function closeModal(){$("bookModal").classList.remove("open");$("bookModal").setAttribute("aria-hidden","true");}
+ const book=selectedBook,shopName=book.sellerBook?(book.storeName||"Creator Store"):"EBOOK LEARN",logoId=Number(book.sellerLogoId)||1,verified=book.sellerBook?book.sellerVerified===true:true;
+ $("modalCover").className="modal-cover "+coverFrameClass(book.category);
+ $("modalCover").style.background=`linear-gradient(145deg,${book.colors?.[0]||"#d8d1eb"},${book.colors?.[1]||"#76659e"})`;
+ $("modalCover").innerHTML=coverMarkup(book);
+ $("modalCategory").textContent="";
+ $("modalTitle").textContent=book.title||"Book Details";
+ $("bookDetailAuthor").textContent=book.author||"Not specified";
+ $("bookDetailAuthorVerified").hidden=!verified;
+ const language=book.languageLabel||book.language||"Not specified",pages=Number(book.pageCount||book.page_count||book.pages_count||0),category=book.subcategory||book.category||"Not specified";
+ $("modalMeta").innerHTML=[language,pages>0?pages+" Pages":"Page count not provided",category].map((value,index)=>'<span class="book-details-pill pill-'+index+'">'+esc(value)+'</span>').join("");
+ const logo=$("bookDetailsShopLogo");if(logo){logo.className="book-details-shop-logo shop-logo-"+logoId;logo.innerHTML=shopLogoSvg(logoId);}
+ $("bookDetailsShopName").textContent=shopName;
+ $("bookDetailsShopMeta").textContent=book.sellerBook?"Creator Store":"Official EBOOK LEARN Store";
+ $("bookDetailsShopVerified").hidden=!verified;
+ $("bookDetailsShopCard").dataset.sellerId=book.sellerId||"";
+ $("modalDescription").textContent=book.description||"Description not available.";
+ $("bookDetailsReadMore").hidden=String(book.description||"").length<190;
+ const like=$("bookDetailWishlist"),liked=myBookLikes.has(String(book.id));if(like){like.dataset.bookLike=String(book.id);like.classList.toggle("liked",liked);like.setAttribute("aria-pressed",String(liked));like.setAttribute("aria-label",liked?"Remove from wishlist":"Add to wishlist");}
+ const price="₹"+Number(book.price||0).toLocaleString("en-IN");$("modalPrice").textContent=price;
+ const previewBtn=$("previewBook"),categoryAllowsPreview=bookSupportsFreePreview(book);
+ if(previewBtn){previewBtn.hidden=!categoryAllowsPreview||(!!book.sellerBook&&!book.previewEnabled);previewBtn.disabled=!categoryAllowsPreview||!!book.comingSoon||(!!book.sellerBook&&(!book.previewPages||!book.previewPages.length));previewBtn.textContent="Free Preview";previewBtn.title=!categoryAllowsPreview?"Free preview is not available":book.sellerBook&&!book.previewEnabled?"Seller has disabled free preview":"";}
+ const buy=$("buyBook");buy.disabled=!!book.comingSoon||!!book.soldOut;buy.innerHTML=(book.soldOut?"Sold Out":book.comingSoon?"Coming soon":"Buy Now · "+price)+' <span>→</span>';
+ $("bookModal").classList.add("open");$("bookModal").setAttribute("aria-hidden","false");document.body.classList.add("book-details-open");
+ const scroller=document.querySelector(".book-details-scroll");if(scroller)scroller.scrollTop=0;
+}
+function closeModal(){$("bookModal").classList.remove("open");$("bookModal").setAttribute("aria-hidden","true");document.body.classList.remove("book-details-open");}
 
 function openReaderGuide(mode="all"){
  const panel=$("readerGuide");if(!panel)return;
@@ -568,6 +583,9 @@ async function openReader(book,options={}){
 $("categoryChips").addEventListener("change",e=>{const next=e.target.value;if(!categories.includes(next))return;activeCategory=next;renderBooks();});$("topSearchButton")?.addEventListener("click",()=>{$("bookSearch")?.focus({preventScroll:true});$("catalogTools")?.scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",async e=>{const like=e.target.closest("[data-book-like]");if(!like)return;e.preventDefault();e.stopPropagation();const id=String(like.dataset.bookLike),c=getAnnotationClient(),u=await currentAuthUser().catch(()=>null);if(!u){notify("Please sign in to like a book.","error");return;}like.disabled=true;const wasLiked=myBookLikes.has(id);const result=wasLiked?await c.from("ebook_book_likes").delete().eq("book_id",id).eq("user_id",u.id):await c.from("ebook_book_likes").insert({book_id:id,user_id:u.id});like.disabled=false;if(result.error){console.error("Book like update failed:",result.error);notify("Like update nahi hua. Dobara try karein.","error");return;}if(wasLiked){myBookLikes.delete(id);bookLikeCounts[id]=Math.max(0,(bookLikeCounts[id]||0)-1);}else{myBookLikes.add(id);bookLikeCounts[id]=(bookLikeCounts[id]||0)+1;}renderBooks();const refreshedLike=[...document.querySelectorAll("[data-book-like]")].find(button=>button.dataset.bookLike===id);if(refreshedLike){refreshedLike.classList.add("pop-like");setTimeout(()=>refreshedLike.classList.remove("pop-like"),380);}});
 document.addEventListener("click",e=>{const preview=e.target.closest("[data-preview-book]");if(preview){e.preventDefault();e.stopPropagation();const book=books.find(b=>String(b.id)===String(preview.dataset.previewBook));if(book&&bookSupportsFreePreview(book)){closeModal();openReader(book,{preview:true});}return;}const card=e.target.closest("[data-open-book]");if(card&&!e.target.closest("[data-book-like]"))showBook(card.dataset.openBook);if(e.target.closest("[data-close]"))closeModal();});$("previewBook")?.addEventListener("click",()=>{if(!selectedBook||!bookSupportsFreePreview(selectedBook))return;if(selectedBook.sellerBook&&(!selectedBook.previewEnabled||!selectedBook.previewPages?.length))return;const book=selectedBook;closeModal();openReader(book,{preview:true});});
+$("bookDetailShare")?.addEventListener("click",async()=>{if(!selectedBook)return;const url=new URL(location.href);url.hash="book-"+encodeURIComponent(selectedBook.id);const shareData={title:selectedBook.title,text:"Discover "+selectedBook.title+" on EBOOK LEARN.",url:url.href};try{if(navigator.share)await navigator.share(shareData);else{await navigator.clipboard.writeText(url.href);notify("Book link copied.");}}catch(error){if(error?.name!=="AbortError")notify("Sharing is unavailable on this device.","error");}});
+$("bookDetailsViewShop")?.addEventListener("click",()=>{if(!selectedBook)return;const shop=selectedBook.storeName||"EBOOK LEARN";closeModal();const search=$("bookSearch");if(search){search.value=shop;search.dispatchEvent(new Event("input",{bubbles:true}));}document.getElementById("books")?.scrollIntoView({behavior:"smooth",block:"start"});});
+$("bookDetailsReadMore")?.addEventListener("click",()=>{const description=$("modalDescription"),button=$("bookDetailsReadMore");if(!description||!button)return;description.classList.toggle("expanded");button.textContent=description.classList.contains("expanded")?"Read less":"Read more";});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".book-card[data-open-book]")){e.preventDefault();showBook(e.target.dataset.openBook);}});
 $("bookSearch")?.addEventListener("input",()=>{const clear=$("clearBookSearch");if(clear)clear.hidden=!$("bookSearch").value;renderBooks();});$("clearBookSearch")?.addEventListener("click",()=>{const input=$("bookSearch");if(input){input.value="";input.focus();}const clear=$("clearBookSearch");if(clear)clear.hidden=true;renderBooks();});$("languagePills")?.addEventListener("click",event=>{const pill=event.target.closest("[data-language-filter]");if(!pill)return;activeLanguage=pill.dataset.languageFilter||"All";$("languagePills").querySelectorAll("[data-language-filter]").forEach(button=>{const active=button===pill;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});renderBooks();});
 const EBOOK_UPI_METHODS={

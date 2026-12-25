@@ -738,14 +738,14 @@ function ensurePaymentModal(){
  <div class="ebook-pay-scroll">
   <section class="ebook-pay-order">
    <div><span class="ebook-pay-kicker">ORDER SUMMARY</span><h2 id="paymentHeading">Complete your purchase</h2><p id="paymentBookDescription">Instant library access after successful payment.</p></div>
-   <div class="ebook-pay-item"><img id="paymentBookCover" src="ebook-marketplace-logo.png" alt="Selected eBook cover" width="64" height="86"><div><span class="ebook-pay-kicker">DIGITAL EDITION</span><strong id="paymentBookTitle"></strong><b class="ebook-pay-price" id="paymentBookPrice"></b></div></div>
+   <div class="ebook-pay-item"><img id="paymentBookCover" src="ebook-marketplace-logo.png" alt="Selected eBook cover" width="64" height="86"><div><span class="ebook-pay-kicker">DIGITAL EDITION</span><strong id="paymentBookTitle"></strong><b class="ebook-pay-price" id="paymentBookPrice"></b></div></div><button type="button" class="ebook-pay-seller" id="paymentSellerShop" hidden><span class="ebook-pay-seller-logo" id="paymentSellerLogo"></span><span><b id="paymentSellerName"></b><small>Verified seller shop · View shop</small></span><span class="ebook-pay-seller-tick">✓</span></button>
    <div class="ebook-pay-total"><span>Total payable</span><strong id="paymentTotal"></strong></div>
    <div class="ebook-pay-fees"><span>Book price</span><b id="paymentItemPrice"></b><span>Platform fee</span><b id="paymentPlatformFee">₹0</b></div>
   </section>
   <section class="ebook-pay-methods">
    <span class="ebook-pay-kicker">PAYMENT METHODS</span>
    <h3>Choose how you want to pay</h3>
-   <div class="ebook-pay-method-pills"><span>Google Pay</span><span>PhonePe</span><span>Paytm</span><span>UPI</span><span>Cards</span></div>
+   <div class="ebook-pay-method-pills" aria-label="Choose payment app"><button type="button" data-payment-app="Google Pay">Google Pay</button><button type="button" data-payment-app="PhonePe">PhonePe</button><button type="button" data-payment-app="Paytm">Paytm</button><button type="button" data-payment-app="UPI">Other UPI</button><button type="button" data-payment-app="Cards">Cards</button></div>
    <div class="ebook-pay-qr-note"><span class="ebook-pay-qr-icon" aria-hidden="true">▦</span><div><b>UPI App or QR payment</b><small>Continue to Razorpay. Available UPI apps and QR options are shown there according to this merchant account and your device.</small></div></div>
   </section>
   <div class="checkout-trust-row ebook-pay-trust"><span class="checkout-lock" aria-hidden="true">🔒</span><div><strong>Secure checkout powered by Razorpay</strong><small>Your payment is verified securely before the book is unlocked.</small></div><span class="checkout-razorpay-wordmark">Razorpay</span></div>
@@ -759,7 +759,7 @@ function ensurePaymentModal(){
    <div class="payment-submit-overlay" id="paymentSubmitOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentSubmitTitle" aria-live="polite" aria-hidden="true"><div class="payment-submit-panel"><div class="payment-submit-spinner" id="paymentSubmitSpinner"></div><div class="payment-submit-check" id="paymentSubmitCheck">✓</div><h3 id="paymentSubmitTitle">Submitting your request</h3><p id="paymentSubmitText">Please wait while we securely upload your receipt.</p></div></div>
   </div>
  </div>
- <footer class="ebook-pay-footer"><button type="button" class="auth-submit" id="razorpayBookPay">Continue · Pay securely →</button><small>UPI QR appears only when enabled for this merchant account. No book access is granted until Razorpay verification succeeds.</small></footer>
+ <footer class="ebook-pay-footer"><button type="button" class="auth-submit" id="razorpayBookPay">Pay Now →</button><small>UPI QR appears only when enabled for this merchant account. No book access is granted until Razorpay verification succeeds.</small></footer>
 </section>`;
  document.body.appendChild(modal);
  // Keep the verification dialog outside the transformed checkout modal so fixed positioning is viewport-relative on mobile.
@@ -785,6 +785,8 @@ function ensurePaymentModal(){
  });
 
  const razorpayBookButton=modal.querySelector("#razorpayBookPay");
+ const paymentSellerShop=modal.querySelector("#paymentSellerShop");paymentSellerShop?.addEventListener("click",()=>{if(selectedBook?.sellerId){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");openSellerStore(selectedBook.sellerId);}});
+ modal.querySelector(".ebook-pay-method-pills")?.addEventListener("click",event=>{const chip=event.target.closest("[data-payment-app]");if(!chip)return;modal.querySelectorAll("[data-payment-app]").forEach(item=>item.classList.toggle("active",item===chip));if(razorpayBookButton&&!razorpayBookButton.disabled)razorpayBookButton.click();});
  razorpayBookButton?.addEventListener("click",async()=>{
   if(!selectedBook)return;
   try{await startRazorpayCheckout("book",{bookId:String(selectedBook.id)},modal.querySelector("#paymentFeedback"),razorpayBookButton,async()=>{
@@ -797,7 +799,7 @@ function ensurePaymentModal(){
 const PURCHASE_DRAFT_KEY="ebook-purchase-payment-draft-v1";try{localStorage.removeItem(PURCHASE_DRAFT_KEY);}catch(e){}
 function localDateTimeValue(){const now=new Date(Date.now()-new Date().getTimezoneOffset()*60000);return now.toISOString().slice(0,16);}
 function openManualPayment(){
- if(!selectedBook)return;const modal=ensurePaymentModal(),bookAtOpen=selectedBook;
+ if(!selectedBook)return;const modal=ensurePaymentModal(),bookAtOpen=selectedBook;const payButton=modal.querySelector("#razorpayBookPay");if(payButton)payButton.textContent="Pay "+moneyINR(bookAtOpen.price)+" Now →";const sellerButton=modal.querySelector("#paymentSellerShop"),sellerLogo=modal.querySelector("#paymentSellerLogo"),sellerName=modal.querySelector("#paymentSellerName");if(bookAtOpen.sellerBook&&bookAtOpen.sellerId){sellerButton.hidden=false;sellerButton.dataset.sellerId=bookAtOpen.sellerId;sellerLogo.className="ebook-pay-seller-logo shop-logo-"+(Number(bookAtOpen.sellerLogoId)||1);sellerLogo.innerHTML=shopLogoSvg(bookAtOpen.sellerLogoId);sellerName.textContent=bookAtOpen.storeName||"Creator Store";}else{sellerButton.hidden=true;}
  currentAuthUser().then(async user=>{
   if(!user){notify("Please login to buy this book.");window.EbookAuth?.open();return;}
   const client=getAnnotationClient();if(!client){notify("Payment service is unavailable. Please refresh and try again.","error");return;}

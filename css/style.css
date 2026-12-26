@@ -5420,4 +5420,4 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 .ebook-intl-demo-form{display:grid;gap:8px}
 .ebook-intl-demo-form label{color:#c7cbea;font-size:11px;font-weight:800}
 .ebook-intl-demo-form input{width:100%;min-height:44px;padding:0 12px;border:1px solid rgba(170,177,220,.28);border-radius:10px;background:#17182c;color:#fff;font:inherit}
-.ebook-intl-demo-form button{min-height:44px;border:0;border-radius:10px;background:linear-gradient(110deg,#4f46e5,#6d5dfc);color:#fff;font:700 12px inherit;cursor:pointer}
+.ebook-intl-demo-form button{min-height:44px;border:0;border-radius:10px;background:linear-gradient(110deg,#4f46e5,#6d5dfc);color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}

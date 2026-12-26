@@ -35,7 +35,7 @@
     );
 
   const getFallbackQr = (addr) =>
-    `https://qrserver.com{encodeURIComponent(addr)}`;
+    "https://qrserver.com" + encodeURIComponent(addr);
 
   function injectStyles() {
     if (document.getElementById("ebookIntlLiveStyles")) return;
@@ -183,3 +183,5 @@
       tab.dataset.intlBound = "true";
       tab.addEventListener("click", () => selectRegion(tab.dataset.checkoutRegion));
     });
+
+    panel?.querySelectorAll("[data-intl-method]").forEach((btn) => {

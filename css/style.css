@@ -5408,3 +5408,16 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 .ebook-international-breakdown strong{color:#f3f4ff;font-size:12px;font-weight:800}
 .ebook-international-estimate{border:1px solid rgba(129,140,248,.3);background:rgba(99,102,241,.12)}
 .ebook-international-status{color:#f4d7a0}
+
+
+/* International checkout demo prototype */
+.ebook-intl-demo-banner{display:grid;gap:4px;padding:11px 12px;border:1px solid rgba(245,158,11,.3);border-radius:11px;background:rgba(245,158,11,.08)}
+.ebook-intl-demo-banner b{color:#fcd34d;font-size:10px;letter-spacing:.08em}
+.ebook-intl-demo-banner span,.ebook-intl-slot-preview small{color:#c2c8df;font-size:10px;line-height:1.5}
+.ebook-intl-slot-preview{display:grid;gap:6px;padding:11px;border:1px dashed rgba(170,177,220,.3);border-radius:10px;color:#e4e7f5;font-size:11px}
+.ebook-intl-slot-preview p{margin:0}
+.ebook-intl-slot-preview img{max-width:130px;max-height:130px;object-fit:contain}
+.ebook-intl-demo-form{display:grid;gap:8px}
+.ebook-intl-demo-form label{color:#c7cbea;font-size:11px;font-weight:800}
+.ebook-intl-demo-form input{width:100%;min-height:44px;padding:0 12px;border:1px solid rgba(170,177,220,.28);border-radius:10px;background:#17182c;color:#fff;font:inherit}
+.ebook-intl-demo-form button{min-height:44px;border:0;border-radius:10px;background:linear-gradient(110deg,#4f46e5,#6d5dfc);color:#fff;font:700 12px inherit;cursor:pointer}

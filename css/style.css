@@ -5401,3 +5401,10 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 .ebook-international-estimate strong{color:#fff;font-size:17px}
 .ebook-international-disclaimer,.ebook-international-status{margin:0;color:#aeb5d0;font-size:10px;line-height:1.5}
 .ebook-international-status{padding-top:8px;border-top:1px solid rgba(255,255,255,.09);color:#f2d9a0}
+
+/* International fiat estimate clarity · v240 */
+.ebook-international-breakdown{display:grid;gap:8px;padding:10px 12px;border:1px solid rgba(154,164,210,.16);border-radius:10px;background:rgba(255,255,255,.035)}
+.ebook-international-breakdown>div{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#bfc5dc;font-size:11px}
+.ebook-international-breakdown strong{color:#f3f4ff;font-size:12px;font-weight:800}
+.ebook-international-estimate{border:1px solid rgba(129,140,248,.3);background:rgba(99,102,241,.12)}
+.ebook-international-status{color:#f4d7a0}

@@ -747,17 +747,13 @@ function updatePaymentMerchant(modal){
 }
 let ebookCheckoutRegion="INDIA",ebookCheckoutCurrency="USD";
 function updateInternationalEstimate(modal,book){
- const rates={USD:0.0125,EUR:0.0115,GBP:0.0100},symbols={USD:"$",EUR:"€",GBP:"£"};
- const currency=modal.querySelector("#ebookInternationalCurrency")?.value||"USD";
- const baseEstimate=Math.max(0,Number(book?.price)||0)*rates[currency];
- const adjustment=baseEstimate*0.10;
- const estimate=baseEstimate+adjustment;
+ const base=Math.max(0,Number(book?.price)||0),fee=base*0.10,total=base+fee;
  const baseOutput=modal.querySelector("#ebookInternationalBase");
  const feeOutput=modal.querySelector("#ebookInternationalAdjustment");
  const output=modal.querySelector("#ebookInternationalEstimate");
- if(baseOutput)baseOutput.textContent=symbols[currency]+baseEstimate.toFixed(2)+" "+currency;
- if(feeOutput)feeOutput.textContent=symbols[currency]+adjustment.toFixed(2)+" "+currency;
- if(output)output.textContent=symbols[currency]+estimate.toFixed(2)+" "+currency;
+ if(baseOutput)baseOutput.textContent="₹"+base.toFixed(2);
+ if(feeOutput)feeOutput.textContent="₹"+fee.toFixed(2);
+ if(output)output.textContent="₹"+total.toFixed(2);
 }
 function ensurePaymentModal(){
  let modal=document.getElementById("manualPaymentModal");if(modal)return modal;
@@ -779,13 +775,19 @@ function ensurePaymentModal(){
     <button type="button" class="ebook-payment-region-tab is-active" data-checkout-region="INDIA" aria-pressed="true">India · INR ₹</button>
     <button type="button" class="ebook-payment-region-tab" data-checkout-region="INTERNATIONAL" aria-pressed="false">International · Fiat</button>
    </nav>
-   <section class="ebook-international-panel" id="ebookInternationalPanel" hidden aria-label="International currency estimate">
-    <label for="ebookInternationalCurrency">Estimated display currency</label>
-    <select id="ebookInternationalCurrency"><option value="USD">USD · US Dollar ($)</option><option value="EUR">EUR · Euro (€)</option><option value="GBP">GBP · British Pound (£)</option></select>
-    <div class="ebook-international-breakdown"><div><span>Converted book price</span><strong id="ebookInternationalBase">—</strong></div><div><span>10% pricing adjustment</span><strong id="ebookInternationalAdjustment">—</strong></div></div>
-    <div class="ebook-international-estimate"><span>Estimated payable · display only</span><strong id="ebookInternationalEstimate">—</strong></div>
-    <small class="ebook-international-disclaimer">Illustrative estimate only, using indicative fixed rates. This is not a live exchange quote, payment request, or confirmed amount. International checkout is unavailable.</small>
-    <p class="ebook-international-status" role="status">International payments are not available yet. No payment can be submitted from this tab.</p>
+   <section class="ebook-international-panel" id="ebookInternationalPanel" hidden aria-label="International payment preview">
+    <div class="ebook-international-options" role="group" aria-label="Upcoming international options">
+     <button type="button" class="ebook-international-option is-selected" data-international-demo="1" aria-pressed="true"><strong>Option 1</strong><small>International provider</small><span>UPCOMING</span></button>
+     <button type="button" class="ebook-international-option" data-international-demo="2" aria-pressed="false"><strong>Option 2</strong><small>International provider</small><span>UPCOMING</span></button>
+     <button type="button" class="ebook-international-option" data-international-demo="3" aria-pressed="false"><strong>Option 3</strong><small>International provider</small><span>UPCOMING</span></button>
+    </div>
+    <div class="ebook-international-preview" aria-live="polite">
+     <div class="ebook-international-qr-placeholder" role="img" aria-label="Non-functional QR preview placeholder"><span class="qr-placeholder-mark">▦</span><b>QR PREVIEW</b><small>Coming soon</small></div>
+     <div class="ebook-international-preview-details"><strong id="ebookInternationalSelected">Option 1 selected</strong><span>Payment network and receiving details are not configured.</span><button type="button" disabled aria-disabled="true">Address unavailable</button></div>
+    </div>
+    <div class="ebook-international-breakdown"><div><span>Book price</span><strong id="ebookInternationalBase">—</strong></div><div><span>10% estimated fee</span><strong id="ebookInternationalAdjustment">—</strong></div></div>
+    <div class="ebook-international-estimate"><span>Estimated payable · INR preview</span><strong id="ebookInternationalEstimate">—</strong></div>
+    <p class="ebook-international-status" role="status">International checkout is coming soon. This preview cannot receive payments, submit references, or unlock books.</p>
    </section>
   <section class="ebook-pay-methods">
    <span class="ebook-pay-kicker">PAYMENT METHODS</span>
@@ -807,6 +809,18 @@ function ensurePaymentModal(){
  <footer class="ebook-pay-footer"><button type="button" class="auth-submit" id="razorpayBookPay">Pay Now →</button><small>UPI QR appears only when enabled for this merchant account. No book access is granted until Razorpay verification succeeds.</small></footer>
 </section>`;
  document.body.appendChild(modal);
+ const internationalDemoStyle=document.createElement("style");internationalDemoStyle.textContent=`
+ .ebook-international-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:4px 0 14px}
+ .ebook-international-option{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:88px;padding:12px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:rgba(255,255,255,.04);color:inherit;text-align:left;cursor:pointer}
+ .ebook-international-option.is-selected{border-color:#818cf8;background:rgba(99,102,241,.12);box-shadow:inset 0 0 0 1px rgba(129,140,248,.25)}
+ .ebook-international-option strong{font-size:13px}.ebook-international-option small{font-size:10px;opacity:.72}.ebook-international-option span{font-size:9px;font-weight:800;letter-spacing:.08em;color:#a5b4fc}
+ .ebook-international-preview{display:flex;align-items:center;gap:15px;padding:14px;border:1px solid rgba(148,163,184,.2);border-radius:16px;background:rgba(15,23,42,.24);margin-bottom:14px}
+ .ebook-international-qr-placeholder{width:112px;height:112px;flex:0 0 112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px dashed rgba(148,163,184,.55);border-radius:12px;background:repeating-linear-gradient(45deg,rgba(148,163,184,.07),rgba(148,163,184,.07) 5px,transparent 5px,transparent 10px);text-align:center}
+ .qr-placeholder-mark{font-size:30px;line-height:1}.ebook-international-qr-placeholder b{font-size:10px;letter-spacing:.08em}.ebook-international-qr-placeholder small{font-size:9px;opacity:.7}
+ .ebook-international-preview-details{display:flex;min-width:0;flex-direction:column;gap:8px}.ebook-international-preview-details strong{font-size:13px}.ebook-international-preview-details span{font-size:11px;line-height:1.45;opacity:.75}.ebook-international-preview-details button{align-self:flex-start;padding:8px 11px;border:1px solid rgba(148,163,184,.25);border-radius:9px;background:rgba(148,163,184,.08);color:inherit;font-size:11px;opacity:.65}
+ @media(max-width:420px){.ebook-international-options{gap:6px}.ebook-international-option{padding:9px;min-height:82px}.ebook-international-preview{gap:10px;padding:10px}.ebook-international-qr-placeholder{width:94px;height:94px;flex-basis:94px}}
+ `;
+ document.head.appendChild(internationalDemoStyle);
  // Keep the verification dialog outside the transformed checkout modal so fixed positioning is viewport-relative on mobile.
  const paymentVerificationOverlay=modal.querySelector("#paymentSubmitOverlay");
  if(paymentVerificationOverlay)document.body.appendChild(paymentVerificationOverlay);
@@ -824,7 +838,11 @@ function ensurePaymentModal(){
    modal.querySelector("#paymentFeedback").textContent=isInternational?"Currency preview only. International checkout is not active yet.":"";
   };
   regionTabs.forEach(tab=>tab.addEventListener("click",()=>setCheckoutRegion(tab.dataset.checkoutRegion)));
-  modal.querySelector("#ebookInternationalCurrency").addEventListener("change",event=>{ebookCheckoutCurrency=event.target.value;if(selectedBook)updateInternationalEstimate(modal,selectedBook);});
+  modal.querySelectorAll("[data-international-demo]").forEach(option=>option.addEventListener("click",()=>{
+   const selected=option.dataset.internationalDemo;
+   modal.querySelectorAll("[data-international-demo]").forEach(button=>{const active=button===option;button.classList.toggle("is-selected",active);button.setAttribute("aria-pressed",String(active));});
+   const label=modal.querySelector("#ebookInternationalSelected");if(label)label.textContent="Option "+selected+" selected";
+  }));
   setCheckoutRegion("INDIA");
  modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
  modal.querySelector("#copyPaymentUpi").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(getEbookUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("UPI ID copy nahi hua.");}});

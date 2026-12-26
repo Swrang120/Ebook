@@ -750,8 +750,13 @@ function updateInternationalEstimate(modal,book){
  const rates={USD:0.0125,EUR:0.0115,GBP:0.0100},symbols={USD:"$",EUR:"€",GBP:"£"};
  const currency=modal.querySelector("#ebookInternationalCurrency")?.value||"USD";
  const baseEstimate=Math.max(0,Number(book?.price)||0)*rates[currency];
- const estimate=baseEstimate*1.10; // Add 10% international pricing margin.
+ const adjustment=baseEstimate*0.10;
+ const estimate=baseEstimate+adjustment;
+ const baseOutput=modal.querySelector("#ebookInternationalBase");
+ const feeOutput=modal.querySelector("#ebookInternationalAdjustment");
  const output=modal.querySelector("#ebookInternationalEstimate");
+ if(baseOutput)baseOutput.textContent=symbols[currency]+baseEstimate.toFixed(2)+" "+currency;
+ if(feeOutput)feeOutput.textContent=symbols[currency]+adjustment.toFixed(2)+" "+currency;
  if(output)output.textContent=symbols[currency]+estimate.toFixed(2)+" "+currency;
 }
 function ensurePaymentModal(){
@@ -775,11 +780,12 @@ function ensurePaymentModal(){
     <button type="button" class="ebook-payment-region-tab" data-checkout-region="INTERNATIONAL" aria-pressed="false">International · Fiat</button>
    </nav>
    <section class="ebook-international-panel" id="ebookInternationalPanel" hidden aria-label="International currency estimate">
-    <label for="ebookInternationalCurrency">Display currency</label>
+    <label for="ebookInternationalCurrency">Estimated display currency</label>
     <select id="ebookInternationalCurrency"><option value="USD">USD · US Dollar ($)</option><option value="EUR">EUR · Euro (€)</option><option value="GBP">GBP · British Pound (£)</option></select>
-    <div class="ebook-international-estimate"><span>Estimated book price</span><strong id="ebookInternationalEstimate">—</strong></div>
-    <small class="ebook-international-disclaimer">Illustrative conversion only, not a live exchange quote or payable amount. International card checkout is not enabled here yet.</small>
-    <p class="ebook-international-status" role="status">International payment provider setup is pending. No charge will be made.</p>
+    <div class="ebook-international-breakdown"><div><span>Converted book price</span><strong id="ebookInternationalBase">—</strong></div><div><span>10% pricing adjustment</span><strong id="ebookInternationalAdjustment">—</strong></div></div>
+    <div class="ebook-international-estimate"><span>Estimated payable · display only</span><strong id="ebookInternationalEstimate">—</strong></div>
+    <small class="ebook-international-disclaimer">Illustrative estimate only, using indicative fixed rates. This is not a live exchange quote, payment request, or confirmed amount. International checkout is unavailable.</small>
+    <p class="ebook-international-status" role="status">International payments are not available yet. No payment can be submitted from this tab.</p>
    </section>
   <section class="ebook-pay-methods">
    <span class="ebook-pay-kicker">PAYMENT METHODS</span>

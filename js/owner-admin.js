@@ -50,6 +50,7 @@
   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent="Loading…";});
   try{
    const {client}=await ownerUser();
+   window.EbookInternationalPayment?.renderAdminQueue($("ownerInternationalDemoQueue"));
    const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,token_amount,cash_amount,payment_method,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,screenshot_path,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
    if(paymentResult.error){paymentPanelHandled=true;if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
    else{
@@ -156,6 +157,13 @@
   const refresh=target.closest("#adminRefresh");
   if(refresh){event.preventDefault();event.stopImmediatePropagation();load();return;}
   if(target.closest("#adminSection")){
+   const demoAction=target.closest("[data-intl-demo-id]");
+   if(demoAction){
+    event.preventDefault();event.stopImmediatePropagation();
+    const ok=window.EbookInternationalPayment?.setDemoStatus(demoAction.dataset.intlDemoId,demoAction.dataset.intlDemoDecision);
+    if(ok)window.EbookInternationalPayment.renderAdminQueue($("ownerInternationalDemoQueue"));
+    return;
+   }
    const paymentAction=target.closest("[data-owner-payment]");
    if(paymentAction){event.preventDefault();event.stopImmediatePropagation();reviewPayment(paymentAction);return;}
    const action=target.closest("[data-owner-book]");

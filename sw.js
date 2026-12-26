@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-seller-layer-v279";
+const CACHE_NAME = "ebook-learn-seller-layer-v280";
 const APP_FILES = [
   "./", "./index.html",
   "./avatar1.png",
@@ -13,7 +13,7 @@ const APP_FILES = [
   "./avatar10.png",
   "./avatar11.png",
   "./avatar12.png", "./css/style.css", "./js/app.js", "./js/books.js",
-  "./js/auth.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/shop-logos.webp", "./assets/shop-logos.svg", "./ebook-marketplace-logo.png", "./assets/ebook-hero-reader.webp", "./assets/ebook-marketplace-logo.jpg", "./assets/ebook-learn-social-preview.svg",
+  "./js/auth.js", "./js/international-payment.js", "./js/razorpay-payment.js", "./js/owner-admin.js", "./manifest.webmanifest", "./assets/app-icon.svg", "./assets/shop-logos.webp", "./assets/shop-logos.svg", "./ebook-marketplace-logo.png", "./assets/ebook-hero-reader.webp", "./assets/ebook-marketplace-logo.jpg", "./assets/ebook-learn-social-preview.svg",
   "./assets/jeet-ya-rishta.svg", 
   "./assets/jeet-ya-rishta-assamese.svg", "./assets/winning-or-relationship-english.svg"
 ];

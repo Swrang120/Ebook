@@ -745,16 +745,6 @@ function updatePaymentMerchant(modal){
  if(configNote)configNote.textContent="";
  return true;
 }
-let ebookCheckoutRegion="INDIA",ebookCheckoutCurrency="USD";
-function updateInternationalEstimate(modal,book){
- const base=Math.max(0,Number(book?.price)||0),fee=base*0.10,total=base+fee;
- const baseOutput=modal.querySelector("#ebookInternationalBase");
- const feeOutput=modal.querySelector("#ebookInternationalAdjustment");
- const output=modal.querySelector("#ebookInternationalEstimate");
- if(baseOutput)baseOutput.textContent="₹"+base.toFixed(2);
- if(feeOutput)feeOutput.textContent="₹"+fee.toFixed(2);
- if(output)output.textContent="₹"+total.toFixed(2);
-}
 function ensurePaymentModal(){
  let modal=document.getElementById("manualPaymentModal");if(modal)return modal;
  modal=document.createElement("div");modal.id="manualPaymentModal";modal.className="payment-backdrop";modal.classList.add("razorpay-only-checkout");modal.setAttribute("aria-hidden","true");
@@ -775,20 +765,8 @@ function ensurePaymentModal(){
     <button type="button" class="ebook-payment-region-tab is-active" data-checkout-region="INDIA" aria-pressed="true">India · INR ₹</button>
     <button type="button" class="ebook-payment-region-tab" data-checkout-region="INTERNATIONAL" aria-pressed="false">International · Fiat</button>
    </nav>
-   <section class="ebook-international-panel" id="ebookInternationalPanel" hidden aria-label="International payment preview">
-    <div class="ebook-international-options" role="group" aria-label="Upcoming international options">
-     <button type="button" class="ebook-international-option is-selected" data-international-demo="1" aria-pressed="true"><strong>Option 1</strong><small>International provider</small><span>UPCOMING</span></button>
-     <button type="button" class="ebook-international-option" data-international-demo="2" aria-pressed="false"><strong>Option 2</strong><small>International provider</small><span>UPCOMING</span></button>
-     <button type="button" class="ebook-international-option" data-international-demo="3" aria-pressed="false"><strong>Option 3</strong><small>International provider</small><span>UPCOMING</span></button>
-    </div>
-    <div class="ebook-international-preview" aria-live="polite">
-     <div class="ebook-international-qr-placeholder" role="img" aria-label="Non-functional QR preview placeholder"><span class="qr-placeholder-mark">▦</span><b>QR PREVIEW</b><small>Coming soon</small></div>
-     <div class="ebook-international-preview-details"><strong id="ebookInternationalSelected">Option 1 selected</strong><span>Payment network and receiving details are not configured.</span><button type="button" disabled aria-disabled="true">Address unavailable</button></div>
-    </div>
-    <div class="ebook-international-breakdown"><div><span>Book price</span><strong id="ebookInternationalBase">—</strong></div><div><span>10% estimated fee</span><strong id="ebookInternationalAdjustment">—</strong></div></div>
-    <div class="ebook-international-estimate"><span>Estimated payable · INR preview</span><strong id="ebookInternationalEstimate">—</strong></div>
-    <p class="ebook-international-status" role="status">International checkout is coming soon. This preview cannot receive payments, submit references, or unlock books.</p>
-   </section>
+   ${window.EbookInternationalPayment.panelMarkup()}
+
   <section class="ebook-pay-methods">
    <span class="ebook-pay-kicker">PAYMENT METHODS</span>
    <h3>Choose how you want to pay</h3>
@@ -827,23 +805,7 @@ function ensurePaymentModal(){
  modal.querySelector("#paymentMethodSelect").addEventListener("change",e=>{selectedUpiMethod=e.target.value;try{if(getEbookUpiConfig()?.upiId)updatePaymentMerchant(modal);}catch(error){console.warn("Legacy UPI details are unavailable; Razorpay checkout remains available.",error);}});
  modal.querySelector("#paymentHelpToggle").addEventListener("click",()=>{const guide=modal.querySelector(".payment-howto"),content=modal.querySelector("#paymentGuideContent");guide.hidden=!guide.hidden;content.hidden=guide.hidden;});
  modal.querySelector("#paymentClose").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
-  const regionTabs=[...modal.querySelectorAll("[data-checkout-region]")],internationalPanel=modal.querySelector("#ebookInternationalPanel"),indiaMethods=modal.querySelector(".ebook-pay-methods"),trustRow=modal.querySelector(".ebook-pay-trust"),regionPayButton=modal.querySelector("#razorpayBookPay");
-  const setCheckoutRegion=region=>{
-   ebookCheckoutRegion=region==="INTERNATIONAL"?"INTERNATIONAL":"INDIA";
-   regionTabs.forEach(tab=>{const active=tab.dataset.checkoutRegion===ebookCheckoutRegion;tab.classList.toggle("is-active",active);tab.setAttribute("aria-pressed",String(active));});
-   const isInternational=ebookCheckoutRegion==="INTERNATIONAL";
-   internationalPanel.hidden=!isInternational;indiaMethods.hidden=isInternational;trustRow.hidden=isInternational;
-   if(regionPayButton){regionPayButton.disabled=isInternational;regionPayButton.textContent=isInternational?"International payments unavailable":"Pay securely with Razorpay →";}
-   if(isInternational&&selectedBook)updateInternationalEstimate(modal,selectedBook);
-   modal.querySelector("#paymentFeedback").textContent=isInternational?"Currency preview only. International checkout is not active yet.":"";
-  };
-  regionTabs.forEach(tab=>tab.addEventListener("click",()=>setCheckoutRegion(tab.dataset.checkoutRegion)));
-  modal.querySelectorAll("[data-international-demo]").forEach(option=>option.addEventListener("click",()=>{
-   const selected=option.dataset.internationalDemo;
-   modal.querySelectorAll("[data-international-demo]").forEach(button=>{const active=button===option;button.classList.toggle("is-selected",active);button.setAttribute("aria-pressed",String(active));});
-   const label=modal.querySelector("#ebookInternationalSelected");if(label)label.textContent="Option "+selected+" selected";
-  }));
-  setCheckoutRegion("INDIA");
+  window.EbookInternationalPayment.mount(modal,()=>selectedBook);
  modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
  modal.querySelector("#copyPaymentUpi").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(getEbookUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("UPI ID copy nahi hua.");}});
  modal.querySelector("#downloadPaymentQr").addEventListener("click",async()=>{
@@ -885,7 +847,7 @@ function openManualPayment(){
    if((ownedRows||[]).some(row=>!row.expires_at||new Date(row.expires_at).getTime()>Date.now())){notify("You already own this book. Find it in My Account → Active Books.");return;}
   }catch(error){console.error("Could not verify existing book access:",error);notify("We couldn't verify your library access. Please retry before paying.","error");return;}
   if(selectedBook?.id!==bookAtOpen.id)return;
-  modal.querySelector("#paymentBookTitle").textContent=bookAtOpen.title;modal.querySelector("#ebookInternationalCurrency").value=ebookCheckoutCurrency;updateInternationalEstimate(modal,bookAtOpen);const displayAmount="₹"+Number(bookAtOpen.price).toLocaleString("en-IN",{maximumFractionDigits:2});modal.querySelector("#paymentBookPrice").textContent=displayAmount;modal.querySelector("#paymentItemPrice").textContent=displayAmount;modal.querySelector("#paymentTotal").textContent=displayAmount;const cover=modal.querySelector("#paymentBookCover");cover.src=bookAtOpen.coverImage||"ebook-marketplace-logo.png";cover.alt=bookAtOpen.title+" eBook cover";cover.onerror=()=>{cover.onerror=null;cover.src="ebook-marketplace-logo.png";};modal.querySelector("#paymentBookDescription").textContent="Instant library access after successful payment · Read online in your account.";const razorpayButton=modal.querySelector("#razorpayBookPay");if(razorpayButton){razorpayButton.disabled=false;razorpayButton.textContent="Pay ₹"+bookAtOpen.price+" securely with Razorpay →";}if(ebookCheckoutRegion==="INTERNATIONAL")modal.querySelector('[data-checkout-region="INTERNATIONAL"]').click();
+  modal.querySelector("#paymentBookTitle").textContent=bookAtOpen.title;window.EbookInternationalPayment.updateEstimate(modal,bookAtOpen);const displayAmount="₹"+Number(bookAtOpen.price).toLocaleString("en-IN",{maximumFractionDigits:2});modal.querySelector("#paymentBookPrice").textContent=displayAmount;modal.querySelector("#paymentItemPrice").textContent=displayAmount;modal.querySelector("#paymentTotal").textContent=displayAmount;const cover=modal.querySelector("#paymentBookCover");cover.src=bookAtOpen.coverImage||"ebook-marketplace-logo.png";cover.alt=bookAtOpen.title+" eBook cover";cover.onerror=()=>{cover.onerror=null;cover.src="ebook-marketplace-logo.png";};modal.querySelector("#paymentBookDescription").textContent="Instant library access after successful payment · Read online in your account.";const razorpayButton=modal.querySelector("#razorpayBookPay");if(razorpayButton){razorpayButton.disabled=false;razorpayButton.textContent="Pay ₹"+bookAtOpen.price+" securely with Razorpay →";}if(window.EbookInternationalPayment.getRegion()==="INTERNATIONAL")modal.querySelector('[data-checkout-region="INTERNATIONAL"]').click();
   modal.querySelector("#paymentMethodSelect").value=selectedUpiMethod;try{if(getEbookUpiConfig()?.upiId){updatePaymentMerchant(modal);}else{const note=modal.querySelector("#paymentConfigNote");if(note)note.textContent="Razorpay secure checkout is available. Legacy manual UPI is not configured.";}}catch(error){console.warn("Optional manual UPI setup skipped; Razorpay checkout can continue.",error);const note=modal.querySelector("#paymentConfigNote");if(note)note.textContent="Razorpay secure checkout is available. Manual UPI details could not be loaded."; }
   const form=modal.querySelector("#manualPaymentForm");form.reset();form.elements.transactionAt.value=localDateTimeValue();
   

@@ -5541,3 +5541,27 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 @media(prefers-reduced-motion:reduce){
   #authModal .auth-input-wrap,#authModal .auth-submit{transition:none}
 }
+
+
+/* Liquid-glass animated OTP slots; the hidden form token remains the server-verified value. */
+#authModal .auth-otp-boxes.liquid-otp{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,10px);
+ width:100%;min-height:66px;margin:8px 0 4px;isolation:isolate;overflow:visible;
+}
+#authModal .liquid-otp-canvas{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+#authModal .liquid-otp-slot{
+ position:relative;z-index:1;display:grid;place-items:center;flex:1 1 0;min-width:0;max-width:58px;height:58px;
+ border:1px solid rgba(255,255,255,.25);border-radius:14px;
+ background:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.055));
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 8px 20px rgba(0,0,0,.18);
+ -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden;
+ transition:border-color .25s,box-shadow .25s,transform .25s;
+}
+#authModal .liquid-otp-slot:before{content:"";position:absolute;inset:2px;border-radius:11px;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent 45%);pointer-events:none}
+#authModal .liquid-otp-slot.active{border-color:rgba(220,193,139,.8);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 20px rgba(200,169,107,.2)}
+#authModal .liquid-otp-slot span{position:relative;color:#fff8e8;font-size:25px;font-weight:500;line-height:1;text-shadow:0 0 14px rgba(220,193,139,.35)}
+#authModal .liquid-otp-input{position:absolute!important;inset:0!important;z-index:4!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;opacity:.001!important;color:transparent!important;background:transparent!important;border:0!important;cursor:text!important;font-size:16px!important;letter-spacing:1em!important}
+#authModal .liquid-otp-input:focus{outline:none!important;box-shadow:none!important}
+#authModal .auth-otp-hint{display:block;min-height:15px;margin-top:8px;color:rgba(255,255,255,.68)}
+@media(max-width:390px){#authModal .auth-otp-boxes.liquid-otp{gap:5px}#authModal .liquid-otp-slot{height:50px;border-radius:11px}#authModal .liquid-otp-slot span{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#authModal .liquid-otp-slot{transition:none}}

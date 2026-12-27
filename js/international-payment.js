@@ -31,25 +31,15 @@
       src: "./New%20Project%201%20%5B490F812%5D.png",
       alt: "Euro payment option",
     },
-    {
-      code: "CRYPTO",
-      symbol: "USDT ",
-      locale: "en-US",
-      label: "◈ BN",
-      src: "./New%20Project%201%20%5B9688D0D%5D.png",
-      alt: "Crypto / Binance payment option",
-    },
   ];
 
   function detectPaymentTool(refId) {
     const v = String(refId || "").trim();
     if (!v) return "Unknown";
-    if (/^0x[a-fA-F0-9]{10,}$/.test(v)) return "EVM Wallet (ERC-20 / BEP-20)";
-    if (/^T[1-9A-HJ-NP-Za-km-z]{10,}$/.test(v)) return "TRON / TRC-20 Wallet";
-    if (/^(PAYID-|EC-|INV-|TX-)/i.test(v)) return "PayPal / Invoice Ref";
-    if (/^[0-9]{12}$/.test(v)) return "12-digit UTR / Bank Transfer";
-    if (/^[A-Za-z0-9_-]{8,}$/.test(v)) return "Reference / Exchange ID (Unverified)";
-    return "Custom Reference";
+    if (/^(PAYID-|EC-|INV-|TX-)/i.test(v)) return "Possible PayPal / invoice reference (unverified)";
+    if (/^[0-9]{10,18}$/.test(v)) return "Possible bank transfer reference (unverified)";
+    if (/^[A-Z0-9-]{8,24}$/i.test(v)) return "Generic payment reference format (unverified)";
+    return "Unknown format — choose the payment method manually";
   }
 
   function styles() {
@@ -71,7 +61,8 @@
       .ebook-intl-reference{display:grid;gap:7px}
       .ebook-intl-reference label{font-size:13px;font-weight:700;color:#e2e8f0}
       .ebook-intl-reference input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
-      .ebook-intl-reference input:focus{outline:2px solid #818cf8;outline-offset:2px}
+      .ebook-intl-reference input:focus,.ebook-intl-reference select:focus{outline:2px solid #818cf8;outline-offset:2px}
+      .ebook-intl-reference select{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-submit{width:100%;min-height:49px;padding:12px 16px;border:1px solid rgba(196,181,253,.55);border-radius:14px;background:linear-gradient(110deg,#7865f5,#3978e8);color:#fff;font:800 14px system-ui,sans-serif;letter-spacing:.1px;box-shadow:0 8px 25px rgba(91,92,220,.32),inset 0 1px rgba(255,255,255,.22);cursor:pointer}
       .ebook-intl-submit:disabled{opacity:.6;cursor:not-allowed}
       .ebook-intl-demo-note{margin:0;color:#cbd5e1;font-size:12px;line-height:1.5}
@@ -95,6 +86,15 @@
           <span class="total-label">Estimated total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
         </div>
         <div class="ebook-intl-reference">
+          <label for="ebookIntlMethod">Payment method (choose if not detected)</label>
+          <select id="ebookIntlMethod">
+            <option value="">Choose payment method</option>
+            <option value="International bank transfer">International bank transfer</option>
+            <option value="Card payment">Card payment</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Other fiat payment provider">Other fiat payment provider</option>
+            <option value="Other / Not listed">Other / Not listed</option>
+          </select>
           <label for="ebookIntlReference">Enter Transaction / Reference ID</label>
           <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter Transaction / Reference ID">
         </div>
@@ -186,6 +186,7 @@
       });
 
       const referenceInput = modal.querySelector("#ebookIntlReference");
+      const methodSelect = modal.querySelector("#ebookIntlMethod");
       const statusEl = modal.querySelector("#ebookIntlDemoStatus");
       const submitBtn =
         modal.querySelector("#ebookIntlSubmitReference") ||
@@ -196,7 +197,7 @@
         referenceInput.addEventListener("input", () => {
           const hint = detectPaymentTool(referenceInput.value);
           statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "Detected hint: " + hint;
+          statusEl.textContent = "System-detected format hint (not verified): " + hint;
         });
       }
 
@@ -238,11 +239,18 @@
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
           const detectedTool = detectPaymentTool(refVal);
+          const selectedMethod = methodSelect?.value || "";
+          if (!selectedMethod) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Please select the payment method. The format hint cannot confirm the provider.";
+            methodSelect?.focus();
+            return;
+          }
 
           isSubmitting = true;
           submitBtn.disabled = true;
           statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "Checking Reference ID (" + detectedTool + ")...";
+          statusEl.textContent = "Submitting reference for manual review. Format hint: " + detectedTool;
 
           try {
             const escapedRef = refVal.replace(/[%_\\]/g, "\\$&");
@@ -281,14 +289,14 @@
               payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
               utr: refVal,
               status: "pending",
-              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | Hint: " + detectedTool + " | Pending Admin Approval",
+              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | System-detected format hint (unverified): " + detectedTool + " | User-selected payment method: " + selectedMethod + " | Pending Admin Approval",
             });
 
             if (insertErr) throw insertErr;
 
             referenceInput.value = "";
             statusEl.style.color = "#4ade80";
-            statusEl.textContent = "✓ Submitted (" + detectedTool + ")! Book will unlock once Admin approves.";
+            statusEl.textContent = "✓ Submitted for Admin review. Detected format hint: " + detectedTool + " · Selected method: " + selectedMethod + ". Book unlocks only after approval.";
           } catch (err) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = err?.message || "Submission failed. Please try again.";

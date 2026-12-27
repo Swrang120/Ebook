@@ -5813,3 +5813,27 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
  .mobile-bottom-nav.navigation>.list:active{transform:scale(.96)!important}
 }
 @media(min-width:761px){.mobile-bottom-nav.navigation{display:none!important}}
+
+
+/* EBOOK LEARN · Dedicated full-screen Community workspace */
+body.community-screen-active{min-height:100vh;min-height:100dvh;overflow-x:hidden;background:#080d1b!important}
+body.community-screen-active>.app-topbar,
+body.community-screen-active>#catalogTools,
+body.community-screen-active>footer{display:none!important}
+body.community-screen-active>#home{display:block!important;width:100%;max-width:none!important;min-height:100vh;min-height:100dvh;margin:0!important;padding:0 0 76px!important;background:radial-gradient(ellipse at 50% -12%,rgba(105,91,214,.22),transparent 48%),linear-gradient(180deg,#0a1022 0%,#090e1c 55%,#080d19 100%)!important}
+body.community-screen-active #home> :not(#community){display:none!important}
+body.community-screen-active #community.knowledge-section{display:block!important;box-sizing:border-box;width:100%!important;max-width:none!important;min-height:calc(100vh - 76px)!important;min-height:calc(100dvh - 76px)!important;margin:0!important;padding:clamp(20px,4vw,48px) max(16px,env(safe-area-inset-left)) 36px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;scroll-margin:0!important}
+body.community-screen-active #community .knowledge-heading{max-width:1040px;margin:0 auto 24px;padding:0 0 20px;border-bottom:1px solid rgba(176,166,255,.16)}
+body.community-screen-active #community .knowledge-share-start,
+body.community-screen-active #community .knowledge-toolbar,
+body.community-screen-active #community .knowledge-composer,
+body.community-screen-active #community .knowledge-post-list,
+body.community-screen-active #community .knowledge-empty,
+body.community-screen-active #community .knowledge-load-more{width:100%;max-width:1040px;margin-left:auto;margin-right:auto}
+body.community-screen-active #community .knowledge-share-start{min-height:76px;border:1px solid rgba(177,166,255,.2);border-radius:18px;background:linear-gradient(135deg,rgba(39,48,83,.88),rgba(22,30,54,.92));box-shadow:0 12px 34px rgba(0,0,0,.2)}
+body.community-screen-active #community .knowledge-toolbar{margin-top:22px}
+body.community-screen-active #community .knowledge-post-card{border:1px solid rgba(177,190,235,.16);border-radius:18px;background:linear-gradient(145deg,rgba(25,34,59,.94),rgba(14,21,39,.98));box-shadow:0 14px 34px rgba(0,0,0,.18)}
+body.community-screen-active #community .knowledge-composer{border:1px solid rgba(177,166,255,.22);border-radius:20px;background:linear-gradient(145deg,#1b2440,#111a30);box-shadow:0 18px 48px rgba(0,0,0,.25)}
+body.community-screen-active .mobile-bottom-nav.navigation{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:500!important}
+@media(min-width:761px){body.community-screen-active #home{padding-bottom:0!important}body.community-screen-active #community.knowledge-section{min-height:100vh!important;min-height:100dvh!important;padding:42px 32px!important}body.community-screen-active .mobile-bottom-nav.navigation{display:none!important}}
+@media(max-width:600px){body.community-screen-active #community.knowledge-section{padding:20px 14px 28px!important}body.community-screen-active #community .knowledge-heading{align-items:flex-start;gap:12px;margin-bottom:18px;padding-bottom:16px}body.community-screen-active #community .knowledge-heading h2{font-size:clamp(27px,8vw,34px)}body.community-screen-active #community .knowledge-toolbar{align-items:flex-start;flex-direction:column;gap:10px}}

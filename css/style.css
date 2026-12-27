@@ -5869,3 +5869,9 @@ body.community-screen-active #community .knowledge-profile-avatar img{width:100%
 body.community-screen-active #community .knowledge-profile-heading h2{min-width:0;margin:0;color:#fff;font-size:clamp(25px,5vw,36px);font-weight:800;letter-spacing:-.045em;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 5px 24px rgba(110,91,230,.24)}
 body.community-screen-active #community .knowledge-share-start .knowledge-share-copy strong{color:#f4f1ff}
 @media(max-width:600px){body.community-screen-active #community .knowledge-profile-avatar{flex-basis:48px;width:48px;height:48px;border-radius:16px}body.community-screen-active #community .knowledge-profile-heading h2{font-size:clamp(23px,7vw,31px)}}
+
+
+/* Seller overview: keep the creator shop identity and assigned seller code visible together. */
+.seller-overview-identity-card .seller-overview-identity-copy{min-width:0}
+.seller-overview-identity-card .seller-overview-seller-id{display:flex;align-items:center;gap:7px;margin-top:5px;color:var(--muted,#9aa4bd);font-size:10px;font-weight:800;letter-spacing:.1em}
+.seller-overview-identity-card .seller-overview-seller-id b{color:var(--text,#f4f5ff);font-size:12px;letter-spacing:.045em;overflow-wrap:anywhere}

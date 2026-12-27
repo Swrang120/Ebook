@@ -239,13 +239,9 @@
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
           const detectedTool = detectPaymentTool(refVal);
-          const selectedMethod = methodSelect?.value || "";
-          if (!selectedMethod) {
-            statusEl.style.color = "#f87171";
-            statusEl.textContent = "Please select the payment method. The format hint cannot confirm the provider.";
-            methodSelect?.focus();
-            return;
-          }
+          // Selection is optional when the format hint is available; a reference pattern
+          // is never treated as proof of the payment provider.
+          const selectedMethod = methodSelect?.value || "Not selected by user";
 
           isSubmitting = true;
           submitBtn.disabled = true;

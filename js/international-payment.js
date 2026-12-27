@@ -1,41 +1,124 @@
-/* EBOOK LEARN — International checkout compatibility module
- * Keeps the checkout API available so the Buy modal can initialize.
- * India Razorpay remains handled separately by razorpay-payment.js.
- * International payment processing is not enabled in this module.
+/* EBOOK LEARN — International checkout visual demo
+ * India Razorpay remains handled separately and is not modified here.
+ * This panel is display-only: it does not submit references, verify payments,
+ * write to ebook_payments, or unlock books.
  */
 (function () {
   "use strict";
 
   let region = "INDIA";
+  const imageOptions = [
+    { label: "Option 1", src: "./New%20Project%201%20%5B79BC62B%5D.png", alt: "International option 1 image" },
+    { label: "Option 2", src: "./New%20Project%201%20%5B490F812%5D.png", alt: "International option 2 image" },
+    { label: "Option 3", src: "./New%20Project%201%20%5B9688D0D%5D.png", alt: "International option 3 image" }
+  ];
+
+  function styles() {
+    if (document.getElementById("ebookIntlDemoStyles")) return;
+    const style = document.createElement("style");
+    style.id = "ebookIntlDemoStyles";
+    style.textContent = `
+      #ebookInternationalPanel.ebook-international-panel{display:grid;gap:15px;margin:16px 0 4px;padding:16px;border:1px solid rgba(148,163,184,.22);border-radius:20px;background:linear-gradient(145deg,rgba(30,41,70,.78),rgba(15,23,42,.92));color:#f8fafc}
+      #ebookInternationalPanel[hidden]{display:none!important}
+      .ebook-intl-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+      .ebook-intl-option{min-height:44px;border:1px solid rgba(148,163,184,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#dbeafe;font:700 13px inherit;cursor:pointer}
+      .ebook-intl-option.is-active{border-color:#8b9cff;background:linear-gradient(120deg,rgba(99,102,241,.35),rgba(59,130,246,.22));color:#fff;box-shadow:0 0 0 1px rgba(129,140,248,.16) inset}
+      .ebook-intl-image-frame{display:flex;align-items:center;justify-content:center;min-height:170px;max-height:360px;overflow:hidden;border:1px solid rgba(148,163,184,.25);border-radius:15px;background:#0b1224}
+      .ebook-intl-image{display:block;width:100%;max-height:360px;object-fit:contain}
+      .ebook-intl-image[hidden]{display:none}
+      .ebook-intl-estimate{display:grid;grid-template-columns:1fr auto;gap:9px 14px;padding:13px;border:1px solid rgba(148,163,184,.2);border-radius:14px;background:rgba(255,255,255,.045);font-size:13px}
+      .ebook-intl-estimate span{color:#cbd5e1}.ebook-intl-estimate strong{color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+      .ebook-intl-estimate .total-label,.ebook-intl-estimate .total-value{padding-top:9px;border-top:1px solid rgba(148,163,184,.2);font-size:15px;font-weight:800}
+      .ebook-intl-reference{display:grid;gap:7px}
+      .ebook-intl-reference label{font-size:13px;font-weight:700;color:#e2e8f0}
+      .ebook-intl-reference input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
+      .ebook-intl-reference input:focus{outline:2px solid #818cf8;outline-offset:2px}
+      .ebook-intl-demo-note{margin:0;color:#fcdba5;font-size:12px;line-height:1.5}
+      @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}}
+    `;
+    document.head.appendChild(style);
+  }
 
   function panelMarkup() {
-    return '<section id="ebookInternationalPanel" class="ebook-international-panel" hidden aria-label="International checkout"><p role="status">International checkout is currently unavailable.</p></section>';
+    return `
+      <section id="ebookInternationalPanel" class="ebook-international-panel" hidden aria-label="International checkout display demo">
+        <div class="ebook-intl-options" role="group" aria-label="Choose image option">
+          ${imageOptions.map((option, index) => '<button type="button" class="ebook-intl-option' + (index === 0 ? ' is-active' : '') + '" data-intl-image-index="' + index + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + option.label + '</button>').join("")}
+        </div>
+        <div class="ebook-intl-image-frame">
+          <img class="ebook-intl-image" id="ebookIntlOptionImage" src="${imageOptions[0].src}" alt="${imageOptions[0].alt}">
+        </div>
+        <div class="ebook-intl-estimate" aria-live="polite">
+          <span>Book price</span><strong id="ebookIntlBookPrice">—</strong>
+          <span>10% processing fee</span><strong id="ebookIntlFee">—</strong>
+          <span class="total-label">Display total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
+        </div>
+        <div class="ebook-intl-reference">
+          <label for="ebookIntlReference">Enter Payment Reference / Transaction ID</label>
+          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter reference ID (demo only)">
+        </div>
+        <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status">Demo only — this reference is not submitted, stored, or verified. No book access is changed.</p>
+      </section>
+    `;
   }
 
-  function updateEstimate() {
-    // No payment estimate is calculated while International checkout is unavailable.
+  function money(value, currency) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount) || amount < 0) return "—";
+    const symbol = currency || "₹";
+    return symbol + amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  function mount(modal) {
+  function updateEstimate(modal, book) {
     if (!modal) return;
+    const price = Number(book && book.price);
+    const fee = Number.isFinite(price) && price >= 0 ? Math.round(price * 10) / 100 : NaN;
+    const total = Number.isFinite(price) && Number.isFinite(fee) ? price + fee : NaN;
+    const currency = "₹";
+    const bookNode = modal.querySelector("#ebookIntlBookPrice");
+    const feeNode = modal.querySelector("#ebookIntlFee");
+    const totalNode = modal.querySelector("#ebookIntlTotal");
+    if (bookNode) bookNode.textContent = money(price, currency);
+    if (feeNode) feeNode.textContent = money(fee, currency);
+    if (totalNode) totalNode.textContent = money(total, currency);
+  }
 
+  function mount(modal, getBook) {
+    if (!modal) return;
+    styles();
     const panel = modal.querySelector("#ebookInternationalPanel");
     const tabs = modal.querySelectorAll("[data-checkout-region]");
     const indiaMethods = modal.querySelector(".ebook-pay-methods");
     const trust = modal.querySelector(".ebook-pay-trust");
     const razorpayButton = modal.querySelector("#razorpayBookPay");
 
+    function selectImage(index) {
+      const option = imageOptions[index];
+      if (!option || !panel) return;
+      const image = panel.querySelector("#ebookIntlOptionImage");
+      if (image) {
+        image.src = option.src;
+        image.alt = option.alt;
+      }
+      panel.querySelectorAll("[data-intl-image-index]").forEach((button) => {
+        const active = Number(button.dataset.intlImageIndex) === index;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+
     function selectRegion(value) {
       region = value === "INTERNATIONAL" ? "INTERNATIONAL" : "INDIA";
       const international = region === "INTERNATIONAL";
-
       tabs.forEach((tab) => {
         const active = tab.dataset.checkoutRegion === region;
         tab.classList.toggle("is-active", active);
         tab.setAttribute("aria-pressed", String(active));
       });
-
-      if (panel) panel.hidden = !international;
+      if (panel) {
+        panel.hidden = !international;
+        if (international && typeof getBook === "function") updateEstimate(modal, getBook());
+      }
       if (indiaMethods) indiaMethods.hidden = international;
       if (trust) trust.hidden = international;
       if (razorpayButton) {
@@ -44,12 +127,29 @@
       }
     }
 
+    if (panel && panel.dataset.intlDemoBound !== "true") {
+      panel.dataset.intlDemoBound = "true";
+      panel.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-intl-image-index]");
+        if (button) selectImage(Number(button.dataset.intlImageIndex));
+      });
+      const reference = panel.querySelector("#ebookIntlReference");
+      const status = panel.querySelector("#ebookIntlDemoStatus");
+      if (reference && status) {
+        reference.addEventListener("input", () => {
+          status.textContent = reference.value.trim()
+            ? "Demo only — reference entered locally; it has not been submitted or verified."
+            : "Demo only — this reference is not submitted, stored, or verified. No book access is changed.";
+        });
+      }
+    }
+
     tabs.forEach((tab) => {
       if (tab.dataset.intlCompatibilityBound === "true") return;
       tab.dataset.intlCompatibilityBound = "true";
       tab.addEventListener("click", () => selectRegion(tab.dataset.checkoutRegion));
     });
-
+    selectImage(0);
     selectRegion(region);
   }
 
@@ -57,10 +157,5 @@
     return region;
   }
 
-  window.EbookInternationalPayment = {
-    panelMarkup,
-    mount,
-    updateEstimate,
-    getRegion
-  };
+  window.EbookInternationalPayment = { panelMarkup, mount, updateEstimate, getRegion };
 })();

@@ -1109,6 +1109,7 @@ function sellerFeedback(message,error=false){const el=$("sellerBookFeedback");if
 async function loadSellerStudio(){
  const c=getAnnotationClient(),u=await currentAuthUser();if(!c||!u)throw new Error("Supabase client or signed-in user is unavailable. Please sign in again.");
  const {data:profile,error}=await c.from("ebook_seller_profiles").select("*").eq("user_id",u.id).maybeSingle();if(error)throw new Error("Supabase seller profile query failed: "+error.message);
+ const earlySellerId=$("sellerOverviewSellerId");if(earlySellerId)earlySellerId.textContent=String(profile?.seller_code||"").trim()||"Seller ID unavailable";
  sellerProfile=profile||null;$("sellerWorkspace").hidden=!profile;const sellerTitle=document.querySelector("#sellerSection .seller-title-row");if(sellerTitle)sellerTitle.hidden=!profile;
  if(!profile){
   const {data:application, error:applicationError}=await c.from("ebook_seller_applications").select("id,full_name,market_name,category,email,payment_status,application_status,review_note,submitted_at").eq("user_id",u.id).maybeSingle();

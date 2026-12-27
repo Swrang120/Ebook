@@ -1,7 +1,5 @@
-/* EBOOK LEARN — International checkout visual demo
+/* EBOOK LEARN — International checkout with Supabase submission
  * India Razorpay remains handled separately and is not modified here.
- * This panel is display-only: it does not submit references, verify payments,
- * write to ebook_payments, or unlock books.
  */
 (function () {
   "use strict";
@@ -61,7 +59,7 @@
           <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter Transaction / Reference ID">
         </div>
         <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Reference ID for Approval →</button>
-        <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Reference entry is display-only and is not submitted or verified.</p>
+        <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Enter your Transaction / Reference ID for admin approval.</p>
       </section>
     `;
   }
@@ -137,17 +135,109 @@
         const button = event.target.closest("[data-intl-image-index]");
         if (button) selectImage(Number(button.dataset.intlImageIndex));
       });
-      const reference = panel.querySelector("#ebookIntlReference");
-      const status = panel.querySelector("#ebookIntlDemoStatus");
-      const submitButton = panel.querySelector("#ebookIntlSubmitReference");
-      if (reference && status) {
-        reference.addEventListener("input", () => {
-          status.textContent = "Reference entry is display-only and is not submitted or verified.";
+
+      const referenceInput = panel.querySelector("#ebookIntlReference");
+      const statusEl = panel.querySelector("#ebookIntlDemoStatus");
+      const submitBtn =
+        panel.querySelector("#ebookIntlSubmitReference") ||
+        panel.querySelector("#ebookIntlSubmitBtn") ||
+        panel.querySelector("button[type='submit'], .ebook-intl-submit");
+
+      if (referenceInput && statusEl) {
+        referenceInput.addEventListener("input", () => {
+          statusEl.style.color = "#cbd5e1";
+          statusEl.textContent = "Enter your Transaction / Reference ID for admin approval.";
         });
       }
-      if (submitButton && status) {
-        submitButton.addEventListener("click", () => {
-          status.textContent = "This display-only button does not submit or verify references. No payment record is created and no book is unlocked.";
+
+      if (submitBtn && referenceInput && statusEl) {
+        let isSubmitting = false;
+
+        submitBtn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          if (isSubmitting) return;
+
+          const refVal = referenceInput.value.trim().replace(/\s+/g, "");
+          if (refVal.length < 6) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Please enter a valid Transaction / Reference ID.";
+            return;
+          }
+
+          const sb = window.EbookAuth?.getClient?.();
+          if (!sb) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Please log in first to submit your Reference ID.";
+            return;
+          }
+
+          const { data: authData, error: sessionErr } = await sb.auth.getSession();
+          const usr = authData?.session?.user;
+          if (sessionErr || !usr) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Please log in first to submit your Reference ID.";
+            return;
+          }
+
+          const book = typeof getBook === "function" ? getBook() : null;
+          if (!book?.id) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Book details missing. Please refresh and try again.";
+            return;
+          }
+
+          isSubmitting = true;
+          submitBtn.disabled = true;
+          statusEl.style.color = "#cbd5e1";
+          statusEl.textContent = "Checking Reference ID...";
+
+          try {
+            const escapedRef = refVal.replace(/[%_\\]/g, "\\$&");
+            const { data: dup, error: dupErr } = await sb
+              .from("ebook_payments")
+              .select("id")
+              .ilike("utr", escapedRef)
+              .limit(1);
+
+            if (dupErr) throw dupErr;
+
+            if (dup && dup.length > 0) {
+              statusEl.style.color = "#f87171";
+              statusEl.textContent = "Error: This Reference ID has already been used.";
+              return;
+            }
+
+            const basePrice = Number(book?.price) || 0;
+            const totalWithFee = Number((basePrice * 1.1).toFixed(2));
+            const activeOpt =
+              panel.querySelector(".ebook-intl-option.is-active")?.textContent?.trim() || "$ US";
+
+            const { error: insertErr } = await sb.from("ebook_payments").insert({
+              user_id: usr.id,
+              book_id: book.id,
+              amount: totalWithFee,
+              cash_amount: totalWithFee,
+              token_amount: 0,
+              payment_method: "international_qr",
+              upi_app: activeOpt,
+              payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
+              utr: refVal,
+              status: "pending",
+              review_note: `International (${activeOpt}) — Pending Admin Approval`,
+            });
+
+            if (insertErr) throw insertErr;
+
+            referenceInput.value = "";
+            statusEl.style.color = "#4ade80";
+            statusEl.textContent = "✓ Submitted! Your book will unlock automatically once Admin approves.";
+          } catch (err) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = err?.message || "Submission failed. Please try again.";
+          } finally {
+            isSubmitting = false;
+            submitBtn.disabled = false;
+          }
         });
       }
     }

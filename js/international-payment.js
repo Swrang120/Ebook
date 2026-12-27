@@ -21,7 +21,7 @@
       #ebookInternationalPanel.ebook-international-panel{display:grid;gap:15px;margin:16px 0 4px;padding:16px;border:1px solid rgba(148,163,184,.22);border-radius:20px;background:linear-gradient(145deg,rgba(30,41,70,.78),rgba(15,23,42,.92));color:#f8fafc}
       #ebookInternationalPanel[hidden]{display:none!important}
       .ebook-intl-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-      .ebook-intl-option{min-height:44px;border:1px solid rgba(148,163,184,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#dbeafe;font:700 13px inherit;cursor:pointer}
+      .ebook-intl-option{min-height:44px;border:1px solid rgba(148,163,184,.3);border-radius:12px;background:rgba(255,255,255,.06);color:#dbeafe;font:700 13px system-ui,sans-serif;cursor:pointer}
       .ebook-intl-option.is-active{border-color:#8b9cff;background:linear-gradient(120deg,rgba(99,102,241,.35),rgba(59,130,246,.22));color:#fff;box-shadow:0 0 0 1px rgba(129,140,248,.16) inset}
       .ebook-intl-image-frame{display:flex;align-items:center;justify-content:center;min-height:170px;max-height:360px;overflow:hidden;border:1px solid rgba(148,163,184,.25);border-radius:15px;background:#0b1224}
       .ebook-intl-image{display:block;width:100%;max-height:360px;object-fit:contain}

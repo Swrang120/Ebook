@@ -13,8 +13,60 @@ function authPanel(name){authPanels.forEach(id=>document.getElementById(id).hidd
 function openAuth(){document.getElementById("authModal").classList.add("open");document.getElementById("authModal").setAttribute("aria-hidden","false");}
 function closeAuth(){document.getElementById("authModal").classList.remove("open");document.getElementById("authModal").setAttribute("aria-hidden","true");}
 function setAuthBusy(form,busy){const button=form.querySelector('button[type="submit"]');if(button){button.disabled=busy;button.dataset.originalText??=button.textContent;button.textContent=busy?"Please wait…":button.dataset.originalText;}}
-function initOtpBoxes(){document.querySelectorAll("[data-otp-boxes]").forEach(group=>{if(group.dataset.ready)return;group.dataset.ready="1";const hidden=document.getElementById(group.dataset.otpHidden);for(let i=0;i<6;i++){const input=document.createElement("input");input.type="text";input.inputMode="numeric";input.autocomplete=i===0?"one-time-code":"off";input.maxLength=1;input.pattern="[0-9]";input.setAttribute("aria-label","Digit "+(i+1)+" of 6");input.addEventListener("input",()=>{input.value=input.value.replace(/\D/g,"").slice(-1);hidden.value=[...group.querySelectorAll("input")].map(x=>x.value).join("");if(input.value)group.querySelectorAll("input")[Math.min(i+1,5)].focus();});input.addEventListener("keydown",event=>{if(event.key==="Backspace"&&!input.value&&i>0)group.querySelectorAll("input")[i-1].focus();if(event.key==="ArrowLeft"&&i>0)group.querySelectorAll("input")[i-1].focus();if(event.key==="ArrowRight"&&i<5)group.querySelectorAll("input")[i+1].focus();});input.addEventListener("paste",event=>{const value=(event.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(!value)return;event.preventDefault();group.querySelectorAll("input").forEach((box,index)=>box.value=value[index]||"");hidden.value=value;group.querySelectorAll("input")[Math.min(value.length,5)].focus();});group.appendChild(input);}});}
-function clearOtpBoxes(id){const group=document.querySelector('[data-otp-hidden="'+id+'"]');if(!group)return;group.querySelectorAll("input").forEach(x=>x.value="");const hidden=document.getElementById(id);if(hidden)hidden.value="";group.querySelector("input")?.focus();}
+function initOtpBoxes(){
+ document.querySelectorAll("[data-otp-boxes]").forEach(group=>{
+  if(group.dataset.ready)return;
+  const hidden=document.getElementById(group.dataset.otpHidden);
+  if(!hidden)return;
+  group.dataset.ready="1";
+  group.classList.add("liquid-otp");
+  group.innerHTML='<canvas class="liquid-otp-canvas" aria-hidden="true"></canvas><input class="liquid-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-label="Enter your 6-digit verification code">';
+  for(let i=0;i<6;i++){const slot=document.createElement("div");slot.className="liquid-otp-slot";slot.innerHTML="<span></span>";group.appendChild(slot);}
+  const input=group.querySelector(".liquid-otp-input"),canvas=group.querySelector("canvas"),ctx=canvas.getContext("2d"),slots=[...group.querySelectorAll(".liquid-otp-slot")];
+  let value="",points=[],ripples=[],frame=0,raf=0;
+  function resize(){
+   const r=group.getBoundingClientRect(),d=Math.max(1,window.devicePixelRatio||1);
+   if(!r.width||!r.height)return;
+   canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);
+   canvas.style.width=r.width+"px";canvas.style.height=r.height+"px";
+   ctx.setTransform(d,0,0,d,0,0);
+   points=slots.map(slot=>{const b=slot.getBoundingClientRect();return{x:b.left+b.width/2-r.left,y:b.top+b.height/2-r.top};});
+  }
+  function draw(){
+   if(!group.isConnected){cancelAnimationFrame(raf);return;}
+   const d=Math.max(1,window.devicePixelRatio||1),r=group.getBoundingClientRect();
+   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);
+   const pts=points.slice(0,value.length);
+   if(pts.length>1){
+    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length;i++){const p=pts[i],q=pts[i-1];ctx.quadraticCurveTo((q.x+p.x)/2,(q.y+p.y)/2,p.x,p.y);}
+    ctx.lineWidth=3;ctx.lineCap="round";ctx.strokeStyle="rgba(220,193,139,.65)";ctx.shadowColor="#d4b574";ctx.shadowBlur=18;ctx.stroke();
+    ctx.shadowBlur=0;ctx.lineWidth=1;ctx.strokeStyle="#fff8df";ctx.stroke();
+   }
+   pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fillStyle="#e8d4a7";ctx.shadowColor="#e4c27a";ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;});
+   ripples=ripples.filter(x=>x.t<1);
+   ripples.forEach(x=>{x.t+=.035;const p=points[Math.min(x.i,points.length-1)];if(!p)return;ctx.beginPath();ctx.arc(p.x,p.y,5+x.t*24,0,Math.PI*2);ctx.strokeStyle="rgba(220,193,139,"+((1-x.t)*.5)+")";ctx.lineWidth=1.5;ctx.stroke();});
+   raf=requestAnimationFrame(draw);
+  }
+  function sync(){
+   const next=input.value.replace(/\D/g,"").slice(0,6);
+   input.value=next;value=next;hidden.value=value;
+   slots.forEach((slot,i)=>{slot.classList.toggle("filled",!!value[i]);slot.classList.toggle("active",i===value.length&&value.length<6);slot.querySelector("span").textContent=value[i]||"";});
+   if(value.length)ripples.push({i:value.length-1,t:0});
+   const hint=group.parentElement.querySelector(".auth-otp-hint");
+   if(hint){hint.textContent=value.length===6?"Code entered. Select Verify to continue.":"Enter the 6-digit code sent to your Gmail.";hint.classList.remove("success","error");}
+  }
+  function clear(){input.value="";hidden.value="";value="";ripples=[];sync();input.focus();}
+  input.addEventListener("input",sync);
+  input.addEventListener("paste",event=>{const pasted=(event.clipboardData||window.clipboardData).getData("text").replace(/\D/g,"").slice(0,6);if(pasted){event.preventDefault();input.value=pasted;sync();}});
+  group.addEventListener("click",()=>input.focus());
+  window.addEventListener("resize",resize,{passive:true});
+  if("ResizeObserver" in window){const observer=new ResizeObserver(resize);observer.observe(group);}
+  group._clearLiquidOtp=clear;
+  resize();draw();
+ });
+}
+function clearOtpBoxes(id){const group=document.querySelector('[data-otp-hidden="'+id+'"]');if(!group)return;if(group._clearLiquidOtp){group._clearLiquidOtp();return;}const hidden=document.getElementById(id);if(hidden)hidden.value="";}
 function startSignupOtpTimer(seconds=300,resendAfter=60){clearInterval(signupOtpTimer);const timer=document.getElementById("signupOtpTimer"),resend=document.getElementById("resendSignup");let left=seconds,wait=resendAfter;resend.disabled=true;const tick=()=>{if(timer)timer.textContent="Code expires in "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(resend)resend.textContent=wait>0?"Resend in "+wait+"s":"Resend OTP";if(wait>0)wait--;else if(resend)resend.disabled=false;if(left>0)left--;else{clearInterval(signupOtpTimer);if(timer)timer.textContent="Code expired · request a new OTP";}};tick();signupOtpTimer=setInterval(tick,1000);}
 function startResetOtpTimer(seconds=300,resendAfter=60){clearInterval(resetOtpTimer);const timer=document.getElementById("resetOtpTimer"),resend=document.getElementById("resendReset");let left=seconds,wait=resendAfter;resend.disabled=true;const tick=()=>{if(timer)timer.textContent="Code expires in "+String(Math.floor(left/60)).padStart(2,"0")+":"+String(left%60).padStart(2,"0");if(resend)resend.textContent=wait>0?"Resend in "+wait+"s":"Resend code";if(wait>0)wait--;else if(resend)resend.disabled=false;if(left>0)left--;else{clearInterval(resetOtpTimer);if(timer)timer.textContent="Code expired · request a new OTP";}};tick();resetOtpTimer=setInterval(tick,1000);}
 function emailValue(form){return form.elements.email.value.trim().toLowerCase();}

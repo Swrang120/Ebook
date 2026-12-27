@@ -8,9 +8,9 @@
 
   let region = "INDIA";
   const imageOptions = [
-    { label: "Option 1", src: "./New%20Project%201%20%5B79BC62B%5D.png", alt: "International option 1 image" },
-    { label: "Option 2", src: "./New%20Project%201%20%5B490F812%5D.png", alt: "International option 2 image" },
-    { label: "Option 3", src: "./New%20Project%201%20%5B9688D0D%5D.png", alt: "International option 3 image" }
+    { label: "$ US", src: "./New%20Project%201%20%5B79BC62B%5D.png", alt: "International option 1 image" },
+    { label: "€ EUR", src: "./New%20Project%201%20%5B490F812%5D.png", alt: "International option 2 image" },
+    { label: "◈ BN", src: "./New%20Project%201%20%5B9688D0D%5D.png", alt: "International option 3 image" }
   ];
 
   function styles() {
@@ -33,7 +33,10 @@
       .ebook-intl-reference label{font-size:13px;font-weight:700;color:#e2e8f0}
       .ebook-intl-reference input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-reference input:focus{outline:2px solid #818cf8;outline-offset:2px}
-      .ebook-intl-demo-note{margin:0;color:#fcdba5;font-size:12px;line-height:1.5}
+      .ebook-intl-submit{width:100%;min-height:49px;padding:12px 16px;border:1px solid rgba(196,181,253,.55);border-radius:14px;background:linear-gradient(110deg,#7865f5,#3978e8);color:#fff;font:800 14px system-ui,sans-serif;letter-spacing:.1px;box-shadow:0 8px 25px rgba(91,92,220,.32),inset 0 1px rgba(255,255,255,.22);cursor:pointer}
+      .ebook-intl-submit:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
+      .ebook-intl-submit:active{transform:translateY(1px)}
+      .ebook-intl-demo-note{margin:0;color:#cbd5e1;font-size:12px;line-height:1.5}
       @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}}
     `;
     document.head.appendChild(style);
@@ -41,8 +44,8 @@
 
   function panelMarkup() {
     return `
-      <section id="ebookInternationalPanel" class="ebook-international-panel" hidden aria-label="International checkout display demo">
-        <div class="ebook-intl-options" role="group" aria-label="Choose image option">
+      <section id="ebookInternationalPanel" class="ebook-international-panel" hidden aria-label="International payment reference display">
+        <div class="ebook-intl-options" role="group" aria-label="Choose currency image">
           ${imageOptions.map((option, index) => '<button type="button" class="ebook-intl-option' + (index === 0 ? ' is-active' : '') + '" data-intl-image-index="' + index + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + option.label + '</button>').join("")}
         </div>
         <div class="ebook-intl-image-frame">
@@ -54,10 +57,11 @@
           <span class="total-label">Display total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
         </div>
         <div class="ebook-intl-reference">
-          <label for="ebookIntlReference">Enter Payment Reference / Transaction ID</label>
-          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter reference ID (demo only)">
+          <label for="ebookIntlReference">Enter Transaction / Reference ID</label>
+          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter Transaction / Reference ID">
         </div>
-        <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status">Demo only — this reference is not submitted, stored, or verified. No book access is changed.</p>
+        <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Reference ID for Approval →</button>
+        <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Reference entry is display-only and is not submitted or verified.</p>
       </section>
     `;
   }
@@ -135,11 +139,15 @@
       });
       const reference = panel.querySelector("#ebookIntlReference");
       const status = panel.querySelector("#ebookIntlDemoStatus");
+      const submitButton = panel.querySelector("#ebookIntlSubmitReference");
       if (reference && status) {
         reference.addEventListener("input", () => {
-          status.textContent = reference.value.trim()
-            ? "Demo only — reference entered locally; it has not been submitted or verified."
-            : "Demo only — this reference is not submitted, stored, or verified. No book access is changed.";
+          status.textContent = "Reference entry is display-only and is not submitted or verified.";
+        });
+      }
+      if (submitButton && status) {
+        submitButton.addEventListener("click", () => {
+          status.textContent = "This display-only button does not submit or verify references. No payment record is created and no book is unlocked.";
         });
       }
     }

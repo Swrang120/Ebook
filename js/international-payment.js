@@ -239,9 +239,18 @@
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
           const detectedTool = detectPaymentTool(refVal);
-          // Selection is optional when the format hint is available; a reference pattern
-          // is never treated as proof of the payment provider.
-          const selectedMethod = methodSelect?.value || "Not selected by user";
+          // Only a recognizable format hint can proceed without a manual choice.
+          // A pattern is a hint, never proof of the actual payment provider.
+          const hasDetectedMethod =
+            detectedTool.startsWith("Possible PayPal") ||
+            detectedTool.startsWith("Possible bank transfer");
+          const selectedMethod = methodSelect?.value || (hasDetectedMethod ? "Not selected by user" : "");
+          if (!selectedMethod) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Payment method could not be identified from this reference. Please choose it manually.";
+            methodSelect?.focus();
+            return;
+          }
 
           isSubmitting = true;
           submitBtn.disabled = true;

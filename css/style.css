@@ -5876,3 +5876,54 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
 .seller-overview-identity-card .seller-overview-seller-id{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%;margin-top:10px;padding:9px 12px;border:1px solid rgba(167,139,250,.34);border-radius:12px;background:linear-gradient(135deg,rgba(124,92,255,.15),rgba(56,189,248,.08));box-shadow:inset 0 1px rgba(255,255,255,.06)}
 .seller-overview-identity-card .seller-overview-seller-id span{color:var(--muted,#aab2ca);font-size:9px;font-weight:850;letter-spacing:.13em}
 .seller-overview-identity-card .seller-overview-seller-id b{color:var(--text,#f4f5ff);font-size:15px;font-weight:850;letter-spacing:.09em;overflow-wrap:anywhere}
+
+
+/* Compact Seller Dashboard: keep all tools in an on-demand navigation drawer. */
+#sellerPanel.seller-screen-open .seller-dashboard-header{
+  width:min(1320px,100%);margin:0 auto 10px;padding:7px 2px 9px;border:0;
+  justify-content:flex-start;min-height:48px
+}
+#sellerPanel.seller-screen-open .seller-header-copy{display:none!important}
+#sellerPanel.seller-screen-open .seller-header-actions{width:100%;justify-content:flex-start}
+#sellerPanel.seller-screen-open .seller-menu-toggle{
+  display:flex!important;width:44px;height:44px;min-height:44px;padding:0;
+  align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  border:1px solid #ded7eb;border-radius:13px;background:#fff;color:#51416f;
+  box-shadow:0 5px 16px rgba(26,42,68,.07);cursor:pointer
+}
+#sellerPanel.seller-screen-open .seller-dashboard-layout{
+  display:block!important;width:min(1320px,100%);margin:0 auto
+}
+#sellerPanel.seller-screen-open .seller-dashboard-sidebar{
+  position:fixed!important;z-index:100003!important;top:12px!important;bottom:12px!important;
+  left:12px!important;width:min(300px,calc(100vw - 24px))!important;height:auto!important;
+  min-height:0!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;
+  display:flex!important;flex-direction:column!important;padding:17px 13px!important;
+  border:1px solid rgba(255,255,255,.15)!important;border-radius:20px!important;
+  background:linear-gradient(155deg,#14213a 0%,#1c2b49 55%,#34436a 100%)!important;
+  box-shadow:0 24px 70px rgba(9,14,30,.32)!important;
+  transform:translateX(calc(-100% - 24px))!important;visibility:hidden!important;
+  pointer-events:none!important;transition:transform .24s ease,visibility .24s ease!important
+}
+#sellerPanel.seller-screen-open.seller-menu-open .seller-dashboard-sidebar{
+  transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important
+}
+#sellerPanel.seller-screen-open .seller-menu-scrim{
+  display:block!important;position:fixed!important;inset:0!important;z-index:100002!important;
+  background:rgba(11,16,31,.48)!important;opacity:0!important;visibility:hidden!important;
+  pointer-events:none!important;transition:opacity .2s ease,visibility .2s ease!important
+}
+#sellerPanel.seller-screen-open.seller-menu-open .seller-menu-scrim{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main{
+  width:100%!important;max-height:none!important;overflow:visible!important;padding:0 2px 40px!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main #sellerSection{gap:14px!important}
+#sellerPanel.seller-screen-open .seller-sidebar-close{display:grid!important}
+@media(max-width:760px){
+  #sellerPanel.seller-screen-open .seller-dashboard-header{margin-bottom:7px;padding:3px 0 7px}
+  #sellerPanel.seller-screen-open .seller-dashboard-layout{display:block!important}
+  #sellerPanel.seller-screen-open .seller-dashboard-sidebar{width:min(300px,calc(100vw - 24px))!important}
+  #sellerPanel.seller-screen-open .seller-dashboard-main{padding:0 0 28px!important}
+}

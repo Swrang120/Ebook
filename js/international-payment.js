@@ -1,15 +1,56 @@
-/* EBOOK LEARN — International checkout with Supabase submission
- * India Razorpay remains handled separately and is not modified here.
+/* EBOOK LEARN — International checkout with currency conversion,
+ * reference pattern detection hint, and Supabase submission.
+ * India Razorpay remains separate.
  */
 (function () {
   "use strict";
 
   let region = "INDIA";
+  let selectedCurrencyIndex = 0;
+
+  // ज़रूरत के हिसाब से रेट अपडेट करें (INR -> USD / EUR)
+  const FX_RATES = {
+    USD_PER_INR: 1 / 85,
+    EUR_PER_INR: 1 / 92,
+  };
+
   const imageOptions = [
-    { label: "$ US", src: "./New%20Project%201%20%5B79BC62B%5D.png", alt: "International option 1 image" },
-    { label: "€ EUR", src: "./New%20Project%201%20%5B490F812%5D.png", alt: "International option 2 image" },
-    { label: "◈ BN", src: "./New%20Project%201%20%5B9688D0D%5D.png", alt: "International option 3 image" }
+    {
+      code: "USD",
+      symbol: "$",
+      locale: "en-US",
+      label: "$ US",
+      src: "./New%20Project%201%20%5B79BC62B%5D.png",
+      alt: "US dollar payment option",
+    },
+    {
+      code: "EUR",
+      symbol: "€",
+      locale: "de-DE",
+      label: "€ EUR",
+      src: "./New%20Project%201%20%5B490F812%5D.png",
+      alt: "Euro payment option",
+    },
+    {
+      code: "CRYPTO",
+      symbol: "USDT ",
+      locale: "en-US",
+      label: "◈ BN",
+      src: "./New%20Project%201%20%5B9688D0D%5D.png",
+      alt: "Crypto / Binance payment option",
+    },
   ];
+
+  function detectPaymentTool(refId) {
+    const v = String(refId || "").trim();
+    if (!v) return "Unknown";
+    if (/^0x[a-fA-F0-9]{10,}$/.test(v)) return "EVM Wallet (ERC-20 / BEP-20)";
+    if (/^T[1-9A-HJ-NP-Za-km-z]{10,}$/.test(v)) return "TRON / TRC-20 Wallet";
+    if (/^(PAYID-|EC-|INV-|TX-)/i.test(v)) return "PayPal / Invoice Ref";
+    if (/^[0-9]{12}$/.test(v)) return "12-digit UTR / Bank Transfer";
+    if (/^[A-Za-z0-9_-]{8,}$/.test(v)) return "Reference / Exchange ID (Unverified)";
+    return "Custom Reference";
+  }
 
   function styles() {
     if (document.getElementById("ebookIntlDemoStyles")) return;
@@ -32,8 +73,7 @@
       .ebook-intl-reference input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-reference input:focus{outline:2px solid #818cf8;outline-offset:2px}
       .ebook-intl-submit{width:100%;min-height:49px;padding:12px 16px;border:1px solid rgba(196,181,253,.55);border-radius:14px;background:linear-gradient(110deg,#7865f5,#3978e8);color:#fff;font:800 14px system-ui,sans-serif;letter-spacing:.1px;box-shadow:0 8px 25px rgba(91,92,220,.32),inset 0 1px rgba(255,255,255,.22);cursor:pointer}
-      .ebook-intl-submit:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
-      .ebook-intl-submit:active{transform:translateY(1px)}
+      .ebook-intl-submit:disabled{opacity:.6;cursor:not-allowed}
       .ebook-intl-demo-note{margin:0;color:#cbd5e1;font-size:12px;line-height:1.5}
       @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}}
     `;
@@ -52,7 +92,7 @@
         <div class="ebook-intl-estimate" aria-live="polite">
           <span>Book price</span><strong id="ebookIntlBookPrice">—</strong>
           <span>10% processing fee</span><strong id="ebookIntlFee">—</strong>
-          <span class="total-label">Display total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
+          <span class="total-label">Estimated total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
         </div>
         <div class="ebook-intl-reference">
           <label for="ebookIntlReference">Enter Transaction / Reference ID</label>
@@ -64,25 +104,31 @@
     `;
   }
 
-  function money(value, currency) {
-    const amount = Number(value);
+  function convertFromInr(inrAmount, opt) {
+    if (!Number.isFinite(inrAmount) || inrAmount < 0) return NaN;
+    if (opt.code === "EUR") return inrAmount * FX_RATES.EUR_PER_INR;
+    return inrAmount * FX_RATES.USD_PER_INR;
+  }
+
+  function formatMoney(amount, opt) {
     if (!Number.isFinite(amount) || amount < 0) return "—";
-    const symbol = currency || "₹";
-    return symbol + amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return opt.symbol + amount.toLocaleString(opt.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
   function updateEstimate(modal, book) {
     if (!modal) return;
-    const price = Number(book && book.price);
-    const fee = Number.isFinite(price) && price >= 0 ? Math.round(price * 10) / 100 : NaN;
-    const total = Number.isFinite(price) && Number.isFinite(fee) ? price + fee : NaN;
-    const currency = "₹";
+    const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
+    const priceInr = Number(book && book.price);
+    const convertedPrice = convertFromInr(priceInr, opt);
+    const fee = Number.isFinite(convertedPrice) ? Number((convertedPrice * 0.1).toFixed(2)) : NaN;
+    const total = Number.isFinite(convertedPrice) && Number.isFinite(fee) ? Number((convertedPrice + fee).toFixed(2)) : NaN;
+
     const bookNode = modal.querySelector("#ebookIntlBookPrice");
     const feeNode = modal.querySelector("#ebookIntlFee");
     const totalNode = modal.querySelector("#ebookIntlTotal");
-    if (bookNode) bookNode.textContent = money(price, currency);
-    if (feeNode) feeNode.textContent = money(fee, currency);
-    if (totalNode) totalNode.textContent = money(total, currency);
+    if (bookNode) bookNode.textContent = formatMoney(convertedPrice, opt);
+    if (feeNode) feeNode.textContent = formatMoney(fee, opt);
+    if (totalNode) totalNode.textContent = formatMoney(total, opt);
   }
 
   function mount(modal, getBook) {
@@ -93,20 +139,23 @@
     const indiaMethods = modal.querySelector(".ebook-pay-methods");
     const trust = modal.querySelector(".ebook-pay-trust");
     const razorpayButton = modal.querySelector("#razorpayBookPay");
+    const getCurrentBook = () => (typeof getBook === "function" ? getBook() : null);
 
     function selectImage(index) {
-      const option = imageOptions[index];
-      if (!option || !panel) return;
+      const safeIndex = imageOptions[index] ? index : 0;
+      selectedCurrencyIndex = safeIndex;
+      if (!panel) return;
       panel.querySelectorAll(".ebook-intl-image[data-intl-image-index]").forEach((image) => {
-        const active = Number(image.dataset.intlImageIndex) === index;
+        const active = Number(image.dataset.intlImageIndex) === safeIndex;
         image.hidden = !active;
         image.setAttribute("aria-hidden", String(!active));
       });
       panel.querySelectorAll(".ebook-intl-option[data-intl-image-index]").forEach((button) => {
-        const active = Number(button.dataset.intlImageIndex) === index;
+        const active = Number(button.dataset.intlImageIndex) === safeIndex;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));
       });
+      updateEstimate(modal, getCurrentBook());
     }
 
     function selectRegion(value) {
@@ -119,7 +168,7 @@
       });
       if (panel) {
         panel.hidden = !international;
-        if (international && typeof getBook === "function") updateEstimate(modal, getBook());
+        if (international) updateEstimate(modal, getCurrentBook());
       }
       if (indiaMethods) indiaMethods.hidden = international;
       if (trust) trust.hidden = international;
@@ -129,24 +178,25 @@
       }
     }
 
-    if (panel && panel.dataset.intlDemoBound !== "true") {
-      panel.dataset.intlDemoBound = "true";
+    if (panel && panel.dataset.intlBound !== "true") {
+      panel.dataset.intlBound = "true";
       panel.addEventListener("click", (event) => {
         const button = event.target.closest("[data-intl-image-index]");
         if (button) selectImage(Number(button.dataset.intlImageIndex));
       });
 
-      const referenceInput = panel.querySelector("#ebookIntlReference");
-      const statusEl = panel.querySelector("#ebookIntlDemoStatus");
+      const referenceInput = modal.querySelector("#ebookIntlReference");
+      const statusEl = modal.querySelector("#ebookIntlDemoStatus");
       const submitBtn =
-        panel.querySelector("#ebookIntlSubmitReference") ||
-        panel.querySelector("#ebookIntlSubmitBtn") ||
-        panel.querySelector("button[type='submit'], .ebook-intl-submit");
+        modal.querySelector("#ebookIntlSubmitReference") ||
+        modal.querySelector("#ebookIntlSubmitBtn") ||
+        modal.querySelector("button[type='submit'], .ebook-intl-submit");
 
       if (referenceInput && statusEl) {
         referenceInput.addEventListener("input", () => {
+          const hint = detectPaymentTool(referenceInput.value);
           statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "Enter your Transaction / Reference ID for admin approval.";
+          statusEl.textContent = "Detected hint: " + hint;
         });
       }
 
@@ -179,17 +229,20 @@
             return;
           }
 
-          const book = typeof getBook === "function" ? getBook() : null;
+          const book = getCurrentBook();
           if (!book?.id) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = "Book details missing. Please refresh and try again.";
             return;
           }
 
+          const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
+          const detectedTool = detectPaymentTool(refVal);
+
           isSubmitting = true;
           submitBtn.disabled = true;
           statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "Checking Reference ID...";
+          statusEl.textContent = "Checking Reference ID (" + detectedTool + ")...";
 
           try {
             const escapedRef = refVal.replace(/[%_\\]/g, "\\$&");
@@ -207,30 +260,29 @@
               return;
             }
 
-            const basePrice = Number(book?.price) || 0;
-            const totalWithFee = Number((basePrice * 1.1).toFixed(2));
-            const activeOpt =
-              panel.querySelector(".ebook-intl-option.is-active")?.textContent?.trim() || "$ US";
+            const priceInr = Number(book?.price) || 0;
+            const convertedPrice = convertFromInr(priceInr, opt);
+            const totalConverted = Number((convertedPrice * 1.1).toFixed(2));
 
             const { error: insertErr } = await sb.from("ebook_payments").insert({
               user_id: usr.id,
               book_id: book.id,
-              amount: totalWithFee,
-              cash_amount: totalWithFee,
+              amount: totalConverted,
+              cash_amount: totalConverted,
               token_amount: 0,
               payment_method: "international_qr",
-              upi_app: activeOpt,
+              upi_app: opt.code,
               payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
               utr: refVal,
               status: "pending",
-              review_note: `International (${activeOpt}) — Pending Admin Approval`,
+              review_note: "International (" + opt.label + ") | Hint: " + detectedTool + " — Pending Admin Approval",
             });
 
             if (insertErr) throw insertErr;
 
             referenceInput.value = "";
             statusEl.style.color = "#4ade80";
-            statusEl.textContent = "✓ Submitted! Your book will unlock automatically once Admin approves.";
+            statusEl.textContent = "✓ Submitted (" + detectedTool + ")! Book will unlock once Admin approves.";
           } catch (err) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = err?.message || "Submission failed. Please try again.";
@@ -247,7 +299,8 @@
       tab.dataset.intlCompatibilityBound = "true";
       tab.addEventListener("click", () => selectRegion(tab.dataset.checkoutRegion));
     });
-    selectImage(0);
+
+    selectImage(selectedCurrencyIndex);
     selectRegion(region);
   }
 

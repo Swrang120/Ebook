@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-seller-layer-v286";
+const CACHE_NAME = "ebook-learn-offline-shell-v287";
 const APP_FILES = [
   "./", "./index.html",
   "./New Project 1 [79BC62B].png", "./New Project 1 [490F812].png", "./New Project 1 [9688D0D].png",
@@ -43,34 +43,60 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   const isNavigation = request.mode === "navigate";
-  const isUpdatableAsset = /\.(?:html|js|css)$/.test(url.pathname);
+  const path = url.pathname;
+  const isShellAsset = /\\.(?:css|js|svg|png|jpe?g|webp|woff2?)$/i.test(path);
 
-  // GitHub Pages root URLs end in "/", not ".html". Treat every navigation
-  // as network-first so a cached "./" can never pin the old index.html.
-  if (isNavigation || isUpdatableAsset) {
-    event.respondWith(
-      fetch(request, { cache: "no-cache" })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          return (await caches.match(request)) || (await caches.match("./index.html"));
-        })
-    );
+  // Keep the app shell instantly available offline. The new cache version is
+  // populated during install, so CSS/JS/logo assets are ready before activation.
+  if (isShellAsset) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) {
+        event.waitUntil(fetch(request).then(response => {
+          if (response.ok) return caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
+        }).catch(() => {}));
+        return cached;
+      }
+      try {
+        const response = await fetch(request);
+        if (response.ok) await (await caches.open(CACHE_NAME)).put(request, response.clone());
+        return response;
+      } catch (_) {
+        return (await caches.match("./index.html")) || Response.error();
+      }
+    })());
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then(cached => cached || fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+  if (isNavigation) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request) || await caches.match("./index.html");
+      try {
+        const network = await Promise.race([
+          fetch(request, { cache: "no-cache" }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("navigation-timeout")), 5000))
+        ]);
+        if (network && network.ok) {
+          const copy = network.clone();
+          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
+        }
+        return network;
+      } catch (_) {
+        return cached || Response.error();
       }
+    })());
+    return;
+  }
+
+  // Other same-origin GET requests use network-first with the cached response
+  // as a fallback; cross-origin Supabase/API traffic remains untouched.
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response.ok) event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone())));
       return response;
-    }).catch(() => caches.match("./index.html")))
-  );
+    } catch (_) {
+      return (await caches.match(request)) || (await caches.match("./index.html")) || Response.error();
+    }
+  })());
 });

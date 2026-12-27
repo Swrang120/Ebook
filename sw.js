@@ -50,7 +50,7 @@ self.addEventListener("fetch", event => {
   // populated during install, so CSS/JS/logo assets are ready before activation.
   if (isShellAsset) {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
+      const cached = await caches.match(request, { ignoreSearch: true });
       if (cached) {
         event.waitUntil(fetch(request).then(response => {
           if (response.ok) return caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));

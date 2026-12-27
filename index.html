@@ -87,6 +87,17 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @keyframes ebookLoaderSpin{to{transform:rotate(360deg)}}
 @keyframes ebookLoaderPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before{animation:none!important;transition:none!important}}
+
+#brandPreloader .loader-panel{box-shadow:0 10px 28px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#brandPreloader .loader-logo-box{box-shadow:0 5px 16px rgba(124,92,255,.2)}
+#brandPreloader.is-network-state{align-items:flex-end;padding:16px 14px max(16px,env(safe-area-inset-bottom));background:rgba(5,8,20,.58)}
+#brandPreloader.is-network-state .loader-panel{width:min(100%,520px);padding:24px 20px 20px;border-radius:24px 24px 18px 18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#brandPreloader .loader-cached-btn{display:none;min-height:46px;margin:10px auto 0;padding:0 18px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.07);color:#eef0ff;font:650 13px system-ui,sans-serif;cursor:pointer}
+#brandPreloader.is-network-state .loader-cached-btn{display:inline-flex;align-items:center;justify-content:center}
+#brandPreloader .loader-retry-btn:disabled{opacity:.65;cursor:wait}
+#brandPreloader .loader-spinner{margin:8px auto 17px}
+.book-grid[aria-busy="true"]{min-height:220px}
+@media(prefers-reduced-motion:reduce){#brandPreloader,#brandPreloader *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 <link rel="stylesheet" href="css/style.css?v=236">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
@@ -101,34 +112,74 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
   <h2 id="loaderTitle" class="loader-title">EBOOK LEARN</h2>
   <p id="loaderDesc" class="loader-desc">Preparing your digital bookshelf…</p>
   <button id="loaderRetryBtn" class="loader-retry-btn" type="button">↻ Retry Connection</button>
+  <button id="loaderCachedBtn" class="loader-cached-btn" type="button">▤ Open Saved / Cached Books</button>
   <p class="loader-brand-caption">READ · LEARN · GROW</p>
  </div>
 </div>
 <script>
 (()=> {
- const screen=document.getElementById("brandPreloader"),title=document.getElementById("loaderTitle"),desc=document.getElementById("loaderDesc"),retry=document.getElementById("loaderRetryBtn");
- let ready=false,slowTimer=0,networkBlocked=false;
- const showNetwork=(slow=false)=>{networkBlocked=true;document.body.classList.add("app-network-blocked");screen.classList.remove("hidden");screen.classList.add("is-network-state");title.textContent=slow?"Network is Very Slow":"No Internet Connection";desc.textContent=slow?"The page is taking longer than expected. Check your connection and try again.":"Please turn on mobile data or Wi-Fi, then retry.";retry.hidden=false;};
- const hideLoader=()=>{if(!ready||!navigator.onLine||networkBlocked)return;screen.classList.remove("is-network-state");document.body.classList.remove("app-loading","app-network-blocked");requestAnimationFrame(()=>screen.classList.add("hidden"));};
- retry.addEventListener("click",()=>{if(!navigator.onLine){desc.textContent="Still offline. Turn on mobile data or Wi-Fi, then try again.";return;}title.textContent="Reconnecting…";desc.textContent="Refreshing EBOOK LEARN securely.";retry.hidden=true;screen.classList.remove("is-network-state");screen.querySelector(".loader-spinner").style.display="block";location.reload();});
+ const screen=document.getElementById("brandPreloader");
+ const title=document.getElementById("loaderTitle");
+ const desc=document.getElementById("loaderDesc");
+ const retry=document.getElementById("loaderRetryBtn");
+ const cached=document.getElementById("loaderCachedBtn");
+ let ready=false,slowTimer=0,networkBlocked=false,retrying=false;
+ const mainCss=()=>document.querySelector('link[href*="css/style.css"]');
+ const showNetwork=(slow=false)=>{
+  networkBlocked=true;
+  document.body.classList.add("app-network-blocked");
+  screen.classList.remove("hidden");
+  screen.classList.add("is-network-state");
+  title.textContent=slow?"Slow Network":"No Internet Connection";
+  desc.textContent=slow?"The connection is taking too long. Retry now or open books already saved on this device.":"You are offline. You can still open any books and app files saved on this device.";
+  retry.hidden=false;retry.disabled=false;retry.textContent="↻ Retry Now";
+  cached.hidden=false;
+ };
+ const hideLoader=()=>{
+  if(!ready||!navigator.onLine||networkBlocked)return;
+  screen.classList.remove("is-network-state");
+  document.body.classList.remove("app-loading","app-network-blocked");
+  requestAnimationFrame(()=>screen.classList.add("hidden"));
+ };
+ const openCached=()=>{
+  networkBlocked=false;ready=true;
+  document.body.classList.remove("app-loading","app-network-blocked");
+  screen.classList.remove("is-network-state");screen.classList.add("hidden");
+  document.getElementById("books")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+  window.dispatchEvent(new CustomEvent("ebook:cached-books-open"));
+ };
+ cached?.addEventListener("click",openCached);
+ retry.addEventListener("click",()=>{
+  if(retrying)return;
+  if(!navigator.onLine){desc.textContent="Still offline. Turn on mobile data or Wi-Fi, then try again.";return;}
+  retrying=true;retry.disabled=true;retry.textContent="Reconnecting…";
+  desc.textContent="Checking the connection and refreshing your bookshelf…";
+  try{navigator.vibrate?.(18);}catch(_){}
+  setTimeout(()=>location.reload(),180);
+ });
  if(!navigator.onLine)showNetwork(false);
- slowTimer=setTimeout(()=>{if(!ready)showNetwork(true);},9000);
-// Do not let a slow third-party script (reader/CDN) trap the storefront
-// behind the network preloader. Reveal it once the local stylesheet is ready.
-setTimeout(()=>{if(ready||!navigator.onLine)return;const css=document.querySelector('link[href*="css/style.css"]');if(css&&css.sheet){ready=true;networkBlocked=false;hideLoader();}},4500);
+ slowTimer=setTimeout(()=>{if(!ready)showNetwork(true);},7000);
  window.addEventListener("offline",()=>showNetwork(false));
- window.addEventListener("online",()=>{networkBlocked=false;title.textContent="Connection Restored";desc.textContent="Refreshing your digital bookshelf…";screen.classList.remove("is-network-state");screen.classList.remove("hidden");document.body.classList.add("app-loading");document.body.classList.remove("app-network-blocked");screen.querySelector(".loader-spinner").style.display="block";retry.hidden=true;setTimeout(()=>location.reload(),500);});
- window.addEventListener("load",async()=>{
+ window.addEventListener("online",()=>{
+  networkBlocked=false;ready=true;
   clearTimeout(slowTimer);
-  const mainCss=document.querySelector('link[href*="css/style.css"]');
-  if(!mainCss||!mainCss.sheet){showNetwork(true);return;}
-  try{if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,2500))]);}catch(_){}
-  const logo=screen.querySelector("img");
-  try{if(logo&&logo.decode)await Promise.race([logo.decode(),new Promise(resolve=>setTimeout(resolve,1200))]);}catch(_){}
-  ready=true;
+  screen.classList.remove("is-network-state");
+  document.body.classList.remove("app-loading","app-network-blocked");
+  screen.classList.add("hidden");
+  window.dispatchEvent(new CustomEvent("ebook:network-restored"));
+ });
+ document.addEventListener("DOMContentLoaded",()=>{
+  setTimeout(()=>{
+   const css=mainCss();
+   if(navigator.onLine&&css&&css.sheet){ready=true;hideLoader();}
+  },1800);
+ });
+ window.addEventListener("load",()=>{
+  clearTimeout(slowTimer);
+  const css=mainCss();
+  if(!css||!css.sheet){showNetwork(true);return;}
   if(!navigator.onLine){showNetwork(false);return;}
-  networkBlocked=false;
-  hideLoader();
+  ready=true;hideLoader();
  });
 })();
 </script>

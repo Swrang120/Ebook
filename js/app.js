@@ -1141,7 +1141,7 @@ async function loadSellerStudio(){
  const grossSales=validLedger.reduce((n,x)=>n+Number(x.gross_amount||0),0);
  const overviewLogo=$("sellerOverviewLogo");if(overviewLogo){const logoId=Number(profile.shop_logo_id)||1;overviewLogo.className="seller-overview-logo shop-logo-"+logoId;overviewLogo.innerHTML=shopLogoSvg(logoId);}
  const overviewName=$("sellerOverviewShopName");if(overviewName)overviewName.textContent=profile.display_name||"Your Shop";
- const overviewSellerId=$("sellerOverviewSellerId");if(overviewSellerId)overviewSellerId.textContent=profile.seller_code||"Pending assignment";
+ const overviewSellerId=$("sellerOverviewSellerId");if(overviewSellerId)overviewSellerId.textContent=String(profile.seller_code||"").trim()||"Not assigned yet";
  const overviewCount=$("sellerOverviewBookCount");if(overviewCount)overviewCount.textContent=sellerBookRowsForHistory.length+" Books";
  const overviewAvailable=$("sellerOverviewAvailable");if(overviewAvailable)overviewAvailable.textContent=moneyINR(available);
  const overviewGross=$("sellerOverviewGross");if(overviewGross)overviewGross.textContent="Total Sales: "+moneyINR(grossSales);

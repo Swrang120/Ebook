@@ -44,7 +44,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   const isNavigation = request.mode === "navigate";
   const path = url.pathname;
-  const isShellAsset = /\\.(?:css|js|svg|png|jpe?g|webp|woff2?)$/i.test(path);
+  const isShellAsset = /\.(?:css|js|svg|png|jpe?g|webp|woff2?)$/i.test(path);
 
   // Keep the app shell instantly available offline. The new cache version is
   // populated during install, so CSS/JS/logo assets are ready before activation.

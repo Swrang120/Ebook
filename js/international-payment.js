@@ -262,20 +262,26 @@
 
             const priceInr = Number(book?.price) || 0;
             const convertedPrice = convertFromInr(priceInr, opt);
-            const totalConverted = Number((convertedPrice * 1.1).toFixed(2));
+            const processingFee = Number((convertedPrice * 0.1).toFixed(2));
+            const totalConverted = Number((convertedPrice + processingFee).toFixed(2));
+            if (!Number.isFinite(priceInr) || priceInr <= 0 || !Number.isFinite(totalConverted)) {
+              throw new Error("The book price could not be calculated. Please reopen checkout.");
+            }
 
             const { error: insertErr } = await sb.from("ebook_payments").insert({
               user_id: usr.id,
               book_id: book.id,
-              amount: totalConverted,
-              cash_amount: totalConverted,
+              // Keep the INR catalogue amount for secure price validation.
+              // The foreign-currency quote remains visible to the admin in review_note.
+              amount: priceInr,
+              cash_amount: priceInr,
               token_amount: 0,
               payment_method: "international_qr",
               upi_app: opt.code,
               payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
               utr: refVal,
               status: "pending",
-              review_note: "International (" + opt.label + ") | Hint: " + detectedTool + " — Pending Admin Approval",
+              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | Hint: " + detectedTool + " | Pending Admin Approval",
             });
 
             if (insertErr) throw insertErr;

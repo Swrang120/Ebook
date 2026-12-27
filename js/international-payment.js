@@ -46,7 +46,7 @@
           ${imageOptions.map((option, index) => '<button type="button" class="ebook-intl-option' + (index === 0 ? ' is-active' : '') + '" data-intl-image-index="' + index + '" aria-pressed="' + (index === 0 ? 'true' : 'false') + '">' + option.label + '</button>').join("")}
         </div>
         <div class="ebook-intl-image-frame">
-          <img class="ebook-intl-image" id="ebookIntlOptionImage" src="${imageOptions[0].src}" alt="${imageOptions[0].alt}">
+          ${imageOptions.map((option, index) => '<img class="ebook-intl-image" data-intl-image-index="' + index + '" src="' + option.src + '" alt="' + option.alt + '"' + (index === 0 ? "" : " hidden") + ' loading="eager" decoding="async">').join("")}
         </div>
         <div class="ebook-intl-estimate" aria-live="polite">
           <span>Book price</span><strong id="ebookIntlBookPrice">—</strong>
@@ -95,12 +95,12 @@
     function selectImage(index) {
       const option = imageOptions[index];
       if (!option || !panel) return;
-      const image = panel.querySelector("#ebookIntlOptionImage");
-      if (image) {
-        image.src = option.src;
-        image.alt = option.alt;
-      }
-      panel.querySelectorAll("[data-intl-image-index]").forEach((button) => {
+      panel.querySelectorAll(".ebook-intl-image[data-intl-image-index]").forEach((image) => {
+        const active = Number(image.dataset.intlImageIndex) === index;
+        image.hidden = !active;
+        image.setAttribute("aria-hidden", String(!active));
+      });
+      panel.querySelectorAll(".ebook-intl-option[data-intl-image-index]").forEach((button) => {
         const active = Number(button.dataset.intlImageIndex) === index;
         button.classList.toggle("is-active", active);
         button.setAttribute("aria-pressed", String(active));

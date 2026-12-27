@@ -118,9 +118,10 @@ function initAuth(){
   const mobileAccount=document.getElementById("mobileAccountButton");
   const sidebarSeller=document.getElementById("sidebarSellBook");
   const mobileSeller=document.getElementById("mobileSellButton");
-  if(topAuth){const label=topAuth.querySelector(".account-btn-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";topAuth.setAttribute("aria-label",loggedIn?"Open my account":"Login or create an account");}
+  const signedOutNotice=document.getElementById("signedOutNotice");if(signedOutNotice)signedOutNotice.hidden=loggedIn;
+  if(topAuth){const label=topAuth.querySelector(".account-btn-label");if(label)label.textContent=loggedIn?"My Account":"Sign In";topAuth.classList.toggle("is-guest",!loggedIn);topAuth.classList.toggle("is-authenticated",loggedIn);topAuth.setAttribute("aria-label",loggedIn?"Open My Account Dashboard":"Sign in or register");}
   if(sidebarAccount){const label=sidebarAccount.querySelector(".sidebar-item-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";}
-  if(mobileAccount){const label=mobileAccount.querySelector("span:last-child");if(label)label.textContent=loggedIn?"Account":"Login / Signup";}
+  if(mobileAccount){const label=mobileAccount.querySelector(".mobile-account-label");if(label)label.textContent=loggedIn?"My Account":"My Library";mobileAccount.classList.toggle("is-guest",!loggedIn);mobileAccount.classList.toggle("is-authenticated",loggedIn);mobileAccount.setAttribute("aria-label",loggedIn?"Open My Account Dashboard":"Sign in to unlock your library");const lock=mobileAccount.querySelector(".nav-lock-indicator");if(lock)lock.hidden=loggedIn;}
   if(sidebarSeller)sidebarSeller.hidden=!loggedIn;
   if(mobileSeller)mobileSeller.hidden=false;
   if(!loggedIn){
@@ -167,6 +168,7 @@ document.addEventListener("click",event=>{
  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
  showLoginRequiredCard();
 },true);
+document.getElementById("signedOutSignIn")?.addEventListener("click",()=>{openAuth();authPanel("loginPanel");});
 document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("authModal").addEventListener("click",e=>{if(e.target.id==="authModal")closeAuth();});
  document.querySelectorAll("[data-auth-tab]").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("[data-auth-tab]").forEach(x=>x.classList.toggle("active",x===btn));authPanel(btn.dataset.authTab==="login"?"loginPanel":"signupPanel");}));

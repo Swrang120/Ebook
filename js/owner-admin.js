@@ -20,6 +20,20 @@
   panel.classList.add("owner-authorized");panel.hidden=false;return true;
  };
  const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ let paymentQueueChannel=null,paymentQueuePoll=null,paymentQueueRefreshTimer=0;
+ function watchPaymentQueue(client){
+  if(!paymentQueueChannel){
+   paymentQueueChannel=client.channel("owner-ebook-payment-queue")
+    .on("postgres_changes",{event:"*",schema:"public",table:"ebook_payments"},()=>{
+     if(document.hidden||$("adminSection")?.hidden)return;
+     clearTimeout(paymentQueueRefreshTimer);
+     paymentQueueRefreshTimer=setTimeout(()=>load(),450);
+    }).subscribe();
+  }
+  if(!paymentQueuePoll)paymentQueuePoll=window.setInterval(()=>{
+   if(!document.hidden&&!$("adminSection")?.hidden)load();
+  },20000);
+ }
 
  async function renderLyricsDisputeReadOnly(client,payments,host){
   const ids=[...new Set((payments||[]).filter(p=>["verified","completed"].includes(p.status)).map(p=>p.book_id).filter(Boolean))];
@@ -50,6 +64,7 @@
   [pendingHost,publishedHost,removedHost,paymentsHost].forEach(el=>{if(el)el.textContent="Loading…";});
   try{
    const {client}=await ownerUser();
+   watchPaymentQueue(client);
    window.EbookInternationalPayment?.renderAdminQueue($("ownerInternationalDemoQueue"));
    const paymentResult=await client.from("ebook_payments").select("id,user_id,book_id,amount,token_amount,cash_amount,payment_method,payer_name,utr,status,review_note,verification_details,ocr_confidence,ocr_match,upi_app,screenshot_path,created_at,reviewed_at").order("created_at",{ascending:false}).limit(300);
    if(paymentResult.error){paymentPanelHandled=true;if(paymentsHost)paymentsHost.textContent="Buyer payment records could not be loaded: "+paymentResult.error.message;}
@@ -63,7 +78,7 @@
      const receiptResult=p.screenshot_path?await client.storage.from("ebook-payment-receipts").createSignedUrl(p.screenshot_path,300):null;
      const receiptUrl=receiptResult?.data?.signedUrl||"";
      const bookTitle=(window.EBOOK_BOOKS||[]).find(book=>String(book.id)===String(p.book_id))?.title||("Book ID: "+p.book_id);
-     const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);const actions=state==="pending"?'<div class="owner-book-actions"><button type="button" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="verified">✓ Approve & Unlock</button><button type="button" class="danger" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="rejected">Reject</button></div>':'';return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · Total ₹'+Number(p.amount||0).toFixed(2)+' · Tokens ₹'+Number(p.token_amount||0).toFixed(2)+' · Cash ₹'+Number(p.cash_amount??p.amount??0).toFixed(2)+'</small><small>UTR: '+escapeHtml(p.utr||"—")+' · '+escapeHtml(p.upi_app||"UPI")+' · Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><small>OCR confidence: '+Number(p.ocr_confidence||0).toFixed(1)+'% · OCR match: '+(p.ocr_match?"Yes":"No")+' (evidence only)</small>'+(p.review_note?'<small class="owner-pay-reason">'+escapeHtml(p.review_note)+'</small>':'')+(receiptUrl?'<a class="owner-manuscript-link" href="'+escapeHtml(receiptUrl)+'" target="_blank" rel="noopener">View payment receipt ↗</a>':'<small>Receipt image unavailable</small>')+'<div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · OCR evidence</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending owner review":state==="verified"?"Owner approved":"Rejected")+'</span></div>'+actions+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
+     const checks=p.verification_details||{},labels={receiver:"Receiver / UPI ID",amount:"Amount",utr:"UTR",payer:"Payer name",date:"Payment date",success:"Success status"},failed=Object.entries(labels).filter(([key])=>checks[key]!==true).map(([,label])=>label);const actions=state==="pending"?'<div class="owner-book-actions"><button type="button" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="verified">✓ Approve & Unlock</button><button type="button" class="danger" data-owner-payment="'+escapeHtml(p.id)+'" data-payment-decision="rejected">Reject</button></div>':'';return '<article class="owner-payment-row"><div class="owner-payment-main"><b>'+escapeHtml(bookTitle)+'</b><small>Buyer: '+escapeHtml(p.payer_name||"—")+' · Catalogue price: ₹'+Number(p.amount||0).toFixed(2)+'</small><small>Channel: '+escapeHtml(p.payment_method==="international_qr"?"International QR":p.payment_method||"UPI")+' · Currency / Option: '+escapeHtml(p.upi_app||"UPI")+' · Transaction / Reference ID: '+escapeHtml(p.utr||"—")+'</small><small>Submitted: '+escapeHtml(safeDate(p.created_at))+'</small><small>OCR confidence: '+Number(p.ocr_confidence||0).toFixed(1)+'% · OCR match: '+(p.ocr_match?"Yes":"No")+' (evidence only)</small>'+(p.review_note?'<small class="owner-pay-reason">'+escapeHtml(p.review_note)+'</small>':'')+(receiptUrl?'<a class="owner-manuscript-link" href="'+escapeHtml(receiptUrl)+'" target="_blank" rel="noopener">View payment receipt ↗</a>':'<small>Receipt image unavailable</small>')+'<div class="owner-pay-track"><span class="done">1 · Submitted</span><span class="'+(p.ocr_match?"done":"problem")+'">2 · OCR evidence</span><span class="'+(state==="pending"?"waiting":state==="verified"?"done":"problem")+'">3 · '+escapeHtml(state==="pending"?"Pending owner review":state==="verified"?"Owner approved":"Rejected")+'</span></div>'+actions+'</div><span class="owner-payment-status status-'+escapeHtml(state)+'">'+escapeHtml(state.toUpperCase())+'</span></article>';
     }))).join(""):'<div class="owner-empty">No buyer payment requests yet.</div>';
    }
    try{await renderLyricsDisputeReadOnly(client,paymentResult.data||[],paymentsHost);}catch(chatReviewError){console.warn("Lyrics dispute messages could not load:",chatReviewError);let disputePanel=document.getElementById("ownerLyricsDisputes");if(!disputePanel){disputePanel=document.createElement("section");disputePanel.id="ownerLyricsDisputes";disputePanel.className="owner-admin-card";paymentsHost?.appendChild(disputePanel);}disputePanel.textContent="Lyrics dispute messages are temporarily unavailable."}

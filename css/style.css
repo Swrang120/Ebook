@@ -5701,3 +5701,101 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
  #signedInPanel .account-sidebar .account-tab,
  #sellerPanel .seller-dashboard-sidebar .seller-nav{transition:none!important}
 }
+
+
+/* FINAL CASCADE FIX v2 — force the three requested designs above legacy theme rules. */
+/* 1) Login / Sign-up glass card */
+#authModal.auth-backdrop:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))){
+ background:radial-gradient(ellipse at 16% 10%,rgba(143,112,211,.30),transparent 43%),rgba(9,12,27,.84)!important;
+ -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important;
+}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card{
+ color:#fff!important;
+ background:linear-gradient(145deg,rgba(35,34,61,.97),rgba(18,24,45,.97))!important;
+ border:1px solid rgba(224,211,255,.30)!important;border-radius:25px!important;
+ box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.14)!important;
+}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-panel h2,
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-brand,
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-field>span:first-child{color:#fff!important}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-subtitle,
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-field small{color:rgba(242,238,255,.70)!important}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-input-wrap{
+ background:rgba(255,255,255,.075)!important;border:1px solid rgba(231,220,255,.28)!important;border-radius:12px!important;
+}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-input-wrap input{
+ color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-input-wrap input::placeholder{color:rgba(242,238,255,.48)!important}
+#authModal:not(:has(#signedInPanel:not([hidden]))):not(:has(#sellerPanel:not([hidden]))) .auth-card .auth-submit{
+ color:#26213b!important;background:linear-gradient(115deg,#fff,#e1d5ff 58%,#c9e8f2)!important;border:1px solid rgba(255,255,255,.55)!important;border-radius:12px!important;
+}
+
+/* 2) Liquid OTP: selectors match the real [data-otp-boxes] generated markup. */
+#authModal .auth-otp-boxes.liquid-otp{
+ position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:8px!important;min-height:60px!important;margin:8px 0 5px!important;overflow:visible!important;
+}
+#authModal .auth-otp-boxes.liquid-otp .liquid-otp-slot{
+ position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;
+ min-width:0!important;height:56px!important;border:1px solid rgba(225,207,164,.48)!important;
+ border-radius:13px!important;background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.045))!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.18),0 8px 22px rgba(0,0,0,.18)!important;
+}
+#authModal .auth-otp-boxes.liquid-otp .liquid-otp-slot.active{
+ border-color:#e5cc91!important;box-shadow:0 0 0 2px rgba(222,190,125,.15),0 0 22px rgba(222,190,125,.22)!important;
+}
+#authModal .auth-otp-boxes.liquid-otp .liquid-otp-slot span{
+ color:#fff7e6!important;font-size:24px!important;font-weight:600!important;text-shadow:0 0 14px rgba(220,193,139,.45)!important;
+}
+#authModal .auth-otp-boxes.liquid-otp .liquid-otp-canvas{position:absolute!important;inset:0!important;z-index:2!important;width:100%;height:100%;pointer-events:none!important}
+#authModal .auth-otp-boxes.liquid-otp .liquid-otp-input{z-index:4!important}
+#authModal .auth-otp-hint{color:rgba(244,237,221,.75)!important}
+@media(max-width:390px){#authModal .auth-otp-boxes.liquid-otp{gap:5px!important}#authModal .auth-otp-boxes.liquid-otp .liquid-otp-slot{height:50px!important}}
+
+/* 3) Main navigation sidebar — exact existing #appSidebar / .app-sidebar. */
+#appSidebar.app-sidebar{
+ background:linear-gradient(165deg,#11182c 0%,#1c2742 58%,#302746 100%)!important;color:#f7f4ff!important;
+ border-right:1px solid rgba(255,255,255,.16)!important;box-shadow:20px 0 60px rgba(5,9,24,.48)!important;
+}
+#appSidebar .sidebar-head{border-bottom:1px solid rgba(255,255,255,.16)!important}
+#appSidebar .sidebar-head .brand,#appSidebar .sidebar-user strong{color:#fff!important}
+#appSidebar .sidebar-head .brand-light{color:#cbb7ff!important}
+#appSidebar .sidebar-user{background:rgba(255,255,255,.085)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:15px!important}
+#appSidebar .sidebar-user small{color:rgba(239,235,250,.68)!important}
+#appSidebar .sidebar-link{
+ color:rgba(246,243,255,.86)!important;background:rgba(255,255,255,.035)!important;
+ border:1px solid rgba(255,255,255,.07)!important;border-radius:13px!important;
+}
+#appSidebar .sidebar-link .sidebar-item-icon{color:#d7c7ff!important;background:rgba(255,255,255,.10)!important;border-radius:9px!important}
+#appSidebar .sidebar-link:hover{color:#fff!important;background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.2)!important}
+#appSidebar .sidebar-link.active{color:#fff!important;background:linear-gradient(100deg,rgba(179,149,238,.32),rgba(255,255,255,.08))!important;border-color:rgba(213,196,248,.32)!important;box-shadow:inset 3px 0 #d0baff!important}
+#appSidebar .sidebar-footer{color:rgba(236,230,249,.65)!important;border-top-color:rgba(255,255,255,.16)!important}
+
+/* Reader and Seller dashboard sidebars use their real IDs and classes. */
+#signedInPanel #accountSidebar.account-sidebar,
+#sellerPanel #sellerSidebar.seller-dashboard-sidebar{
+ background:linear-gradient(165deg,#11182c 0%,#1c2742 58%,#302746 100%)!important;
+ color:#f7f4ff!important;border:1px solid rgba(255,255,255,.15)!important;
+ box-shadow:0 18px 45px rgba(5,9,24,.30)!important;
+}
+#signedInPanel #accountSidebar .account-sidebar-heading,
+#sellerPanel #sellerSidebar .seller-sidebar-title{border-bottom-color:rgba(255,255,255,.18)!important}
+#signedInPanel #accountSidebar .account-sidebar-kicker,
+#sellerPanel #sellerSidebar .seller-sidebar-title>span{color:#cbb7ff!important}
+#signedInPanel #accountSidebar .account-sidebar-heading strong{color:#fff!important}
+#signedInPanel #accountSidebar .account-tab,
+#sellerPanel #sellerSidebar .seller-nav{
+ color:rgba(246,243,255,.86)!important;background:rgba(255,255,255,.035)!important;
+ border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;
+}
+#signedInPanel #accountSidebar .account-tab:hover,
+#sellerPanel #sellerSidebar .seller-nav:hover{color:#fff!important;background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.2)!important}
+#signedInPanel #accountSidebar .account-tab.active,
+#sellerPanel #sellerSidebar .seller-nav.active{
+ color:#fff!important;background:linear-gradient(100deg,rgba(179,149,238,.32),rgba(255,255,255,.08))!important;
+ border-color:rgba(213,196,248,.32)!important;box-shadow:inset 3px 0 #d0baff!important;
+}
+#signedInPanel #accountSidebar .account-nav-group-label{color:#cbb7ff!important}
+#signedInPanel #accountSidebar .account-sidebar-footer,
+#sellerPanel #sellerSidebar .seller-sidebar-bottom{border-top-color:rgba(255,255,255,.18)!important;color:#e4dcf2!important}

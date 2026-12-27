@@ -5463,3 +5463,81 @@ body.seller-store-open{overflow:hidden!important}body.seller-store-open>#app,bod
 .book-taxonomy-badge{display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 44px);padding:5px 8px;border:1px solid rgba(126,102,186,.18);border-radius:20px;background:#f1edfb;color:#66519a!important;font-size:9px!important;font-weight:750;line-height:1.2;white-space:normal}.book-taxonomy-badge i{font-style:normal;color:#a28dcf}.catalog-empty-state{padding:34px 18px;border:1px dashed #d9d1e9;border-radius:17px;background:#faf8ff;text-align:center;color:#514765}.catalog-empty-state strong{display:block;font-size:16px}.catalog-empty-state p{margin:7px 0 13px;color:#817a90;font-size:11px}.catalog-empty-state button{min-height:40px;padding:0 17px;border:0;border-radius:10px;background:#7053bd;color:#fff;font-size:11px;font-weight:800}
 @media(max-width:760px){.catalog-filter-bar{gap:6px;margin-top:8px}.catalog-filter-open{min-height:38px;padding:0 10px;font-size:11px}.catalog-filter-hint{font-size:9px}.catalog-active-chip{min-height:27px;padding:5px 8px;font-size:9px}.catalog-reset-all{font-size:9px;padding-inline:5px}.catalog-filter-head{padding:17px 17px 13px}.catalog-filter-body{padding-inline:17px}.catalog-filter-drawer{max-height:88dvh}}
 @media(prefers-reduced-motion:reduce){.catalog-filter-drawer{animation:none!important}}
+
+
+/* Glassmorphism login treatment adapted to the existing EBOOK LEARN auth flow.
+   Keeps the real Supabase login, Gmail OTP signup and password-recovery forms intact. */
+#authModal.auth-backdrop{
+  background:radial-gradient(ellipse at 18% 12%,rgba(126,103,205,.30),transparent 42%),rgba(12,13,29,.72);
+  -webkit-backdrop-filter:blur(15px);
+  backdrop-filter:blur(15px);
+}
+#authModal .auth-card{
+  color:#fff;
+  background:linear-gradient(145deg,rgba(36,35,62,.82),rgba(21,25,48,.72));
+  border:1px solid rgba(255,255,255,.34);
+  border-radius:24px;
+  box-shadow:0 26px 90px rgba(8,8,24,.42),inset 0 1px 0 rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+}
+#authModal .auth-brand{color:#fff}
+#authModal .auth-brand .brand-light{color:#c9b9ff}
+#authModal .auth-card>.close-btn{color:#fff;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:50%;width:34px;height:34px}
+#authModal .auth-security-banner{
+  position:relative;overflow:hidden;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.20);
+  border-radius:13px;color:#fff;
+}
+#authModal .auth-security-banner small{color:rgba(255,255,255,.72)}
+#authModal .auth-tabs{background:rgba(5,8,24,.34);border:1px solid rgba(255,255,255,.12)}
+#authModal .auth-tab{color:rgba(255,255,255,.72)}
+#authModal .auth-tab.active{color:#28213e;background:linear-gradient(120deg,#fff,#e8e1ff);box-shadow:0 4px 14px rgba(0,0,0,.15)}
+#authModal .auth-panel h2{color:#fff}
+#authModal .auth-panel .section-kicker{color:#c9b8ff}
+#authModal .auth-subtitle{color:rgba(255,255,255,.74)}
+#authModal .auth-panel label{color:rgba(255,255,255,.88)}
+#authModal .auth-field small{color:rgba(255,255,255,.65)}
+#authModal .auth-input-wrap{
+  background:rgba(255,255,255,.075);
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:11px;
+  transition:border-color .2s,background .2s,box-shadow .2s;
+}
+#authModal .auth-input-wrap:focus-within{
+  background:rgba(255,255,255,.12);
+  border-color:#c4afff;
+  box-shadow:0 0 0 3px rgba(181,157,255,.16);
+}
+#authModal .auth-input-wrap>i{color:#d6caff}
+#authModal .auth-panel .auth-input-wrap input{
+  color:#fff;background:transparent;border:0;box-shadow:none;
+}
+#authModal .auth-panel .auth-input-wrap input::placeholder{color:rgba(255,255,255,.48)}
+#authModal .auth-panel .auth-input-wrap input:focus{border:0;box-shadow:none}
+#authModal .auth-eye{color:#fff}
+#authModal .auth-submit{
+  color:#29213f;
+  background:linear-gradient(115deg,#fff 0%,#e4d9ff 52%,#c5e8f2 100%);
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:11px;
+  box-shadow:0 8px 22px rgba(5,6,22,.22);
+}
+#authModal .auth-submit:hover{filter:brightness(1.04);transform:translateY(-1px)}
+#authModal .auth-text-btn{color:#d7c8ff}
+#authModal .auth-feedback{color:#a7f0d1}
+#authModal .auth-feedback.error,#authModal .auth-field-error{color:#ffb6c1}
+#authModal .auth-email-conflict,#authModal .auth-otp-hint,#authModal .auth-resend-row{
+  color:rgba(255,255,255,.78);
+}
+#authModal .auth-otp-boxes input{
+  color:#fff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.28);
+}
+@media(max-width:760px){
+  #authModal.auth-backdrop{padding:12px;align-items:center}
+  #authModal .auth-card{width:min(100%,520px);max-height:92dvh;border-radius:23px;padding:24px 20px calc(22px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  #authModal .auth-input-wrap,#authModal .auth-submit{transition:none}
+}

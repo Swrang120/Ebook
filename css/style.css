@@ -6496,3 +6496,20 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
 #manualPaymentModal .ebook-pay-method-pills button[data-payment-app="PhonePe"]>span:last-child{
  font-size:11px!important;font-weight:850!important;letter-spacing:.1px!important
 }
+
+
+/* Paytm's recognizable two-tone wordmark in its white app tile. */
+#manualPaymentModal .pay-app-icon.pay-app-paytm{
+ width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important;
+ display:grid!important;place-items:center!important;padding:5px!important;
+ border-radius:15px!important;background:#fff!important;
+ border:1px solid rgba(255,255,255,.78)!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.2),inset 0 1px 0 #fff!important;
+}
+#manualPaymentModal .pay-app-paytm .paytm-wordmark{
+ display:inline-flex;align-items:center;justify-content:center;
+ font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:800;
+ letter-spacing:-1.1px;line-height:1;white-space:nowrap;
+}
+#manualPaymentModal .pay-app-paytm .paytm-wordmark span:first-child{color:#002970}
+#manualPaymentModal .pay-app-paytm .paytm-wordmark span:last-child{color:#00baf2}

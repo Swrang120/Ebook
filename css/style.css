@@ -6394,3 +6394,24 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
 #sellerPanel.seller-onboarding-only .seller-welcome-apply{cursor:pointer!important;opacity:1!important;pointer-events:auto!important}
 #sellerPanel.seller-onboarding-only #sellerApplicationStatus[hidden],#sellerPanel.seller-onboarding-only #sellerJoinPanel[hidden]{display:none!important}
 #sellerPanel.seller-onboarding-only #sellerJoinPanel:not([hidden]){display:block!important}
+
+
+/* EBOOK LEARN · premium India Razorpay checkout polish */
+#manualPaymentModal .ebook-pay-methods{margin-top:18px}
+#manualPaymentModal .ebook-pay-method-pills{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px!important}
+#manualPaymentModal .ebook-pay-method-pills button{min-width:0!important;min-height:76px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:9px 5px!important;border:1px solid rgba(185,190,255,.19)!important;border-radius:15px!important;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035))!important;color:#f5f4ff!important;font-size:10px!important;font-weight:800!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 7px 18px rgba(0,0,0,.13)!important;transition:border-color .18s,background .18s,transform .18s!important}
+#manualPaymentModal .ebook-pay-method-pills button:active{transform:scale(.97)}
+#manualPaymentModal .ebook-pay-method-pills button.active{border-color:#b8a8ff!important;background:linear-gradient(145deg,rgba(116,94,255,.32),rgba(65,76,170,.22))!important;box-shadow:0 0 0 1px rgba(175,157,255,.16),0 8px 22px rgba(80,65,190,.18)!important}
+#manualPaymentModal .pay-app-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:11px;background:rgba(255,255,255,.96);font-size:16px;font-weight:950;line-height:1}
+#manualPaymentModal .pay-app-icon svg{display:block;width:27px;height:27px}
+#manualPaymentModal .pay-app-phonepe{background:linear-gradient(145deg,#6b2ed2,#4b168f);color:#fff;font-size:19px}
+#manualPaymentModal .pay-app-paytm{background:#fff;color:#00a8e8;font-size:12px;font-weight:950;letter-spacing:-.8px}
+#manualPaymentModal .pay-app-upi{background:linear-gradient(135deg,#f4f1ff,#dce5ff);color:#3e3c79;font-size:11px;font-style:italic}
+#manualPaymentModal .pay-app-card{background:linear-gradient(135deg,#f7dba5,#b8a6ff);color:#28234c;font-size:18px}
+#manualPaymentModal .ebook-pay-qr-note{border-color:rgba(157,145,255,.28)!important;background:linear-gradient(110deg,rgba(89,76,185,.2),rgba(65,90,170,.1))!important}
+#manualPaymentModal .ebook-pay-footer{position:sticky!important;bottom:0!important;z-index:8!important;padding:14px 18px calc(13px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(25,25,57,.98),#11152c)!important;border-top:1px solid rgba(185,175,255,.18)!important;box-shadow:0 -12px 30px rgba(0,0,0,.28)!important}
+#manualPaymentModal #razorpayBookPay{min-height:58px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:16px!important;background:linear-gradient(105deg,#e9c77f 0%,#d6ad62 37%,#665ce8 100%)!important;color:#17152e!important;font-size:16px!important;font-weight:950!important;letter-spacing:.1px!important;box-shadow:0 8px 25px rgba(112,88,225,.27),inset 0 1px 0 rgba(255,255,255,.42)!important}
+#manualPaymentModal #razorpayBookPay:disabled{opacity:.62!important;filter:saturate(.6)}
+#manualPaymentModal .ebook-pay-secure-caption{display:flex!important;align-items:center;justify-content:center;gap:5px;margin:8px auto 0!important;color:#b8f0d8!important;font-size:10px!important;font-weight:850!important;letter-spacing:.15px}
+#manualPaymentModal .ebook-pay-verification-caption{display:block;margin:4px auto 0!important;color:#a4a8c1!important;text-align:center;font-size:9px!important;line-height:1.4!important}
+@media(max-width:380px){#manualPaymentModal .ebook-pay-method-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important}#manualPaymentModal .ebook-pay-method-pills button{min-height:70px!important;font-size:9px!important}#manualPaymentModal .ebook-pay-footer{padding-left:13px!important;padding-right:13px!important}#manualPaymentModal #razorpayBookPay{min-height:56px!important;font-size:14px!important}}

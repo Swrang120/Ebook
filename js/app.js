@@ -1214,40 +1214,61 @@ async function loadSellerStudio(){
 }
 
 
-/* Live hero carousel: uses the same real catalogue entries as the storefront. */
+/* Multilingual 3D hero showcase: real catalogue books, shuffled by language. */
 let heroBookOrder=[],heroBookIndex=0,heroBookSignature="";
 function shuffleHeroBooks(items){
- const list=items.slice();
- for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
- return list;
+ const groups=new Map();
+ for(const book of items){
+  const language=String(book.languageLabel||book.language||"Other languages").trim()||"Other languages";
+  if(!groups.has(language))groups.set(language,[]);
+  groups.get(language).push(book);
+ }
+ const languages=[...groups.keys()];
+ for(let i=languages.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[languages[i],languages[j]]=[languages[j],languages[i]];}
+ for(const list of groups.values()){
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ }
+ const mixed=[];
+ let remaining=true;
+ while(remaining){
+  remaining=false;
+  for(const language of languages){const next=groups.get(language).shift();if(next){mixed.push(next);remaining=true;}}
+ }
+ return mixed;
 }
 function renderHeroBookCarousel(forceShuffle=false){
  const root=$("heroBookCarousel");if(!root)return;
  const available=books.filter(book=>book&&book.id&&String(book.title||"").trim());
- const signature=available.map(book=>String(book.id)).join("|");
+ const signature=available.map(book=>String(book.id)+"@"+String(book.languageLabel||book.language||"")).join("|");
  if(forceShuffle||signature!==heroBookSignature){
   heroBookSignature=signature;heroBookOrder=shuffleHeroBooks(available);
   heroBookIndex=heroBookOrder.length?Math.floor(Math.random()*heroBookOrder.length):0;
  }
  const book=heroBookOrder[heroBookIndex];
  const image=$("heroBookCover"),fallback=$("heroBookFallback"),stage=$("heroBookStage");
+ const coverDescription=$("heroBookCoverDescription"),description=$("heroBookDescription");
  if(!book){
   if(image){image.hidden=true;image.removeAttribute("src");}
   if(fallback){fallback.hidden=false;fallback.querySelector("strong").textContent="Your next read is waiting";}
+  if(coverDescription)coverDescription.textContent="";
   $("heroBookTitle").textContent="Explore the EBOOK LEARN collection";
-  $("heroBookAuthor").textContent="BOOKSHELF";$("heroBookCategory").textContent="FEATURED READ";
+  $("heroBookAuthor").textContent="BOOKSHELF";$("heroBookCategory").textContent="LANGUAGE EDITIONS";
+  if(description)description.textContent="Explore books and ideas in different languages.";
   $("heroBookCounter").textContent="0 / 0";if(stage)stage.dataset.openBook="";return;
  }
  const cover=String(book.coverImage||"").trim();
+ const bookDescription=String(book.description||"Explore ideas, knowledge and stories in this language edition.").trim();
  if(image){image.hidden=!cover;if(cover){image.src=cover;image.alt=book.title+" book cover";}else image.removeAttribute("src");}
  if(fallback){
   fallback.hidden=!!cover;
   if(!cover){fallback.querySelector("strong").textContent=book.title;fallback.style.background="linear-gradient(145deg,"+(book.colors?.[0]||"#a995e8")+","+(book.colors?.[1]||"#283b68")+")";}
  }
+ if(coverDescription)coverDescription.textContent=bookDescription;
  if(stage){stage.dataset.openBook=String(book.id);stage.setAttribute("aria-label","Open "+book.title+" book details");stage.classList.remove("hero-book-changing");void stage.offsetWidth;stage.classList.add("hero-book-changing");}
  $("heroBookTitle").textContent=book.title;
  $("heroBookAuthor").textContent=book.author||book.storeName||"EBOOK LEARN";
- $("heroBookCategory").textContent=String(book.languageLabel||book.language||book.category||"FEATURED READ").toUpperCase();
+ $("heroBookCategory").textContent=String(book.languageLabel||book.language||"LANGUAGE EDITION").toUpperCase();
+ if(description)description.textContent=bookDescription;
  $("heroBookCounter").textContent=(heroBookIndex+1)+" / "+heroBookOrder.length;
 }
 function moveHeroBook(step){

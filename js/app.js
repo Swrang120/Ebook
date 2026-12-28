@@ -103,7 +103,8 @@ function updateShopIdentityPreview(){const form=$("sellerProfileForm");if(!form)
 let bookLikeCounts={},myBookLikes=new Set();
 const catalogueFilterState={languages:[],categories:[],formats:[]};
 let draftCatalogueFilters={languages:[],categories:[],formats:[]};
-const FILTER_LANGUAGES=["Assamese","Bengali","Bodo","English","Hindi","Nepali","Spanish","Korean","French","Arabic","Chinese","Japanese","German","Italian","Portuguese","Russian","Urdu","Sanskrit","Tamil","Telugu","Marathi","Punjabi","Gujarati","Odia","Malayalam","Kannada","Manipuri","Mizo","Khasi","Garo","Tibetan","Thai","Vietnamese","Indonesian","Turkish","Persian","Swahili"];\nlet catalogueLanguagesExpanded=false;
+const FILTER_LANGUAGES=["Assamese","Bengali","Bodo","English","Hindi","Nepali","Spanish","Korean","French","Arabic","Chinese","Japanese","German","Italian","Portuguese","Russian","Urdu","Sanskrit","Tamil","Telugu","Marathi","Punjabi","Gujarati","Odia","Malayalam","Kannada","Manipuri","Mizo","Khasi","Garo","Tibetan","Thai","Vietnamese","Indonesian","Turkish","Persian","Swahili"];
+let catalogueLanguagesExpanded=false;
 const FILTER_CATEGORIES=["E-Book","Lyrics","Poetry"];
 const FILTER_FORMATS=["E-Book","Audiobook","PDF Guide","Paperback"];
 function normalizeCatalogueCategory(book){const raw=String(book.category||book.subcategory||"").toLowerCase();if(/lyric/.test(raw))return "Lyrics";if(/poet|poem|shayari|কবিতা/.test(raw))return "Poetry";return "E-Book";}

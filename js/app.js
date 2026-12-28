@@ -1238,58 +1238,26 @@ function shuffleHeroBooks(items){
 }
 function renderHeroBookCarousel(forceShuffle=false){
  const root=$("heroBookCarousel");if(!root)return;
- const available=books.filter(book=>book&&book.id&&String(book.title||"").trim());
- const signature=available.map(book=>String(book.id)+"@"+String(book.languageLabel||book.language||"")).join("|");
- if(forceShuffle||signature!==heroBookSignature){
-  heroBookSignature=signature;heroBookOrder=shuffleHeroBooks(available);
-  heroBookIndex=heroBookOrder.length?Math.floor(Math.random()*heroBookOrder.length):0;
- }
- const book=heroBookOrder[heroBookIndex];
- const image=$("heroBookCover"),fallback=$("heroBookFallback"),stage=$("heroBookStage");
- const coverDescription=$("heroBookCoverDescription"),description=$("heroBookDescription");
- if(!book){
-  if(image){image.hidden=true;image.removeAttribute("src");}
-  if(fallback){fallback.hidden=false;fallback.querySelector("strong").textContent="Your next read is waiting";}
-  if(coverDescription)coverDescription.textContent="";
-  $("heroBookTitle").textContent="Explore the EBOOK LEARN collection";
-  $("heroBookAuthor").textContent="BOOKSHELF";$("heroBookCategory").textContent="LANGUAGE EDITIONS";
-  if(description)description.textContent="Explore books and ideas in different languages.";
-  $("heroBookCounter").textContent="0 / 0";if(stage)stage.dataset.openBook="";return;
- }
- const cover=String(book.coverImage||"").trim();
- const bookDescription=String(book.description||"Explore ideas, knowledge and stories in this language edition.").trim();
- if(image){image.hidden=!cover;if(cover){image.src=cover;image.alt=book.title+" book cover";}else image.removeAttribute("src");}
- if(fallback){
-  fallback.hidden=!!cover;
-  if(!cover){fallback.querySelector("strong").textContent=book.title;fallback.style.background="linear-gradient(145deg,"+(book.colors?.[0]||"#a995e8")+","+(book.colors?.[1]||"#283b68")+")";}
- }
- if(coverDescription)coverDescription.textContent=bookDescription;
- if(stage){stage.dataset.openBook=String(book.id);stage.setAttribute("aria-label","Open "+book.title+" book details");stage.classList.remove("hero-book-changing");void stage.offsetWidth;stage.classList.add("hero-book-changing");}
- $("heroBookTitle").textContent=book.title;
- $("heroBookAuthor").textContent=book.author||book.storeName||"EBOOK LEARN";
- $("heroBookCategory").textContent=String(book.languageLabel||book.language||"LANGUAGE EDITION").toUpperCase();
- if(description)description.textContent=bookDescription;
- $("heroBookCounter").textContent=(heroBookIndex+1)+" / "+heroBookOrder.length;
+ const models=[...root.querySelectorAll(".hero-art-book")];if(!models.length)return;
+ if(forceShuffle)heroBookIndex=Math.floor(Math.random()*models.length);
+ heroBookIndex=((heroBookIndex%models.length)+models.length)%models.length;
+ models.forEach((model,index)=>{const active=index===heroBookIndex;model.classList.toggle("is-active",active);model.setAttribute("aria-hidden",String(!active));});
+ const counter=$("heroBookCounter");if(counter)counter.textContent=String(heroBookIndex+1).padStart(2,"0")+" / "+String(models.length).padStart(2,"0");
+ const stage=$("heroBookStage");if(stage){stage.classList.remove("hero-book-changing");void stage.offsetWidth;stage.classList.add("hero-book-changing");}
 }
 function moveHeroBook(step){
- if(!heroBookOrder.length)return;
- heroBookIndex=(heroBookIndex+step+heroBookOrder.length)%heroBookOrder.length;
- renderHeroBookCarousel();
+ const count=$("heroBookStage")?.querySelectorAll(".hero-art-book").length||0;if(!count)return;
+ heroBookIndex=(heroBookIndex+step+count)%count;renderHeroBookCarousel();
 }
 $("heroBookPrev")?.addEventListener("click",()=>moveHeroBook(-1));
 $("heroBookNext")?.addEventListener("click",()=>moveHeroBook(1));
-$("heroBookStage")?.addEventListener("keydown",event=>{
- if(event.key==="Enter"||event.key===" "){event.preventDefault();const id=event.currentTarget.dataset.openBook;if(id)showBook(id);}
-});
 (()=>{
  const stage=$("heroBookStage");if(!stage)return;let startX=0,startY=0;
  stage.addEventListener("pointerdown",event=>{startX=event.clientX;startY=event.clientY;});
- stage.addEventListener("pointerup",event=>{
-  const dx=event.clientX-startX,dy=event.clientY-startY;
-  if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.15)moveHeroBook(dx<0?1:-1);
- });
+ stage.addEventListener("pointerup",event=>{const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.15)moveHeroBook(dx<0?1:-1);else if(Math.abs(dx)<12&&Math.abs(dy)<12)moveHeroBook(1);});
+ stage.addEventListener("keydown",event=>{if(event.key==="ArrowRight"){event.preventDefault();moveHeroBook(1);}if(event.key==="ArrowLeft"){event.preventDefault();moveHeroBook(-1);}});
 })();
-
+renderHeroBookCarousel();
 let marketplaceBooksPromise=null,marketplaceBooksLoaded=false;
 async function loadMarketplaceBooks(){
  if(marketplaceBooksLoaded)return;if(marketplaceBooksPromise)return marketplaceBooksPromise;

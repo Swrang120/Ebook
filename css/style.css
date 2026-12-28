@@ -6385,3 +6385,12 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
  #sellerPanel.seller-onboarding-only .seller-dashboard-layout{width:100%!important}
  #sellerPanel.seller-onboarding-only .seller-welcome-panel{margin:0 auto 18px!important}
 }
+
+
+/* Seller onboarding: no dashboard chrome before an approved Seller Account exists. */
+#sellerPanel.seller-onboarding-only .seller-dashboard-header,#sellerPanel.seller-onboarding-only .seller-dashboard-sidebar,#sellerPanel.seller-onboarding-only .seller-menu-scrim,#sellerPanel.seller-onboarding-only .seller-overview-status,#sellerPanel.seller-onboarding-only .seller-menu-toggle{display:none!important}
+#sellerPanel.seller-onboarding-only .seller-dashboard-layout{display:block!important}
+#sellerPanel.seller-onboarding-only .seller-dashboard-main{padding-top:0!important}
+#sellerPanel.seller-onboarding-only .seller-welcome-apply{cursor:pointer!important;opacity:1!important;pointer-events:auto!important}
+#sellerPanel.seller-onboarding-only #sellerApplicationStatus[hidden],#sellerPanel.seller-onboarding-only #sellerJoinPanel[hidden]{display:none!important}
+#sellerPanel.seller-onboarding-only #sellerJoinPanel:not([hidden]){display:block!important}

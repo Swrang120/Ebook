@@ -1,0 +1,34 @@
+ <div id="sellerJoinPanel" class="seller-card seller-application-wizard" hidden>
+ <span class="section-kicker">SELLER APPLICATION · 3 STEPS</span><h4>Apply for a Seller Account</h4>
+ <div class="seller-stepper" aria-label="Application progress"><span class="active" data-step-indicator="1">1 <small>Details</small></span><i></i><span data-step-indicator="2">2 <small>Gmail</small></span><i></i><span data-step-indicator="3">3 <small>Payment</small></span></div>
+ <form id="sellerJoinForm" class="account-form seller-form" novalidate>
+  <section class="seller-form-step" data-seller-step="1">
+   <h5>Step 1 · Your details</h5><p>Tell us about your creator profile.</p>
+   <label>Full Name<input name="fullName" maxlength="100" autocomplete="name" required></label>
+   <label>Market Name<input name="marketName" maxlength="80" placeholder="Your shop / creator name" required></label>
+   <label>WhatsApp Number<input name="whatsapp" type="tel" inputmode="tel" maxlength="16" placeholder="+91..." required></label>
+   <label>Category<select name="category" required><option value="">Select category</option><option value="ebook">eBook</option><option value="poetry">Poetry</option><option value="music lyrics">Music Lyrics</option></select></label>
+   <button class="auth-submit" type="button" id="sellerStep1Next">Next · Verify Gmail →</button>
+  </section>
+  <section class="seller-form-step" data-seller-step="2" hidden>
+   <h5>Step 2 · Verify your Gmail</h5><p>Use the Gmail already verified through your EBOOK LEARN login OTP. No new OTP/account form is needed here.</p>
+   <label>Verified Gmail<input id="sellerApplicationEmail" name="email" type="email" readonly></label>
+   <div class="seller-verified-note" id="sellerGmailStatus">Checking your existing login verification…</div>
+   <button class="auth-submit" type="button" id="sellerStep2Next">Next · Registration Fee →</button>
+   <button class="seller-step-back" type="button" data-seller-back="1">← Back</button>
+  </section>
+  <section class="seller-form-step" data-seller-step="3" hidden>
+   <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay. Seller applications are subject to applicable eligibility requirements.</p>
+   <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification.</span></div>
+   <label>UPI App<select name="sellerUpiApp" id="sellerUpiApp"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label>
+   <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR code" loading="eager" decoding="async" referrerpolicy="no-referrer"><div><small>VERIFY UPI ID IN YOUR PAYMENT APP</small><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div><a id="sellerOpenUpi" class="auth-submit seller-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p class="seller-payment-hint">Razorpay verifies the registration payment securely.</p><p id="sellerPaymentResume" class="seller-payment-resume">Your application details stay saved on this device until submitted or cancelled.</p>
+   <label>UTR / Transaction Reference<input name="sellerUtr" maxlength="40" required placeholder="Enter UTR after successful payment"></label>
+   <label>Transaction Date & Time<input name="sellerPaidAt" type="datetime-local" required></label>
+   <label>Payment Screenshot<input name="sellerReceipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+   <label class="seller-consent"><input name="sellerAdultConfirm" type="checkbox" required><span>I confirm that I am at least 18 years old and agree to the EBOOK LEARN Seller Terms &amp; Conditions.</span></label>
+   <button class="auth-submit" type="submit">Submit Paid Seller Application <span>→</span></button>
+   <button class="seller-step-back" type="button" data-seller-back="2">← Back</button>
+  </section>
+ </form><p id="sellerApplicationFeedback" class="auth-feedback" role="status"></p>
+</div>
+<div id="sellerApplicationStatus" class="seller-card" hidden><span class="section-kicker">APPLICATION STATUS</span><div class="seller-review-visual"><div class="seller-review-orbit"><span>✓</span></div><div class="seller-review-copy"><b id="sellerApplicationBadge">Pending review</b><p id="sellerApplicationStatusText">Your payment details and receipt are waiting for manual review by the admin review team.</p></div></div><div class="seller-review-progress" id="sellerReviewProgress"><span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="active"><i>2</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span></div><p class="seller-help">Your Seller ID, seller dashboard and book-upload tools unlock only after owner approval.</p></div>

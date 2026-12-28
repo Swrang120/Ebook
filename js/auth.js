@@ -171,7 +171,7 @@ function initAuth(){
   const sidebarSeller=document.getElementById("sidebarSellBook");
   const mobileSeller=document.getElementById("mobileSellButton");
   const signedOutNotice=document.getElementById("signedOutNotice");if(signedOutNotice)signedOutNotice.hidden=loggedIn;
-  if(topAuth){const label=topAuth.querySelector(".account-btn-label");if(label)label.textContent=loggedIn?"My Account":"Sign In";topAuth.classList.toggle("is-guest",!loggedIn);topAuth.classList.toggle("is-authenticated",loggedIn);topAuth.setAttribute("aria-label",loggedIn?"Open My Account Dashboard":"Sign in or register");}
+  if(topAuth){const label=topAuth.querySelector(".account-btn-label");if(label)label.textContent=loggedIn?"My Account":"Sign In / Sign Up";topAuth.classList.toggle("is-guest",!loggedIn);topAuth.classList.toggle("is-authenticated",loggedIn);topAuth.setAttribute("aria-label",loggedIn?"Open My Account Dashboard":"Sign in or register");}
   if(sidebarAccount){const label=sidebarAccount.querySelector(".sidebar-item-label");if(label)label.textContent=loggedIn?"My Account":"Login / Signup";}
   if(mobileAccount){const label=mobileAccount.querySelector(".mobile-account-label");if(label)label.textContent=loggedIn?"My Account":"My Library";mobileAccount.classList.toggle("is-guest",!loggedIn);mobileAccount.classList.toggle("is-authenticated",loggedIn);mobileAccount.setAttribute("aria-label",loggedIn?"Open My Account Dashboard":"Sign in to unlock your library");const lock=mobileAccount.querySelector(".nav-lock-indicator");if(lock)lock.hidden=loggedIn;}
   if(sidebarSeller)sidebarSeller.hidden=!loggedIn;

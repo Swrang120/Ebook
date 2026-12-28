@@ -1211,6 +1211,63 @@ async function loadSellerStudio(){
 
 
 }
+
+
+/* Live hero carousel: uses the same real catalogue entries as the storefront. */
+let heroBookOrder=[],heroBookIndex=0,heroBookSignature="";
+function shuffleHeroBooks(items){
+ const list=items.slice();
+ for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
+ return list;
+}
+function renderHeroBookCarousel(forceShuffle=false){
+ const root=$("heroBookCarousel");if(!root)return;
+ const available=books.filter(book=>book&&book.id&&String(book.title||"").trim());
+ const signature=available.map(book=>String(book.id)).join("|");
+ if(forceShuffle||signature!==heroBookSignature){
+  heroBookSignature=signature;heroBookOrder=shuffleHeroBooks(available);
+  heroBookIndex=heroBookOrder.length?Math.floor(Math.random()*heroBookOrder.length):0;
+ }
+ const book=heroBookOrder[heroBookIndex];
+ const image=$("heroBookCover"),fallback=$("heroBookFallback"),stage=$("heroBookStage");
+ if(!book){
+  if(image){image.hidden=true;image.removeAttribute("src");}
+  if(fallback){fallback.hidden=false;fallback.querySelector("strong").textContent="Your next read is waiting";}
+  $("heroBookTitle").textContent="Explore the EBOOK LEARN collection";
+  $("heroBookAuthor").textContent="BOOKSHELF";$("heroBookCategory").textContent="FEATURED READ";
+  $("heroBookCounter").textContent="0 / 0";if(stage)stage.dataset.openBook="";return;
+ }
+ const cover=String(book.coverImage||"").trim();
+ if(image){image.hidden=!cover;if(cover){image.src=cover;image.alt=book.title+" book cover";}else image.removeAttribute("src");}
+ if(fallback){
+  fallback.hidden=!!cover;
+  if(!cover){fallback.querySelector("strong").textContent=book.title;fallback.style.background="linear-gradient(145deg,"+(book.colors?.[0]||"#a995e8")+","+(book.colors?.[1]||"#283b68")+")";}
+ }
+ if(stage){stage.dataset.openBook=String(book.id);stage.setAttribute("aria-label","Open "+book.title+" book details");stage.classList.remove("hero-book-changing");void stage.offsetWidth;stage.classList.add("hero-book-changing");}
+ $("heroBookTitle").textContent=book.title;
+ $("heroBookAuthor").textContent=book.author||book.storeName||"EBOOK LEARN";
+ $("heroBookCategory").textContent=String(book.languageLabel||book.language||book.category||"FEATURED READ").toUpperCase();
+ $("heroBookCounter").textContent=(heroBookIndex+1)+" / "+heroBookOrder.length;
+}
+function moveHeroBook(step){
+ if(!heroBookOrder.length)return;
+ heroBookIndex=(heroBookIndex+step+heroBookOrder.length)%heroBookOrder.length;
+ renderHeroBookCarousel();
+}
+$("heroBookPrev")?.addEventListener("click",()=>moveHeroBook(-1));
+$("heroBookNext")?.addEventListener("click",()=>moveHeroBook(1));
+$("heroBookStage")?.addEventListener("keydown",event=>{
+ if(event.key==="Enter"||event.key===" "){event.preventDefault();const id=event.currentTarget.dataset.openBook;if(id)showBook(id);}
+});
+(()=>{
+ const stage=$("heroBookStage");if(!stage)return;let startX=0,startY=0;
+ stage.addEventListener("pointerdown",event=>{startX=event.clientX;startY=event.clientY;});
+ stage.addEventListener("pointerup",event=>{
+  const dx=event.clientX-startX,dy=event.clientY-startY;
+  if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.15)moveHeroBook(dx<0?1:-1);
+ });
+})();
+
 let marketplaceBooksPromise=null,marketplaceBooksLoaded=false;
 async function loadMarketplaceBooks(){
  if(marketplaceBooksLoaded)return;if(marketplaceBooksPromise)return marketplaceBooksPromise;
@@ -1218,7 +1275,7 @@ async function loadMarketplaceBooks(){
  const sellerIds=[...new Set((data||[]).map(b=>b.seller_id).filter(Boolean))];let sellers=[];if(sellerIds.length){const result=await c.from("ebook_seller_profiles").select("id,display_name,shop_logo_id,status").in("id",sellerIds);if(result.error)console.warn("Store names unavailable:",result.error);else sellers=result.data||[];}
  const known=new Set(books.map(x=>String(x.id)));for(const b of data||[]){if(known.has(String(b.id)))continue;const cover=b.cover_path?c.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"";const seller=sellers.find(s=>s.id===b.seller_id)||{};books.push({id:b.id,title:b.title,author:b.author_name,storeName:seller.display_name||"EBOOK LEARN Store",sellerId:b.seller_id,sellerLogoId:Number(seller.shop_logo_id)||1,sellerVerified:["active","approved","verified"].includes(String(seller.status||"").toLowerCase()),category:b.category,subcategory:b.subcategory,language:b.language||"English",languageLabel:b.language||"English",price:Number(b.price),level:"Creator Edition",icon:"▤",colors:["#c6b8df","#65528d"],description:b.description||"Creator-published digital book.",learn:["Creator-published digital book"],coverImage:cover,sellerBook:true,soldOut:b.status==="sold",sellerStatus:b.status,sellerFilePath:b.manuscript_path,sellerFileType:b.manuscript_type||"txt",previewEnabled:b.preview_enabled===true,previewPages:Array.isArray(b.preview_pages)?b.preview_pages:[]});known.add(String(b.id));}
  const ids=(data||[]).map(b=>b.id);if(ids.length){const [likes,user]=await Promise.all([c.from("ebook_book_likes").select("book_id").in("book_id",ids),currentAuthUser().catch(()=>null)]);if(likes.error)console.warn("Book likes unavailable:",likes.error);else{bookLikeCounts={};for(const row of likes.data||[])bookLikeCounts[row.book_id]=(bookLikeCounts[row.book_id]||0)+1;}if(user){const mine=await c.from("ebook_book_likes").select("book_id").eq("user_id",user.id).in("book_id",ids);if(!mine.error)myBookLikes=new Set((mine.data||[]).map(x=>String(x.book_id)));}}
- const selectedStillExists=categories.includes(activeCategory)||activeCategory==="All";categories.splice(0,categories.length,"All",...new Set(books.map(b=>b.category)));if(!selectedStillExists)activeCategory="All";renderChips();renderBooks();marketplaceBooksLoaded=true;})();
+ const selectedStillExists=categories.includes(activeCategory)||activeCategory==="All";categories.splice(0,categories.length,"All",...new Set(books.map(b=>b.category)));if(!selectedStillExists)activeCategory="All";renderChips();renderBooks();renderHeroBookCarousel(true);marketplaceBooksLoaded=true;})();
  try{return await marketplaceBooksPromise;}catch(error){console.error("Marketplace catalogue refresh failed:",error);renderBooks();return;}finally{marketplaceBooksPromise=null;}
 }
 async function refreshSellerMarketplace(){
@@ -1589,7 +1646,7 @@ document.addEventListener("click",async e=>{
  const open=e.target.closest("[data-mark-open]");if(open){const book=books.find(v=>v.id===open.dataset.markOpen);if(!book)return;closeAuth();await openReader(book);setTimeout(()=>pageFlip?.flip?.(Math.max(0,Number(open.dataset.markPage)-1)),350);}
 });
 document.querySelector('[data-account-tab="highlights"]')?.addEventListener("click",refreshMyMarks);
-if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFiltersFromUrl();if($("bookSearch"))$("bookSearch").value=new URLSearchParams(location.search).get("q")||"";updateFilterOptions();updateCatalogueFilterBar();renderChips();renderBooks();}catch(error){console.error("Initial catalogue render failed:",error);const grid=$("bookGrid");if(grid)grid.innerHTML='<div class="catalog-load-error" role="status">Books could not be displayed right now. Please refresh to try again.</div>';}loadMarketplaceBooks().catch(error=>{console.error("Catalogue load failed:",error);renderBooks();});if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFiltersFromUrl();if($("bookSearch"))$("bookSearch").value=new URLSearchParams(location.search).get("q")||"";updateFilterOptions();updateCatalogueFilterBar();renderChips();renderBooks();renderHeroBookCarousel(true);}catch(error){console.error("Initial catalogue render failed:",error);const grid=$("bookGrid");if(grid)grid.innerHTML='<div class="catalog-load-error" role="status">Books could not be displayed right now. Please refresh to try again.</div>';}loadMarketplaceBooks().catch(error=>{console.error("Catalogue load failed:",error);renderBooks();});if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 /* EBOOK LEARN: About & Policies navigation and readable policy sheets */
 (()=>{

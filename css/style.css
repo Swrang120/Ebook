@@ -6571,3 +6571,13 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
 body.community-screen-active #home{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 body.community-screen-active #community{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}
 @media(max-width:650px){#community .knowledge-heading{flex-direction:row;align-items:center}#community .knowledge-share-start{padding:13px}#community .knowledge-share-action{padding:10px;font-size:10px}#community .knowledge-banner-choices{gap:6px}#community .knowledge-banner-choices button{height:45px}#community .knowledge-composer-bottom{align-items:stretch}#community .knowledge-publish-btn{width:100%}}
+
+
+/* Live banner preview inside the note composer */
+#community .knowledge-editor-wrap.banner-midnight{background:radial-gradient(ellipse at 80% 0%,#424078,#171a3b 62%,#11162b)}
+#community .knowledge-editor-wrap.banner-teal{background:linear-gradient(145deg,#153c4d,#12606a 55%,#17243d)}
+#community .knowledge-editor-wrap.banner-violet{background:linear-gradient(145deg,#25204f,#59407c 58%,#1d2b50)}
+#community .knowledge-editor-wrap.banner-slate{background:linear-gradient(145deg,#34415b,#17263e 58%,#111827)}
+#community .knowledge-editor-wrap.banner-cosmos{background:radial-gradient(circle at 72% 25%,#5266a5 0 1px,transparent 2px),radial-gradient(ellipse at 20% 10%,#313d7b,#11172d 65%)}
+#community .knowledge-editor-wrap.banner-aurora{background:linear-gradient(135deg,#1d3154,#24556a 48%,#34305f)}
+#community .knowledge-note-category{display:inline-block;margin:0 0 8px;padding:4px 8px;border:1px solid #a79aff45;border-radius:999px;background:#5a4bc52b;color:#c9c1ff;font-size:9px;font-weight:900;letter-spacing:.9px}

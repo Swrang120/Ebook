@@ -741,7 +741,7 @@ function ensurePaymentModal(){
    <div class="payment-submit-overlay" id="paymentSubmitOverlay" role="dialog" aria-modal="true" aria-labelledby="paymentSubmitTitle" aria-live="polite" aria-hidden="true"><div class="payment-submit-panel"><div class="payment-submit-spinner" id="paymentSubmitSpinner"></div><div class="payment-submit-check" id="paymentSubmitCheck">✓</div><h3 id="paymentSubmitTitle">Submitting your request</h3><p id="paymentSubmitText">Please wait while we securely upload your receipt.</p></div></div>
   </div>
  </div>
- <footer class="ebook-pay-footer"><button type="button" class="auth-submit" id="razorpayBookPay">Pay via Razorpay →</button><small class="ebook-pay-secure-caption"><span aria-hidden="true">🔒</span> Secured by Razorpay · 100% Safe</small><small class="ebook-pay-verification-caption">Your book unlocks only after payment verification succeeds.</small></footer>
+ <div class="ebook-pay-footer" role="group" aria-label="Secure payment action"><button type="button" class="auth-submit" id="razorpayBookPay">Pay via Razorpay →</button><small class="ebook-pay-secure-caption"><span aria-hidden="true">🔒</span> Secured by Razorpay · 100% Safe</small><small class="ebook-pay-verification-caption">Your book unlocks only after payment verification succeeds.</small></div>
 </section>`;
  document.body.appendChild(modal);
  // Keep the verification dialog outside the transformed checkout modal so fixed positioning is viewport-relative on mobile.

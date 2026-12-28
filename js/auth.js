@@ -73,14 +73,31 @@ function emailValue(form){return form.elements.email.value.trim().toLowerCase();
 function errorText(error){return error?.message||"Something went wrong. Please try again.";}
 function accountRouteRequested(){return window.location.hash==="#account"||new URLSearchParams(window.location.search).get("view")==="account"||/\/account\/?$/.test(window.location.pathname);}
 async function otpRequest(action,payload={}){const response=await fetch(OTP_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action,...payload})});let data={};try{data=await response.json();}catch{}if(!response.ok||data.error){const error=new Error(data.error||"OTP service is unavailable. Please try again.");error.code=data.code||"";throw error;}return data;}
-function showStatusCard(title,message,kind="success",duration=1800){
+function playAuthNoticeChime(){
+ try{
+  const AudioContext=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContext)return;
+  const ctx=new AudioContext();
+  const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.025);master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.48);master.connect(ctx.destination);
+  [659.25,830.61].forEach((frequency,index)=>{const oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+index*.075;oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(index?.24:.38,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.42);oscillator.connect(gain);gain.connect(master);oscillator.start(start);oscillator.stop(start+.46);});
+  setTimeout(()=>ctx.close().catch(()=>{}),700);
+ }catch(_){}
+}
+function showStatusCard(title,message,kind="success",duration=2000){
  const overlay=document.createElement("div");
  overlay.className="ebook-status-overlay";
- overlay.innerHTML='<section class="ebook-status-card '+(kind==="error"?"is-error":"")+'" role="status" aria-live="polite"><span class="ebook-status-icon">'+(kind==="error"?"!":"✓")+'</span><h3></h3><p></p></section>';
- overlay.querySelector("h3").textContent=title;
- overlay.querySelector("p").textContent=message;
- document.body.appendChild(overlay);
- setTimeout(()=>{overlay.classList.add("is-leaving");setTimeout(()=>overlay.remove(),220);},duration);
+ const isLogout=kind==="logout",isLogin=kind==="login",isError=kind==="error";
+ const icon=isLogout
+  ?'<svg viewBox="0 0 64 64" aria-hidden="true"><path class="status-shield" d="M32 5 51 12v15c0 14-8 24-19 31C21 51 13 41 13 27V12L32 5Z"/><path class="status-lock" d="M24 29v-5a8 8 0 0 1 16 0v5M21 29h22v17H21z"/><path class="status-lock" d="M32 36v4"/></svg>'
+  :isLogin?'<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="status-check-ring" cx="32" cy="32" r="25"/><path class="status-check-path" d="m19 33 9 9 18-20"/></svg>'
+  :'<span class="status-error-mark">!</span>';
+ overlay.innerHTML='<section class="ebook-status-card '+(isLogout?"is-logout":"")+' '+(isLogin?"is-login":"")+' '+(isError?"is-error":"")+'" role="status" aria-live="polite"><div class="ebook-status-icon"><span class="status-ripple"></span><span class="status-art">'+icon+'</span><i class="status-spark status-spark-one"></i><i class="status-spark status-spark-two"></i></div><h3></h3><p></p><div class="ebook-status-progress" aria-hidden="true"><span></span></div></section>';
+ overlay.querySelector("h3").textContent=title;overlay.querySelector("p").textContent=message;
+ document.body.appendChild(overlay);playAuthNoticeChime();
+ const card=overlay.querySelector(".ebook-status-card"),bar=overlay.querySelector(".ebook-status-progress span");
+ card.style.setProperty("--status-duration",duration+"ms");bar.style.animationDuration=duration+"ms";
+ const closeTimer=setTimeout(()=>{overlay.classList.add("is-leaving");setTimeout(()=>overlay.remove(),260);},duration);
+ overlay.addEventListener("click",()=>{clearTimeout(closeTimer);overlay.classList.add("is-leaving");setTimeout(()=>overlay.remove(),260);},{once:true});
 }
 function showLoginRequiredCard(){
  showStatusCard("Login required","You are logged out. Please log in to continue.","error",1500);
@@ -97,7 +114,7 @@ async function performLogout(){
  document.body.classList.remove("seller-screen-active");
  closeAuth();
  authPanel("loginPanel");
- showStatusCard("Logged out successfully","You have been safely signed out.","success",1800);
+ showStatusCard("Logged Out Successfully","Your session is safely closed.","logout",2000);
 }
 function setMobileNavActive(key){document.querySelectorAll('.mobile-bottom-nav a,.mobile-bottom-nav button').forEach(el=>{const active=(el.tagName==='A'&&el.getAttribute('href')==='#'+key)||(key==='account'&&el.id==='mobileAccountButton')||(key==='seller'&&el.id==='mobileSellButton');el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});document.querySelectorAll('.account-fixed-bottom-nav [data-account-bottom]').forEach(el=>{const active=el.dataset.accountBottom===key;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});}
 
@@ -236,8 +253,8 @@ document.getElementById("authClose").addEventListener("click",closeAuth);
  document.getElementById("resendSignup").addEventListener("click",async()=>{if(!pendingSignup){authFeedback("Please start account creation again.",true);return;}const button=document.getElementById("resendSignup");button.disabled=true;try{await otpRequest("send_signup_otp",pendingSignup);clearOtpBoxes("signupToken");authFeedback("A new OTP has been sent to your Gmail.");startSignupOtpTimer(300,60);}catch(err){authFeedback(errorText(err),true);button.disabled=false;}});
  document.getElementById("backToSignup").addEventListener("click",()=>{clearInterval(signupOtpTimer);authPanel("signupPanel");});
  document.getElementById("backToVerify").addEventListener("click",()=>authPanel("verifyPanel"));
- document.getElementById("signupPasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value;if(password.length<8){authFeedback("Use at least 8 characters for your password.",true);return;}if(password!==f.elements.confirmPassword.value){authFeedback("Passwords do not match.",true);return;}setAuthBusy(f,true);try{await otpRequest("create_signup_account",{email:pendingSignupEmail,password,ticket:pendingSignupTicket,referralCode:pendingSignup?.referralCode||""});if(!authClient)throw new Error("Login service did not load. Please login after refreshing.");const {error}=await authClient.auth.signInWithPassword({email:pendingSignupEmail,password});if(error)throw error;pendingSignup=null;pendingSignupTicket="";const overlay=document.getElementById("authSuccessOverlay");overlay.hidden=false;overlay.classList.add("show");setTimeout(()=>{overlay.classList.remove("show");overlay.hidden=true;closeAuth();},1900);}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
- document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!authClient){authFeedback("Login service is not available. Refresh and try again.",true);return;}const f=e.currentTarget;setAuthBusy(f,true);const {error}=await authClient.auth.signInWithPassword({email:emailValue(f),password:f.elements.password.value});setAuthBusy(f,false);authFeedback(error?errorText(error):"Login successful.",!!error);if(!error)setTimeout(async()=>{closeAuth();if(pendingSellerAfterLogin){pendingSellerAfterLogin=false;await window.EbookAuth?.openSeller?.();}else if(accountRouteRequested()){await window.EbookAuth?.open?.();}},350);});
+ document.getElementById("signupPasswordForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value;if(password.length<8){authFeedback("Use at least 8 characters for your password.",true);return;}if(password!==f.elements.confirmPassword.value){authFeedback("Passwords do not match.",true);return;}setAuthBusy(f,true);try{await otpRequest("create_signup_account",{email:pendingSignupEmail,password,ticket:pendingSignupTicket,referralCode:pendingSignup?.referralCode||""});if(!authClient)throw new Error("Login service did not load. Please login after refreshing.");const {error}=await authClient.auth.signInWithPassword({email:pendingSignupEmail,password});if(error)throw error;pendingSignup=null;pendingSignupTicket="";showStatusCard("Login Successful!","Welcome back to EBOOK LEARN.","login",2000);setTimeout(()=>closeAuth(),350);}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
+ document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();if(!authClient){authFeedback("Login service is not available. Refresh and try again.",true);return;}const f=e.currentTarget;setAuthBusy(f,true);const {error}=await authClient.auth.signInWithPassword({email:emailValue(f),password:f.elements.password.value});setAuthBusy(f,false);if(error){authFeedback(errorText(error),true);return;}authFeedback("");showStatusCard("Login Successful!","Welcome back to EBOOK LEARN.","login",2000);setTimeout(async()=>{closeAuth();if(pendingSellerAfterLogin){pendingSellerAfterLogin=false;await window.EbookAuth?.openSeller?.();}else if(accountRouteRequested()){await window.EbookAuth?.open?.();}},350);});
  document.getElementById("forgotForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,email=emailValue(f);setAuthBusy(f,true);try{await otpRequest("send_reset_otp",{email});pendingRecoveryEmail=email;authPanel("resetPanel");clearOtpBoxes("resetToken");authFeedback("If an account exists for this Gmail, a reset code has been sent.");startResetOtpTimer(300,60);}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});document.getElementById("resendReset").addEventListener("click",async()=>{const button=document.getElementById("resendReset");button.disabled=true;try{await otpRequest("send_reset_otp",{email:pendingRecoveryEmail});clearOtpBoxes("resetToken");startResetOtpTimer(300,60);authFeedback("A new reset code has been sent.");}catch(err){button.disabled=false;authFeedback(errorText(err),true);}});
  document.getElementById("resetForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,password=f.elements.password.value;if(password.length<8){authFeedback("Use at least 8 characters for your password.",true);return;}if(password!==f.elements.confirmPassword.value){authFeedback("Passwords do not match.",true);return;}setAuthBusy(f,true);try{await otpRequest("verify_reset_otp",{email:pendingRecoveryEmail,otp:f.elements.token.value.trim(),newPassword:password});clearInterval(resetOtpTimer);clearOtpBoxes("resetToken");authPanel("loginPanel");authFeedback("Password updated. Login with your new password.");}catch(err){authFeedback(errorText(err),true);}finally{setAuthBusy(f,false);}});
  document.querySelectorAll("[data-account-tab]").forEach(btn=>btn.addEventListener("click",()=>window.showAccountView(btn.dataset.accountTab)));document.getElementById("accountBackOverview")?.addEventListener("click",()=>{window.showAccountView("dashboard");document.querySelector('.account-sidebar [data-account-tab="dashboard"]')?.focus({preventScroll:true});});

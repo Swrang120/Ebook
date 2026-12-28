@@ -5927,3 +5927,93 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
   #sellerPanel.seller-screen-open .seller-dashboard-sidebar{width:min(300px,calc(100vw - 24px))!important}
   #sellerPanel.seller-screen-open .seller-dashboard-main{padding:0 0 28px!important}
 }
+
+
+/* Interactive 3D hero bookshelf carousel */
+.hero.app-hero .hero-book-carousel{
+ position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:8px;height:350px;min-width:0;overflow:hidden;isolation:isolate
+}
+.hero-book-carousel .hero-carousel-aura{
+ position:absolute;width:78%;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,rgba(143,126,255,.28),rgba(81,104,190,.10) 48%,transparent 72%);
+ filter:blur(5px);z-index:-1
+}
+.hero-book-carousel .hero-carousel-stage-wrap{
+ position:relative;display:grid;place-items:center;width:100%;height:218px;perspective:1000px;
+ touch-action:pan-y;cursor:grab
+}
+.hero-book-carousel .hero-carousel-book-shadow{
+ position:absolute;width:160px;height:26px;bottom:5px;border-radius:50%;
+ background:rgba(0,0,0,.42);filter:blur(15px);transform:translateX(10px) rotate(-8deg)
+}
+.hero-book-carousel .hero-carousel-book{
+ position:relative;display:block;width:150px;height:202px;overflow:hidden;
+ border:1px solid rgba(255,255,255,.34);border-radius:4px 12px 12px 4px;
+ background:linear-gradient(145deg,#a997e8,#526b9d 65%,#293b68);
+ box-shadow:13px 17px 28px rgba(0,0,0,.42),inset -3px 0 5px rgba(255,255,255,.14);
+ transform:rotateY(-19deg) rotateZ(-5deg);transform-style:preserve-3d;
+ transition:transform .32s cubic-bezier(.2,.75,.25,1),filter .25s;
+ cursor:pointer;outline:none
+}
+.hero-book-carousel .hero-carousel-book:before{
+ content:"";position:absolute;z-index:3;left:0;top:0;bottom:0;width:9px;
+ background:linear-gradient(90deg,rgba(12,15,35,.58),rgba(255,255,255,.13));pointer-events:none
+}
+.hero-book-carousel .hero-carousel-book:after{
+ content:"";position:absolute;z-index:2;inset:0;
+ background:linear-gradient(112deg,rgba(255,255,255,.24),transparent 24%,transparent 70%,rgba(7,10,26,.16));
+ pointer-events:none
+}
+.hero-book-carousel .hero-carousel-book:hover,.hero-book-carousel .hero-carousel-book:focus-visible{
+ transform:rotateY(-9deg) rotateZ(-2deg) translateY(-5px);
+ filter:drop-shadow(0 12px 18px rgba(121,107,229,.2))
+}
+.hero-book-carousel .hero-carousel-cover{display:block;width:100%;height:100%;object-fit:cover}
+.hero-book-carousel .hero-carousel-cover[hidden]{display:none}
+.hero-book-carousel .hero-carousel-cover-fallback{
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;
+ padding:18px 15px 15px 22px;color:#fff;
+ background:linear-gradient(145deg,#a995e8,#5a6eaa 60%,#283b68)
+}
+.hero-book-carousel .hero-carousel-cover-fallback small{font-size:7px;letter-spacing:1.7px;font-weight:900}
+.hero-book-carousel .hero-carousel-cover-fallback strong{font:800 21px/1.05 var(--display);overflow-wrap:anywhere}
+.hero-book-carousel .hero-carousel-cover-fallback i{font-size:24px;font-style:normal;text-align:right}
+.hero-book-carousel .hero-carousel-gloss{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.20),transparent 30%,transparent 75%,rgba(0,0,0,.13))}
+.hero-book-carousel .hero-carousel-orbit{position:absolute;z-index:-1;width:205px;height:112px;border:1px solid rgba(196,185,255,.23);border-radius:50%;transform:rotate(-25deg)}
+.hero-book-carousel .orbit-two{width:185px;height:135px;transform:rotate(34deg);border-color:rgba(111,214,233,.15)}
+.hero-book-carousel .hero-carousel-caption{display:grid;gap:4px;width:min(100%,310px);min-width:0;text-align:center}
+.hero-book-carousel .hero-carousel-caption>span{font-size:7px;letter-spacing:1.8px;font-weight:900;color:#b9b1f2}
+.hero-book-carousel .hero-carousel-caption>strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:800 13px/1.25 var(--display);color:#fff;text-wrap:balance}
+.hero-book-carousel .hero-carousel-caption>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;color:#c5c9e0}
+.hero-book-carousel .hero-carousel-controls{display:flex;align-items:center;justify-content:center;gap:15px}
+.hero-book-carousel .hero-carousel-controls button{
+ display:grid;place-items:center;width:34px;height:34px;border:1px solid rgba(213,208,255,.28);
+ border-radius:50%;background:rgba(18,22,51,.72);color:#fff;font-size:25px;line-height:1;
+ cursor:pointer;transition:background .2s,transform .2s
+}
+.hero-book-carousel .hero-carousel-controls button:hover{background:#7565c4;transform:scale(1.06)}
+.hero-book-carousel .hero-carousel-controls button:focus-visible{outline:2px solid #a9e8f3;outline-offset:3px}
+.hero-book-carousel .hero-carousel-controls>span{min-width:48px;text-align:center;font-size:9px;font-variant-numeric:tabular-nums;color:#d9d8ef}
+.hero-book-carousel .hero-carousel-hint{font-size:6px;letter-spacing:1.35px;color:#aeb2d1}
+.hero-book-carousel .hero-carousel-book.hero-book-changing{animation:heroBookReveal .34s ease both}
+@keyframes heroBookReveal{0%{opacity:.45;transform:translateX(12px) rotateY(-32deg) rotateZ(-8deg) scale(.96)}100%{opacity:1;transform:rotateY(-19deg) rotateZ(-5deg) scale(1)}}
+@media(max-width:760px){
+ .hero.app-hero .hero-book-carousel{display:flex!important;flex:0 0 128px!important;width:128px!important;height:218px!important;min-height:218px!important;gap:5px;overflow:visible}
+ .hero-book-carousel .hero-carousel-stage-wrap{height:130px}
+ .hero-book-carousel .hero-carousel-book{width:88px;height:119px;border-radius:3px 8px 8px 3px}
+ .hero-book-carousel .hero-carousel-book-shadow{width:95px;height:16px;bottom:0}
+ .hero-book-carousel .hero-carousel-cover-fallback{padding:11px 8px 9px 13px}
+ .hero-book-carousel .hero-carousel-cover-fallback small{font-size:5px}
+ .hero-book-carousel .hero-carousel-cover-fallback strong{font-size:13px}
+ .hero-book-carousel .hero-carousel-cover-fallback i{font-size:15px}
+ .hero-book-carousel .hero-carousel-orbit{width:125px;height:72px}
+ .hero-book-carousel .orbit-two{width:118px;height:80px}
+ .hero-book-carousel .hero-carousel-caption{width:128px}
+ .hero-book-carousel .hero-carousel-caption>strong{font-size:9px;-webkit-line-clamp:2}
+ .hero-book-carousel .hero-carousel-caption>small{font-size:6px}
+ .hero-book-carousel .hero-carousel-controls{gap:8px}
+ .hero-book-carousel .hero-carousel-controls button{width:27px;height:27px;font-size:20px}
+ .hero-book-carousel .hero-carousel-hint{font-size:5px;letter-spacing:.6px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.hero-book-carousel .hero-carousel-book,.hero-book-carousel .hero-carousel-controls button{transition:none!important}.hero-book-carousel .hero-carousel-book.hero-book-changing{animation:none!important}}

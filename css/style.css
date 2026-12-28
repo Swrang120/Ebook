@@ -6360,3 +6360,28 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
  #sellerSection #sellerWelcomePanel .seller-welcome-benefits article{min-height:118px}
  #sellerSection #sellerWelcomePanel .seller-welcome-benefits article small{font-size:8px}
 }
+
+
+/* Seller onboarding: show a clean registration-only view before an account exists. */
+#sellerPanel.seller-onboarding-only .seller-dashboard-header,
+#sellerPanel.seller-onboarding-only .seller-dashboard-sidebar,
+#sellerPanel.seller-onboarding-only .seller-menu-scrim,
+#sellerPanel.seller-onboarding-only .seller-overview-status{display:none!important}
+#sellerPanel.seller-onboarding-only .seller-dashboard-layout{
+ display:block!important;grid-template-columns:minmax(0,1fr)!important;
+ width:min(760px,100%)!important;margin:0 auto!important
+}
+#sellerPanel.seller-onboarding-only .seller-dashboard-main{
+ max-height:none!important;overflow:visible!important;padding:0!important
+}
+#sellerPanel.seller-onboarding-only #sellerSection{display:block!important}
+#sellerPanel.seller-onboarding-only #sellerWorkspace{display:none!important}
+#sellerPanel.seller-onboarding-only #sellerWelcomePanel{display:block!important}
+#sellerPanel.seller-onboarding-only #sellerWelcomePanel[hidden]{display:none!important}
+#sellerPanel.seller-onboarding-only #sellerApplicationStatus[hidden]{display:none!important}
+#sellerPanel.seller-onboarding-only .seller-content-area{width:100%!important;max-width:100%!important}
+@media(max-width:760px){
+ #sellerPanel.seller-onboarding-only{padding:18px 12px calc(90px + env(safe-area-inset-bottom))!important}
+ #sellerPanel.seller-onboarding-only .seller-dashboard-layout{width:100%!important}
+ #sellerPanel.seller-onboarding-only .seller-welcome-panel{margin:0 auto 18px!important}
+}

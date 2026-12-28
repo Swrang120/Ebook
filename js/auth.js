@@ -79,7 +79,7 @@ function playAuthNoticeChime(){
   if(!AudioContext)return;
   const ctx=new AudioContext();
   const master=ctx.createGain();master.gain.setValueAtTime(.0001,ctx.currentTime);master.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+.025);master.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.48);master.connect(ctx.destination);
-  [659.25,830.61].forEach((frequency,index)=>{const oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+index*.075;oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(index?.24:.38,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.42);oscillator.connect(gain);gain.connect(master);oscillator.start(start);oscillator.stop(start+.46);});
+  [659.25,830.61].forEach((frequency,index)=>{const oscillator=ctx.createOscillator(),gain=ctx.createGain(),start=ctx.currentTime+index*.075;oscillator.type="sine";oscillator.frequency.setValueAtTime(frequency,start);gain.gain.setValueAtTime(.0001,start);gain.gain.exponentialRampToValueAtTime(index ? 0.24 : 0.38,start+.025);gain.gain.exponentialRampToValueAtTime(.0001,start+.42);oscillator.connect(gain);gain.connect(master);oscillator.start(start);oscillator.stop(start+.46);});
   setTimeout(()=>ctx.close().catch(()=>{}),700);
  }catch(_){}
 }

@@ -374,12 +374,12 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    <article><span class="seller-benefit-icon" aria-hidden="true">↥</span><div><b>Publish Fast</b><small>Upload eBooks, poetry &amp; original lyrics for review.</small></div></article>
    <article><span class="seller-benefit-icon" aria-hidden="true">70%</span><div><b>70% Earnings</b><small>Receive 70% of eligible completed-sale earnings.</small></div></article>
    <article><span class="seller-benefit-icon" aria-hidden="true">◷</span><div><b>Live Wallet</b><small>Track reported sales, wallet balance and earnings.</small></div></article>
-   <article><span class="seller-benefit-icon" aria-hidden="true">₹100</span><div><b>₹100 Payouts</b><small>Eligible adults can review payout information from ₹100.</small></div></article>
+   <article><span class="seller-benefit-icon" aria-hidden="true">₹100</span><div><b>₹100 Payouts</b><small>Eligible sellers can review payout information from ₹100.</small></div></article>
   </div>
   <div class="seller-welcome-footer">
    <div class="seller-eligibility-badges"><span>₹49 one-time registration fee</span></div>
-   <button type="button" id="sellerWelcomeApply" class="seller-welcome-apply" disabled aria-disabled="true" title="Seller registration is available only to eligible adults">Create Seller Account <span aria-hidden="true">→</span></button>
-   <small>Seller registration and payout services are restricted to eligible adults. This screen is an informational preview.</small>
+   <button type="button" id="sellerWelcomeApply" class="seller-welcome-apply" disabled aria-disabled="true" title="Seller registration is subject to eligibility requirements">Create Seller Account <span aria-hidden="true">→</span></button>
+   <small>Seller registration and payout services are subject to applicable eligibility and financial verification requirements. This screen is an informational preview.</small>
   </div>
  </section>
  <div id="sellerJoinPanel" class="seller-card seller-application-wizard" hidden>
@@ -402,10 +402,10 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    <button class="seller-step-back" type="button" data-seller-back="1">← Back</button>
   </section>
   <section class="seller-form-step" data-seller-step="3" hidden>
-   <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay. Seller registration is available to applicants aged 18 years or older only.</p>
-   <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification. Only applicants aged 18 years or older may apply.</span></div>
+   <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay. Seller applications are subject to applicable eligibility requirements.</p>
+   <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification.</span></div>
    <label>UPI App<select name="sellerUpiApp" id="sellerUpiApp"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label>
-   <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR code" loading="eager" decoding="async" referrerpolicy="no-referrer"><div><small>VERIFY UPI ID IN YOUR PAYMENT APP</small><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div><a id="sellerOpenUpi" class="auth-submit seller-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p class="seller-payment-hint">Razorpay verifies the registration payment securely. If you are under 18, complete this step with a parent or legal guardian.</p><p id="sellerPaymentResume" class="seller-payment-resume">Your application details stay saved on this device until submitted or cancelled.</p>
+   <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR code" loading="eager" decoding="async" referrerpolicy="no-referrer"><div><small>VERIFY UPI ID IN YOUR PAYMENT APP</small><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div><a id="sellerOpenUpi" class="auth-submit seller-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p class="seller-payment-hint">Razorpay verifies the registration payment securely.</p><p id="sellerPaymentResume" class="seller-payment-resume">Your application details stay saved on this device until submitted or cancelled.</p>
    <label>UTR / Transaction Reference<input name="sellerUtr" maxlength="40" required placeholder="Enter UTR after successful payment"></label>
    <label>Transaction Date & Time<input name="sellerPaidAt" type="datetime-local" required></label>
    <label>Payment Screenshot<input name="sellerReceipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>

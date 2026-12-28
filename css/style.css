@@ -2949,7 +2949,7 @@ body.account-screen-active .mobile-bottom-nav .active{color:#805fc8}
 .seller-preview-switch input:checked+.seller-preview-toggle-ui{background:#16a37a;}
 .seller-preview-switch input:checked+.seller-preview-toggle-ui:after{transform:translateX(22px);}
 .seller-preview-switch:has(input:checked){ }
-.seller-preview-switch:has(input:checked) .seller-preview-copy b:after{content:"ACTIVE";display:inline-flex;align-items:center;margin-left:9px;padding:3px 7px;border-radius:20px;background:#d1fae5;color:#047857;font:800 8px/1.2 var(--body);letter-spacing:.7px;vertical-align:middle;}
+.seller-preview-switch:has(input:checked) .seller-preview-copy b:after{content:"ACTIVE";display:inline-flex;align-items:center;margin-left:9px;padding:3px 7px;border-radius:20px;background:#d1fae5;color:#047857;font:800 8px/1.2 var(--font);letter-spacing:.7px;vertical-align:middle;}
 .seller-preview-option:has(.seller-preview-switch input:checked){border-color:#39b98b;background:linear-gradient(120deg,#effcf6 0%,#f1efff 100%);box-shadow:0 0 0 1px rgba(22,163,122,.12),0 12px 30px rgba(22,163,122,.1);}
 .seller-preview-switch input:focus-visible+.seller-preview-toggle-ui{outline:3px solid rgba(22,163,122,.25);outline-offset:3px;}
 @media(max-width:760px){
@@ -6040,14 +6040,14 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
  position:absolute;z-index:5;left:9px;right:0;bottom:0;max-height:34%;
  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
  padding:13px 8px 7px;background:linear-gradient(0deg,rgba(8,12,30,.94),rgba(8,12,30,.72) 72%,transparent);
- color:#fff;font:500 7px/1.35 var(--body);text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none
+ color:#fff;font:500 7px/1.35 var(--font);text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none
 }
 .hero-book-carousel .hero-carousel-cover-description:empty{display:none}
 .hero-book-carousel .hero-carousel-caption{gap:4px}
 .hero-book-carousel .hero-carousel-caption>p{
  width:100%;max-width:310px;margin:1px auto 0;display:-webkit-box;
  overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
- color:#d7d9ed;font:500 9px/1.4 var(--body);text-wrap:pretty
+ color:#d7d9ed;font:500 9px/1.4 var(--font);text-wrap:pretty
 }
 @media(max-width:760px){
  .hero-book-carousel .hero-carousel-brand-mark{top:5px;left:8px;padding:3px 4px;font-size:4px;letter-spacing:.7px}

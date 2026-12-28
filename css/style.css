@@ -6026,3 +6026,31 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
 .catalog-filter-head{padding:22px 25px 17px}.catalog-filter-head h2{font-size:23px}.catalog-filter-body{padding:5px 25px 18px}.catalog-filter-group{padding:18px 0}.catalog-filter-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}.catalog-filter-group-heading h3{font-size:15px}.catalog-filter-group-heading>div>small{margin:4px 0 0}.catalog-filter-selected{flex:0 0 auto;padding:5px 9px;border-radius:999px;background:#f0ebff;color:#60499d;font-size:10px;font-weight:800}.catalog-filter-search{height:44px;display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0 12px;border:1px solid #e5e0ed;border-radius:12px;background:#faf9fc;color:#80758f}.catalog-filter-search:focus-within{border-color:#8b70d0;box-shadow:0 0 0 3px rgba(139,112,208,.12)}.catalog-filter-search>span{font-size:23px;line-height:1}.catalog-filter-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#302846;font:inherit;font-size:13px}.catalog-filter-options{gap:9px}.catalog-filter-option{min-height:44px;padding:9px 13px;font-size:12px}.catalog-filter-no-results{margin:2px 0;padding:12px;color:#8b8496;font-size:12px}.catalog-filter-footer{padding:14px 25px calc(14px + env(safe-area-inset-bottom))}
 @media(max-width:760px){.catalog-filter-backdrop{align-items:flex-end;padding:0}.catalog-filter-drawer{width:100%;max-height:90dvh;border-radius:23px 23px 0 0;animation:catalogSheetIn .2s ease-out}.catalog-filter-head{padding:17px 17px 13px}.catalog-filter-body{padding:4px 17px 16px}.catalog-filter-footer{padding:12px 17px calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.catalog-filter-drawer{animation:none!important}}
+
+
+/* Multilingual 3D cover identity and readable book synopsis. */
+.hero-book-carousel .hero-carousel-book{overflow:hidden}
+.hero-book-carousel .hero-carousel-brand-mark{
+ position:absolute;z-index:5;top:8px;left:13px;padding:4px 6px;
+ border:1px solid rgba(255,255,255,.38);border-radius:4px;
+ background:rgba(12,16,38,.72);color:#fff;font-size:6px;font-weight:900;
+ letter-spacing:1.25px;box-shadow:0 3px 10px rgba(0,0,0,.2);pointer-events:none
+}
+.hero-book-carousel .hero-carousel-cover-description{
+ position:absolute;z-index:5;left:9px;right:0;bottom:0;max-height:34%;
+ display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+ padding:13px 8px 7px;background:linear-gradient(0deg,rgba(8,12,30,.94),rgba(8,12,30,.72) 72%,transparent);
+ color:#fff;font:500 7px/1.35 var(--body);text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none
+}
+.hero-book-carousel .hero-carousel-cover-description:empty{display:none}
+.hero-book-carousel .hero-carousel-caption{gap:4px}
+.hero-book-carousel .hero-carousel-caption>p{
+ width:100%;max-width:310px;margin:1px auto 0;display:-webkit-box;
+ overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ color:#d7d9ed;font:500 9px/1.4 var(--body);text-wrap:pretty
+}
+@media(max-width:760px){
+ .hero-book-carousel .hero-carousel-brand-mark{top:5px;left:8px;padding:3px 4px;font-size:4px;letter-spacing:.7px}
+ .hero-book-carousel .hero-carousel-cover-description{left:6px;max-height:32%;padding:8px 5px 4px;font-size:4.5px;line-height:1.25;-webkit-line-clamp:2}
+ .hero-book-carousel .hero-carousel-caption>p{width:128px;font-size:6px;line-height:1.25;-webkit-line-clamp:2}
+}

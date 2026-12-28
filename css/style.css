@@ -6892,3 +6892,11 @@ body.knowledge-composer-open footer{display:none!important;visibility:hidden!imp
 .knowledge-studio:not([hidden]) .knowledge-composer-bottom{position:sticky!important;bottom:0!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex:0 0 auto!important;margin:12px 0 0!important;padding:12px 0 calc(8px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(180deg,rgba(17,22,46,.94),#11162e 24%)!important;border-top:1px solid rgba(173,165,226,.2)!important}
 .knowledge-studio:not([hidden]) .knowledge-composer-bottom .knowledge-publish-btn{flex:1 1 auto!important;min-width:0!important;min-height:50px!important;font-size:14px!important}
 @media(max-width:420px){.knowledge-studio:not([hidden]) .knowledge-composer-top{grid-template-columns:48px minmax(0,1fr)!important;gap:8px!important}.knowledge-studio:not([hidden]) .knowledge-composer-top h3{font-size:15px!important}.knowledge-studio:not([hidden]) .knowledge-composer-bottom small{max-width:38%!important}}
+
+/* Portal-safe composer banner swatches: composer lives under body, not #community */
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-midnight{background:radial-gradient(ellipse at 80% 0%,#55519a 0%,#292653 48%,#11162b 100%)!important}
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-teal{background:linear-gradient(145deg,#153c4d 0%,#12606a 55%,#17243d 100%)!important}
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-violet{background:linear-gradient(145deg,#25204f 0%,#694a91 58%,#1d2b50 100%)!important}
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-slate{background:linear-gradient(145deg,#536783 0%,#263c59 58%,#111827 100%)!important}
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-cosmos{background:radial-gradient(circle at 72% 25%,#a9c1ff 0 1px,transparent 2px),radial-gradient(circle at 25% 70%,#8799ff 0 1px,transparent 2px),radial-gradient(ellipse at 20% 10%,#394b91,#11172d 70%)!important}
+.knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-aurora{background:linear-gradient(135deg,#1d3154 0%,#24556a 48%,#514078 100%)!important}

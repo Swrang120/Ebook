@@ -99,7 +99,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 .book-grid[aria-busy="true"]{min-height:220px}
 @media(prefers-reduced-motion:reduce){#brandPreloader,#brandPreloader *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<link rel="stylesheet" href="css/style.css?v=254">
+<link rel="stylesheet" href="css/style.css?v=255">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="razorpay-only-checkout">#manualPaymentModal.razorpay-only-checkout .payment-method-label,#manualPaymentModal.razorpay-only-checkout .payment-merchant,#manualPaymentModal.razorpay-only-checkout #paymentOpenUpi,#manualPaymentModal.razorpay-only-checkout #paymentHelpToggle,#manualPaymentModal.razorpay-only-checkout .payment-howto,#manualPaymentModal.razorpay-only-checkout #manualPaymentForm{display:none!important;visibility:hidden!important;pointer-events:none!important}#manualPaymentModal.razorpay-only-checkout .razorpay-checkout-option{display:block!important;visibility:visible!important}.seller-form-step[data-seller-step="3"] .seller-fee-notice,.seller-form-step[data-seller-step="3"] label:has(#sellerUpiApp),.seller-form-step[data-seller-step="3"] .seller-payment-qr,.seller-form-step[data-seller-step="3"] #sellerOpenUpi,.seller-form-step[data-seller-step="3"] label:has([name="sellerUtr"]),.seller-form-step[data-seller-step="3"] label:has([name="sellerPaidAt"]),.seller-form-step[data-seller-step="3"] label:has([name="sellerReceipt"]),.seller-form-step[data-seller-step="3"]>button[type="submit"]{display:none!important}.seller-form-step[data-seller-step="3"] .seller-fee-notice{display:none!important}</style></head>
 <body class="app-loading">
@@ -242,18 +242,17 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 <div class="auth-backdrop" id="authModal" aria-hidden="true"><section class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authHeading"><button class="close-btn" id="authClose" aria-label="Close">×</button>
 <div class="auth-brand"><img class="brand-logo" src="ebook-marketplace-logo.png" alt="" width="44" height="44" loading="eager" decoding="async"><span>EBOOK<span class="brand-light"> LEARN</span></span></div>
 
-<div id="authGuest"><div class="auth-security-banner"><span class="auth-security-icon">🔒</span><span><b>100% Secure & Verified</b><small>Your account is protected with Gmail verification</small></span><span class="auth-security-glow"></span></div>
-<div class="auth-tabs"><button class="auth-tab active" data-auth-tab="signup">Create account</button><button class="auth-tab" data-auth-tab="login">Login</button></div>
-<div class="auth-panel" id="loginPanel" hidden><span class="section-kicker">WELCOME BACK</span><h2 id="authHeading">Login to your account</h2><p class="auth-subtitle">Enter your Gmail and password to continue.</p>
+<div id="authGuest"><div class="auth-tabs"><button class="auth-tab active" data-auth-tab="signup">Create account</button><button class="auth-tab" data-auth-tab="login">Login</button></div>
+<div class="auth-panel" id="loginPanel" hidden><h2 id="authHeading">Login to your account</h2>
 <form id="loginForm">
 <label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label><div class="auth-email-conflict" id="signupEmailConflict" hidden><span>This Gmail address is already registered. Please log in instead.</span><button type="button" id="signupGoLogin">Go to Login →</button></div>
 <label class="auth-field"><span>Password</span><span class="auth-input-wrap"><i aria-hidden="true">🔒</i><input name="password" type="password" autocomplete="current-password" placeholder="Your password" required><button class="auth-eye" type="button" aria-label="Show password" data-password-toggle>◉</button></span></label>
-<button class="auth-submit" type="submit">Login <span>→</span></button></form><button class="auth-text-btn" id="forgotOpen">Forgot password?</button></div>
-<div class="auth-panel" id="signupPanel"><span class="section-kicker">STEP 1 OF 2 · BASIC DETAILS</span><h2>Create your account</h2><p class="auth-subtitle">Add your details. We’ll verify your Gmail before password setup.</p>
+<button class="auth-submit" type="submit">Login <span>→</span></button></form><button class="auth-text-btn" id="forgotOpen">Forgot Password?</button></div>
+<div class="auth-panel" id="signupPanel"><span class="section-kicker">STEP 1 OF 2</span><h2>Create Account</h2>
 <form id="signupForm">
 <label class="auth-field"><span>Full name</span><span class="auth-input-wrap"><i aria-hidden="true">👤</i><input name="fullName" type="text" autocomplete="name" maxlength="80" placeholder="Your full name" required></span></label>
-<label class="auth-field"><span>Mobile number</span><span class="auth-input-wrap"><i aria-hidden="true">📱</i><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="+91 98765 43210" required></span><small>Contact number only; SMS OTP verification is not currently enabled.</small><small class="auth-field-error" id="signupMobileError" hidden></small></label>
-<label class="auth-field"><span>Referral code (optional)</span><span class="auth-input-wrap"><i aria-hidden="true">⌁</i><input name="referralCode" type="text" autocomplete="off" maxlength="24" placeholder="Enter referral ID"></span><small class="auth-field-error" id="signupReferralStatus" role="status" aria-live="polite">Referral code is optional.</small></label>
+<label class="auth-field"><span>Mobile number</span><span class="auth-input-wrap"><i aria-hidden="true">📱</i><input name="mobile" type="tel" autocomplete="tel" inputmode="tel" maxlength="16" placeholder="+91 98765 43210" required></span><small class="auth-field-error" id="signupMobileError" hidden></small></label>
+<label class="auth-field"><span>Referral code (optional)</span><span class="auth-input-wrap"><i aria-hidden="true">⌁</i><input name="referralCode" type="text" autocomplete="off" maxlength="24" placeholder="Enter referral ID"></span><small class="auth-field-error" id="signupReferralStatus" role="status" aria-live="polite"></small></label>
 <label class="auth-field"><span>Gmail address</span><span class="auth-input-wrap"><i aria-hidden="true">✉</i><input name="email" type="email" autocomplete="email" placeholder="you@gmail.com" required></span></label>
 <button class="auth-submit" type="submit">Send Gmail OTP <span>→</span></button></form></div>
 <div class="auth-panel" id="verifyPanel" hidden><span class="section-kicker">STEP 1 OF 2 · EMAIL CHECK</span><h2>Verify your Gmail</h2><p class="auth-subtitle" id="verifyMessage">Enter the 6-digit code sent to your inbox.</p>
@@ -435,5 +434,5 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 </section></main></div>
 
 </div>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=4"></script><script src="js/auth.js?v=86"></script><script src="js/international-payment.js?v=8"></script><script src="js/razorpay-payment.js?v=1"></script><script src="js/app.js?v=248"></script><script src="js/owner-admin.js?v=12"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=4"></script><script src="js/auth.js?v=87"></script><script src="js/international-payment.js?v=8"></script><script src="js/razorpay-payment.js?v=1"></script><script src="js/app.js?v=248"></script><script src="js/owner-admin.js?v=12"></script>
 </body></html>

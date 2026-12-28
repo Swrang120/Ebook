@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v324";
+const CACHE_NAME = "ebook-learn-offline-shell-v325";
 const APP_FILES = [
   "./", "./index.html",
   "./New Project 1 [79BC62B].png", "./New Project 1 [490F812].png", "./New Project 1 [9688D0D].png",
@@ -50,20 +50,18 @@ self.addEventListener("fetch", event => {
   // populated during install, so CSS/JS/logo assets are ready before activation.
   if (isShellAsset) {
     event.respondWith((async () => {
-      const cached = await caches.match(request, { ignoreSearch: true });
-      if (cached) {
-        event.waitUntil(fetch(request).then(response => {
-          if (response.ok) return caches.open(CACHE_NAME).then(cache => cache.put(request, response.clone()));
-        }).catch(() => {}));
-        return cached;
-      }
+      const isCodeAsset = /\\.(?:css|js)$/i.test(path);
+      // Always try the latest CSS/JS first. The old ignoreSearch cache lookup
+      // could serve stale filter markup even after the HTML query version changed.
       try {
-        const response = await fetch(request);
-        if (response.ok) await (await caches.open(CACHE_NAME)).put(request, response.clone());
-        return response;
-      } catch (_) {
-        return (await caches.match("./index.html")) || Response.error();
-      }
+        const response = await fetch(request, { cache: "no-store" });
+        if (response.ok) {
+          await (await caches.open(CACHE_NAME)).put(request, response.clone());
+          return response;
+        }
+      } catch (_) {}
+      const cached = await caches.match(request) || (isCodeAsset ? await caches.match(path) : await caches.match(request, { ignoreSearch: true }));
+      return cached || Response.error();
     })());
     return;
   }

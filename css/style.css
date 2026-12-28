@@ -6474,3 +6474,25 @@ body.community-screen-active #community .knowledge-share-start .knowledge-share-
  #manualPaymentModal .ebook-pay-brand small{font-size:9px!important}
  #manualPaymentModal .ebook-pay-secure{font-size:8px!important;padding:6px 7px!important}
 }
+
+
+/* Google Pay + PhonePe brand marks: clearer, larger and recognizable at a glance. */
+#manualPaymentModal .ebook-pay-method-pills button[data-payment-app="Google Pay"],
+#manualPaymentModal .ebook-pay-method-pills button[data-payment-app="PhonePe"]{min-height:88px!important}
+#manualPaymentModal .pay-app-icon.pay-app-gpay,
+#manualPaymentModal .pay-app-icon.pay-app-phonepe{
+ width:52px!important;height:52px!important;min-width:52px!important;flex-basis:52px!important;
+ border-radius:15px!important;display:grid!important;place-items:center!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.85)!important
+}
+#manualPaymentModal .pay-app-icon.pay-app-gpay{background:#fff!important;padding:7px!important}
+#manualPaymentModal .pay-app-icon.pay-app-gpay svg{width:40px!important;height:40px!important}
+#manualPaymentModal .pay-app-icon.pay-app-phonepe{
+ border-radius:50%!important;background:linear-gradient(145deg,#6730c8,#4b159e)!important;
+ color:#fff!important;font-family:Arial,sans-serif!important;font-size:20px!important;
+ font-weight:900!important;letter-spacing:-1px!important;border:2px solid rgba(255,255,255,.25)!important
+}
+#manualPaymentModal .ebook-pay-method-pills button[data-payment-app="Google Pay"]>span:last-child,
+#manualPaymentModal .ebook-pay-method-pills button[data-payment-app="PhonePe"]>span:last-child{
+ font-size:11px!important;font-weight:850!important;letter-spacing:.1px!important
+}

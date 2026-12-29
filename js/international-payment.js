@@ -326,17 +326,6 @@
       });
       receiptInput?.addEventListener("change", () => {
         const file = receiptInput.files?.[0];
-        if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
-          receiptInput.value = "";
-          if (receiptName) receiptName.textContent = "Choose a JPG, PNG or WebP image up to 5 MB.";
-          updateSubmitState();
-          return;
-        }
-        if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";
-        updateSubmitState();
-      });
-      receiptInput?.addEventListener("change", () => {
-        const file = receiptInput.files?.[0];
         if (file && (!/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
           receiptInput.value = "";
           if (receiptName) receiptName.textContent = "Unsupported file. Choose JPG, PNG or WebP up to 5 MB.";

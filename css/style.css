@@ -6900,3 +6900,15 @@ body.knowledge-composer-open footer{display:none!important;visibility:hidden!imp
 .knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-slate{background:linear-gradient(145deg,#536783 0%,#263c59 58%,#111827 100%)!important}
 .knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-cosmos{background:radial-gradient(circle at 72% 25%,#a9c1ff 0 1px,transparent 2px),radial-gradient(circle at 25% 70%,#8799ff 0 1px,transparent 2px),radial-gradient(ellipse at 20% 10%,#394b91,#11172d 70%)!important}
 .knowledge-studio:not([hidden]) .knowledge-banner-choices button.banner-aurora{background:linear-gradient(135deg,#1d3154 0%,#24556a 48%,#514078 100%)!important}
+
+
+/* HEADER AUTH STATE — guest gets a clear Sign In CTA; signed-in users get avatar only. */
+.app-topbar #topAuthButton.account-btn.is-guest{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:auto!important;min-width:118px!important;height:42px!important;min-height:42px!important;flex:0 0 auto!important;padding:0 15px!important;border:1px solid rgba(174,164,255,.55)!important;border-radius:13px!important;background:linear-gradient(120deg,#30236d,#4b4ed0)!important;color:#fff!important;box-shadow:0 5px 18px rgba(56,55,160,.28),inset 0 1px rgba(255,255,255,.16)!important;font-size:12px!important;line-height:1!important}
+.app-topbar #topAuthButton.account-btn.is-guest .account-btn-label{display:inline!important;margin:0!important;color:#fff!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+.app-topbar #topAuthButton.account-btn.is-guest #topUserAvatar,.app-topbar #topAuthButton.account-btn.is-guest .top-account-verified{display:none!important}
+.app-topbar #topAuthButton.account-btn.is-authenticated{display:grid!important;place-items:center!important;width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;padding:2px!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important}
+.app-topbar #topAuthButton.account-btn.is-authenticated .account-btn-label{display:none!important}
+.app-topbar #topAuthButton.account-btn.is-authenticated #topUserAvatar{display:grid!important;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border:2px solid #d8d0ff!important;border-radius:50%!important;overflow:hidden!important}
+.app-topbar #topAuthButton.account-btn.is-authenticated .top-account-verified{display:block!important}
+.app-topbar #topAuthButton #topUserAvatar[hidden],.app-topbar #topAuthButton .top-account-verified[hidden]{display:none!important}
+@media(max-width:390px){.app-topbar #topAuthButton.account-btn.is-guest{min-width:104px!important;height:39px!important;min-height:39px!important;padding:0 10px!important}.app-topbar #topAuthButton.account-btn.is-guest .account-btn-label{font-size:10px!important}}

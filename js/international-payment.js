@@ -92,6 +92,11 @@
       .ebook-intl-platform-search label,.ebook-intl-platform-label{font-size:13px;font-weight:750;color:#e2e8f0}
       #ebookIntlPlatformSearch{box-sizing:border-box;width:100%;min-height:46px;padding:11px 14px;border:1px solid rgba(148,163,184,.35);border-radius:13px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .ebook-intl-other-card{border-style:dashed;border-color:#8b83e8;background:linear-gradient(135deg,rgba(82,68,174,.25),rgba(19,29,52,.9))}
+      .ebook-intl-use-custom button{width:100%;padding:10px 12px;border:1px solid #8b83e8;border-radius:12px;background:#29245a;color:#fff;text-align:left;font:inherit;cursor:pointer}
+      .ebook-intl-custom-platform{display:grid;gap:7px;padding:12px;border:1px solid rgba(139,131,232,.55);border-radius:13px;background:rgba(35,34,75,.35)}
+      .ebook-intl-custom-platform label{font-size:13px;font-weight:750;color:#e2e8f0}
+      #ebookIntlCustomPlatform{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid rgba(148,163,184,.35);border-radius:11px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-platform-card{display:flex;align-items:center;gap:10px;min-height:62px;padding:9px 11px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:linear-gradient(145deg,rgba(40,49,78,.76),rgba(15,23,42,.9));color:#eaf0ff;text-align:left;cursor:pointer}
       .ebook-intl-platform-card[hidden]{display:none!important}
       .ebook-intl-platform-card.is-active{border-color:#9b8cff;background:linear-gradient(130deg,rgba(91,77,210,.42),rgba(35,93,151,.3));box-shadow:0 0 0 1px #9b8cff55 inset,0 5px 18px #4338ca30}
@@ -135,6 +140,12 @@
           <input id="ebookIntlPlatformSearch" type="search" autocomplete="off" placeholder="Search PayPal, Wise, Payoneer, Stripe…">
           <div class="ebook-intl-platform-grid" id="ebookIntlPlatformGrid" role="group" aria-label="Global fiat payment platforms">
             ${PAYMENT_PLATFORMS.map((platform) => '<button type="button" class="ebook-intl-platform-card" data-platform="' + platform.id + '" aria-pressed="false"><span class="ebook-intl-platform-mark" aria-hidden="true">' + (platform.logo ? '<img src="' + platform.logo + '" alt="" loading="lazy">' : platform.mark) + '</span><span class="ebook-intl-platform-name">' + platform.name + '</span><span class="ebook-intl-platform-check" aria-hidden="true">✓</span></button>').join("")}
+            <button type="button" class="ebook-intl-platform-card ebook-intl-other-card" data-platform="other" aria-pressed="false"><span class="ebook-intl-platform-mark" aria-hidden="true">＋</span><span class="ebook-intl-platform-name">Other Platform</span><span class="ebook-intl-platform-check" aria-hidden="true">✓</span></button>
+          </div>
+          <div id="ebookIntlUseCustomWrap" class="ebook-intl-use-custom" hidden></div>
+          <div id="ebookIntlCustomPlatformWrap" class="ebook-intl-custom-platform" hidden>
+            <label for="ebookIntlCustomPlatform">Enter Platform / App Name (Required)</label>
+            <input id="ebookIntlCustomPlatform" type="text" maxlength="60" autocomplete="off" placeholder="Type the exact name of the payment app or bank used...">
           </div>
           <small id="ebookIntlPlatformSelected" class="ebook-intl-demo-note" aria-live="polite">Tap a platform card to select it.</small>
         </div>
@@ -249,6 +260,9 @@
       const platformSearch = modal.querySelector("#ebookIntlPlatformSearch");
       const platformGrid = modal.querySelector("#ebookIntlPlatformGrid");
       const platformSelected = modal.querySelector("#ebookIntlPlatformSelected");
+      const customPlatformWrap = modal.querySelector("#ebookIntlCustomPlatformWrap");
+      const customPlatformInput = modal.querySelector("#ebookIntlCustomPlatform");
+      const useCustomWrap = modal.querySelector("#ebookIntlUseCustomWrap");
       const charCount = modal.querySelector("#ebookIntlCharCount");
       const receiptInput = modal.querySelector("#ebookIntlReceipt");
       const receiptName = modal.querySelector("#ebookIntlReceiptName");
@@ -259,7 +273,9 @@
         modal.querySelector("#ebookIntlSubmitBtn") ||
         modal.querySelector("button[type='submit'], .ebook-intl-submit");
 
-      const getSelectedPlatform = () => PAYMENT_PLATFORMS.find((item) => item.id === selectedPlatformId) || null;
+      const getSelectedPlatform = () => selectedPlatformId === "other"
+        ? { id: "other", name: String(customPlatformInput?.value || "").trim(), min: 6, max: 40 }
+        : PAYMENT_PLATFORMS.find((item) => item.id === selectedPlatformId) || null;
       const validatePlatformReference = (value) => {
         const platform = getSelectedPlatform();
         const ref = String(value || "").trim();
@@ -276,29 +292,39 @@
       const updateSubmitState = () => {
         if (!submitBtn) return;
         const refReady = validatePlatformReference(referenceInput?.value);
-        const platformReady = Boolean(getSelectedPlatform());
+        const selected = getSelectedPlatform();
+        const platformReady = Boolean(selected && selected.name && (selectedPlatformId !== "other" || selected.name.length <= 60));
         const file = receiptInput?.files?.[0];
         const fileReady = Boolean(file && /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 5 * 1024 * 1024);
         submitBtn.disabled = !(refReady && platformReady && fileReady);
       };
-      const selectPlatform = (platformId) => {
-        const platform = PAYMENT_PLATFORMS.find((item) => item.id === platformId);
+      const selectPlatform = (platformId, customName) => {
+        const platform = platformId === "other"
+          ? { id: "other", name: String(customName || customPlatformInput?.value || "").trim(), min: 6, max: 40 }
+          : PAYMENT_PLATFORMS.find((item) => item.id === platformId);
         if (!platform) return;
         selectedPlatformId = platform.id;
+        if (customPlatformWrap) customPlatformWrap.hidden = platformId !== "other";
+        if (platformId === "other" && customPlatformInput && customName) customPlatformInput.value = customName;
         if (referenceInput) {
           referenceInput.disabled = false;
           referenceInput.value = "";
           referenceInput.minLength = platform.min;
           referenceInput.maxLength = platform.max;
+          referenceInput.minLength = platform.min;
           referenceInput.placeholder = platform.min === platform.max
             ? "Enter exactly " + platform.min + " letters / numbers"
             : "Enter " + platform.min + "–" + platform.max + " letters / numbers";
         }
-        if (formatHint) formatHint.textContent = platform.min === platform.max
-          ? platform.name + ": exactly " + platform.min + " alphanumeric characters."
-          : platform.name + ": " + platform.min + "–" + platform.max + " alphanumeric characters.";
+        if (formatHint) formatHint.textContent = platformId === "other"
+          ? "Custom platform: enter 6–40 alphanumeric characters."
+          : platform.min === platform.max
+            ? platform.name + ": exactly " + platform.min + " alphanumeric characters."
+            : platform.name + ": " + platform.min + "–" + platform.max + " alphanumeric characters.";
         if (charCount) charCount.textContent = "0 / " + platform.max + " chars";
-        if (platformSelected) platformSelected.textContent = "Selected: " + platform.name;
+        if (platformSelected) platformSelected.textContent = platformId === "other" && !platform.name
+          ? "Other Platform selected — enter the app or bank name below."
+          : "Selected: " + platform.name;
         updatePlatformCards();
         updateSubmitState();
       };
@@ -307,10 +333,40 @@
         if (card) selectPlatform(card.dataset.platform);
       });
       platformSearch?.addEventListener("input", () => {
-        const query = platformSearch.value.trim().toLowerCase();
-        platformGrid?.querySelectorAll("[data-platform]").forEach((card) => {
-          card.hidden = !card.textContent.toLowerCase().includes(query);
+        const rawQuery = platformSearch.value.trim();
+        const query = rawQuery.toLowerCase();
+        let exactMatch = false;
+        platformGrid?.querySelectorAll("[data-platform]:not([data-platform=" + '"other"' + "])").forEach((card) => {
+          const matches = card.textContent.toLowerCase().includes(query);
+          card.hidden = Boolean(query) && !matches;
+          if (card.textContent.trim().toLowerCase() === query) exactMatch = true;
         });
+        const otherCard = platformGrid?.querySelector('[data-platform="other"]');
+        if (otherCard) otherCard.hidden = Boolean(query) && !("other platform".includes(query));
+        if (useCustomWrap) {
+          useCustomWrap.replaceChildren();
+          useCustomWrap.hidden = !rawQuery || exactMatch || PAYMENT_PLATFORMS.some((p) => p.name.toLowerCase() === query);
+          if (!useCustomWrap.hidden) {
+            const useButton = document.createElement("button");
+            useButton.type = "button";
+            useButton.textContent = 'Use "' + rawQuery + '" as a custom platform';
+            useButton.addEventListener("click", () => {
+              if (customPlatformInput) customPlatformInput.value = rawQuery.slice(0, 60);
+              selectPlatform("other", rawQuery.slice(0, 60));
+              useCustomWrap.hidden = true;
+            });
+            useCustomWrap.appendChild(useButton);
+          }
+        }
+      });
+      customPlatformInput?.addEventListener("input", () => {
+        if (selectedPlatformId === "other") {
+          const platform = getSelectedPlatform();
+          if (platformSelected) platformSelected.textContent = platform.name
+            ? "Selected custom platform: " + platform.name
+            : "Other Platform selected — enter the app or bank name below.";
+          updateSubmitState();
+        }
       });
       referenceInput?.addEventListener("input", () => {
         const platform = getSelectedPlatform();
@@ -319,8 +375,8 @@
         if (charCount) charCount.textContent = value.length + " / " + (platform ? platform.max : "—") + " chars";
         if (formatHint && platform) {
           formatHint.textContent = valid
-            ? "✓ " + platform.name + " reference length and alphanumeric format are valid."
-            : platform.name + ": " + platform.min + "–" + platform.max + " alphanumeric characters required.";
+            ? "✓ " + (platform.name || "Custom platform") + " reference length and alphanumeric format are valid."
+            : (platform.name || "Custom platform") + ": " + platform.min + "–" + platform.max + " alphanumeric characters required.";
         }
         updateSubmitState();
       });
@@ -347,9 +403,11 @@
           const refVal = referenceInput.value.trim();
           const receiptFile = receiptInput?.files?.[0];
           const selectedPlatform = getSelectedPlatform();
-          if (!selectedPlatform || !validatePlatformReference(refVal)) {
+          if (!selectedPlatform || (selectedPlatformId === "other" && !selectedPlatform.name) || !validatePlatformReference(refVal)) {
             statusEl.style.color = "#f87171";
-            statusEl.textContent = "Select a payment platform and enter a valid alphanumeric reference with its required length.";
+            statusEl.textContent = selectedPlatformId === "other" && !selectedPlatform?.name
+              ? "Enter the payment app or bank name, then provide a valid 6–40 character reference ID."
+              : "Select a payment platform and enter a valid alphanumeric reference with its required length.";
             referenceInput?.focus();
             return;
           }
@@ -430,14 +488,14 @@
               cash_amount: priceInr,
               token_amount: 0,
               payment_method: "international_qr",
-              upi_app: opt.code,
+              upi_app: selectedMethod,
               payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
               utr: refVal,
               transaction_at: new Date().toISOString(),
               screenshot_path: receiptPath,
               ocr_text: "",
               status: "pending",
-              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | User-selected payment method: " + selectedMethod + " | Payment screenshot uploaded | Pending Admin Approval",
+              review_note: "International QR | Currency / Option: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | Platform / App / Bank: " + selectedMethod + " | User-selected payment method: " + selectedMethod + " | Payment screenshot uploaded | Pending Admin Approval",
             });
 
             if (insertErr) {
@@ -447,13 +505,19 @@
 
             referenceInput.value = "";
             selectedPlatformId = "";
+            if (customPlatformInput) customPlatformInput.value = "";
+            if (customPlatformWrap) customPlatformWrap.hidden = true;
+            if (useCustomWrap) { useCustomWrap.hidden = true; useCustomWrap.replaceChildren(); }
             if (referenceInput) {
               referenceInput.disabled = true;
               referenceInput.minLength = 0;
-              referenceInput.maxLength = 35;
+              referenceInput.maxLength = 40;
+              referenceInput.minLength = 0;
               referenceInput.placeholder = "Select a platform first";
             }
             if (platformSelected) platformSelected.textContent = "Tap a platform card to select it.";
+            if (platformSearch) platformSearch.value = "";
+            platformGrid?.querySelectorAll("[data-platform]").forEach((card) => { card.hidden = false; });
             if (charCount) charCount.textContent = "0 / — chars";
             if (formatHint) formatHint.textContent = "Select a platform to see its ID requirements.";
             updatePlatformCards();

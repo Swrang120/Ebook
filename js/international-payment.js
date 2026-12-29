@@ -99,13 +99,13 @@
         </div>
         <div class="ebook-intl-reference">
           <label for="ebookIntlMethod">Payment platform / channel (required)</label>
-          <select id="ebookIntlMethod" required>
-            <option value="">Search / choose payment channel</option>
-            <option value="International bank transfer">International bank transfer</option>
-            <option value="International card payment">International card payment</option>
-            <option value="Digital wallet / payment provider">Digital wallet / payment provider</option>
-            <option value="Other verified payment channel">Other verified payment channel</option>
-          </select>
+          <input id="ebookIntlMethod" type="text" list="ebookIntlMethodOptions" required maxlength="80" autocomplete="off" placeholder="Type to search payment channel">
+          <datalist id="ebookIntlMethodOptions">
+            <option value="International bank transfer"></option>
+            <option value="International card payment"></option>
+            <option value="Digital wallet / payment provider"></option>
+            <option value="Other verified payment channel"></option>
+          </datalist>
           <label for="ebookIntlReference">Transaction / Reference ID (required)</label>
           <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" required placeholder="Enter Transaction / Reference ID">
           <small id="ebookIntlFormatHint" aria-live="polite">The reference format will be checked; the provider cannot be identified from the ID alone.</small>
@@ -231,6 +231,7 @@
         if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
           receiptInput.value = "";
           if (receiptName) receiptName.textContent = "Choose a JPG, PNG or WebP image up to 5 MB.";
+          updateSubmitState();
           return;
         }
         if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";

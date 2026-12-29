@@ -1707,17 +1707,20 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  <h3>8. Moderation and account action</h3><p>Applications and books may be held, rejected, suspended or removed for incomplete information, failed verification, copyright concerns, policy violations, suspected fraud or legal requirements. Unsettled balances may be reviewed before payout where there is a genuine dispute, reversal or compliance concern.</p>
  <div class="policy-note">Seller registration fee: ₹49 · Seller share: 70% · Platform share: 30% · Minimum withdrawal: ₹100 · Processing estimate: 1–7 working days. These operational terms are subject to applicable law and any updated notice shown in the seller dashboard.</div>`}
  };
- const modal=$("policyModal"),title=$("policyTitle"),body=$("policyContent"),toggle=$("sidebarAboutToggle"),submenu=$("sidebarAboutSubmenu");
+ const modal=$("policyModal"),title=$("policyTitle"),body=$("policyContent"),toggle=$("sidebarAboutToggle"),submenu=$("sidebarAboutSubmenu"),aboutPage=$("ebookAboutPage");
  if(!modal||!title||!body)return;
+ const closeAbout=()=>{aboutPage?.classList.remove("open");aboutPage?.setAttribute("aria-hidden","true");document.body.classList.remove("ebook-about-open");};
+ const openAbout=()=>{if(!aboutPage)return;close();aboutPage.classList.add("open");aboutPage.setAttribute("aria-hidden","false");document.body.classList.add("ebook-about-open");toggle?.setAttribute("aria-expanded","false");submenu?.setAttribute("aria-hidden","true");$("sidebarClose")?.click();aboutPage.scrollTop=0;aboutPage.querySelector(".ebook-about-scroll")?.scrollTo(0,0);$("ebookAboutBack")?.focus();};
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("policy-open");};
- const open=key=>{const item=policyContent[key];if(!item)return;title.textContent=item.title;body.innerHTML=item.html;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("policy-open");toggle?.setAttribute("aria-expanded","false");if(submenu)submenu.setAttribute("aria-hidden","true");$("sidebarClose")?.click();$("policyClose")?.focus();};
+ const open=key=>{if(key==="about"){openAbout();return;}const item=policyContent[key];if(!item)return;title.textContent=item.title;body.innerHTML=item.html;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("policy-open");toggle?.setAttribute("aria-expanded","false");if(submenu)submenu.setAttribute("aria-hidden","true");$("sidebarClose")?.click();$("policyClose")?.focus();};
  toggle?.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));submenu?.setAttribute("aria-hidden",String(expanded));});
  submenu?.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>open(button.dataset.policy)));
  document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("[data-policy]"):null;if(button){event.preventDefault();open(button.dataset.policy);}});
+ $("ebookAboutBack")?.addEventListener("click",closeAbout);
  $("policyClose")?.addEventListener("click",close);
  modal.addEventListener("click",event=>{if(event.target===modal)close();});
- document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
- document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&modal.classList.contains("open"))close();if(event.key==="Escape"&&aboutPage?.classList.contains("open"))closeAbout();});
+
 })();
 
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v334";
+const CACHE_NAME = "ebook-learn-offline-shell-v335";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -16,7 +16,7 @@ const APP_FILES = [
   "./assets/jeet-ya-rishta.svg",
   "./assets/jeet-ya-rishta-assamese.svg",
   "./assets/winning-or-relationship-english.svg",
-  "./ebook-marketplace-logo.png"
+  "./assets/ebook-marketplace-logo.jpg"
 ];
 
 self.addEventListener("install", event => {

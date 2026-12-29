@@ -774,7 +774,6 @@ function ensurePaymentModal(){
 
  const razorpayBookButton=modal.querySelector("#razorpayBookPay");
  const paymentSellerShop=modal.querySelector("#paymentSellerShop");paymentSellerShop?.addEventListener("click",()=>{if(selectedBook?.sellerId){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");openSellerStore(selectedBook.sellerId);}});
- modal.querySelector(".ebook-pay-method-pills")?.addEventListener("click",event=>{const chip=event.target.closest("[data-payment-app]");if(!chip)return;modal.querySelectorAll("[data-payment-app]").forEach(item=>{const active=item===chip;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});if(razorpayBookButton&&!razorpayBookButton.disabled)razorpayBookButton.click();});
  razorpayBookButton?.addEventListener("click",async()=>{
   if(!selectedBook)return;
   try{await startRazorpayCheckout("book",{bookId:String(selectedBook.id)},modal.querySelector("#paymentFeedback"),razorpayBookButton,async()=>{

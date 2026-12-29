@@ -116,6 +116,8 @@
       .ebook-intl-upload{position:relative!important;isolation:isolate}.ebook-intl-upload .ebook-intl-upload-trigger{position:relative!important;z-index:1;pointer-events:none;min-height:82px}.ebook-intl-upload input[type=file]{position:absolute!important;inset:0!important;z-index:3!important;display:block!important;width:100%!important;height:100%!important;min-height:82px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip:auto!important;clip-path:none!important;opacity:0!important;cursor:pointer!important;border:0!important;background:transparent!important;font-size:0!important}
       .ebook-intl-upload input[type=file]:focus-visible+.ebook-intl-upload-trigger{outline:2px solid #a99aff;outline-offset:3px}
       .ebook-pay-footer[hidden],#manualPaymentModal .ebook-pay-footer[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+      .ebook-intl-receipt-preview{display:block;width:auto;max-width:100%;max-height:180px;margin:8px auto 0;border:1px solid rgba(167,157,255,.42);border-radius:12px;object-fit:contain;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+      .ebook-intl-receipt-preview[hidden]{display:none!important}
       @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}.ebook-intl-platform-grid{gap:7px}.ebook-intl-platform-card{padding:8px;gap:7px}.ebook-intl-platform-name{font-size:11px}.ebook-intl-platform-mark{flex-basis:30px;width:30px;height:30px}}
     `;
     document.head.appendChild(style);
@@ -159,6 +161,7 @@
           <input id="ebookIntlReceipt" type="file" accept="image/*" aria-label="Choose payment screenshot from gallery" required>
           <label class="ebook-intl-upload-trigger" for="ebookIntlReceipt"><span aria-hidden="true">⇧</span><span>Tap to Upload Payment Receipt<span>JPG, PNG, WebP · Maximum 5 MB</span></span></label>
           <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite">No receipt selected.</small>
+          <img id="ebookIntlReceiptPreview" class="ebook-intl-receipt-preview" alt="Selected payment screenshot preview" hidden>
         </div>
         <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Payment for Admin Review →</button>
         <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Enter your Transaction / Reference ID for admin approval.</p>
@@ -408,6 +411,20 @@
           return;
         }
         if (receiptName) receiptName.textContent = file ? "✓ Selected: " + file.name : "No receipt selected.";
+        const receiptPreview = modal.querySelector("#ebookIntlReceiptPreview");
+        if (receiptPreview) {
+          if (receiptPreview.dataset.objectUrl) URL.revokeObjectURL(receiptPreview.dataset.objectUrl);
+          if (file) {
+            const previewUrl = URL.createObjectURL(file);
+            receiptPreview.src = previewUrl;
+            receiptPreview.dataset.objectUrl = previewUrl;
+            receiptPreview.hidden = false;
+          } else {
+            receiptPreview.removeAttribute("src");
+            delete receiptPreview.dataset.objectUrl;
+            receiptPreview.hidden = true;
+          }
+        }
         updateSubmitState();
       });
       updateSubmitState();

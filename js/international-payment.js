@@ -33,6 +33,16 @@
     },
   ];
 
+  const PAYMENT_PLATFORMS = [
+    { id: "paypal", name: "PayPal", mark: "P", min: 17, max: 17 },
+    { id: "wise", name: "Wise", mark: "W", min: 9, max: 16 },
+    { id: "payoneer", name: "Payoneer", mark: "pay", min: 10, max: 20 },
+    { id: "stripe", name: "International Card / Stripe", mark: "S", min: 12, max: 27 },
+    { id: "revolut", name: "Revolut", mark: "R", min: 8, max: 20 },
+    { id: "swift", name: "SWIFT / Bank Wire Transfer", mark: "SWIFT", min: 8, max: 35 },
+  ];
+  let selectedPlatformId = "";
+
   // A reference string can suggest a network/format, but cannot prove which wallet or exchange sent it.
   function detectReferenceFormat(refId) {
     const v = String(refId || "").trim();
@@ -78,7 +88,30 @@
       .ebook-intl-submit{width:100%;min-height:49px;padding:12px 16px;border:1px solid rgba(196,181,253,.55);border-radius:14px;background:linear-gradient(110deg,#7865f5,#3978e8);color:#fff;font:800 14px system-ui,sans-serif;letter-spacing:.1px;box-shadow:0 8px 25px rgba(91,92,220,.32),inset 0 1px rgba(255,255,255,.22);cursor:pointer}
       .ebook-intl-submit:disabled{opacity:.6;cursor:not-allowed}
       .ebook-intl-demo-note{margin:0;color:#cbd5e1;font-size:12px;line-height:1.5}
-      @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}}
+      .ebook-intl-platform-search{display:grid;gap:7px}
+      .ebook-intl-platform-search label,.ebook-intl-platform-label{font-size:13px;font-weight:750;color:#e2e8f0}
+      #ebookIntlPlatformSearch{box-sizing:border-box;width:100%;min-height:46px;padding:11px 14px;border:1px solid rgba(148,163,184,.35);border-radius:13px;background:#0b1224;color:#fff;font:inherit}
+      .ebook-intl-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      .ebook-intl-platform-card{display:flex;align-items:center;gap:10px;min-height:62px;padding:9px 11px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:linear-gradient(145deg,rgba(40,49,78,.76),rgba(15,23,42,.9));color:#eaf0ff;text-align:left;cursor:pointer}
+      .ebook-intl-platform-card[hidden]{display:none!important}
+      .ebook-intl-platform-card.is-active{border-color:#9b8cff;background:linear-gradient(130deg,rgba(91,77,210,.42),rgba(35,93,151,.3));box-shadow:0 0 0 1px #9b8cff55 inset,0 5px 18px #4338ca30}
+      .ebook-intl-platform-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #ffffff24;border-radius:11px;background:linear-gradient(145deg,#37436d,#191f3b);color:#fff;font-size:14px;font-weight:900;letter-spacing:-.5px}
+      .ebook-intl-platform-card[data-platform="wise"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#9fe870,#397d39);color:#10220c}
+      .ebook-intl-platform-card[data-platform="paypal"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#2368a8,#123d76)}
+      .ebook-intl-platform-card[data-platform="payoneer"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#f15b50,#9f292c)}
+      .ebook-intl-platform-card[data-platform="stripe"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#7864f6,#4935a7)}
+      .ebook-intl-platform-card[data-platform="revolut"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#424858,#10131c)}
+      .ebook-intl-platform-card[data-platform="swift"] .ebook-intl-platform-mark{font-size:9px;letter-spacing:0}
+      .ebook-intl-platform-name{font-size:12px;font-weight:800;line-height:1.25}
+      .ebook-intl-platform-check{margin-left:auto;color:#9ef3bd;font-weight:900}
+      .ebook-intl-platform-card:not(.is-active) .ebook-intl-platform-check{visibility:hidden}
+      .ebook-intl-reference .ebook-intl-counter{display:flex;justify-content:space-between;gap:8px;color:#aebbd1;font-size:11px}
+      .ebook-intl-upload .ebook-intl-upload-trigger{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;padding:14px;border:1px dashed rgba(167,157,255,.65);border-radius:16px;background:linear-gradient(145deg,rgba(91,75,169,.2),rgba(12,20,40,.8));color:#f2efff;text-align:center;font-size:13px;font-weight:800;cursor:pointer}
+      .ebook-intl-upload .ebook-intl-upload-trigger span{display:block;color:#aebbd1;font-size:11px;font-weight:500}
+      .ebook-intl-upload input[type=file]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+      .ebook-intl-upload input[type=file]:focus-visible+.ebook-intl-upload-trigger{outline:2px solid #a99aff;outline-offset:3px}
+      .ebook-pay-footer[hidden],#manualPaymentModal .ebook-pay-footer[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+      @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}.ebook-intl-platform-grid{gap:7px}.ebook-intl-platform-card{padding:8px;gap:7px}.ebook-intl-platform-name{font-size:11px}.ebook-intl-platform-mark{flex-basis:30px;width:30px;height:30px}}
     `;
     document.head.appendChild(style);
   }
@@ -97,24 +130,24 @@
           <span>10% processing fee</span><strong id="ebookIntlFee">—</strong>
           <span class="total-label">Estimated total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
         </div>
+        <div class="ebook-intl-platform-search">
+          <label for="ebookIntlPlatformSearch">Choose payment platform</label>
+          <input id="ebookIntlPlatformSearch" type="search" autocomplete="off" placeholder="Search PayPal, Wise, Payoneer, Stripe…">
+          <div class="ebook-intl-platform-grid" id="ebookIntlPlatformGrid" role="group" aria-label="Global fiat payment platforms">
+            ${PAYMENT_PLATFORMS.map((platform) => '<button type="button" class="ebook-intl-platform-card" data-platform="' + platform.id + '" aria-pressed="false"><span class="ebook-intl-platform-mark" aria-hidden="true">' + platform.mark + '</span><span class="ebook-intl-platform-name">' + platform.name + '</span><span class="ebook-intl-platform-check" aria-hidden="true">✓</span></button>').join("")}
+          </div>
+          <small id="ebookIntlPlatformSelected" class="ebook-intl-demo-note" aria-live="polite">Tap a platform card to select it.</small>
+        </div>
         <div class="ebook-intl-reference">
-          <label for="ebookIntlMethod">Payment platform / channel (required)</label>
-          <input id="ebookIntlMethod" type="text" list="ebookIntlMethodOptions" required maxlength="80" autocomplete="off" placeholder="Type to search payment channel">
-          <datalist id="ebookIntlMethodOptions">
-            <option value="International bank transfer"></option>
-            <option value="International card payment"></option>
-            <option value="Digital wallet / payment provider"></option>
-            <option value="Other verified payment channel"></option>
-          </datalist>
           <label for="ebookIntlReference">Transaction / Reference ID (required)</label>
-          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" required placeholder="Enter Transaction / Reference ID">
-          <small id="ebookIntlFormatHint" aria-live="polite">The reference format will be checked; the provider cannot be identified from the ID alone.</small>
+          <input id="ebookIntlReference" type="text" maxlength="35" minlength="8" inputmode="text" autocomplete="off" spellcheck="false" autocapitalize="off" required disabled placeholder="Select a platform first">
+          <div class="ebook-intl-counter"><small id="ebookIntlFormatHint" aria-live="polite">Select a platform to see its ID requirements.</small><small id="ebookIntlCharCount">0 / — chars</small></div>
         </div>
         <div class="ebook-intl-upload">
           <label for="ebookIntlReceipt">Payment screenshot (required)</label>
           <input id="ebookIntlReceipt" type="file" accept="image/jpeg,image/png,image/webp" required>
-          <small>Upload a clear payment receipt · JPG, PNG or WebP · Maximum 5 MB.</small>
-          <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite"></small>
+          <label class="ebook-intl-upload-trigger" for="ebookIntlReceipt"><span aria-hidden="true">⇧</span><span>Tap to Upload Payment Receipt<span>JPG, PNG, WebP · Maximum 5 MB</span></span></label>
+          <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite">No receipt selected.</small>
         </div>
         <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Reference ID for Approval →</button>
         <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Enter your Transaction / Reference ID for admin approval.</p>
@@ -193,8 +226,8 @@
       const razorpayFooter = modal.querySelector(".ebook-pay-footer");
       if (razorpayFooter) {
         razorpayFooter.hidden = international;
-        if (international) razorpayFooter.style.setProperty("display", "none", "important");
-        else razorpayFooter.style.removeProperty("display");
+        razorpayFooter.setAttribute("aria-hidden", String(international));
+        razorpayFooter.style.setProperty("display", international ? "none" : "", "important");
       }
       if (razorpayButton) {
         razorpayButton.hidden = international;
@@ -212,20 +245,84 @@
       });
 
       const referenceInput = modal.querySelector("#ebookIntlReference");
-      const methodSelect = modal.querySelector("#ebookIntlMethod");
+      const platformSearch = modal.querySelector("#ebookIntlPlatformSearch");
+      const platformGrid = modal.querySelector("#ebookIntlPlatformGrid");
+      const platformSelected = modal.querySelector("#ebookIntlPlatformSelected");
+      const charCount = modal.querySelector("#ebookIntlCharCount");
       const receiptInput = modal.querySelector("#ebookIntlReceipt");
       const receiptName = modal.querySelector("#ebookIntlReceiptName");
       const statusEl = modal.querySelector("#ebookIntlDemoStatus");
       const formatHint = modal.querySelector("#ebookIntlFormatHint");
+      const submitBtn =
+        modal.querySelector("#ebookIntlSubmitReference") ||
+        modal.querySelector("#ebookIntlSubmitBtn") ||
+        modal.querySelector("button[type='submit'], .ebook-intl-submit");
+
+      const getSelectedPlatform = () => PAYMENT_PLATFORMS.find((item) => item.id === selectedPlatformId) || null;
+      const validatePlatformReference = (value) => {
+        const platform = getSelectedPlatform();
+        const ref = String(value || "").trim();
+        if (!platform || !/^[A-Za-z0-9]+$/.test(ref)) return false;
+        return ref.length >= platform.min && ref.length <= platform.max;
+      };
+      const updatePlatformCards = () => {
+        platformGrid?.querySelectorAll("[data-platform]").forEach((card) => {
+          const active = card.dataset.platform === selectedPlatformId;
+          card.classList.toggle("is-active", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+      };
       const updateSubmitState = () => {
         if (!submitBtn) return;
-        const ref = referenceInput?.value.trim() || "";
-        const refCheck = detectReferenceFormat(ref);
-        const methodReady = Boolean(methodSelect?.value);
+        const refReady = validatePlatformReference(referenceInput?.value);
+        const platformReady = Boolean(getSelectedPlatform());
         const file = receiptInput?.files?.[0];
         const fileReady = Boolean(file && /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 5 * 1024 * 1024);
-        submitBtn.disabled = !(refCheck.valid && methodReady && fileReady);
+        submitBtn.disabled = !(refReady && platformReady && fileReady);
       };
+      const selectPlatform = (platformId) => {
+        const platform = PAYMENT_PLATFORMS.find((item) => item.id === platformId);
+        if (!platform) return;
+        selectedPlatformId = platform.id;
+        if (referenceInput) {
+          referenceInput.disabled = false;
+          referenceInput.value = "";
+          referenceInput.minLength = platform.min;
+          referenceInput.maxLength = platform.max;
+          referenceInput.placeholder = platform.min === platform.max
+            ? "Enter exactly " + platform.min + " letters / numbers"
+            : "Enter " + platform.min + "–" + platform.max + " letters / numbers";
+        }
+        if (formatHint) formatHint.textContent = platform.min === platform.max
+          ? platform.name + ": exactly " + platform.min + " alphanumeric characters."
+          : platform.name + ": " + platform.min + "–" + platform.max + " alphanumeric characters.";
+        if (charCount) charCount.textContent = "0 / " + platform.max + " chars";
+        if (platformSelected) platformSelected.textContent = "Selected: " + platform.name;
+        updatePlatformCards();
+        updateSubmitState();
+      };
+      platformGrid?.addEventListener("click", (event) => {
+        const card = event.target.closest("[data-platform]");
+        if (card) selectPlatform(card.dataset.platform);
+      });
+      platformSearch?.addEventListener("input", () => {
+        const query = platformSearch.value.trim().toLowerCase();
+        platformGrid?.querySelectorAll("[data-platform]").forEach((card) => {
+          card.hidden = !card.textContent.toLowerCase().includes(query);
+        });
+      });
+      referenceInput?.addEventListener("input", () => {
+        const platform = getSelectedPlatform();
+        const value = referenceInput.value;
+        const valid = validatePlatformReference(value);
+        if (charCount) charCount.textContent = value.length + " / " + (platform ? platform.max : "—") + " chars";
+        if (formatHint && platform) {
+          formatHint.textContent = valid
+            ? "✓ " + platform.name + " reference length and alphanumeric format are valid."
+            : platform.name + ": " + platform.min + "–" + platform.max + " alphanumeric characters required.";
+        }
+        updateSubmitState();
+      });
       receiptInput?.addEventListener("change", () => {
         const file = receiptInput.files?.[0];
         if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
@@ -237,23 +334,7 @@
         if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";
         updateSubmitState();
       });
-      methodSelect?.addEventListener("change", updateSubmitState);
-      const submitBtn =
-        modal.querySelector("#ebookIntlSubmitReference") ||
-        modal.querySelector("#ebookIntlSubmitBtn") ||
-        modal.querySelector("button[type='submit'], .ebook-intl-submit");
-
-      if (referenceInput && statusEl) {
-        referenceInput.addEventListener("input", () => {
-          const result = detectReferenceFormat(referenceInput.value);
-          if (formatHint) formatHint.textContent = result.label;
-          statusEl.style.color = result.valid ? "#cbd5e1" : "#fbbf24";
-          statusEl.textContent = result.valid
-            ? "Reference format checked. Select the payment channel and upload the receipt."
-            : "Please check the Transaction / Reference ID format.";
-          updateSubmitState();
-        });
-      }
+      receiptInput?.addEventListener("change", updateSubmitState);
       updateSubmitState();
 
       if (submitBtn && referenceInput && statusEl) {
@@ -263,12 +344,13 @@
           e.preventDefault();
           if (isSubmitting) return;
 
-          const refVal = referenceInput.value.trim().replace(/\s+/g, "");
+          const refVal = referenceInput.value.trim();
           const receiptFile = receiptInput?.files?.[0];
-          const refCheck = detectReferenceFormat(refVal);
-          if (!refCheck.valid) {
+          const selectedPlatform = getSelectedPlatform();
+          if (!selectedPlatform || !validatePlatformReference(refVal)) {
             statusEl.style.color = "#f87171";
-            statusEl.textContent = "Please enter a valid Transaction / Reference ID.";
+            statusEl.textContent = "Select a payment platform and enter a valid alphanumeric reference with its required length.";
+            referenceInput?.focus();
             return;
           }
           if (!receiptFile || !/^image\/(jpeg|png|webp)$/.test(receiptFile.type) || receiptFile.size > 5 * 1024 * 1024) {
@@ -301,13 +383,7 @@
           }
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
-          const selectedMethod = methodSelect?.value || "";
-          if (!selectedMethod) {
-            statusEl.style.color = "#f87171";
-            statusEl.textContent = "Payment method could not be identified from this reference. Please choose it manually.";
-            methodSelect?.focus();
-            return;
-          }
+          const selectedMethod = selectedPlatform.name;
 
           isSubmitting = true;
           submitBtn.disabled = true;
@@ -370,10 +446,20 @@
             }
 
             referenceInput.value = "";
-            if (methodSelect) methodSelect.value = "";
+            selectedPlatformId = "";
+            if (referenceInput) {
+              referenceInput.disabled = true;
+              referenceInput.minLength = 0;
+              referenceInput.maxLength = 35;
+              referenceInput.placeholder = "Select a platform first";
+            }
+            if (platformSelected) platformSelected.textContent = "Tap a platform card to select it.";
+            if (charCount) charCount.textContent = "0 / — chars";
+            if (formatHint) formatHint.textContent = "Select a platform to see its ID requirements.";
+            updatePlatformCards();
             if (receiptInput) receiptInput.value = "";
             updateSubmitState();
-            if (receiptName) receiptName.textContent = "";
+            if (receiptName) receiptName.textContent = "No receipt selected.";
             statusEl.style.color = "#4ade80";
             statusEl.textContent = "✓ Submitted for Admin review. Status: Pending. Your book unlocks only after an admin approves the payment; rejected requests remain locked.";
             if (typeof window.refreshMyPurchases === "function") window.refreshMyPurchases().catch((error) => console.warn("Payment status refresh:", error));

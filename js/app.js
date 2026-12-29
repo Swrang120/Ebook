@@ -1145,7 +1145,7 @@ async function loadSellerStudio(){
    const paymentChecked=application.payment_status==="verified";
    $("sellerApplicationBadge").textContent=rejected?"Application not approved":paymentChecked?"Payment checked · Awaiting owner approval":"Pending · UTR and receipt review";
    $("sellerApplicationStatus").dataset.reviewState=rejected?"rejected":"pending";
-   $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please open Help &amp; Support for details."):"Your application has been received. Payment status: '+(paymentChecked?"verified by the server":"pending review")+'. The owner review team will review your creator profile and application. Your Seller ID, Add New Book and seller dashboard remain locked until the owner approves the application.";
+   $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please open Help &amp; Support for details."):"Your application has been received. Payment status: "+(paymentChecked?"verified by the server":"pending review")+". The owner review team will review your creator profile and application. Your Seller ID, Add New Book and seller dashboard remain locked until the owner approves the application.";
    const progress=$("sellerReviewProgress");
    if(progress){progress.innerHTML='<span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="'+(paymentChecked?"done":"active")+'"><i>'+(paymentChecked?"✓":"2")+'</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span>';}
   }else{

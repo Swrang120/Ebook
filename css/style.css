@@ -7050,3 +7050,6 @@ body:has(.ebook-status-overlay) .auth-backdrop.open{display:none!important}
 .knowledge-note-content{border-radius:16px;padding:18px 16px;color:#f7f7ff!important;background-size:cover!important;background-position:center!important;overflow-wrap:anywhere}
 .knowledge-note-content p,.knowledge-note-content h2,.knowledge-note-content li{color:inherit!important}
 @media(max-width:420px){.knowledge-studio .knowledge-options-panel .knowledge-banner-choices{grid-template-columns:repeat(3,minmax(0,1fr))!important}.knowledge-studio .knowledge-options-panel .knowledge-banner-choices button{height:52px!important;min-height:52px!important}}
+
+/* Auth sheets must never remain visible behind the single success notification. */
+.auth-backdrop[hidden],.auth-modal[hidden],#authModal[aria-hidden="true"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;}

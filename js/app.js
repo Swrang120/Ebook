@@ -1578,6 +1578,11 @@ document.querySelectorAll("[data-seller-payment-route]").forEach(routeButton=>ro
  $("sellerRazorpayRoute").hidden=route!=="razorpay";
  $("sellerInternationalRoute").hidden=route!=="international";
 }));
+document.querySelectorAll("[data-seller-intl-currency]").forEach(currencyButton=>currencyButton.addEventListener("click",()=>{
+ const currency=currencyButton.dataset.sellerIntlCurrency;
+ document.querySelectorAll("[data-seller-intl-currency]").forEach(button=>button.classList.toggle("is-active",button===currencyButton));
+ document.querySelectorAll("[data-seller-intl-image]").forEach(image=>image.hidden=image.dataset.sellerIntlImage!==currency);
+}));
 $("sellerInternationalSubmit")?.addEventListener("click",async()=>{
  const form=$("sellerJoinForm"),feedback=$("sellerInternationalFeedback"),button=$("sellerInternationalSubmit");
  if(!form||form.dataset.currentStep!=="3"){if(feedback)feedback.textContent="Complete Steps 1 and 2 first.";return;}

@@ -2106,3 +2106,111 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  window.addEventListener("beforeunload",()=>{if(chatChannel)getAnnotationClient()?.removeChannel(chatChannel);clearInterval(refreshTimer);});
 })();
 
+
+
+/* EBOOK LEARN · Secure full-screen Help & Support tickets */
+(()=>{
+ const page=document.getElementById("ebookSupportPage");
+ const openButton=document.getElementById("sidebarSupportOpen");
+ const form=document.getElementById("ebookSupportForm");
+ if(!page||!openButton||!form)return;
+ const $=id=>document.getElementById(id);
+ const preview=$("supportTicketPreview"),feedback=$("supportFeedback"),submit=$("supportSubmitButton");
+ let selectedImage=null,activeTicket="";
+ const makeTicket=()=>{
+  const year=new Date().getFullYear();
+  const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);
+  return "#EBL-"+year+"-"+String(bytes[0]%9000+1000);
+ };
+ const resetTicket=()=>{
+  activeTicket=makeTicket();preview.textContent=activeTicket;
+  form.hidden=false;$("supportSuccess").hidden=true;feedback.textContent="";
+  submit.disabled=false;submit.innerHTML="<span>Submit Support Ticket</span><b>→</b>";
+ };
+ const closePage=()=>{
+  page.classList.remove("open");page.setAttribute("aria-hidden","true");
+  document.body.classList.remove("ebook-support-open");
+ };
+ const openPage=async()=>{
+  $("sidebarClose")?.click();
+  document.getElementById("sidebarAboutToggle")?.setAttribute("aria-expanded","false");
+  document.getElementById("sidebarAboutSubmenu")?.setAttribute("aria-hidden","true");
+  page.classList.add("open");page.setAttribute("aria-hidden","false");
+  document.body.classList.add("ebook-support-open");
+  page.querySelector(".ebook-support-scroll")?.scrollTo(0,0);
+  resetTicket();
+  selectedImage=null;$("supportScreenshot").value="";$("supportImagePreview").hidden=true;
+  $("supportName").readOnly=false;$("supportEmail").readOnly=false;
+  const client=window.EbookAuth?.getClient?.();
+  if(client){
+   try{
+    const {data}=await client.auth.getSession(),user=data?.session?.user;
+    if(user){
+     $("supportName").value=user.user_metadata?.full_name||user.user_metadata?.name||"";
+     $("supportEmail").value=user.email||"";
+     $("supportName").readOnly=true;$("supportEmail").readOnly=true;
+    }else{$("supportName").value="";$("supportEmail").value="";}
+   }catch(error){console.warn("Support account details unavailable:",error);}
+  }
+  $("ebookSupportBack").focus();
+ };
+ openButton.addEventListener("click",openPage);
+ $("ebookSupportBack")?.addEventListener("click",closePage);
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&page.classList.contains("open"))closePage();});
+ $("supportScreenshot")?.addEventListener("change",()=>{
+  const file=$("supportScreenshot").files?.[0];
+  if(!file){selectedImage=null;$("supportImagePreview").hidden=true;return;}
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){
+   $("supportScreenshot").value="";selectedImage=null;feedback.textContent="Choose a JPG, PNG or WebP image up to 3 MB.";return;
+  }
+  selectedImage=file;
+  $("supportImageThumb").src=URL.createObjectURL(file);
+  $("supportImageName").textContent=file.name;
+  $("supportImagePreview").hidden=false;
+  $("supportUploadTitle").textContent="Screenshot selected";
+  $("supportUploadHint").textContent="Tap to replace the selected image";
+ });
+ $("supportImageRemove")?.addEventListener("click",()=>{
+  if($("supportImageThumb").src.startsWith("blob:"))URL.revokeObjectURL($("supportImageThumb").src);
+  selectedImage=null;$("supportScreenshot").value="";$("supportImagePreview").hidden=true;
+  $("supportUploadTitle").textContent="Add a screenshot or photo";
+  $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
+ });
+ const fileAsDataUrl=file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Screenshot could not be read."));reader.readAsDataURL(file);
+ });
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();feedback.textContent="";
+  const name=$("supportName").value.trim(),email=$("supportEmail").value.trim();
+  const subject=$("supportSubject").value.trim(),message=$("supportMessage").value.trim();
+  if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent="Enter your name and a valid contact email.";return;}
+  if(subject.length<3||message.length<10){feedback.textContent="Add a clear subject and a message with at least 10 characters.";return;}
+  const client=window.EbookAuth?.getClient?.();
+  if(!client){feedback.textContent="Support service is unavailable. Please refresh and try again.";return;}
+  submit.disabled=true;submit.innerHTML="<span>Submitting securely…</span><b>↻</b>";
+  try{
+   const body={ticketNumber:activeTicket,name,email,category:$("supportCategory").value,subject,message};
+   if(selectedImage)body.imageData=await fileAsDataUrl(selectedImage);
+   const {data,error}=await client.functions.invoke("support-ticket",{body});
+   if(error)throw error;
+   if(!data?.ok||!data.ticketNumber)throw new Error(data?.error||"Ticket could not be submitted.");
+   activeTicket=data.ticketNumber;
+   $("supportTicketConfirmed").textContent=activeTicket;
+   preview.textContent=activeTicket;
+   form.hidden=true;$("supportSuccess").hidden=false;
+   page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
+  }catch(error){
+   const detail=error?.context?.error||error?.message||"Please try again.";
+   feedback.textContent=detail;
+   submit.disabled=false;submit.innerHTML="<span>Submit Support Ticket</span><b>→</b>";
+  }
+ });
+ $("supportNewTicket")?.addEventListener("click",()=>{
+  form.reset();$("supportMessage").value="";$("supportSubject").value="";
+  if($("supportImageThumb").src.startsWith("blob:"))URL.revokeObjectURL($("supportImageThumb").src);
+  selectedImage=null;$("supportImagePreview").hidden=true;
+  $("supportUploadTitle").textContent="Add a screenshot or photo";
+  $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
+  resetTicket();page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
+ });
+})();

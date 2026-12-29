@@ -311,7 +311,6 @@
           referenceInput.value = "";
           referenceInput.minLength = platform.min;
           referenceInput.maxLength = platform.max;
-          referenceInput.minLength = platform.min;
           referenceInput.placeholder = platform.min === platform.max
             ? "Enter exactly " + platform.min + " letters / numbers"
             : "Enter " + platform.min + "–" + platform.max + " letters / numbers";
@@ -336,7 +335,8 @@
         const rawQuery = platformSearch.value.trim();
         const query = rawQuery.toLowerCase();
         let exactMatch = false;
-        platformGrid?.querySelectorAll("[data-platform]:not([data-platform=" + '"other"' + "])").forEach((card) => {
+        platformGrid?.querySelectorAll("[data-platform]").forEach((card) => {
+          if (card.dataset.platform === "other") return;
           const matches = card.textContent.toLowerCase().includes(query);
           card.hidden = Boolean(query) && !matches;
           if (card.textContent.trim().toLowerCase() === query) exactMatch = true;

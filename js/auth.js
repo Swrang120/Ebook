@@ -11,7 +11,7 @@ function authFeedback(message,isError=false){const el=document.getElementById("a
 function accountFeedback(id,message,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.classList.toggle("is-error",isError);el.classList.toggle("is-success",!isError);}
 function authPanel(name){authPanels.forEach(id=>document.getElementById(id).hidden=id!==name);authFeedback("");}
 function openAuth(){if(Date.now()<authSuccessLockUntil)return;const modal=document.getElementById("authModal");if(!modal)return;modal.hidden=false;modal.style.display="";modal.classList.add("open");modal.setAttribute("aria-hidden","false");}
-function closeAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.hidden=true;modal.style.display="none";const legacySuccess=modal.querySelector("#authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;legacySuccess.style.display="none";}}
+function closeAuth(){const modal=document.getElementById("authModal");if(modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.hidden=true;modal.style.display="none";}document.querySelectorAll(".auth-backdrop,.auth-modal").forEach(node=>{node.classList.remove("open");node.setAttribute("aria-hidden","true");node.hidden=true;node.style.display="none";});document.querySelectorAll("#authSuccessOverlay,.auth-success-overlay").forEach(node=>node.remove());}
 function setAuthBusy(form,busy){const button=form.querySelector('button[type="submit"]');if(button){button.disabled=busy;button.dataset.originalText??=button.textContent;button.textContent=busy?"Please wait…":button.dataset.originalText;}}
 function initOtpBoxes(){
  document.querySelectorAll("[data-otp-boxes]").forEach(group=>{
@@ -84,13 +84,12 @@ function playAuthNoticeChime(){
  }catch(_){}
 }
 function showStatusCard(title,message,kind="success",duration=2000){
- // Keep the animated result as the sole visible auth popup; suppress delayed auth-sheet reopen races.
- if(kind==="login"||kind==="logout")authSuccessLockUntil=Date.now()+duration+350;
+ // On auth success, close every legacy auth sheet before showing the single animated status card.
+ if(kind==="login"||kind==="logout")authSuccessLockUntil=Date.now()+duration+500;
  closeAuth();
- const authModal=document.getElementById("authModal");if(authModal){authModal.classList.remove("open");authModal.hidden=true;authModal.setAttribute("aria-hidden","true");authModal.style.display="none";}
- document.querySelectorAll(".auth-backdrop.open,.auth-modal.open").forEach(node=>{node.classList.remove("open");node.hidden=true;node.setAttribute("aria-hidden","true");node.style.display="none";});
+ document.querySelectorAll(".auth-backdrop,.auth-modal").forEach(node=>{node.classList.remove("open");node.hidden=true;node.setAttribute("aria-hidden","true");node.style.display="none";});
+ document.querySelectorAll("#authSuccessOverlay,.auth-success-overlay").forEach(node=>node.remove());
  document.querySelectorAll(".ebook-status-overlay").forEach(existing=>existing.remove());
- const legacySuccess=document.getElementById("authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;}
  const overlay=document.createElement("div");
  overlay.className="ebook-status-overlay";
  const isLogout=kind==="logout",isLogin=kind==="login",isError=kind==="error";

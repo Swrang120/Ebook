@@ -7209,3 +7209,13 @@ body.ebook-about-open{overflow:hidden}
 #authModal .password-strength-checks li.passed:before{content:"✓";color:#34d399}
 @media(max-width:390px){#authModal .auth-otp-boxes.liquid-otp{gap:5px!important}#authModal .auth-otp-boxes.liquid-otp .input-pill{height:48px!important;border-radius:11px!important}#authModal .password-strength-checks{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#authModal .liquid-otp-slot,#authModal .otp-orbit-ring,#authModal .otp-orbit-node,#authModal .loading-core,#authModal .loading-core i{animation:none!important;transition:none!important}}
+
+/* Unified live password vault: signup + recovery reset */
+#authModal .password-strength{--c:#ef4444;border-color:color-mix(in srgb,var(--c) 35%,transparent);transition:border-color .22s,box-shadow .22s}
+#authModal .password-strength-track span{background:var(--c)!important;box-shadow:0 0 13px color-mix(in srgb,var(--c) 50%,transparent)!important;transition:width .28s ease,background .22s}
+#authModal .password-strength-top span{color:var(--c)!important}
+#authModal .auth-input-wrap.password-meter-input{border-color:color-mix(in srgb,var(--c) 70%,transparent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 13%,transparent),0 0 16px color-mix(in srgb,var(--c) 18%,transparent)!important;transition:border-color .22s,box-shadow .22s}
+#authModal .auth-input-wrap.password-meter-input>.icon{color:var(--c)!important;filter:drop-shadow(0 0 7px var(--c));transition:color .22s,filter .22s}
+#authModal .password-strength-checks li.passed:before{color:#22c55e!important}
+#authModal .auth-submit:disabled{opacity:.48!important;filter:saturate(.55)!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
+@media(max-width:450px){#authModal .password-strength{width:100%;max-width:450px;box-sizing:border-box}#authModal .password-strength-checks{grid-template-columns:1fr 1fr;gap:8px 9px}#authModal .password-strength-checks li{font-size:9px}}

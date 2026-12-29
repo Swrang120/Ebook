@@ -325,3 +325,18 @@ body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card b{
 body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card ul{margin:8px 0;padding-left:20px;color:#e2e8f0;line-height:1.65}
 body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card p{margin:8px 0 0;color:#cbd5e1;line-height:1.55}
 body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-payment-hint{color:#cbd5e1!important}
+
+
+/* Compact Step 3 international payment layout */
+#sellerJoinPanel.seller-application-wizard>h4{color:#fff!important;text-shadow:0 1px 12px rgba(129,140,248,.18)}
+#sellerJoinPanel .seller-stepper>span,#sellerJoinPanel .seller-stepper>span.active,#sellerJoinPanel .seller-stepper small{color:#fff!important}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"]>h5{color:#fff!important}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"]>p{display:none}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] .seller-intl-fee-card{margin:0;padding:10px 12px;border:1px solid rgba(129,140,248,.2);border-radius:12px;background:rgba(255,255,255,.045);text-align:center}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] .seller-intl-fee-card strong{display:block;color:#fff;font-size:14px;line-height:1.35}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] .seller-intl-fee-card p{margin:4px 0 0;color:#c4c9e5;font-size:11px;line-height:1.4}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] #sellerInternationalRoute{gap:9px}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] #sellerInternationalRoute label{margin:3px 0;gap:6px}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] #sellerInternationalRoute .seller-payment-resume{margin:0;padding:0;border:0;background:none;color:#c7d2fe;font-size:12px}
+#sellerJoinPanel .seller-form-step[data-seller-step="3"] #sellerPaymentResume[hidden]{display:none!important}
+@media(max-width:420px){#sellerJoinPanel.seller-application-wizard{width:min(100%,450px)}#sellerJoinPanel .seller-form-step[data-seller-step="3"]{padding:12px 10px}#sellerJoinPanel .seller-intl-currency-image{min-height:110px;max-height:230px}#sellerJoinPanel .seller-intl-currency-image img{max-height:230px}}

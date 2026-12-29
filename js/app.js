@@ -1726,6 +1726,9 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  const $id=id=>document.getElementById(id),list=$id("knowledgePostList"),editor=$id("knowledgeEditor"),composer=$id("knowledgeComposer"),status=$id("knowledgeFeedStatus");
  // Portal the editor to body so fixed positioning cannot be trapped by feed ancestors.
  document.body.appendChild(composer);
+ // Keep exactly one publish action: the header button is the canonical submit control.
+ composer.querySelectorAll(".knowledge-composer-bottom .knowledge-publish-btn,.knowledge-composer-bottom button[type=submit],.knowledge-composer-bottom [data-knowledge-publish]").forEach(button=>button.remove());
+ composer.querySelectorAll(".knowledge-publish-btn").forEach(button=>{if(button.id!=="knowledgePublishBtn")button.remove();});
  let client=null,user=null,filter="all",offset=0,hasMore=true,loading=false,editingId=null,cache=[],noteCategory="poetry",noteBanner="midnight",noteStyle="serif";
  let pageSize=10;
  const communityAvatarMarkup=(name,url,show=true,small=false,avatarId=null)=>{const initial=esc(String(name||"R").trim().charAt(0).toUpperCase()||"R");let safeUrl="";try{const parsed=new URL(url);if(parsed.protocol==="https:"&&/(^|\.)googleusercontent\.com$/i.test(parsed.hostname))safeUrl=esc(parsed.href);}catch{}const n=Number(avatarId),preset=!show&&Number.isInteger(n)&&n>=1&&n<=12?'<img class="preset-human-avatar" src="'+new URL("./avatar"+n+".png",document.baseURI).href+'" alt="" loading="lazy" decoding="async">':"";return '<span class="knowledge-avatar '+(small?'knowledge-avatar-small':'')+'">'+(preset|| (show&&safeUrl?'<img src="'+safeUrl+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="'+initial+'" onerror="this.parentElement.textContent=this.dataset.initial||&#39;R&#39;">':initial))+'</span>';};

@@ -7219,3 +7219,52 @@ body.ebook-about-open{overflow:hidden}
 #authModal .password-strength-checks li.passed:before{color:#22c55e!important}
 #authModal .auth-submit:disabled{opacity:.48!important;filter:saturate(.55)!important;cursor:not-allowed!important;transform:none!important;box-shadow:none!important}
 @media(max-width:450px){#authModal .password-strength{width:100%;max-width:450px;box-sizing:border-box}#authModal .password-strength-checks{grid-template-columns:1fr 1fr;gap:8px 9px}#authModal .password-strength-checks li{font-size:9px}}
+
+
+/* Public Seller Shop — Midnight Indigo storefront */
+body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
+#sellerStorefront.seller-storefront{position:fixed!important;inset:0!important;z-index:10050!important;display:block!important;overflow-y:auto!important;overscroll-behavior:contain;width:100%;min-height:100dvh;margin:0;padding:0 0 max(24px,env(safe-area-inset-bottom));color:#f8faff;background:radial-gradient(ellipse at 50% -12%,rgba(79,70,229,.28),transparent 42%),radial-gradient(ellipse at 100% 48%,rgba(49,46,129,.18),transparent 44%),#0b0d1e;font-family:inherit}
+#sellerStorefront[hidden]{display:none!important}
+#sellerStorefront *{box-sizing:border-box}
+#sellerStorefront .seller-store-banner{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;min-height:68px;padding:10px max(16px,calc((100vw - 850px)/2)) 10px;border-bottom:1px solid rgba(165,180,252,.14);background:rgba(11,13,30,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#sellerStorefront .seller-store-banner>div{text-align:center;min-width:0}
+#sellerStorefront .seller-store-banner>div>span{display:block;color:#a5b4fc;font-size:9px;font-weight:850;letter-spacing:1.4px}
+#sellerStorefront .seller-store-banner h1{margin:2px 0 0;color:#fff;font-size:17px;font-weight:850;line-height:1.25}
+#sellerStorefront .seller-store-back,#sellerStorefront .seller-store-share{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(165,180,252,.2);border-radius:13px;background:rgba(255,255,255,.055);color:#fff;font-size:21px}
+#sellerStorefront .seller-store-share{font-size:18px}
+#sellerStorefront .seller-store-content{width:min(100%,850px);margin:0 auto;padding:18px 14px 30px}
+#sellerStorefront .seller-store-profile{display:flex;flex-direction:column;align-items:center;margin:0 auto 17px;padding:22px 16px 17px;border:1px solid rgba(129,140,248,.25);border-radius:24px;background:linear-gradient(155deg,rgba(30,35,76,.88),rgba(13,16,39,.96) 62%,rgba(15,18,43,.96));box-shadow:0 18px 50px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06);text-align:center}
+#sellerStorefront .seller-store-avatar{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 12px;border:2px solid rgba(165,180,252,.62);border-radius:50%;background:radial-gradient(circle at 30% 20%,#818cf8,#4f46e5 52%,#25246b);color:#fff;font-size:35px;font-weight:900;box-shadow:0 0 0 6px rgba(99,102,241,.11),0 0 28px rgba(99,102,241,.34)}
+#sellerStorefront .seller-store-profile h2{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%;margin:0;color:#fff;font-size:clamp(19px,4.5vw,25px);font-weight:850;overflow-wrap:anywhere}
+#sellerStorefront .seller-store-verified{display:inline-grid;place-items:center;flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:#1688f5;color:#fff;font-size:14px;font-weight:950;box-shadow:0 0 13px rgba(22,136,245,.55)}
+#sellerStorefront .seller-store-id{display:flex;align-items:center;gap:7px;margin:9px 0 15px;padding:6px 9px 6px 12px;border:1px solid rgba(129,140,248,.22);border-radius:999px;background:rgba(79,70,229,.12);color:#c7d2fe;font-size:11px;font-weight:750}
+#sellerStorefront .seller-store-id button{display:grid;place-items:center;width:27px;height:25px;border:0;border-radius:8px;background:rgba(129,140,248,.18);color:#fff;font-size:15px}
+#sellerStorefront .seller-store-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:440px;margin:0 auto 14px;border:1px solid rgba(165,180,252,.13);border-radius:15px;background:rgba(255,255,255,.035)}
+#sellerStorefront .seller-store-stats>div{display:grid;gap:4px;padding:11px 5px;min-width:0}
+#sellerStorefront .seller-store-stats>div+div{border-left:1px solid rgba(165,180,252,.13)}
+#sellerStorefront .seller-store-stats b{color:#fff;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+#sellerStorefront .seller-store-stats small{color:#aeb8df;font-size:10px;font-weight:700}
+#sellerStorefront .seller-store-follow{min-width:170px;min-height:43px;padding:0 19px;border:1px solid rgba(129,140,248,.5);border-radius:13px;background:linear-gradient(110deg,#4f46e5,#5b5fe8 58%,#4f46e5);color:#fff;font-size:13px;font-weight:850;box-shadow:0 9px 24px rgba(79,70,229,.26)}
+#sellerStorefront .seller-store-follow.is-following{border-color:rgba(52,211,153,.4);background:rgba(16,185,129,.13);color:#a7f3d0;box-shadow:none}
+#sellerStorefront .seller-store-follow:disabled{opacity:.7}
+#sellerStorefront .seller-store-filters{display:flex;gap:8px;overflow-x:auto;padding:3px 0 12px;scrollbar-width:none}
+#sellerStorefront .seller-store-filters::-webkit-scrollbar{display:none}
+#sellerStorefront .seller-store-filter{flex:0 0 auto;min-height:35px;padding:0 13px;border:1px solid rgba(165,180,252,.18);border-radius:999px;background:rgba(255,255,255,.045);color:#cbd5f5;font-size:11px;font-weight:750}
+#sellerStorefront .seller-store-filter.active{border-color:#818cf8;background:rgba(79,70,229,.28);color:#fff}
+#sellerStorefront .seller-store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sellerStorefront .seller-store-book-card{min-width:0;overflow:hidden;border:1px solid rgba(129,140,248,.2);border-radius:17px;background:linear-gradient(155deg,rgba(26,30,65,.96),rgba(13,16,38,.98));box-shadow:0 10px 24px rgba(0,0,0,.17);cursor:pointer}
+#sellerStorefront .seller-store-book-cover{position:relative;display:grid;place-items:center;aspect-ratio:3/3.7;overflow:hidden;padding:10px;background:linear-gradient(145deg,#282b5b,#14172f)}
+#sellerStorefront .seller-store-book-cover .book-cover-image{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}
+#sellerStorefront .seller-store-language{position:absolute;z-index:1;top:8px;left:8px;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(8,10,28,.78);color:#fff;font-size:9px;font-weight:800;backdrop-filter:blur(8px)}
+#sellerStorefront .seller-store-book-info{display:grid;gap:6px;padding:11px;min-width:0}
+#sellerStorefront .seller-store-book-info>strong{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:34px;color:#f8faff;font-size:12px;line-height:1.4;font-weight:800}
+#sellerStorefront .seller-store-book-info>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#aeb8df;font-size:10px}
+#sellerStorefront .seller-store-book-info>b{color:#c7d2fe;font-size:14px;font-weight:900}
+#sellerStorefront .seller-store-book-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:3px}
+#sellerStorefront .seller-store-book-actions button{min-width:0;min-height:37px;padding:0 5px;border-radius:10px;font-size:10px;font-weight:800}
+#sellerStorefront .seller-store-view-book{border:1px solid rgba(165,180,252,.25);background:rgba(255,255,255,.055);color:#e0e7ff}
+#sellerStorefront .seller-store-buy-book{border:1px solid rgba(129,140,248,.45);background:#4f46e5;color:#fff}
+#sellerStorefront .seller-store-empty,#sellerStorefront .seller-store-loading{grid-column:1/-1;margin:12px 0;padding:24px 16px;border:1px dashed rgba(165,180,252,.24);border-radius:16px;color:#aeb8df;text-align:center;background:rgba(255,255,255,.035)}
+@media(min-width:700px){#sellerStorefront .seller-store-content{padding-top:25px}#sellerStorefront .seller-store-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#sellerStorefront .seller-store-book-info{padding:13px}#sellerStorefront .seller-store-book-info>strong{font-size:13px}}
+@media(max-width:360px){#sellerStorefront .seller-store-content{padding-left:10px;padding-right:10px}#sellerStorefront .seller-store-grid{gap:8px}#sellerStorefront .seller-store-book-info{padding:8px}#sellerStorefront .seller-store-book-actions{grid-template-columns:1fr}#sellerStorefront .seller-store-book-actions button{min-height:34px}}
+@media(prefers-reduced-motion:reduce){#sellerStorefront *{scroll-behavior:auto!important;transition:none!important}}

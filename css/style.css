@@ -6912,3 +6912,106 @@ body.knowledge-composer-open footer{display:none!important;visibility:hidden!imp
 .app-topbar #topAuthButton.account-btn.is-authenticated .top-account-verified{display:block!important}
 .app-topbar #topAuthButton #topUserAvatar[hidden],.app-topbar #topAuthButton .top-account-verified[hidden]{display:none!important}
 @media(max-width:390px){.app-topbar #topAuthButton.account-btn.is-guest{min-width:104px!important;height:39px!important;min-height:39px!important;padding:0 10px!important}.app-topbar #topAuthButton.account-btn.is-guest .account-btn-label{font-size:10px!important}}
+
+
+/* Creative Notes Studio — writing-first responsive composer */
+.knowledge-studio:not([hidden]){
+ position:fixed!important;inset:0!important;z-index:2147483000!important;
+ width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;
+ display:flex!important;flex-direction:column!important;gap:0!important;
+ overflow:hidden!important;box-sizing:border-box!important;
+ padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(16px,env(safe-area-inset-left,0px))!important;
+ border:0!important;border-radius:0!important;margin:0!important;
+ background:radial-gradient(ellipse at 88% 0%,rgba(89,77,205,.22),transparent 38%),linear-gradient(155deg,#171a38 0%,#11162e 62%,#171331 100%)!important;
+ color:#f5f4ff!important;
+}
+.knowledge-studio[hidden]{display:none!important}
+.knowledge-studio .knowledge-composer-top{
+ position:relative!important;top:auto!important;z-index:5!important;flex:0 0 auto!important;
+ display:grid!important;grid-template-columns:72px minmax(0,1fr) 92px!important;align-items:center!important;
+ gap:8px!important;width:100%!important;margin:0 0 12px!important;padding:5px 0 12px!important;
+ border-bottom:1px solid rgba(173,165,226,.2)!important;background:transparent!important;
+}
+.knowledge-studio .knowledge-composer-top h3{margin:0!important;text-align:center!important;font-size:clamp(14px,3.8vw,19px)!important;line-height:1.2!important;white-space:nowrap!important}
+.knowledge-studio .knowledge-composer-back{min-width:0!important;min-height:42px!important;padding:0 8px!important;justify-content:center!important;white-space:nowrap!important}
+.knowledge-studio .knowledge-publish-top{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;min-height:44px!important;padding:0 8px!important;border:0!important;border-radius:13px!important;background:linear-gradient(115deg,#4168ed,#5944df)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important;box-shadow:0 8px 22px rgba(66,91,235,.25)!important}
+.knowledge-studio .knowledge-editor-wrap{
+ flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;
+ display:flex!important;flex-direction:column!important;margin:0!important;padding:12px!important;
+ border:1px solid rgba(167,158,255,.3)!important;border-radius:18px!important;overflow:hidden!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.18)!important;
+ transition:background .22s ease,border-color .22s ease!important;
+}
+.knowledge-studio .knowledge-editor{
+ flex:1 1 auto!important;width:100%!important;min-height:0!important;height:100%!important;max-height:none!important;
+ padding:18px!important;border:0!important;border-radius:12px!important;outline:none!important;
+ background:rgba(8,13,29,.18)!important;color:#f4f2ff!important;
+ font-size:16px!important;line-height:1.9!important;overflow-y:auto!important;
+ caret-color:#a99aff!important;overflow-wrap:anywhere!important;
+}
+.knowledge-studio .knowledge-editor:empty:before{color:#aeb5d0!important}
+.knowledge-studio .knowledge-compact-toolbar{
+ flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:6px!important;
+ min-height:54px!important;margin:10px 0 0!important;padding:7px!important;
+ overflow-x:auto!important;overscroll-behavior-x:contain!important;
+ border:1px solid rgba(157,151,221,.2)!important;border-radius:15px!important;
+ background:rgba(24,29,58,.88)!important;scrollbar-width:none!important;
+}
+.knowledge-studio .knowledge-compact-toolbar::-webkit-scrollbar{display:none!important}
+.knowledge-studio .knowledge-tool-pill,.knowledge-studio .knowledge-format-toolbar button{
+ flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ gap:5px!important;min-height:38px!important;padding:0 10px!important;
+ border:1px solid rgba(169,165,225,.25)!important;border-radius:10px!important;
+ background:rgba(255,255,255,.055)!important;color:#e9e8ff!important;
+ font-size:11px!important;font-weight:750!important;white-space:nowrap!important;
+}
+.knowledge-studio .knowledge-tool-icon{color:#b8aaff!important;font-weight:900!important}
+.knowledge-studio .knowledge-tool-divider{flex:0 0 1px!important;width:1px!important;height:25px!important;background:#7775a055!important}
+.knowledge-studio .knowledge-format-toolbar{display:flex!important;flex:0 0 auto!important;gap:5px!important}
+.knowledge-studio .knowledge-format-toolbar button{width:38px!important;padding:0!important;font-size:14px!important}
+.knowledge-studio .knowledge-composer-bottom{
+ flex:0 0 auto!important;display:flex!important;justify-content:center!important;align-items:center!important;
+ min-height:30px!important;margin:6px 0 0!important;padding:3px 0 0!important;
+ border:0!important;background:transparent!important;text-align:center!important;
+}
+.knowledge-studio .knowledge-composer-bottom small{max-width:100%!important;color:#9ea7c5!important;font-size:10px!important;line-height:1.35!important}
+.knowledge-studio .knowledge-checking,.knowledge-studio .knowledge-post-issue{flex:0 0 auto!important}
+.knowledge-studio .knowledge-options-backdrop:not([hidden]){
+ position:absolute!important;inset:0!important;z-index:20!important;
+ background:rgba(3,5,17,.62)!important;backdrop-filter:blur(4px)!important;
+}
+.knowledge-studio .knowledge-options-sheet:not([hidden]){
+ position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:21!important;
+ max-height:min(48dvh,390px)!important;overflow-y:auto!important;
+ padding:14px 18px calc(env(safe-area-inset-bottom,0px) + 18px)!important;
+ border:1px solid rgba(163,151,255,.25)!important;border-bottom:0!important;
+ border-radius:22px 22px 0 0!important;background:linear-gradient(155deg,#202344,#11172d)!important;
+ box-shadow:0 -18px 48px rgba(0,0,0,.42)!important;
+}
+.knowledge-studio .knowledge-options-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 15px!important;color:#f6f4ff!important;font-size:14px!important}
+.knowledge-studio .knowledge-options-head button{width:36px!important;height:36px!important;border:1px solid #a6a1d833!important;border-radius:50%!important;background:#ffffff0b!important;color:#fff!important;font-size:22px!important}
+.knowledge-studio .knowledge-options-panel[hidden]{display:none!important}
+.knowledge-studio .knowledge-options-panel .knowledge-choice-row{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+.knowledge-studio .knowledge-options-panel .knowledge-choice-row button{min-height:40px!important;padding:0 13px!important;border:1px solid #a2abdb33!important;border-radius:999px!important;background:#ffffff0d!important;color:#e3e5f8!important;font-size:12px!important}
+.knowledge-studio .knowledge-options-panel .knowledge-choice-row button.active{border-color:#9686ff!important;background:linear-gradient(120deg,#5147df,#7745d9)!important;color:#fff!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices button{height:54px!important;border:2px solid rgba(190,194,233,.2)!important;border-radius:13px!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices button.active{border-color:#b6a6ff!important;box-shadow:0 0 0 2px #8e77ff55,0 0 17px #735dff59!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-midnight{background:radial-gradient(ellipse at 80% 0%,#424078,#171a3b 62%,#11162b)!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-teal{background:linear-gradient(145deg,#153c4d,#12606a 55%,#17243d)!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-violet{background:linear-gradient(145deg,#25204f,#59407c 58%,#1d2b50)!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-slate{background:linear-gradient(145deg,#34415b,#17263e 58%,#111827)!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-cosmos{background:radial-gradient(circle at 72% 25%,#5266a5 0 1px,transparent 2px),radial-gradient(ellipse at 20% 10%,#313d7b,#11172d 65%)!important}
+.knowledge-studio .knowledge-options-panel .knowledge-banner-choices .banner-aurora{background:linear-gradient(135deg,#1d3154,#24556a 48%,#34305f)!important}
+body.knowledge-composer-open{overflow:hidden!important;overscroll-behavior:none!important}
+body.knowledge-composer-open .mobile-bottom-nav,body.knowledge-composer-open footer{display:none!important}
+@media(max-width:420px){
+ .knowledge-studio:not([hidden]){padding-left:12px!important;padding-right:12px!important}
+ .knowledge-studio .knowledge-composer-top{grid-template-columns:58px minmax(0,1fr) 82px!important;gap:5px!important}
+ .knowledge-studio .knowledge-composer-back{font-size:11px!important;padding:0 5px!important}
+ .knowledge-studio .knowledge-composer-back span{display:none!important}
+ .knowledge-studio .knowledge-publish-top{font-size:10px!important}
+ .knowledge-studio .knowledge-editor{font-size:15px!important;padding:15px!important}
+ .knowledge-studio .knowledge-tool-pill{padding:0 8px!important;font-size:10px!important}
+ .knowledge-studio .knowledge-format-toolbar button{width:34px!important}
+}

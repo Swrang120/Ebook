@@ -1593,8 +1593,8 @@ $("sellerInternationalSubmit")?.addEventListener("click",async()=>{
  if(platform.length<2||platform.length>80){feedback.textContent="Enter the payment platform or bank name.";return;}
  if(!/^[A-Za-z0-9][A-Za-z0-9 ._:/-]{5,79}$/.test(reference)){feedback.textContent="Enter a valid transaction / reference ID (6–80 characters).";return;}
  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Choose a JPG, PNG or WebP receipt image up to 5 MB.";return;}
- const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim().replace(/[\\s()-]/g,""),category=form.elements.category.value,primaryLanguage=form.elements.primaryLanguage.value,countryRegion=form.elements.countryRegion.value,penNameBio=form.elements.penNameBio.value.trim();
- if(fullName.length<2||marketName.length<2||!/^\\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check your creator profile details.";setSellerApplicationStep(1);return;}
+ const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim().replace(/[\s()-]/g,""),category=form.elements.category.value,primaryLanguage=form.elements.primaryLanguage.value,countryRegion=form.elements.countryRegion.value,penNameBio=form.elements.penNameBio.value.trim();
+ if(fullName.length<2||marketName.length<2||!/^\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check your creator profile details.";setSellerApplicationStep(1);return;}
  button.disabled=true;button.textContent="Submitting for Admin review…";feedback.textContent="Uploading payment receipt securely…";let uploadedPath="";
  try{
   const db=getAnnotationClient(),ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";

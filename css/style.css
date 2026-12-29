@@ -7404,3 +7404,32 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
   #sellerPanel{background:#0b0d1e!important}
   #sellerPanel .seller-dashboard-main .seller-card{background:linear-gradient(155deg,rgba(27,32,72,.98),rgba(13,16,39,.99))!important}
 }
+
+
+/* About founder story — collapsed until the reader opens it */
+.ebook-founder-details{margin-top:15px;text-align:left}
+.ebook-founder-details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;min-height:44px;padding:11px 14px;list-style:none;cursor:pointer;
+  border:1px solid rgba(165,180,252,.34);border-radius:12px;
+  background:linear-gradient(110deg,rgba(79,70,229,.28),rgba(99,102,241,.1));
+  color:#eef2ff;font-size:12px;font-weight:850;letter-spacing:.15px;
+  transition:background .2s,border-color .2s,box-shadow .2s;
+}
+.ebook-founder-details>summary::-webkit-details-marker{display:none}
+.ebook-founder-details>summary:hover,
+.ebook-founder-details[open]>summary{
+  border-color:#818cf8;background:rgba(79,70,229,.24);
+  box-shadow:0 0 0 3px rgba(99,102,241,.1);
+}
+.ebook-founder-details-icon{flex:0 0 auto;color:#c7d2fe;font-size:19px;line-height:1;transition:transform .2s}
+.ebook-founder-details[open] .ebook-founder-details-icon{transform:rotate(180deg)}
+.ebook-founder-story{padding:8px 3px 0;animation:founderStoryReveal .24s ease both}
+.ebook-founder-story p{margin:10px 0;color:#cbd5ee;font-size:12px;line-height:1.8}
+@keyframes founderStoryReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+ .ebook-founder-details{margin-top:13px}
+ .ebook-founder-details>summary{min-height:43px;font-size:11px}
+ .ebook-founder-story p{font-size:11px;line-height:1.75}
+}
+@media(prefers-reduced-motion:reduce){.ebook-founder-story{animation:none}.ebook-founder-details-icon{transition:none}}

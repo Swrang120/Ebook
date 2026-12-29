@@ -1143,9 +1143,10 @@ async function loadSellerStudio(){
   if(application){
    const rejected=application.application_status==="rejected";
    const paymentChecked=application.payment_status==="verified";
-   $("sellerApplicationBadge").textContent=rejected?"Application not approved":paymentChecked?"Payment checked · Awaiting owner approval":"Pending · UTR and receipt review";
+   const intlPending=application.payment_method==="international_qr";
+   $("sellerApplicationBadge").textContent=rejected?"Application not approved":intlPending?"International payment · Pending Admin review":"Payment pending";
    $("sellerApplicationStatus").dataset.reviewState=rejected?"rejected":"pending";
-   $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please open Help &amp; Support for details."):"Your application has been received. Payment status: "+(paymentChecked?"verified by the server":"pending review")+". The owner review team will review your creator profile and application. Your Seller ID, Add New Book and seller dashboard remain locked until the owner approves the application.";
+   $("sellerApplicationStatusText").textContent=rejected?(application.review_note||"Your application was not approved. Please contact Help & Support for details."):intlPending?"Your International payment reference and receipt are waiting for Admin verification. Your Seller Account, Seller ID and dashboard activate after Admin approval.":"Your registration payment is being checked. Please complete the selected payment route.";
    const progress=$("sellerReviewProgress");
    if(progress){progress.innerHTML='<span class="done"><i>✓</i><small>Application submitted</small></span><b></b><span class="'+(paymentChecked?"done":"active")+'"><i>'+(paymentChecked?"✓":"2")+'</i><small>Payment review</small></span><b></b><span><i>3</i><small>Owner approval</small></span>';}
   }else{
@@ -1566,11 +1567,47 @@ let sellerStudioLoading=false;window.addEventListener("ebook:seller-open",()=>{i
  saveSellerDraft();
  const button=$("sellerRazorpayPay");
  try{await startRazorpayCheckout("seller_registration",{fullName,marketName,whatsapp,category,primaryLanguage,countryRegion,penNameBio,guardianSupervised:true},feedback,button,async()=>{
-  feedback.textContent="₹49 payment verified. Your application is pending owner review.";
-  notify("Seller registration payment verified · Pending owner review.");
+  feedback.textContent="₹49 Razorpay payment verified. Your Seller Account is now active.";
+  notify("Razorpay payment verified · Seller Account activated.");
   clearSellerDraft();await loadSellerStudio();
  });}catch(error){console.error("Razorpay seller checkout:",error);}
-});$("sellerJoinForm")?.addEventListener("input",saveSellerDraft);$("sellerJoinForm")?.addEventListener("change",saveSellerDraft);$("sellerOpenUpi")?.addEventListener("click",saveSellerDraft);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("sellerPanel")?.classList.contains("seller-screen-open"))$("sellerPaymentResume").textContent="Back on EBOOK LEARN. If payment is complete, add UTR and receipt. Otherwise open UPI again or cancel.";});$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("#sellerWelcomeApply"):null;if(!button)return;event.preventDefault();event.stopPropagation();const welcome=$("sellerWelcomePanel"),form=$("sellerJoinPanel");if(!welcome||!form){notify("Seller registration form could not be loaded. Please refresh and try again.","error");return;}welcome.hidden=true;form.hidden=false;setSellerApplicationStep(1);form.scrollIntoView({behavior:"smooth",block:"start"});requestAnimationFrame(()=>{$("sellerJoinForm")?.querySelector('[data-seller-step="1"] input')?.focus({preventScroll:true});});},true);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
+});
+document.querySelectorAll("[data-seller-payment-route]").forEach(routeButton=>routeButton.addEventListener("click",()=>{
+ const route=routeButton.dataset.sellerPaymentRoute;
+ document.querySelectorAll("[data-seller-payment-route]").forEach(button=>{const active=button===routeButton;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active));});
+ $("sellerRazorpayRoute").hidden=route!=="razorpay";
+ $("sellerInternationalRoute").hidden=route!=="international";
+}));
+$("sellerInternationalSubmit")?.addEventListener("click",async()=>{
+ const form=$("sellerJoinForm"),feedback=$("sellerInternationalFeedback"),button=$("sellerInternationalSubmit");
+ if(!form||form.dataset.currentStep!=="3"){if(feedback)feedback.textContent="Complete Steps 1 and 2 first.";return;}
+ if(!form.elements.sellerAdultConfirm?.checked){feedback.textContent="A parent or legal guardian must supervise this seller registration and payment where required.";setSellerApplicationStep(1);return;}
+ if(!form.elements.sellerTermsConfirm?.checked){feedback.textContent="Please accept the Seller Terms & Conditions before submitting.";form.elements.sellerTermsConfirm?.focus();return;}
+ const user=await currentAuthUser();if(!user?.email||!user.email_confirmed_at){feedback.textContent="Please sign in with your verified Gmail first.";return;}
+ const platform=$("sellerIntlPlatform")?.value.trim()||"",reference=$("sellerIntlReference")?.value.trim()||"",file=$("sellerIntlReceipt")?.files?.[0];
+ if(platform.length<2||platform.length>80){feedback.textContent="Enter the payment platform or bank name.";return;}
+ if(!/^[A-Za-z0-9][A-Za-z0-9 ._:/-]{5,79}$/.test(reference)){feedback.textContent="Enter a valid transaction / reference ID (6–80 characters).";return;}
+ if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){feedback.textContent="Choose a JPG, PNG or WebP receipt image up to 5 MB.";return;}
+ const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim().replace(/[\\s()-]/g,""),category=form.elements.category.value,primaryLanguage=form.elements.primaryLanguage.value,countryRegion=form.elements.countryRegion.value,penNameBio=form.elements.penNameBio.value.trim();
+ if(fullName.length<2||marketName.length<2||!/^\\+?[0-9]{10,15}$/.test(whatsapp)||!["ebook","poetry","music lyrics"].includes(category)){feedback.textContent="Please check your creator profile details.";setSellerApplicationStep(1);return;}
+ button.disabled=true;button.textContent="Submitting for Admin review…";feedback.textContent="Uploading payment receipt securely…";let uploadedPath="";
+ try{
+  const db=getAnnotationClient(),ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+  uploadedPath=user.id+"/seller-international-"+crypto.randomUUID()+"."+ext;
+  const {error:uploadError}=await db.storage.from("ebook-payment-receipts").upload(uploadedPath,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await db.from("ebook_seller_applications").insert({user_id:user.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:user.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:reference.toUpperCase(),payment_transaction_at:new Date().toISOString(),payment_screenshot_path:uploadedPath,payment_upi_app:platform,payment_method:"international_qr",primary_language:primaryLanguage,country_region:countryRegion,pen_name_bio:penNameBio,review_note:"International seller registration payment submitted through "+platform+". Reference and receipt await Admin verification."});
+  if(insertError)throw insertError;
+  feedback.textContent="✓ International payment submitted. Your application is Pending Admin verification. Your Seller Account activates only after approval.";
+  notify("International seller payment submitted · Pending Admin review.");
+  clearSellerDraft();$("sellerIntlPlatform").value="";$("sellerIntlReference").value="";$("sellerIntlReceipt").value="";
+  await loadSellerStudio();
+ }catch(error){
+  if(uploadedPath){try{await getAnnotationClient().storage.from("ebook-payment-receipts").remove([uploadedPath]);}catch(cleanupError){console.warn("Seller receipt cleanup failed",cleanupError);}}
+  feedback.textContent=error?.message||"Could not submit the International payment. Please retry.";
+ }finally{button.disabled=false;button.textContent="Submit International Payment for Review →";}
+});
+$("sellerJoinForm")?.addEventListener("input",saveSellerDraft);$("sellerJoinForm")?.addEventListener("change",saveSellerDraft);$("sellerOpenUpi")?.addEventListener("click",saveSellerDraft);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("sellerPanel")?.classList.contains("seller-screen-open"))$("sellerPaymentResume").textContent="Back on EBOOK LEARN. If payment is complete, add UTR and receipt. Otherwise open UPI again or cancel.";});$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("#sellerWelcomeApply"):null;if(!button)return;event.preventDefault();event.stopPropagation();const welcome=$("sellerWelcomePanel"),form=$("sellerJoinPanel");if(!welcome||!form){notify("Seller registration form could not be loaded. Please refresh and try again.","error");return;}welcome.hidden=true;form.hidden=false;setSellerApplicationStep(1);form.scrollIntoView({behavior:"smooth",block:"start"});requestAnimationFrame(()=>{$("sellerJoinForm")?.querySelector('[data-seller-step="1"] input')?.focus({preventScroll:true});});},true);$("sellerJoinForm").addEventListener("submit",createSellerProfile);
 $("adminSellerApplications")?.addEventListener("click",async e=>{
  const approve=e.target.closest("[data-seller-app-approve]"),reject=e.target.closest("[data-seller-app-reject]");if(!approve&&!reject)return;
  const id=(approve||reject).dataset.sellerAppApprove||(approve?null:reject.dataset.sellerAppReject);

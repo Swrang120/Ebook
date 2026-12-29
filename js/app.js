@@ -1601,7 +1601,7 @@ $("sellerInternationalSubmit")?.addEventListener("click",async()=>{
   uploadedPath=user.id+"/seller-international-"+crypto.randomUUID()+"."+ext;
   const {error:uploadError}=await db.storage.from("ebook-payment-receipts").upload(uploadedPath,file,{contentType:file.type,upsert:false});
   if(uploadError)throw uploadError;
-  const {error:insertError}=await db.from("ebook_seller_applications").insert({user_id:user.id,full_name:fullName,market_name:marketName,whatsapp_number:whatsapp,category,email:user.email,registration_fee:49,payment_status:"pending",application_status:"pending",payment_utr:reference.toUpperCase(),payment_transaction_at:new Date().toISOString(),payment_screenshot_path:uploadedPath,payment_upi_app:platform,payment_method:"international_qr",primary_language:primaryLanguage,country_region:countryRegion,pen_name_bio:penNameBio,review_note:"International seller registration payment submitted through "+platform+". Reference and receipt await Admin verification."});
+  const {error:insertError}=await db.rpc("ebook_submit_international_seller_application",{p_full_name:fullName,p_market_name:marketName,p_whatsapp:whatsapp,p_category:category,p_primary_language:primaryLanguage,p_country_region:countryRegion,p_pen_name_bio:penNameBio,p_payment_platform:platform,p_reference_id:reference,p_receipt_path:uploadedPath,p_guardian_supervised:true});
   if(insertError)throw insertError;
   feedback.textContent="✓ International payment submitted. Your application is Pending Admin verification. Your Seller Account activates only after approval.";
   notify("International seller payment submitted · Pending Admin review.");

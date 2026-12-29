@@ -5,13 +5,13 @@ const SUPABASE_URL="https://qlavjubddlihifeenhyw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_cIyLlR7QDFk7pc6DeRWkjg_m6BlCK-Q";
 const OTP_ENDPOINT=SUPABASE_URL+"/functions/v1/email-otp";
 const authClient=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let pendingSignup=null,pendingSignupEmail="",pendingSignupTicket="",pendingRecoveryEmail="",pendingSellerAfterLogin=false,renderAuthUser=()=>{},signupOtpTimer=null,resetOtpTimer=null;
+let pendingSignup=null,pendingSignupEmail="",pendingSignupTicket="",pendingRecoveryEmail="",pendingSellerAfterLogin=false,renderAuthUser=()=>{},signupOtpTimer=null,resetOtpTimer=null,authSuccessLockUntil=0;
 const authPanels=["loginPanel","signupPanel","verifyPanel","signupPasswordPanel","forgotPanel","resetPanel"];
 function authFeedback(message,isError=false){const el=document.getElementById("authFeedback");if(!el)return;el.textContent=message;el.classList.toggle("error",isError);}
 function accountFeedback(id,message,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.classList.toggle("is-error",isError);el.classList.toggle("is-success",!isError);}
 function authPanel(name){authPanels.forEach(id=>document.getElementById(id).hidden=id!==name);authFeedback("");}
-function openAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.hidden=false;modal.classList.add("open");modal.setAttribute("aria-hidden","false");}
-function closeAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.hidden=true;const legacySuccess=modal.querySelector("#authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;}}
+function openAuth(){if(Date.now()<authSuccessLockUntil)return;const modal=document.getElementById("authModal");if(!modal)return;modal.hidden=false;modal.classList.add("open");modal.setAttribute("aria-hidden","false");}
+function closeAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.hidden=true;modal.style.display="none";const legacySuccess=modal.querySelector("#authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;legacySuccess.style.display="none";}}
 function setAuthBusy(form,busy){const button=form.querySelector('button[type="submit"]');if(button){button.disabled=busy;button.dataset.originalText??=button.textContent;button.textContent=busy?"Please wait…":button.dataset.originalText;}}
 function initOtpBoxes(){
  document.querySelectorAll("[data-otp-boxes]").forEach(group=>{
@@ -84,8 +84,11 @@ function playAuthNoticeChime(){
  }catch(_){}
 }
 function showStatusCard(title,message,kind="success",duration=2000){
- // The animated status card is the only auth-result popup; close any auth sheet first.
+ // Keep the animated result as the sole visible auth popup; suppress delayed auth-sheet reopen races.
+ if(kind==="login"||kind==="logout")authSuccessLockUntil=Date.now()+duration+350;
  closeAuth();
+ const authModal=document.getElementById("authModal");if(authModal){authModal.classList.remove("open");authModal.hidden=true;authModal.setAttribute("aria-hidden","true");authModal.style.display="none";}
+ document.querySelectorAll(".auth-backdrop.open,.auth-modal.open").forEach(node=>{node.classList.remove("open");node.hidden=true;node.setAttribute("aria-hidden","true");node.style.display="none";});
  document.querySelectorAll(".ebook-status-overlay").forEach(existing=>existing.remove());
  const legacySuccess=document.getElementById("authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;}
  const overlay=document.createElement("div");

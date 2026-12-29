@@ -1617,8 +1617,8 @@ $("adminSellerApplications")?.addEventListener("click",async e=>{
  const approve=e.target.closest("[data-seller-app-approve]"),reject=e.target.closest("[data-seller-app-reject]");if(!approve&&!reject)return;
  const id=(approve||reject).dataset.sellerAppApprove||(approve?null:reject.dataset.sellerAppReject);
  if(!id)return;
- const decision=approve?"approved":"rejected",note=reject?((await EbookDialog.prompt("Reason for rejection (optional):"))||"Application not approved."):"₹49 seller registration fee confirmed by admin.";
- if(approve&&!await EbookDialog.confirm("Confirm the ₹49 seller registration fee was received, then approve and generate a unique Seller ID?"))return;
+ const decision=approve?"approved":"rejected",note=reject?((await EbookDialog.prompt("Reason for rejection (optional):"))||"Application not approved."):"$5.00 USD international seller registration fee confirmed by admin.";
+ if(approve&&!await EbookDialog.confirm("Confirm the $5.00 USD international seller registration fee was received, then approve and generate a unique Seller ID?"))return;
  const btn=approve||reject;btn.disabled=true;
  const {data,error}=await getAnnotationClient().rpc("ebook_admin_review_seller_application",{p_application_id:id,p_payment_verified:!!approve,p_decision:decision,p_note:note});
  btn.disabled=false;if(error){notify(error.message);return;}

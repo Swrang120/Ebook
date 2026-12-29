@@ -1323,16 +1323,16 @@ function updateSellerFeeQr(){
 }
 function saveSellerDraft(){
  const f=$("sellerJoinForm");if(!f)return;
- const d={fullName:f.elements.fullName.value,marketName:f.elements.marketName.value,whatsapp:f.elements.whatsapp.value,category:f.elements.category.value,utr:f.elements.sellerUtr.value,paidAt:f.elements.sellerPaidAt.value,upiApp:$("sellerUpiApp").value,step:Number(f.dataset.currentStep||1)};
+ const d={fullName:f.elements.fullName.value,marketName:f.elements.marketName.value,whatsapp:f.elements.whatsapp.value,category:f.elements.category.value,primaryLanguage:f.elements.primaryLanguage.value,countryRegion:f.elements.countryRegion.value,penNameBio:f.elements.penNameBio.value,guardianSupervised:!!f.elements.sellerAdultConfirm.checked,step:Number(f.dataset.currentStep||1)};
  try{localStorage.setItem(SELLER_DRAFT_KEY,JSON.stringify(d));}catch(e){}
 }
 function restoreSellerDraft(){
  const f=$("sellerJoinForm");if(!f)return;
  try{const d=JSON.parse(localStorage.getItem(SELLER_DRAFT_KEY)||"null");if(!d)return;
- for(const pair of [["fullName","fullName"],["marketName","marketName"],["whatsapp","whatsapp"],["category","category"],["utr","sellerUtr"],["paidAt","sellerPaidAt"]])if(d[pair[0]]!==undefined)f.elements[pair[1]].value=d[pair[0]];
- if(d.upiApp&&EBOOK_UPI_METHODS[d.upiApp])$("sellerUpiApp").value=d.upiApp;
- setSellerApplicationStep([1,2,3].includes(d.step)?d.step:1);updateSellerFeeQr();
- $("sellerPaymentResume").textContent="Saved details restored. After refresh, please select the payment screenshot again.";
+ for(const pair of [["fullName","fullName"],["marketName","marketName"],["whatsapp","whatsapp"],["category","category"],["primaryLanguage","primaryLanguage"],["countryRegion","countryRegion"],["penNameBio","penNameBio"]])if(d[pair[0]]!==undefined&&f.elements[pair[1]])f.elements[pair[1]].value=d[pair[0]];
+ if(f.elements.sellerAdultConfirm)f.elements.sellerAdultConfirm.checked=d.guardianSupervised===true;
+ setSellerApplicationStep([1,2,3].includes(d.step)?d.step:1);
+ $("sellerPaymentResume").textContent="Your application details are saved. Complete secure checkout when ready.";
  }catch(e){}
 }
 function clearSellerDraft(){
@@ -1341,11 +1341,11 @@ function clearSellerDraft(){
  updateSellerFeeQr();
 }
 function sellerStepOneNext(){
- const f=$("sellerJoinForm"),names=["fullName","marketName","whatsapp","category"];
+ const f=$("sellerJoinForm"),names=["fullName","marketName","whatsapp","category","primaryLanguage","countryRegion","sellerAdultConfirm"];
  for(const name of names){const el=f.elements[name];if(!el.reportValidity())return;}
  const phone=f.elements.whatsapp.value.trim().replace(/[\s()-]/g,"");
  if(!/^\+?[0-9]{10,15}$/.test(phone)){f.elements.whatsapp.setCustomValidity("Enter a valid WhatsApp number.");f.elements.whatsapp.reportValidity();f.elements.whatsapp.setCustomValidity("");return;}
- setSellerApplicationStep(2);const u=window.EbookAuth?.getUser?.();
+ saveSellerDraft();setSellerApplicationStep(2);
 }
 async function sellerStepTwoNext(){
  const u=await currentAuthUser(),feedback=$("sellerApplicationFeedback");
@@ -1558,14 +1558,14 @@ document.querySelectorAll('[data-account-tab="purchases"],[data-account-tab="rem
 let sellerStudioLoading=false;window.addEventListener("ebook:seller-open",()=>{if(sellerStudioLoading)return;sellerStudioLoading=true;restoreSellerDraft();const greeting=$("sellerGreeting"),status=$("sellerStatus");if(greeting)greeting.textContent="Seller dashboard is opening…";if(status)status.textContent="Loading";Promise.race([loadSellerStudio(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Seller data request timed out. Supabase did not respond in time.")),12000))]).catch(error=>{console.error("Seller workspace load failed:",error);if(greeting)greeting.textContent="Could not load seller data: "+(error?.message||"Unknown error")+". Please check connection and try again.";if(status)status.textContent="Connection issue";}).finally(()=>{sellerStudioLoading=false;});});$("sellerStep1Next")?.addEventListener("click",sellerStepOneNext);$("sellerStep2Next")?.addEventListener("click",sellerStepTwoNext);document.querySelectorAll("[data-seller-back]").forEach(b=>b.addEventListener("click",()=>setSellerApplicationStep(Number(b.dataset.sellerBack))));$("sellerUpiApp")?.addEventListener("change",updateSellerFeeQr);$("sellerRazorpayPay")?.addEventListener("click",async()=>{
  const form=$("sellerJoinForm"),feedback=$("sellerApplicationFeedback");
  if(!form||form.dataset.currentStep!=="3"){if(feedback)feedback.textContent="Complete the seller details and Gmail steps first.";return;}
- const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim(),category=form.elements.category.value;
- if(fullName.length<2||marketName.length<2||!whatsapp||!category){feedback.textContent="Please complete your seller details first.";setSellerApplicationStep(1);return;}
- if(!form.elements.sellerAdultConfirm.checked){feedback.textContent="Seller registration is available only to applicants aged 18 years or older. Please confirm your eligibility.";return;}
+ const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim(),category=form.elements.category.value,primaryLanguage=form.elements.primaryLanguage.value,countryRegion=form.elements.countryRegion.value,penNameBio=form.elements.penNameBio.value.trim();
+ if(fullName.length<2||marketName.length<2||!whatsapp||!category||!primaryLanguage||!countryRegion){feedback.textContent="Please complete your creator profile first.";setSellerApplicationStep(1);return;}
+ if(!form.elements.sellerAdultConfirm.checked){feedback.textContent="A parent or legal guardian must supervise this seller registration and payment where required.";setSellerApplicationStep(1);return;}
  saveSellerDraft();
  const button=$("sellerRazorpayPay");
- try{await startRazorpayCheckout("seller_registration",{fullName,marketName,whatsapp,category,adultEligibilityConfirmed:true},feedback,button,async()=>{
-  feedback.textContent="₹49 payment verified. Your seller application is now pending owner approval.";
-  notify("Seller registration payment verified · Awaiting owner approval.");
+ try{await startRazorpayCheckout("seller_registration",{fullName,marketName,whatsapp,category,primaryLanguage,countryRegion,penNameBio,guardianSupervised:true},feedback,button,async()=>{
+  feedback.textContent="₹49 payment verified. Your application is pending owner review.";
+  notify("Seller registration payment verified · Pending owner review.");
   clearSellerDraft();await loadSellerStudio();
  });}catch(error){console.error("Razorpay seller checkout:",error);}
 });$("sellerJoinForm")?.addEventListener("input",saveSellerDraft);$("sellerJoinForm")?.addEventListener("change",saveSellerDraft);$("sellerOpenUpi")?.addEventListener("click",saveSellerDraft);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&$("sellerPanel")?.classList.contains("seller-screen-open"))$("sellerPaymentResume").textContent="Back on EBOOK LEARN. If payment is complete, add UTR and receipt. Otherwise open UPI again or cancel.";});$("sellerCopyUpi")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(sellerFeeUpiConfig().upiId);notify("UPI ID copied.");}catch{notify("Copy is unavailable. Please select the UPI ID.");}});window.addEventListener("ebook:account-open",()=>{refreshMyPurchases();refreshMyMarks();});document.querySelector('[data-account-tab="admin"]')?.addEventListener("click",loadAdminMarketplace);document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("#sellerWelcomeApply"):null;if(!button)return;event.preventDefault();event.stopPropagation();const welcome=$("sellerWelcomePanel"),form=$("sellerJoinPanel");if(!welcome||!form){notify("Seller registration form could not be loaded. Please refresh and try again.","error");return;}welcome.hidden=true;form.hidden=false;setSellerApplicationStep(1);form.scrollIntoView({behavior:"smooth",block:"start"});requestAnimationFrame(()=>{$("sellerJoinForm")?.querySelector('[data-seller-step="1"] input')?.focus({preventScroll:true});});},true);$("sellerJoinForm").addEventListener("submit",createSellerProfile);

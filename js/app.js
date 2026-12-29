@@ -1310,6 +1310,7 @@ const SELLER_DRAFT_KEY="ebook-seller-application-draft-v1";
 function updateSellerFeeQr(){
  const cfg=sellerFeeUpiConfig();if(!cfg)return;
  const qr=$("sellerFeeQr");
+ if(!qr||!$("sellerFeeUpi")||!$("sellerOpenUpi"))return;
  const params=new URLSearchParams({pa:cfg.upiId,am:"49.00",cu:"INR",tn:"EBOOK LEARN Seller Registration"});
  const upiPayload="upi://pay?"+params.toString();
  qr.onerror=()=>{
@@ -1561,6 +1562,7 @@ let sellerStudioLoading=false;window.addEventListener("ebook:seller-open",()=>{i
  const fullName=form.elements.fullName.value.trim(),marketName=form.elements.marketName.value.trim(),whatsapp=form.elements.whatsapp.value.trim(),category=form.elements.category.value,primaryLanguage=form.elements.primaryLanguage.value,countryRegion=form.elements.countryRegion.value,penNameBio=form.elements.penNameBio.value.trim();
  if(fullName.length<2||marketName.length<2||!whatsapp||!category||!primaryLanguage||!countryRegion){feedback.textContent="Please complete your creator profile first.";setSellerApplicationStep(1);return;}
  if(!form.elements.sellerAdultConfirm.checked){feedback.textContent="A parent or legal guardian must supervise this seller registration and payment where required.";setSellerApplicationStep(1);return;}
+ if(!form.elements.sellerTermsConfirm?.checked){feedback.textContent="Please accept the Seller Terms & Conditions before payment.";setSellerApplicationStep(3);form.elements.sellerTermsConfirm?.focus();return;}
  saveSellerDraft();
  const button=$("sellerRazorpayPay");
  try{await startRazorpayCheckout("seller_registration",{fullName,marketName,whatsapp,category,primaryLanguage,countryRegion,penNameBio,guardianSupervised:true},feedback,button,async()=>{

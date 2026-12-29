@@ -7268,3 +7268,36 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 @media(min-width:700px){#sellerStorefront .seller-store-content{padding-top:25px}#sellerStorefront .seller-store-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#sellerStorefront .seller-store-book-info{padding:13px}#sellerStorefront .seller-store-book-info>strong{font-size:13px}}
 @media(max-width:360px){#sellerStorefront .seller-store-content{padding-left:10px;padding-right:10px}#sellerStorefront .seller-store-grid{gap:8px}#sellerStorefront .seller-store-book-info{padding:8px}#sellerStorefront .seller-store-book-actions{grid-template-columns:1fr}#sellerStorefront .seller-store-book-actions button{min-height:34px}}
 @media(prefers-reduced-motion:reduce){#sellerStorefront *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Seller Store & Audience — premium midnight indigo analytics */
+#sellerPanel .seller-audience-nav{display:flex;align-items:center;gap:9px}
+#sellerPanel .seller-nav-new{margin-left:auto;padding:3px 7px;border:1px solid rgba(129,140,248,.34);border-radius:999px;background:rgba(79,70,229,.2);color:#c7d2fe;font-size:9px;font-style:normal;font-weight:900;letter-spacing:.7px}
+#sellerPanel .seller-sidebar-bottom .seller-public-preview-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:0 0 14px;padding:0 10px;border:1px solid rgba(129,140,248,.48);border-radius:12px;background:linear-gradient(115deg,rgba(79,70,229,.28),rgba(99,102,241,.12));color:#e0e7ff;font-size:11px;font-weight:850;letter-spacing:.1px}
+#sellerPanel .seller-sidebar-bottom .seller-public-preview-btn:hover{border-color:#818cf8;background:rgba(79,70,229,.32)}
+#sellerPanel .seller-audience-card{overflow:hidden}
+#sellerPanel .seller-audience-card>.history-page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#sellerPanel .seller-audience-refresh{flex:0 0 auto;min-height:37px;padding:0 12px;border:1px solid rgba(129,140,248,.3);border-radius:11px;background:rgba(79,70,229,.13);color:#dbeafe;font-size:11px;font-weight:800}
+#sellerPanel .seller-audience-refresh:disabled{opacity:.65}
+#sellerPanel .seller-audience-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 25px}
+#sellerPanel .seller-audience-stat{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:148px;padding:15px 14px;border:1px solid rgba(129,140,248,.25);border-radius:18px;background:linear-gradient(145deg,rgba(37,43,91,.82),rgba(15,18,44,.96));box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.045)}
+#sellerPanel .seller-audience-stat-icon{display:grid;place-items:center;width:31px;height:31px;margin-bottom:12px;border:1px solid rgba(165,180,252,.2);border-radius:10px;background:rgba(99,102,241,.15);color:#c7d2fe;font-size:18px}
+#sellerPanel .seller-audience-stat>small{color:#aeb8df;font-size:9px;font-weight:850;letter-spacing:.75px}
+#sellerPanel .seller-audience-stat>strong{margin:6px 0 4px;color:#fff;font-size:clamp(22px,4vw,29px);font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+#sellerPanel .seller-audience-stat>em{color:#a5b4fc;font-size:10px;font-style:normal;font-weight:700}
+#sellerPanel .seller-audience-list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:5px 0 12px}
+#sellerPanel .seller-audience-list-head h5{margin:5px 0;color:#f8faff;font-size:17px;font-weight:850}
+#sellerPanel .seller-audience-list-head p{margin:0;color:#aeb8df;font-size:11px;line-height:1.5}
+#sellerPanel .seller-audience-book-list{display:grid;gap:10px}
+#sellerPanel .seller-audience-book-row{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;min-width:0;padding:11px;border:1px solid rgba(129,140,248,.19);border-radius:15px;background:linear-gradient(120deg,rgba(30,35,75,.8),rgba(15,18,42,.94))}
+#sellerPanel .seller-audience-book-cover{display:block;width:58px;height:76px;object-fit:cover;border:1px solid rgba(165,180,252,.2);border-radius:8px;background:#171a3b}
+#sellerPanel .seller-audience-book-copy{display:flex;flex-direction:column;gap:5px;min-width:0}
+#sellerPanel .seller-audience-book-copy>strong{overflow-wrap:anywhere;color:#f8faff;font-size:12px;font-weight:850;line-height:1.4}
+#sellerPanel .seller-audience-book-meta{color:#aeb8df;font-size:10px;font-weight:650}
+#sellerPanel .seller-audience-book-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-top:3px;color:#cbd5f5;font-size:10px;font-weight:800}
+#sellerPanel .seller-audience-likes{color:#fda4af}
+#sellerPanel .seller-audience-manage{min-width:66px;min-height:35px;padding:0 10px;border:1px solid rgba(129,140,248,.42);border-radius:10px;background:rgba(79,70,229,.2);color:#e0e7ff;font-size:10px;font-weight:850}
+#sellerPanel .seller-audience-manage:hover{background:#4f46e5;color:#fff}
+#sellerPanel .seller-audience-data-note{margin:14px 0 0;padding:11px 12px;border:1px solid rgba(165,180,252,.13);border-radius:11px;background:rgba(255,255,255,.025);color:#929fc9;font-size:10px;line-height:1.55}
+#sellerPanel .seller-audience-error{color:#fda4af}
+@media(max-width:600px){#sellerPanel .seller-audience-summary{gap:7px;margin:14px 0 21px}#sellerPanel .seller-audience-stat{min-height:129px;padding:11px 9px;border-radius:14px}#sellerPanel .seller-audience-stat-icon{width:27px;height:27px;margin-bottom:9px;font-size:15px}#sellerPanel .seller-audience-stat>small{font-size:8px;letter-spacing:.35px}#sellerPanel .seller-audience-stat>strong{font-size:21px}#sellerPanel .seller-audience-stat>em{font-size:9px}#sellerPanel .seller-audience-book-row{grid-template-columns:49px minmax(0,1fr) auto;gap:9px;padding:9px}#sellerPanel .seller-audience-book-cover{width:49px;height:66px}#sellerPanel .seller-audience-manage{min-width:57px;min-height:33px;padding:0 7px}#sellerPanel .seller-audience-list-head h5{font-size:15px}}
+@media(max-width:360px){#sellerPanel .seller-audience-stat{padding:9px 7px}#sellerPanel .seller-audience-stat>small{font-size:7px}#sellerPanel .seller-audience-stat>strong{font-size:18px}#sellerPanel .seller-audience-book-row{grid-template-columns:43px minmax(0,1fr) auto;gap:7px}#sellerPanel .seller-audience-book-cover{width:43px;height:60px}}

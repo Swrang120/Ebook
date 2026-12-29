@@ -685,25 +685,32 @@ async function openSellerStore(sellerRef,{push=true}={}){
  host.hidden=false;document.body.classList.add("seller-store-open");activeSellerStore={id:sellerRef};storeCategory="All";storeLanguage="All";$("sellerStoreBookGrid").innerHTML='<p class="seller-store-loading">Loading creator shop…</p>';
  if(push&&!location.pathname.startsWith("/shop/"))history.pushState({...(history.state||{}),sellerStore:true},"",sellerStoreUrl(sellerRef));else if(push&&location.pathname!==sellerStoreUrl(sellerRef))history.pushState({...(history.state||{}),sellerStore:true},"",sellerStoreUrl(sellerRef));
  try{
-  let {data:profile,error:profileError}=await c.from("ebook_seller_profiles").select("id,seller_code,display_name,shop_logo_id,status,created_at,followers_count").eq("id",sellerRef).maybeSingle();
+  const [profileResult,bookResult,user]=await Promise.all([
+   c.from("ebook_seller_profiles").select("id,seller_code,display_name,shop_logo_id,status,created_at,followers_count").eq("id",sellerRef).maybeSingle(),
+   c.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,language,description,price,cover_path,manuscript_path,manuscript_type,preview_enabled,preview_pages,status,published_at").eq("seller_id",sellerRef).in("status",["approved","sold"]).order("published_at",{ascending:false}).limit(100),
+   currentAuthUser().catch(()=>null)
+  ]);
+  const {data:profile,error:profileError}=profileResult;
   if(profileError)throw profileError;
   if(!profile){$("sellerStoreBookGrid").innerHTML='<p class="seller-store-empty">This creator shop is not available or is no longer active.</p>';return;}
+  const {data:rows,error:bookError}=bookResult;
+  if(bookError)throw bookError;
   activeSellerStore=profile;
   if(location.pathname.startsWith("/shop/")&&location.pathname!==sellerStoreUrl(profile.id))history.replaceState({...history.state,sellerStore:true},"",sellerStoreUrl(profile.id));
   const name=profile.display_name||"Creator Store",avatar=$("sellerStoreAvatar");if(avatar)avatar.textContent=(name.trim().charAt(0)||"S").toUpperCase();
   $("sellerStoreName").textContent=name;const verified=["active","approved","verified"].includes(String(profile.status||"").toLowerCase());$("sellerStoreVerified").hidden=!verified;
   $("sellerStoreSellerId").textContent="Seller ID · "+(profile.seller_code||"—");
-  const user=await currentAuthUser().catch(()=>null);let isFollowing=false;if(user){const followed=await c.from("ebook_seller_follows").select("seller_id").eq("seller_id",profile.id).eq("follower_user_id",user.id).maybeSingle();if(followed.error)console.warn("Seller follow state unavailable:",followed.error.message);else isFollowing=!!followed.data;}const [{data:rows,error:bookError}]=await Promise.all([
-   c.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,language,description,price,cover_path,manuscript_path,manuscript_type,preview_enabled,preview_pages,status,published_at").eq("seller_id",profile.id).in("status",["approved","sold"]).order("published_at",{ascending:false}).limit(100)
-  ]);
-  if(bookError)throw bookError;
   storeBooks=(rows||[]).map(b=>({id:b.id,title:b.title,author:b.author_name,category:b.category,subcategory:b.subcategory,language:b.language||"English",languageLabel:b.language||"English",description:b.description||"Creator-published digital book.",price:Number(b.price||0),coverImage:b.cover_path?c.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data.publicUrl:"",sellerBook:true,sellerId:b.seller_id,storeName:name,sellerLogoId:Number(profile.shop_logo_id)||1,sellerVerified:verified,sellerStatus:b.status,previewEnabled:b.preview_enabled===true,previewPages:Array.isArray(b.preview_pages)?b.preview_pages:[],sellerFilePath:b.manuscript_path,sellerFileType:b.manuscript_type||"txt",colors:["#c6b8df","#65528d"],learn:[]}));
   for(const storeBook of storeBooks){const existing=books.findIndex(x=>String(x.id)===String(storeBook.id));if(existing>=0)books[existing]={...books[existing],...storeBook};else books.push(storeBook);}
-  $("sellerStoreBooksCount").textContent=String(storeBooks.length);$("sellerStoreRating").textContent="New";setSellerFollowSummary({followers:profile.followers_count||0,following:isFollowing});renderSellerStoreFilters();renderSellerStoreGrid();
+  $("sellerStoreBooksCount").textContent=String(storeBooks.length);$("sellerStoreRating").textContent="New";setSellerFollowSummary({followers:profile.followers_count||0,following:false});renderSellerStoreFilters();renderSellerStoreGrid();
+  if(user)c.from("ebook_seller_follows").select("seller_id").eq("seller_id",profile.id).eq("follower_user_id",user.id).maybeSingle().then(({data,error})=>{
+   if(error){console.warn("Seller follow state unavailable:",error.message);return;}
+   if(activeSellerStore?.id===profile.id)setSellerFollowSummary({followers:profile.followers_count||0,following:!!data});
+  }).catch(error=>console.warn("Seller follow state unavailable:",error));
  }catch(error){console.error("Seller storefront:",error);$("sellerStoreBookGrid").innerHTML='<p class="seller-store-empty">This shop could not be loaded right now. Please refresh and try again.</p>';notify(error.message||"Could not load seller shop.","error");}
 }
 window.addEventListener("popstate",()=>{const match=location.pathname.match(/^\/shop\/([^/]+)\/?$/);if(match){openSellerStore(decodeURIComponent(match[1]),{push:false});}else if(activeSellerStore){const host=$("sellerStorefront");if(host)host.hidden=true;document.body.classList.remove("seller-store-open");activeSellerStore=null;}});
-const initialShopMatch=location.pathname.match(/^\/shop\/([^/]+)\/?$/),redirectedShopPath=new URLSearchParams(location.search).get("shop-route"),redirectedShopMatch=redirectedShopPath?.match(/^\/shop\/([^/]+)\/?$/);if(initialShopMatch||redirectedShopMatch){const match=initialShopMatch||redirectedShopMatch;if(redirectedShopMatch)history.replaceState(history.state||{},"",sellerStoreUrl(decodeURIComponent(match[1])));setTimeout(()=>openSellerStore(decodeURIComponent(match[1]),{push:false}),900);}
+const initialShopMatch=location.pathname.match(/^\/shop\/([^/]+)\/?$/),redirectedShopPath=new URLSearchParams(location.search).get("shop-route"),redirectedShopMatch=redirectedShopPath?.match(/^\/shop\/([^/]+)\/?$/);if(initialShopMatch||redirectedShopMatch){const match=initialShopMatch||redirectedShopMatch;if(redirectedShopMatch)history.replaceState(history.state||{},"",sellerStoreUrl(decodeURIComponent(match[1])));openSellerStore(decodeURIComponent(match[1]),{push:false});}
 
 $("bookDetailsViewShop")?.addEventListener("click",()=>{if(!selectedBook)return;const sellerId=selectedBook.sellerId;if(!sellerId){notify("This is the official EBOOK LEARN store.");return;}closeModal();openSellerStore(sellerId);});
 $("bookDetailsReadMore")?.addEventListener("click",()=>{const description=$("modalDescription"),button=$("bookDetailsReadMore");if(!description||!button)return;description.classList.toggle("expanded");button.textContent=description.classList.contains("expanded")?"Read less":"Read more";});

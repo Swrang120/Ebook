@@ -225,14 +225,40 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 <button type="button" class="knowledge-share-start" id="knowledgeShareStart"><span class="knowledge-share-copy"><strong>Share a Note</strong><small>Share a poem, lyrics, book summary, or lesson…</small></span><span class="knowledge-share-action">＋ Create Note</span></button>
 <div class="knowledge-toolbar"><div class="knowledge-tabs" role="group" aria-label="Filter notes"><button type="button" class="active" data-knowledge-filter="all">All Notes</button><button type="button" data-knowledge-filter="poetry">Poetry &amp; Lyrics</button><button type="button" data-knowledge-filter="books">Book Notes</button><button type="button" data-knowledge-filter="mine">My Notes</button></div><span id="knowledgeFeedStatus" role="status">Loading creative notes…</span></div>
 <form class="knowledge-composer knowledge-studio" id="knowledgeComposer" hidden>
-<div class="knowledge-composer-top"><button type="button" id="knowledgeComposerClose" class="knowledge-composer-back" aria-label="Back to Community">← <span>Back</span></button><h3 id="knowledgeComposerTitle">Create a Styled Note</h3></div>
-<div class="knowledge-studio-label">NOTE TYPE</div><div class="knowledge-choice-row" role="group" aria-label="Note category"><button type="button" class="active" data-note-category="poetry">Poetry</button><button type="button" data-note-category="lyrics">Song Lyrics</button><button type="button" data-note-category="book">Book Note</button><button type="button" data-note-category="insight">Study Insight</button></div>
-<div class="knowledge-studio-label">CHOOSE CARD BANNER</div><div class="knowledge-banner-choices" role="group" aria-label="Card banner"><button type="button" class="active banner-midnight" data-note-banner="midnight" aria-label="Midnight Indigo"></button><button type="button" class="banner-teal" data-note-banner="teal" aria-label="Deep Teal Wave"></button><button type="button" class="banner-violet" data-note-banner="violet" aria-label="Twilight Violet"></button><button type="button" class="banner-slate" data-note-banner="slate" aria-label="Starry Slate"></button><button type="button" class="banner-cosmos" data-note-banner="cosmos" aria-label="Cosmic Blue"></button><button type="button" class="banner-aurora" data-note-banner="aurora" aria-label="Aurora Night"></button></div>
-<div class="knowledge-studio-label">TEXT STYLE &amp; ALIGNMENT</div><div class="knowledge-choice-row" role="group" aria-label="Text style"><button type="button" class="active" data-note-style="serif">Classic Serif</button><button type="button" data-note-style="italic">Poetic Italic</button><button type="button" data-note-style="center">Centered Verse</button><button type="button" data-note-style="quote">Quote Style</button></div>
-<div class="knowledge-format-toolbar" role="toolbar" aria-label="Text formatting"><button type="button" data-format="h2" title="Heading">H</button><button type="button" data-format="p" title="Normal text">¶</button><button type="button" data-format="bold" title="Bold"><b>B</b></button><button type="button" data-format="italic" title="Italic"><i>I</i></button><button type="button" data-format="justifyLeft" title="Align left">☰</button><button type="button" data-format="justifyCenter" title="Center align">≡</button><button type="button" data-format="ul" title="Bullet list">• List</button></div>
+<div class="knowledge-composer-top">
+ <button type="button" id="knowledgeComposerClose" class="knowledge-composer-back" aria-label="Back to Community">← <span>Back</span></button>
+ <h3 id="knowledgeComposerTitle">Create a Styled Note</h3>
+ <button type="submit" class="knowledge-publish-btn knowledge-publish-top" id="knowledgePublishBtn">Publish →</button>
+</div>
 <div class="knowledge-editor-wrap banner-midnight"><div class="knowledge-editor text-serif" id="knowledgeEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Write your creative note" data-placeholder="Write your poem, lyrics, book note, or learning insight…"></div></div>
+<div class="knowledge-compact-toolbar" role="toolbar" aria-label="Note options and formatting">
+ <button type="button" class="knowledge-tool-pill" data-open-note-panel="category" aria-expanded="false"><span class="knowledge-tool-icon">✎</span><span id="knowledgeCategoryLabel">Poetry</span><span>▾</span></button>
+ <button type="button" class="knowledge-tool-pill" data-open-note-panel="banner" aria-expanded="false" aria-label="Choose card banner"><span class="knowledge-tool-icon">◈</span><span>Banner</span></button>
+ <button type="button" class="knowledge-tool-pill" data-open-note-panel="style" aria-expanded="false" aria-label="Choose text style"><span class="knowledge-tool-icon">Aa</span><span>Style</span></button>
+ <span class="knowledge-tool-divider" aria-hidden="true"></span>
+ <div class="knowledge-format-toolbar" role="group" aria-label="Text formatting">
+  <button type="button" data-format="bold" title="Bold" aria-label="Bold"><b>B</b></button>
+  <button type="button" data-format="italic" title="Italic" aria-label="Italic"><i>I</i></button>
+  <button type="button" data-format="justifyLeft" title="Align left" aria-label="Align left">☰</button>
+  <button type="button" data-format="justifyCenter" title="Center align" aria-label="Center align">≡</button>
+ </div>
+</div>
+<div class="knowledge-options-backdrop" id="knowledgeOptionsBackdrop" hidden></div>
+<section class="knowledge-options-sheet" id="knowledgeOptionsSheet" aria-label="Customize note" hidden>
+ <header class="knowledge-options-head"><strong id="knowledgeOptionsTitle">Customize note</strong><button type="button" id="knowledgeOptionsClose" aria-label="Close options">×</button></header>
+ <div class="knowledge-options-panel" data-note-panel="category" hidden>
+  <div class="knowledge-choice-row" role="group" aria-label="Note category"><button type="button" class="active" data-note-category="poetry">Poetry</button><button type="button" data-note-category="lyrics">Song Lyrics</button><button type="button" data-note-category="book">Book Note</button><button type="button" data-note-category="insight">Study Insight</button></div>
+ </div>
+ <div class="knowledge-options-panel" data-note-panel="banner" hidden>
+  <div class="knowledge-banner-choices" role="group" aria-label="Card banner"><button type="button" class="active banner-midnight" data-note-banner="midnight" aria-label="Midnight Indigo"></button><button type="button" class="banner-teal" data-note-banner="teal" aria-label="Deep Teal Wave"></button><button type="button" class="banner-violet" data-note-banner="violet" aria-label="Twilight Violet"></button><button type="button" class="banner-slate" data-note-banner="slate" aria-label="Starry Slate"></button><button type="button" class="banner-cosmos" data-note-banner="cosmos" aria-label="Cosmic Blue"></button><button type="button" class="banner-aurora" data-note-banner="aurora" aria-label="Aurora Night"></button></div>
+ </div>
+ <div class="knowledge-options-panel" data-note-panel="style" hidden>
+  <div class="knowledge-choice-row" role="group" aria-label="Text style"><button type="button" class="active" data-note-style="serif">Classic Serif</button><button type="button" data-note-style="italic">Poetic Italic</button><button type="button" data-note-style="center">Centered Verse</button><button type="button" data-note-style="quote">Quote Style</button></div>
+ </div>
+</section>
 <div class="knowledge-checking" id="knowledgeChecking" hidden><span class="knowledge-check-spinner" aria-hidden="true"></span><span>Checking your note...</span></div><div class="knowledge-post-issue" id="knowledgePostIssue" role="alert" hidden></div>
-<div class="knowledge-composer-bottom"><small>Preview updates as you write · Keep it original and respectful</small><button type="submit" class="knowledge-publish-btn" id="knowledgePublishBtn">Publish Note →</button></div></form>
+<div class="knowledge-composer-bottom"><small>Preview updates as you write · Keep it original and respectful</small></div>
+</form>
 <div class="knowledge-post-list" id="knowledgePostList" aria-live="polite"></div>
 <div class="knowledge-empty" id="knowledgeEmpty" hidden><div class="knowledge-guidelines-card"><span class="knowledge-guidelines-kicker">A BETTER COMMUNITY STARTS HERE</span><h3>Community Guidelines</h3><ul><li>Share original writing, learning notes and book-related ideas.</li><li>Keep posts respectful. Do not share private or sensitive information.</li></ul></div><article class="knowledge-example-card"><span class="knowledge-example-label">EXAMPLE NOTE</span><div class="knowledge-example-author"><span class="knowledge-example-avatar">E</span><div><strong>EBOOK LEARN Community</strong><small>Sample · A useful learning note</small></div></div><h3>One small lesson can help someone learn.</h3><p>Write the main idea in your own words, add one practical takeaway, and explain how another reader could use it.</p><div class="knowledge-example-footer">Learn · Reflect · Share</div></article><p class="knowledge-empty-note">No creative notes yet. Create the first one.</p></div>
 <button type="button" class="knowledge-load-more" id="knowledgeLoadMore" hidden>Load more notes</button></section></main>

@@ -7028,3 +7028,14 @@ body.knowledge-composer-open .mobile-bottom-nav,body.knowledge-composer-open foo
 .knowledge-studio .knowledge-editor.text-italic{font-family:Georgia,serif!important;font-style:italic!important;text-align:left!important}
 .knowledge-studio .knowledge-editor.text-center{font-family:Georgia,serif!important;font-style:italic!important;text-align:center!important}
 .knowledge-studio .knowledge-editor.text-quote{font-family:Georgia,serif!important;font-style:italic!important;text-align:left!important;border-left:3px solid #a493ff!important;padding-left:18px!important}
+
+
+/* Auth success: never allow the closed legacy auth sheet to render behind the single animated result. */
+#authModal[hidden],.auth-backdrop[hidden],.auth-backdrop[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:has(.ebook-status-overlay) #authModal{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body:has(.ebook-status-overlay) .auth-backdrop.open{display:none!important}
+
+/* Creative Notes: only the header Publish action is visible and interactive. */
+#knowledgeComposer .knowledge-composer-bottom .knowledge-publish-btn,
+#knowledgeComposer .knowledge-composer-bottom button[type="submit"],
+#knowledgeComposer .knowledge-composer-bottom [data-knowledge-publish]{display:none!important}

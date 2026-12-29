@@ -1134,7 +1134,7 @@ async function loadSellerStudio(){
  const earlySellerId=$("sellerOverviewSellerId");if(earlySellerId)earlySellerId.textContent=String(profile?.seller_code||"").trim()||"Seller ID unavailable";
  sellerProfile=profile||null;const sellerPanelNode=$("sellerPanel");sellerPanelNode?.classList.toggle("seller-onboarding-only",!profile);const overviewStatusRow=$("sellerStatus")?.closest(".seller-overview-status");if(overviewStatusRow)overviewStatusRow.hidden=!profile;$("sellerWorkspace").hidden=!profile;const sellerTitle=document.querySelector("#sellerSection .seller-title-row");if(sellerTitle)sellerTitle.hidden=!profile;
  if(!profile){
-  const {data:application, error:applicationError}=await c.from("ebook_seller_applications").select("id,full_name,market_name,category,email,payment_status,application_status,review_note,submitted_at").eq("user_id",u.id).maybeSingle();
+  const {data:application, error:applicationError}=await c.from("ebook_seller_applications").select("id,full_name,market_name,category,email,payment_status,application_status,payment_method,review_note,submitted_at").eq("user_id",u.id).maybeSingle();
   if(applicationError)console.warn("Seller application lookup failed",applicationError);
   $("sellerWelcomePanel").hidden=!!application;
   const welcomeApplyButton=$("sellerWelcomeApply");if(welcomeApplyButton){welcomeApplyButton.disabled=false;welcomeApplyButton.setAttribute("aria-disabled","false");}

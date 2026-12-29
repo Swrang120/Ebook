@@ -10,8 +10,8 @@ const authPanels=["loginPanel","signupPanel","verifyPanel","signupPasswordPanel"
 function authFeedback(message,isError=false){const el=document.getElementById("authFeedback");if(!el)return;el.textContent=message;el.classList.toggle("error",isError);}
 function accountFeedback(id,message,isError=false){const el=document.getElementById(id);if(!el)return;el.textContent=message;el.classList.toggle("is-error",isError);el.classList.toggle("is-success",!isError);}
 function authPanel(name){authPanels.forEach(id=>document.getElementById(id).hidden=id!==name);authFeedback("");}
-function openAuth(){document.getElementById("authModal").classList.add("open");document.getElementById("authModal").setAttribute("aria-hidden","false");}
-function closeAuth(){document.getElementById("authModal").classList.remove("open");document.getElementById("authModal").setAttribute("aria-hidden","true");}
+function openAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.hidden=false;modal.classList.add("open");modal.setAttribute("aria-hidden","false");}
+function closeAuth(){const modal=document.getElementById("authModal");if(!modal)return;modal.classList.remove("open");modal.setAttribute("aria-hidden","true");modal.hidden=true;const legacySuccess=modal.querySelector("#authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;}}
 function setAuthBusy(form,busy){const button=form.querySelector('button[type="submit"]');if(button){button.disabled=busy;button.dataset.originalText??=button.textContent;button.textContent=busy?"Please wait…":button.dataset.originalText;}}
 function initOtpBoxes(){
  document.querySelectorAll("[data-otp-boxes]").forEach(group=>{

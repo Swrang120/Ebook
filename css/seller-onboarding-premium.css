@@ -301,3 +301,27 @@
 #sellerJoinPanel button:focus-visible{
   outline:3px solid #a5b4fc!important;outline-offset:3px;
 }
+
+
+/* Final cascade guard: override legacy light seller-panel styles */
+body.seller-screen-active,
+body.seller-screen-active #sellerPanel,
+body.seller-screen-active #sellerPanel.seller-screen-open{background:#0b0d1e!important}
+body.seller-screen-active #sellerPanel{color:#f1f5f9!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel.seller-application-wizard{background:linear-gradient(155deg,#151a35 0%,#0b0d1e 72%,#101a32 100%)!important;color:#f1f5f9!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-form-step{background:rgba(255,255,255,.05)!important;border:1px solid rgba(129,140,248,.3)!important;color:#f1f5f9!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-consent,
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerPaymentResume,
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerInternationalFeedback{background:rgba(255,255,255,.05)!important;border:1px solid rgba(129,140,248,.3)!important;color:#f1f5f9!important;border-radius:12px!important;padding:12px!important;line-height:1.6!important;box-shadow:none!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-consent span,
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerPaymentResume,
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerInternationalFeedback{color:#f1f5f9!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-fee-notice strong,
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerRazorpayRoute .seller-fee-notice{color:#ffffff!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel #sellerRazorpayRoute .seller-fee-notice span{color:#e2e8f0!important}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card{padding:14px;border:1px solid rgba(129,140,248,.3);border-radius:14px;background:rgba(255,255,255,.05);color:#f1f5f9}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card strong{display:block;color:#ffffff;font-size:15px;line-height:1.5}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card b{display:block;margin-top:12px;color:#c7d2fe}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card ul{margin:8px 0;padding-left:20px;color:#e2e8f0;line-height:1.65}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-intl-fee-card p{margin:8px 0 0;color:#cbd5e1;line-height:1.55}
+body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-payment-hint{color:#cbd5e1!important}

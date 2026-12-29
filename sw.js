@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v335";
+const CACHE_NAME = "ebook-learn-offline-shell-v336";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -57,25 +57,20 @@ self.addEventListener("fetch", event => {
     || /\/seller-registration\.html$/i.test(path);
 
   if (isNavigation || isShellAsset) {
-    // Cache-first for an instant response; refresh the cache in the background.
+    // Return the cached app shell immediately. The cache version is bumped
+    // with releases, so a newly installed worker already contains current files.
     // Versioned CSS/JS URLs can reuse their pre-cached path without query strings.
-    const networkUpdate = fetch(request, {
-      cache: isNavigation ? "no-cache" : "no-store"
-    }).then(async response => {
-      if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(isNavigation ? request : request, response.clone());
-      }
-      return response;
-    });
-
-    event.waitUntil(networkUpdate.then(() => undefined).catch(() => undefined));
     event.respondWith((async () => {
       const cached = await caches.match(request)
         || await caches.match(isNavigation ? "./index.html" : path, { ignoreSearch: true });
       if (cached) return cached;
       try {
-        return await networkUpdate;
+        const response = await fetch(request);
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
       } catch (_) {
         return Response.error();
       }

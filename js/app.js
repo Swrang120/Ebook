@@ -197,7 +197,7 @@ async function checkAnnotationAccess(book){
  }
  return false;
 }
-function selectionToolbar(show){const el=$("annotationToolbar");if(!el)return;el.hidden=!show;if(show&&selectionRange){const rect=selectionRange.getBoundingClientRect(),width=Math.min(320,window.innerWidth-20),left=Math.max(width/2+10,Math.min(window.innerWidth-width/2-10,rect.left+rect.width/2));el.style.left=left+"px";el.style.top=(rect.top>72?Math.max(8,rect.top-58):Math.min(window.innerHeight-72,rect.bottom+10))+"px";el.style.bottom="auto";el.style.transform="translateX(-50%)";}}
+function selectionToolbar(show){const el=$("annotationToolbar");if(!el)return;el.hidden=!show;if(show){const width=Math.min(520,window.innerWidth-16);el.style.left="50%";el.style.top="calc(env(safe-area-inset-top, 0px) + 96px)";el.style.bottom="auto";el.style.width="max-content";el.style.maxWidth=width+"px";el.style.transform="translateX(-50%)";}}
 function selectedPageElement(range){let n=range?.commonAncestorContainer;return (n?.nodeType===1?n:n?.parentElement)?.closest(".page");}
 function wrapSelectedRange(range,color,annotationId=""){
  try{const span=document.createElement("mark");span.className="ebook-highlight highlight-"+color;span.dataset.highlightColor=color;if(annotationId)span.dataset.annotationId=annotationId;span.title="Tap to remove this saved line";span.appendChild(range.extractContents());range.insertNode(span);}catch(e){console.warn("Could not display highlight locally",e);}
@@ -245,6 +245,17 @@ async function restoreBookHighlights(book){
  annotationRows=await loadBookAnnotations(book);
  const pages=[...$("flipBook").querySelectorAll(".page")];
  annotationRows.filter(x=>x.kind==="highlight").forEach(x=>{const page=pages[x.page_number-1];if(page)locateQuote(page,x.quote,x.prefix,x.suffix,x.color,x.id);});
+}
+async function clearCurrentBookHighlights(){
+ const c=getAnnotationClient(),u=await currentAuthUser().catch(()=>null);
+ if(!annotationAllowed||!c||!u||!annotationBook?.id)return notify("Highlight clearing is available only for an active book.","error");
+ if(!window.confirm("Clear all saved highlights for this book? This cannot be undone."))return;
+ const {data,error}=await c.from("ebook_annotations").delete().eq("user_id",u.id).eq("book_id",annotationBook.id).eq("kind","highlight").select("id");
+ if(error){console.error("Could not clear highlights:",error);return notify("Highlights could not be cleared. Please try again.","error");}
+ $("flipBook").querySelectorAll("mark.ebook-highlight").forEach(mark=>{const parent=mark.parentNode;if(!parent)return;while(mark.firstChild)parent.insertBefore(mark.firstChild,mark);mark.remove();});
+ annotationRows=annotationRows.filter(row=>row.kind!=="highlight");
+ await refreshMyMarks();
+ notify("All highlights for this book have been cleared.");
 }
 function renderMyMarks(rows){
  const summary=$("dashboardMarksSummary"),count=$("dashboardMarksCount"),sectionCount=$("marksCount");
@@ -1605,7 +1616,7 @@ $("highlightNote").addEventListener("click",async()=>{const note=await EbookDial
 $("readerBookmark").addEventListener("click",saveCurrentBookmark);
 function toggleReaderChrome(force){const overlay=$("readerOverlay"),hidden=typeof force==="boolean"?force:!overlay.classList.contains("reader-chrome-hidden");overlay.classList.toggle("reader-chrome-hidden",hidden);$("readerAppearancePanel").hidden=true;$("readerAppearanceToggle").setAttribute("aria-expanded","false");}
 $("readerAppearanceToggle").addEventListener("click",event=>{event.stopPropagation();const panel=$("readerAppearancePanel"),show=panel.hidden;panel.hidden=!show;$("readerAppearanceToggle").setAttribute("aria-expanded",String(show));});
-$("readerAppearancePanel").addEventListener("click",event=>{const theme=event.target.closest("[data-reader-theme]");if(theme){readerTheme=theme.dataset.readerTheme;localStorage.setItem("ebook-reader-theme",readerTheme);applyReaderAppearance();return;}if(event.target.closest("#readerFontDecrease"))readerFontScale=Math.max(.85,Math.round((readerFontScale-.1)*100)/100);else if(event.target.closest("#readerFontIncrease"))readerFontScale=Math.min(1.35,Math.round((readerFontScale+.1)*100)/100);else return;localStorage.setItem("ebook-reader-font-scale",String(readerFontScale));applyReaderAppearance();});
+$("readerAppearancePanel").addEventListener("click",event=>{const theme=event.target.closest("[data-reader-theme]");if(theme){readerTheme=theme.dataset.readerTheme;localStorage.setItem("ebook-reader-theme",readerTheme);applyReaderAppearance();return;}if(event.target.closest("#readerAppearanceReset")){readerFontScale=1;readerTheme="light";localStorage.setItem("ebook-reader-font-scale","1");localStorage.setItem("ebook-reader-theme","light");applyReaderAppearance();notify("Reading appearance reset.");return;}if(event.target.closest("#readerClearHighlights")){clearCurrentBookHighlights();return;}if(event.target.closest("#readerFontDecrease"))readerFontScale=Math.max(.85,Math.round((readerFontScale-.1)*100)/100);else if(event.target.closest("#readerFontIncrease"))readerFontScale=Math.min(1.35,Math.round((readerFontScale+.1)*100)/100);else return;localStorage.setItem("ebook-reader-font-scale",String(readerFontScale));applyReaderAppearance();});
 document.addEventListener("click",event=>{if(!$("readerOverlay").classList.contains("open"))return;if(!event.target.closest("#readerAppearancePanel,#readerAppearanceToggle")){$("readerAppearancePanel").hidden=true;$("readerAppearanceToggle").setAttribute("aria-expanded","false");}});
 $("readerOverlay").querySelector(".reader-stage").addEventListener("click",event=>{if(!$("readerOverlay").classList.contains("open")||$("readerLoading")?.hidden===false)return;if(window.getSelection()?.toString().trim())return;const rect=event.currentTarget.getBoundingClientRect(),x=event.clientX-rect.left;if(x<rect.width*.18){$("prevPage").click();return;}if(x>rect.width*.82){$("nextPage").click();return;}toggleReaderChrome();});
  let readerSwipeStart=null;const readerStage=$("readerOverlay").querySelector(".reader-stage");

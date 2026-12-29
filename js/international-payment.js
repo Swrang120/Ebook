@@ -113,7 +113,7 @@
       .ebook-intl-reference .ebook-intl-counter{display:flex;justify-content:space-between;gap:8px;color:#aebbd1;font-size:11px}
       .ebook-intl-upload .ebook-intl-upload-trigger{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;padding:14px;border:1px dashed rgba(167,157,255,.65);border-radius:16px;background:linear-gradient(145deg,rgba(91,75,169,.2),rgba(12,20,40,.8));color:#f2efff;text-align:center;font-size:13px;font-weight:800;cursor:pointer}
       .ebook-intl-upload .ebook-intl-upload-trigger span{display:block;color:#aebbd1;font-size:11px;font-weight:500}
-      .ebook-intl-upload input[type=file]{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+      .ebook-intl-upload{position:relative!important;isolation:isolate}.ebook-intl-upload .ebook-intl-upload-trigger{position:relative!important;z-index:1;pointer-events:none;min-height:82px}.ebook-intl-upload input[type=file]{position:absolute!important;inset:0!important;z-index:3!important;display:block!important;width:100%!important;height:100%!important;min-height:82px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip:auto!important;clip-path:none!important;opacity:0!important;cursor:pointer!important;border:0!important;background:transparent!important;font-size:0!important}
       .ebook-intl-upload input[type=file]:focus-visible+.ebook-intl-upload-trigger{outline:2px solid #a99aff;outline-offset:3px}
       .ebook-pay-footer[hidden],#manualPaymentModal .ebook-pay-footer[hidden]{display:none!important;visibility:hidden!important;pointer-events:none!important}
       @media(max-width:420px){#ebookInternationalPanel.ebook-international-panel{padding:12px}.ebook-intl-options{gap:6px}.ebook-intl-option{font-size:12px}.ebook-intl-platform-grid{gap:7px}.ebook-intl-platform-card{padding:8px;gap:7px}.ebook-intl-platform-name{font-size:11px}.ebook-intl-platform-mark{flex-basis:30px;width:30px;height:30px}}
@@ -156,7 +156,7 @@
         </div>
         <div class="ebook-intl-upload">
           <label for="ebookIntlReceipt">Payment screenshot (required)</label>
-          <input id="ebookIntlReceipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <input id="ebookIntlReceipt" type="file" accept="image/*" aria-label="Choose payment screenshot from gallery" required>
           <label class="ebook-intl-upload-trigger" for="ebookIntlReceipt"><span aria-hidden="true">⇧</span><span>Tap to Upload Payment Receipt<span>JPG, PNG, WebP · Maximum 5 MB</span></span></label>
           <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite">No receipt selected.</small>
         </div>
@@ -380,7 +380,26 @@
         }
         updateSubmitState();
       });
+      let pickerReturnPending = false;
+      receiptInput?.addEventListener("click", () => {
+        pickerReturnPending = true;
+        modal.dataset.intlPickerWasOpen = modal.classList.contains("open") ? "true" : "false";
+      });
+      const restoreCheckoutAfterPicker = () => {
+        if (!pickerReturnPending) return;
+        pickerReturnPending = false;
+        if (modal.dataset.intlPickerWasOpen === "true") {
+          modal.classList.add("open");
+          modal.setAttribute("aria-hidden", "false");
+          const card = modal.querySelector(".payment-card");
+          if (card) card.style.maxHeight = "calc(100dvh - 16px)";
+        }
+        delete modal.dataset.intlPickerWasOpen;
+      };
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) restoreCheckoutAfterPicker(); });
+      window.addEventListener("focus", restoreCheckoutAfterPicker);
       receiptInput?.addEventListener("change", () => {
+        restoreCheckoutAfterPicker();
         const file = receiptInput.files?.[0];
         if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
           receiptInput.value = "";

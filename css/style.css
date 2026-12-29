@@ -7162,3 +7162,5 @@ body.ebook-about-open{overflow:hidden}
 @media(max-width:600px){.ebook-support-page{grid-template-rows:58px minmax(0,1fr)}.ebook-support-header{min-height:58px;padding:0 12px}.ebook-support-header>strong{font-size:12px}.ebook-support-back{padding:8px 10px;font-size:11px}.ebook-support-header-spacer{width:44px}.ebook-support-scroll{padding:13px 11px 28px}.ebook-support-hero{padding:24px 13px 18px;border-radius:18px}.ebook-support-hero h1{font-size:29px}.ebook-support-hero>p{font-size:11px}.ebook-support-ticket-preview{gap:8px;padding:9px}.ebook-support-ticket-preview strong{font-size:12px}.ebook-support-ticket-state{font-size:7px;padding:5px 6px}.ebook-support-card{padding:17px 13px;border-radius:18px}.ebook-support-card-head h2{font-size:20px}.ebook-support-grid{grid-template-columns:1fr;gap:14px}.ebook-support-full{grid-column:1}.ebook-support-field input,.ebook-support-field select,.ebook-support-field textarea{font-size:12px}.ebook-support-field textarea{min-height:135px}}
 @media(prefers-reduced-motion:reduce){.ebook-support-scroll{scroll-behavior:auto}}
 
+
+.ebook-support-image-preview[hidden]{display:none!important}

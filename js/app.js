@@ -693,7 +693,7 @@ async function openSellerStore(sellerRef,{push=true}={}){
   const name=profile.display_name||"Creator Store",avatar=$("sellerStoreAvatar");if(avatar)avatar.textContent=(name.trim().charAt(0)||"S").toUpperCase();
   $("sellerStoreName").textContent=name;const verified=["active","approved","verified"].includes(String(profile.status||"").toLowerCase());$("sellerStoreVerified").hidden=!verified;
   $("sellerStoreSellerId").textContent="Seller ID · "+(profile.seller_code||"—");
-  const user=await currentAuthUser().catch(()=>null);let isFollowing=false;if(user){const followed=await c.from("ebook_seller_follows").select("seller_id").eq("seller_id",profile.id).eq("follower_user_id",user.id).maybeSingle();if(followed.error)console.warn("Seller follow state unavailable:",followed.error.message);else isFollowing=!!followed.data;}const {data:rows,error:bookError}=await Promise.all([
+  const user=await currentAuthUser().catch(()=>null);let isFollowing=false;if(user){const followed=await c.from("ebook_seller_follows").select("seller_id").eq("seller_id",profile.id).eq("follower_user_id",user.id).maybeSingle();if(followed.error)console.warn("Seller follow state unavailable:",followed.error.message);else isFollowing=!!followed.data;}const [{data:rows,error:bookError}]=await Promise.all([
    c.from("ebook_seller_books").select("id,seller_id,title,author_name,category,subcategory,language,description,price,cover_path,manuscript_path,manuscript_type,preview_enabled,preview_pages,status,published_at").eq("seller_id",profile.id).in("status",["approved","sold"]).order("published_at",{ascending:false}).limit(100)
   ]);
   if(bookError)throw bookError;

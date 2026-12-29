@@ -170,12 +170,16 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
   screen.classList.add("hidden");
   window.dispatchEvent(new CustomEvent("ebook:network-restored"));
  });
- document.addEventListener("DOMContentLoaded",()=>{
-  setTimeout(()=>{
-   const css=mainCss();
-   if(navigator.onLine&&css&&css.sheet){ready=true;hideLoader();}
-  },1800);
- });
+ const revealAfterCriticalCss=()=>{
+  if(!navigator.onLine)return;
+  const css=mainCss();
+  if(css&&css.sheet){ready=true;hideLoader();return;}
+  if(css&&!css.dataset.loaderWait){
+   css.dataset.loaderWait="true";
+   css.addEventListener("load",()=>{ready=true;hideLoader();},{once:true});
+  }
+ };
+ document.addEventListener("DOMContentLoaded",revealAfterCriticalCss,{once:true});
  window.addEventListener("load",()=>{
   clearTimeout(slowTimer);
   const css=mainCss();
@@ -511,7 +515,43 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 
 </div>
 <script>
-(()=>{const host=document.getElementById("sellerRegistrationHost");if(!host)return;try{const request=new XMLHttpRequest();request.open("GET","seller-registration.html?v=6",false);request.send();if(request.status>=200&&request.status<300){host.outerHTML=request.responseText;}else{host.innerHTML='<p class="auth-feedback error">Seller registration could not be loaded. Please refresh the page.</p>';}}catch(error){host.innerHTML='<p class="auth-feedback error">Seller registration could not be loaded. Please refresh the page.</p>';}})();
+(async()=>{
+ const host=document.getElementById("sellerRegistrationHost");
+ try{
+  if(host){
+   const response=await fetch("seller-registration.html?v=7",{cache:"no-cache"});
+   if(!response.ok)throw new Error("Seller registration request failed: "+response.status);
+   host.outerHTML=await response.text();
+  }
+ }catch(error){
+  console.error("Seller registration fragment could not load:",error);
+  if(host)host.innerHTML='<p class="auth-feedback error">Seller registration could not be loaded. Please refresh the page.</p>';
+ }
+ const scripts=[
+  "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+  "js/books.js?v=4",
+  "js/auth.js?v=97",
+  "js/international-payment.js?v=14",
+  "js/razorpay-payment.js?v=1",
+  "js/app.js?v=277",
+  "js/owner-admin.js?v=13"
+ ];
+ scripts.forEach((src,index)=>{
+  const script=document.createElement("script");
+  script.src=src;
+  script.async=false;
+  if(index===1){
+   let fallbackUsed=false;
+   script.onerror=()=>{
+    if(!fallbackUsed){fallbackUsed=true;script.src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js";}
+    else console.error("Supabase SDK could not be loaded from either CDN.");
+   };
+  }else{
+   script.onerror=()=>console.error("Application resource failed to load:",src);
+  }
+  document.body.appendChild(script);
+ });
+})();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="this.onerror=null;this.src=\'https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js\'"></script><script src="js/books.js?v=4"></script><script src="js/auth.js?v=97"></script><script src="js/international-payment.js?v=14"></script><script src="js/razorpay-payment.js?v=1"></script><script src="js/app.js?v=277"></script><script src="js/owner-admin.js?v=13"></script>
 </body></html>

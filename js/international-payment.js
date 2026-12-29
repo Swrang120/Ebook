@@ -33,13 +33,15 @@
     },
   ];
 
-  function detectPaymentTool(refId) {
+  // A reference string can suggest a network/format, but cannot prove which wallet or exchange sent it.
+  function detectReferenceFormat(refId) {
     const v = String(refId || "").trim();
-    if (!v) return "Unknown";
-    if (/^(PAYID-|EC-|INV-|TX-)/i.test(v)) return "Possible PayPal / invoice reference (unverified)";
-    if (/^[0-9]{10,18}$/.test(v)) return "Possible bank transfer reference (unverified)";
-    if (/^[A-Z0-9-]{8,24}$/i.test(v)) return "Generic payment reference format (unverified)";
-    return "Unknown format — choose the payment method manually";
+    if (!v) return { label: "Enter a reference to check its format.", valid: false };
+    if (/^0x[0-9a-f]{64}$/i.test(v)) return { label: "EVM-style transaction hash detected (network/wallet not verified).", valid: true };
+    if (/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(v)) return { label: "TRON-style transaction hash detected (network/provider not verified).", valid: true };
+    if (/^[0-9]{18,20}$/.test(v)) return { label: "Numeric payment reference detected (provider not verified).", valid: true };
+    if (/^[A-Z0-9][A-Z0-9._:/-]{5,119}$/i.test(v)) return { label: "Reference format looks valid; select the payment channel manually.", valid: true };
+    return { label: "Reference format is not recognized. Check the ID and choose the payment channel manually.", valid: false };
   }
 
   function styles() {
@@ -70,6 +72,8 @@
       .ebook-intl-reference label{font-size:13px;font-weight:700;color:#e2e8f0}
       .ebook-intl-reference input{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-reference input:focus,.ebook-intl-reference select:focus{outline:2px solid #818cf8;outline-offset:2px}
+      .ebook-intl-reference #ebookIntlFormatHint{display:block;color:#aebbd1;font-size:11px;line-height:1.45}
+      #manualPaymentModal .ebook-pay-footer[hidden],#manualPaymentModal .ebook-pay-footer[style*="display: none"]{display:none!important}
       .ebook-intl-reference select{box-sizing:border-box;width:100%;min-height:46px;padding:11px 13px;border:1px solid rgba(148,163,184,.35);border-radius:12px;background:#0b1224;color:#fff;font:inherit}
       .ebook-intl-submit{width:100%;min-height:49px;padding:12px 16px;border:1px solid rgba(196,181,253,.55);border-radius:14px;background:linear-gradient(110deg,#7865f5,#3978e8);color:#fff;font:800 14px system-ui,sans-serif;letter-spacing:.1px;box-shadow:0 8px 25px rgba(91,92,220,.32),inset 0 1px rgba(255,255,255,.22);cursor:pointer}
       .ebook-intl-submit:disabled{opacity:.6;cursor:not-allowed}
@@ -94,17 +98,17 @@
           <span class="total-label">Estimated total</span><strong class="total-value" id="ebookIntlTotal">—</strong>
         </div>
         <div class="ebook-intl-reference">
-          <label for="ebookIntlMethod">Payment method (choose if not detected)</label>
-          <select id="ebookIntlMethod">
-            <option value="">Choose payment method</option>
+          <label for="ebookIntlMethod">Payment platform / channel (required)</label>
+          <select id="ebookIntlMethod" required>
+            <option value="">Search / choose payment channel</option>
             <option value="International bank transfer">International bank transfer</option>
-            <option value="Card payment">Card payment</option>
-            <option value="PayPal">PayPal</option>
-            <option value="Other fiat payment provider">Other fiat payment provider</option>
-            <option value="Other / Not listed">Other / Not listed</option>
+            <option value="International card payment">International card payment</option>
+            <option value="Digital wallet / payment provider">Digital wallet / payment provider</option>
+            <option value="Other verified payment channel">Other verified payment channel</option>
           </select>
-          <label for="ebookIntlReference">Enter Transaction / Reference ID</label>
-          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter Transaction / Reference ID">
+          <label for="ebookIntlReference">Transaction / Reference ID (required)</label>
+          <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" required placeholder="Enter Transaction / Reference ID">
+          <small id="ebookIntlFormatHint" aria-live="polite">The reference format will be checked; the provider cannot be identified from the ID alone.</small>
         </div>
         <div class="ebook-intl-upload">
           <label for="ebookIntlReceipt">Payment screenshot (required)</label>
@@ -187,10 +191,16 @@
       if (indiaMethods) indiaMethods.hidden = international;
       if (trust) trust.hidden = international;
       const razorpayFooter = modal.querySelector(".ebook-pay-footer");
-      if (razorpayFooter) razorpayFooter.hidden = international;
+      if (razorpayFooter) {
+        razorpayFooter.hidden = international;
+        if (international) razorpayFooter.style.setProperty("display", "none", "important");
+        else razorpayFooter.style.removeProperty("display");
+      }
       if (razorpayButton) {
         razorpayButton.hidden = international;
         razorpayButton.disabled = international;
+        if (international) razorpayButton.style.setProperty("display", "none", "important");
+        else razorpayButton.style.removeProperty("display");
       }
     }
 
@@ -206,6 +216,16 @@
       const receiptInput = modal.querySelector("#ebookIntlReceipt");
       const receiptName = modal.querySelector("#ebookIntlReceiptName");
       const statusEl = modal.querySelector("#ebookIntlDemoStatus");
+      const formatHint = modal.querySelector("#ebookIntlFormatHint");
+      const updateSubmitState = () => {
+        if (!submitBtn) return;
+        const ref = referenceInput?.value.trim() || "";
+        const refCheck = detectReferenceFormat(ref);
+        const methodReady = Boolean(methodSelect?.value);
+        const file = receiptInput?.files?.[0];
+        const fileReady = Boolean(file && /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= 5 * 1024 * 1024);
+        submitBtn.disabled = !(refCheck.valid && methodReady && fileReady);
+      };
       receiptInput?.addEventListener("change", () => {
         const file = receiptInput.files?.[0];
         if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
@@ -214,7 +234,9 @@
           return;
         }
         if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";
+        updateSubmitState();
       });
+      methodSelect?.addEventListener("change", updateSubmitState);
       const submitBtn =
         modal.querySelector("#ebookIntlSubmitReference") ||
         modal.querySelector("#ebookIntlSubmitBtn") ||
@@ -222,11 +244,16 @@
 
       if (referenceInput && statusEl) {
         referenceInput.addEventListener("input", () => {
-          const hint = detectPaymentTool(referenceInput.value);
-          statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "System-detected format hint (not verified): " + hint;
+          const result = detectReferenceFormat(referenceInput.value);
+          if (formatHint) formatHint.textContent = result.label;
+          statusEl.style.color = result.valid ? "#cbd5e1" : "#fbbf24";
+          statusEl.textContent = result.valid
+            ? "Reference format checked. Select the payment channel and upload the receipt."
+            : "Please check the Transaction / Reference ID format.";
+          updateSubmitState();
         });
       }
+      updateSubmitState();
 
       if (submitBtn && referenceInput && statusEl) {
         let isSubmitting = false;
@@ -237,7 +264,8 @@
 
           const refVal = referenceInput.value.trim().replace(/\s+/g, "");
           const receiptFile = receiptInput?.files?.[0];
-          if (refVal.length < 6) {
+          const refCheck = detectReferenceFormat(refVal);
+          if (!refCheck.valid) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = "Please enter a valid Transaction / Reference ID.";
             return;
@@ -272,7 +300,6 @@
           }
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
-          const detectedTool = detectPaymentTool(refVal);
           const selectedMethod = methodSelect?.value || "";
           if (!selectedMethod) {
             statusEl.style.color = "#f87171";
@@ -284,7 +311,7 @@
           isSubmitting = true;
           submitBtn.disabled = true;
           statusEl.style.color = "#cbd5e1";
-          statusEl.textContent = "Submitting reference for manual review. Format hint: " + detectedTool;
+          statusEl.textContent = "Submitting reference and receipt for manual admin review…";
 
           try {
             const escapedRef = refVal.replace(/[%_\\]/g, "\\$&");
@@ -342,7 +369,9 @@
             }
 
             referenceInput.value = "";
+            if (methodSelect) methodSelect.value = "";
             if (receiptInput) receiptInput.value = "";
+            updateSubmitState();
             if (receiptName) receiptName.textContent = "";
             statusEl.style.color = "#4ade80";
             statusEl.textContent = "✓ Submitted for Admin review. Status: Pending. Your book unlocks only after an admin approves the payment; rejected requests remain locked.";
@@ -352,7 +381,7 @@
             statusEl.textContent = err?.message || "Submission failed. Please try again.";
           } finally {
             isSubmitting = false;
-            submitBtn.disabled = false;
+            updateSubmitState();
           }
         });
       }

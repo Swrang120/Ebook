@@ -47,6 +47,14 @@
     const style = document.createElement("style");
     style.id = "ebookIntlDemoStyles";
     style.textContent = `
+      .ebook-pay-footer[hidden]{display:none!important}
+      .ebook-pay-accepted{margin:8px 0 2px;padding:11px 13px;border:1px solid rgba(148,163,184,.2);border-radius:12px;background:rgba(255,255,255,.045);color:#cbd5e1;font-size:12px;line-height:1.55}
+      .ebook-pay-accepted b{color:#f8fafc;margin-right:4px}
+      .ebook-intl-upload{display:grid;gap:8px;margin-top:4px}
+      .ebook-intl-upload label{font-size:13px;font-weight:700;color:#e2e8f0}
+      .ebook-intl-upload input{box-sizing:border-box;width:100%;min-height:46px;padding:10px;border:1px dashed rgba(148,163,184,.48);border-radius:12px;background:rgba(255,255,255,.045);color:#e2e8f0;font:12px system-ui,sans-serif}
+      .ebook-intl-upload small{color:#aebbd1;font-size:11px;line-height:1.45}
+      .ebook-intl-upload-name{color:#86efac!important;overflow-wrap:anywhere}
       #ebookInternationalPanel.ebook-international-panel{display:grid;gap:15px;margin:16px 0 4px;padding:16px;border:1px solid rgba(148,163,184,.22);border-radius:20px;background:linear-gradient(145deg,rgba(30,41,70,.78),rgba(15,23,42,.92));color:#f8fafc}
       #ebookInternationalPanel[hidden]{display:none!important}
       .ebook-intl-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -97,6 +105,12 @@
           </select>
           <label for="ebookIntlReference">Enter Transaction / Reference ID</label>
           <input id="ebookIntlReference" type="text" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter Transaction / Reference ID">
+        </div>
+        <div class="ebook-intl-upload">
+          <label for="ebookIntlReceipt">Payment screenshot (required)</label>
+          <input id="ebookIntlReceipt" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <small>Upload a clear payment receipt · JPG, PNG or WebP · Maximum 5 MB.</small>
+          <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite"></small>
         </div>
         <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Reference ID for Approval →</button>
         <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Enter your Transaction / Reference ID for admin approval.</p>
@@ -172,6 +186,8 @@
       }
       if (indiaMethods) indiaMethods.hidden = international;
       if (trust) trust.hidden = international;
+      const razorpayFooter = modal.querySelector(".ebook-pay-footer");
+      if (razorpayFooter) razorpayFooter.hidden = international;
       if (razorpayButton) {
         razorpayButton.hidden = international;
         razorpayButton.disabled = international;
@@ -187,7 +203,18 @@
 
       const referenceInput = modal.querySelector("#ebookIntlReference");
       const methodSelect = modal.querySelector("#ebookIntlMethod");
+      const receiptInput = modal.querySelector("#ebookIntlReceipt");
+      const receiptName = modal.querySelector("#ebookIntlReceiptName");
       const statusEl = modal.querySelector("#ebookIntlDemoStatus");
+      receiptInput?.addEventListener("change", () => {
+        const file = receiptInput.files?.[0];
+        if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
+          receiptInput.value = "";
+          if (receiptName) receiptName.textContent = "Choose a JPG, PNG or WebP image up to 5 MB.";
+          return;
+        }
+        if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";
+      });
       const submitBtn =
         modal.querySelector("#ebookIntlSubmitReference") ||
         modal.querySelector("#ebookIntlSubmitBtn") ||
@@ -209,9 +236,16 @@
           if (isSubmitting) return;
 
           const refVal = referenceInput.value.trim().replace(/\s+/g, "");
+          const receiptFile = receiptInput?.files?.[0];
           if (refVal.length < 6) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = "Please enter a valid Transaction / Reference ID.";
+            return;
+          }
+          if (!receiptFile || !/^image\/(jpeg|png|webp)$/.test(receiptFile.type) || receiptFile.size > 5 * 1024 * 1024) {
+            statusEl.style.color = "#f87171";
+            statusEl.textContent = "Please upload a JPG, PNG or WebP payment screenshot up to 5 MB.";
+            receiptInput?.focus();
             return;
           }
 
@@ -281,11 +315,18 @@
               throw new Error("The book price could not be calculated. Please reopen checkout.");
             }
 
+            const ext = receiptFile.type === "image/png" ? "png" : receiptFile.type === "image/webp" ? "webp" : "jpg";
+            const receiptPath = usr.id + "/international-" + (window.crypto?.randomUUID?.() || (Date.now() + "-" + Math.random().toString(36).slice(2))) + "." + ext;
+            const { error: uploadErr } = await sb.storage.from("ebook-payment-receipts").upload(receiptPath, receiptFile, {
+              cacheControl: "3600",
+              contentType: receiptFile.type,
+              upsert: false,
+            });
+            if (uploadErr) throw uploadErr;
+
             const { error: insertErr } = await sb.from("ebook_payments").insert({
               user_id: usr.id,
               book_id: book.id,
-              // Keep the INR catalogue amount for secure price validation.
-              // The foreign-currency quote remains visible to the admin in review_note.
               amount: priceInr,
               cash_amount: priceInr,
               token_amount: 0,
@@ -293,15 +334,23 @@
               upi_app: opt.code,
               payer_name: usr.user_metadata?.full_name || usr.email || "International Buyer",
               utr: refVal,
+              transaction_at: new Date().toISOString(),
+              screenshot_path: receiptPath,
+              ocr_text: "",
               status: "pending",
-              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | System-detected format hint (unverified): " + detectedTool + " | User-selected payment method: " + selectedMethod + " | Pending Admin Approval",
+              review_note: "International QR | Currency: " + opt.code + " | Customer total: " + formatMoney(totalConverted, opt) + " (includes 10% processing fee) | User-selected payment method: " + selectedMethod + " | Payment screenshot uploaded | Pending Admin Approval",
             });
 
-            if (insertErr) throw insertErr;
+            if (insertErr) {
+              await sb.storage.from("ebook-payment-receipts").remove([receiptPath]);
+              throw insertErr;
+            }
 
             referenceInput.value = "";
+            if (receiptInput) receiptInput.value = "";
+            if (receiptName) receiptName.textContent = "";
             statusEl.style.color = "#4ade80";
-            statusEl.textContent = "✓ Submitted for Admin review. Detected format hint: " + detectedTool + " · Selected method: " + selectedMethod + ". Book unlocks only after approval.";
+            statusEl.textContent = "✓ Submitted for Admin review. Status: Pending. Your book unlocks only after an admin approves the payment; rejected requests remain locked.";
           } catch (err) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = err?.message || "Submission failed. Please try again.";

@@ -149,7 +149,7 @@
           <label class="ebook-intl-upload-trigger" for="ebookIntlReceipt"><span aria-hidden="true">⇧</span><span>Tap to Upload Payment Receipt<span>JPG, PNG, WebP · Maximum 5 MB</span></span></label>
           <small class="ebook-intl-upload-name" id="ebookIntlReceiptName" aria-live="polite">No receipt selected.</small>
         </div>
-        <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Reference ID for Approval →</button>
+        <button type="button" class="ebook-intl-submit" id="ebookIntlSubmitReference">Submit Payment for Admin Review →</button>
         <p class="ebook-intl-demo-note" id="ebookIntlDemoStatus" role="status" aria-live="polite">Enter your Transaction / Reference ID for admin approval.</p>
       </section>
     `;

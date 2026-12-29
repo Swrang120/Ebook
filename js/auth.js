@@ -84,6 +84,10 @@ function playAuthNoticeChime(){
  }catch(_){}
 }
 function showStatusCard(title,message,kind="success",duration=2000){
+ // The animated status card is the only auth-result popup; close any auth sheet first.
+ closeAuth();
+ document.querySelectorAll(".ebook-status-overlay").forEach(existing=>existing.remove());
+ const legacySuccess=document.getElementById("authSuccessOverlay");if(legacySuccess){legacySuccess.classList.remove("show");legacySuccess.hidden=true;}
  const overlay=document.createElement("div");
  overlay.className="ebook-status-overlay";
  const isLogout=kind==="logout",isLogin=kind==="login",isError=kind==="error";

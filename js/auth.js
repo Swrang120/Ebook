@@ -84,6 +84,14 @@ function playAuthNoticeChime(){
  }catch(_){}
 }
 function showStatusCard(title,message,kind="success",duration=2000){
+ // Prevent duplicate auth notices when multiple UI flows report the same session transition.
+ if(kind==="login"||kind==="logout"){
+  const now=Date.now();
+  if(now-(window.__ebookLastAuthNoticeAt||0)<2500)return;
+  window.__ebookLastAuthNoticeAt=now;
+  const legacyToast=document.getElementById("toast");
+  if(legacyToast){legacyToast.classList.remove("show");legacyToast.setAttribute("aria-hidden","true");}
+ }
  // On auth success, close every legacy auth sheet before showing the single animated status card.
  if(kind==="login"||kind==="logout")authSuccessLockUntil=Date.now()+duration+500;
  closeAuth();

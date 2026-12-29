@@ -7301,3 +7301,106 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel .seller-audience-error{color:#fda4af}
 @media(max-width:600px){#sellerPanel .seller-audience-summary{gap:7px;margin:14px 0 21px}#sellerPanel .seller-audience-stat{min-height:129px;padding:11px 9px;border-radius:14px}#sellerPanel .seller-audience-stat-icon{width:27px;height:27px;margin-bottom:9px;font-size:15px}#sellerPanel .seller-audience-stat>small{font-size:8px;letter-spacing:.35px}#sellerPanel .seller-audience-stat>strong{font-size:21px}#sellerPanel .seller-audience-stat>em{font-size:9px}#sellerPanel .seller-audience-book-row{grid-template-columns:49px minmax(0,1fr) auto;gap:9px;padding:9px}#sellerPanel .seller-audience-book-cover{width:49px;height:66px}#sellerPanel .seller-audience-manage{min-width:57px;min-height:33px;padding:0 7px}#sellerPanel .seller-audience-list-head h5{font-size:15px}}
 @media(max-width:360px){#sellerPanel .seller-audience-stat{padding:9px 7px}#sellerPanel .seller-audience-stat>small{font-size:7px}#sellerPanel .seller-audience-stat>strong{font-size:18px}#sellerPanel .seller-audience-book-row{grid-template-columns:43px minmax(0,1fr) auto;gap:7px}#sellerPanel .seller-audience-book-cover{width:43px;height:60px}}
+
+
+/* Seller Dashboard contrast repair — scoped only to the seller workspace */
+#sellerPanel{
+  color:#e8edff!important;
+  background:radial-gradient(ellipse at 12% 0%,rgba(79,70,229,.18),transparent 38%),#0b0d1e!important;
+  border:1px solid rgba(129,140,248,.22)!important;
+  color-scheme:dark;
+}
+#sellerPanel .seller-dashboard-header h2,
+#sellerPanel .seller-dashboard-main h1,
+#sellerPanel .seller-dashboard-main h2,
+#sellerPanel .seller-dashboard-main h3,
+#sellerPanel .seller-dashboard-main h4,
+#sellerPanel .seller-dashboard-main h5,
+#sellerPanel .seller-dashboard-main strong,
+#sellerPanel .seller-dashboard-main b{color:#f8faff}
+#sellerPanel .seller-dashboard-header p,
+#sellerPanel .seller-dashboard-main p,
+#sellerPanel .seller-dashboard-main small,
+#sellerPanel .seller-dashboard-main label,
+#sellerPanel .seller-dashboard-main .section-kicker,
+#sellerPanel .seller-dashboard-main .seller-help{color:#b9c4e8}
+#sellerPanel .seller-dashboard-header .section-kicker,
+#sellerPanel .seller-dashboard-main .section-kicker{color:#a5b4fc}
+#sellerPanel .seller-dashboard-main .seller-card,
+#sellerPanel .seller-dashboard-main .seller-view>.seller-card,
+#sellerPanel .seller-dashboard-main .seller-view .seller-card,
+#sellerPanel .seller-dashboard-main .seller-history-card,
+#sellerPanel .seller-dashboard-main .seller-wallet-card{
+  color:#e8edff!important;
+  background:linear-gradient(155deg,rgba(27,32,72,.98),rgba(13,16,39,.99))!important;
+  border:1px solid rgba(129,140,248,.25)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-stats-grid>div,
+#sellerPanel .seller-dashboard-main .seller-code-card,
+#sellerPanel .seller-dashboard-main .seller-overview-status,
+#sellerPanel .seller-dashboard-main .seller-list>div,
+#sellerPanel .seller-dashboard-main .seller-history-item,
+#sellerPanel .seller-dashboard-main .seller-book-row,
+#sellerPanel .seller-dashboard-main .seller-order-card,
+#sellerPanel .seller-dashboard-main .wallet-breakdown-grid>article,
+#sellerPanel .seller-dashboard-main .wallet-bank-compact,
+#sellerPanel .seller-dashboard-main .seller-certificate-card{
+  color:#e8edff;
+  background:rgba(255,255,255,.045);
+  border-color:rgba(165,180,252,.18);
+}
+#sellerPanel .seller-dashboard-main .seller-stats-grid small,
+#sellerPanel .seller-dashboard-main .seller-stats-grid span,
+#sellerPanel .seller-dashboard-main .seller-stats-grid p{color:#b9c4e8}
+#sellerPanel .seller-dashboard-main .seller-stats-grid b,
+#sellerPanel .seller-dashboard-main .seller-stats-grid strong{color:#fff}
+#sellerPanel .seller-dashboard-main input:not([type=checkbox]):not([type=radio]),
+#sellerPanel .seller-dashboard-main select,
+#sellerPanel .seller-dashboard-main textarea{
+  color:#f8faff!important;
+  background:#10152f!important;
+  border:1px solid #3b457c!important;
+  caret-color:#a5b4fc;
+}
+#sellerPanel .seller-dashboard-main input::placeholder,
+#sellerPanel .seller-dashboard-main textarea::placeholder{color:#8794bd!important;opacity:1}
+#sellerPanel .seller-dashboard-main input:focus,
+#sellerPanel .seller-dashboard-main select:focus,
+#sellerPanel .seller-dashboard-main textarea:focus{
+  border-color:#818cf8!important;
+  box-shadow:0 0 0 3px rgba(99,102,241,.17)!important;
+  outline:none;
+}
+#sellerPanel .seller-dashboard-main select option{color:#f8faff;background:#10152f}
+#sellerPanel .seller-dashboard-main button:not(.seller-nav):not(.seller-sidebar-close):not(.seller-menu-toggle){
+  color:#eef2ff;
+}
+#sellerPanel .seller-dashboard-main .seller-status-pill,
+#sellerPanel .seller-dashboard-main .seller-status,
+#sellerPanel .seller-dashboard-main .seller-code-value{
+  color:#dbeafe;
+  background:rgba(79,70,229,.17);
+  border-color:rgba(129,140,248,.3);
+}
+#sellerPanel .seller-dashboard-main .seller-list,
+#sellerPanel .seller-dashboard-main .seller-history-list{color:#e8edff}
+#sellerPanel .seller-dashboard-main .seller-list:empty:before{color:#9eabd1}
+#sellerPanel .seller-dashboard-main a{color:#a5b4fc}
+#sellerPanel .seller-dashboard-main hr{border-color:rgba(165,180,252,.16)}
+#sellerPanel .seller-dashboard-sidebar{
+  background:linear-gradient(165deg,#171b3b,#25275a 72%,#343477)!important;
+  border:1px solid rgba(165,180,252,.16);
+}
+#sellerPanel .seller-dashboard-header h2{color:#fff!important}
+#sellerPanel .seller-dashboard-header p{color:#b9c4e8!important}
+#sellerPanel .seller-sidebar-title{color:#c7d2fe}
+#sellerPanel .seller-nav{color:#dbe4ff}
+#sellerPanel .seller-nav.active{color:#fff;background:rgba(129,140,248,.2);border-color:rgba(165,180,252,.25)}
+#sellerPanel .seller-sidebar-bottom{color:#b9c4e8}
+#sellerPanel .seller-sidebar-bottom button{color:#f8faff}
+#sellerPanel .seller-dashboard-main .seller-audience-stat{background:linear-gradient(145deg,rgba(37,43,91,.9),rgba(15,18,44,.98))}
+@media(max-width:760px){
+  #sellerPanel{background:#0b0d1e!important}
+  #sellerPanel .seller-dashboard-main .seller-card{background:linear-gradient(155deg,rgba(27,32,72,.98),rgba(13,16,39,.99))!important}
+}

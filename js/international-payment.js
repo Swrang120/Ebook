@@ -34,12 +34,12 @@
   ];
 
   const PAYMENT_PLATFORMS = [
-    { id: "paypal", name: "PayPal", mark: "P", min: 17, max: 17 },
-    { id: "wise", name: "Wise", mark: "W", min: 9, max: 16 },
-    { id: "payoneer", name: "Payoneer", mark: "pay", min: 10, max: 20 },
-    { id: "stripe", name: "International Card / Stripe", mark: "S", min: 12, max: 27 },
-    { id: "revolut", name: "Revolut", mark: "R", min: 8, max: 20 },
-    { id: "swift", name: "SWIFT / Bank Wire Transfer", mark: "SWIFT", min: 8, max: 35 },
+    { id: "paypal", name: "PayPal", mark: "P", logo: "https://cdn.simpleicons.org/paypal/FFFFFF", min: 17, max: 17 },
+    { id: "wise", name: "Wise", mark: "W", logo: "https://cdn.simpleicons.org/wise/FFFFFF", min: 9, max: 16 },
+    { id: "payoneer", name: "Payoneer", mark: "pay", logo: "https://cdn.simpleicons.org/payoneer/FFFFFF", min: 10, max: 20 },
+    { id: "stripe", name: "International Card / Stripe", mark: "S", logo: "https://cdn.simpleicons.org/stripe/FFFFFF", min: 12, max: 27 },
+    { id: "revolut", name: "Revolut", mark: "R", logo: "https://cdn.simpleicons.org/revolut/FFFFFF", min: 8, max: 20 },
+    { id: "swift", name: "SWIFT / Bank Wire Transfer", mark: "SWIFT", logo: "", min: 8, max: 35 },
   ];
   let selectedPlatformId = "";
 
@@ -95,7 +95,7 @@
       .ebook-intl-platform-card{display:flex;align-items:center;gap:10px;min-height:62px;padding:9px 11px;border:1px solid rgba(148,163,184,.25);border-radius:14px;background:linear-gradient(145deg,rgba(40,49,78,.76),rgba(15,23,42,.9));color:#eaf0ff;text-align:left;cursor:pointer}
       .ebook-intl-platform-card[hidden]{display:none!important}
       .ebook-intl-platform-card.is-active{border-color:#9b8cff;background:linear-gradient(130deg,rgba(91,77,210,.42),rgba(35,93,151,.3));box-shadow:0 0 0 1px #9b8cff55 inset,0 5px 18px #4338ca30}
-      .ebook-intl-platform-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #ffffff24;border-radius:11px;background:linear-gradient(145deg,#37436d,#191f3b);color:#fff;font-size:14px;font-weight:900;letter-spacing:-.5px}
+      .ebook-intl-platform-mark{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid #ffffff24;border-radius:11px;background:linear-gradient(145deg,#37436d,#191f3b);color:#fff;font-size:14px;font-weight:900;letter-spacing:-.5px}.ebook-intl-platform-mark img{display:block;width:21px;height:21px;object-fit:contain}
       .ebook-intl-platform-card[data-platform="wise"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#9fe870,#397d39);color:#10220c}
       .ebook-intl-platform-card[data-platform="paypal"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#2368a8,#123d76)}
       .ebook-intl-platform-card[data-platform="payoneer"] .ebook-intl-platform-mark{background:linear-gradient(145deg,#f15b50,#9f292c)}
@@ -134,7 +134,7 @@
           <label for="ebookIntlPlatformSearch">Choose payment platform</label>
           <input id="ebookIntlPlatformSearch" type="search" autocomplete="off" placeholder="Search PayPal, Wise, Payoneer, Stripe…">
           <div class="ebook-intl-platform-grid" id="ebookIntlPlatformGrid" role="group" aria-label="Global fiat payment platforms">
-            ${PAYMENT_PLATFORMS.map((platform) => '<button type="button" class="ebook-intl-platform-card" data-platform="' + platform.id + '" aria-pressed="false"><span class="ebook-intl-platform-mark" aria-hidden="true">' + platform.mark + '</span><span class="ebook-intl-platform-name">' + platform.name + '</span><span class="ebook-intl-platform-check" aria-hidden="true">✓</span></button>').join("")}
+            ${PAYMENT_PLATFORMS.map((platform) => '<button type="button" class="ebook-intl-platform-card" data-platform="' + platform.id + '" aria-pressed="false"><span class="ebook-intl-platform-mark" aria-hidden="true">' + (platform.logo ? '<img src="' + platform.logo + '" alt="" loading="lazy">' : platform.mark) + '</span><span class="ebook-intl-platform-name">' + platform.name + '</span><span class="ebook-intl-platform-check" aria-hidden="true">✓</span></button>').join("")}
           </div>
           <small id="ebookIntlPlatformSelected" class="ebook-intl-demo-note" aria-live="polite">Tap a platform card to select it.</small>
         </div>
@@ -227,7 +227,8 @@
       if (razorpayFooter) {
         razorpayFooter.hidden = international;
         razorpayFooter.setAttribute("aria-hidden", String(international));
-        razorpayFooter.style.setProperty("display", international ? "none" : "", "important");
+        if (international) razorpayFooter.style.setProperty("display", "none", "important");
+        else razorpayFooter.style.removeProperty("display");
       }
       if (razorpayButton) {
         razorpayButton.hidden = international;
@@ -334,7 +335,17 @@
         if (receiptName) receiptName.textContent = file ? "Selected: " + file.name : "";
         updateSubmitState();
       });
-      receiptInput?.addEventListener("change", updateSubmitState);
+      receiptInput?.addEventListener("change", () => {
+        const file = receiptInput.files?.[0];
+        if (file && (!/^image\\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
+          receiptInput.value = "";
+          if (receiptName) receiptName.textContent = "Unsupported file. Choose JPG, PNG or WebP up to 5 MB.";
+          updateSubmitState();
+          return;
+        }
+        if (receiptName) receiptName.textContent = file ? "✓ Selected: " + file.name : "No receipt selected.";
+        updateSubmitState();
+      });
       updateSubmitState();
 
       if (submitBtn && referenceInput && statusEl) {

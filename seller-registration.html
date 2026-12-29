@@ -8,6 +8,9 @@
  <label>Market Name<input name="marketName" maxlength="80" placeholder="Your shop / creator name" required></label>
  <label>WhatsApp Number<input name="whatsapp" type="tel" inputmode="tel" maxlength="16" placeholder="+91..." required></label>
  <label>Category<select name="category" required><option value="">Select category</option><option value="ebook">eBook</option><option value="poetry">Poetry</option><option value="music lyrics">Music Lyrics</option></select></label>
+ <label>Primary Language<select name="primaryLanguage" required><option value="">Select your writing language</option><option>Assamese</option><option>Bodo</option><option>Hindi</option><option>English</option><option>Bengali</option><option>Multiple</option><option>Other</option></select></label>
+ <label>Country / Region<select name="countryRegion" required><option value="India">India</option><option value="International">International</option></select></label>
+ <label>Pen Name / Short Bio <small>(Optional)</small><textarea name="penNameBio" rows="3" maxlength="500" placeholder="Your creator name or a short introduction"></textarea></label>
  <button class="auth-submit" type="button" id="sellerStep1Next">Next · Verify Gmail →</button>
  </section>
  <section class="seller-form-step" data-seller-step="2" hidden>
@@ -18,15 +21,12 @@
  <button class="seller-step-back" type="button" data-seller-back="1">← Back</button>
  </section>
  <section class="seller-form-step" data-seller-step="3" hidden>
- <h5>Step 3 · Secure registration payment</h5><p>₹49 one-time registration fee, paid securely through Razorpay.</p>
+ <h5>Step 3 · Secure registration payment</h5><p>Complete the one-time ₹49 registration payment through secure Razorpay checkout.</p>
  <div class="seller-fee-notice"><strong>Secure payment powered by Razorpay</strong><span>Your seller application is recorded only after server-side payment verification.</span></div>
- <label>UPI App<select name="sellerUpiApp" id="sellerUpiApp"><option>Super Money</option><option>PhonePe</option><option>Google Pay</option><option>BharatPe</option></select></label>
- <div class="seller-payment-qr"><img id="sellerFeeQr" alt="₹49 seller registration UPI QR code" loading="eager" decoding="async" referrerpolicy="no-referrer"><div><small>VERIFY UPI ID IN YOUR PAYMENT APP</small><code id="sellerFeeUpi"></code><button type="button" id="sellerCopyUpi" class="seller-step-back">Copy UPI ID</button></div></div><a id="sellerOpenUpi" class="auth-submit seller-open-upi" href="upi://pay">Pay Now ↗</a><button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p class="seller-payment-hint">Razorpay verifies the registration payment securely.</p><p id="sellerPaymentResume" class="seller-payment-resume">Your application details stay saved on this device until submitted or cancelled.</p>
- <label>UTR / Transaction Reference<input name="sellerUtr" maxlength="40" required placeholder="Enter UTR after successful payment"></label>
- <label>Transaction Date & Time<input name="sellerPaidAt" type="datetime-local" required></label>
- <label>Payment Screenshot<input name="sellerReceipt" type="file" accept="image/jpeg,image/png,image/webp" required></label>
- <label class="seller-consent"><input name="sellerTermsConfirm" type="checkbox" required><span>I agree to the EBOOK LEARN Seller Terms &amp; Conditions.</span></label>
- <button class="auth-submit" type="submit">Submit Paid Seller Application <span>→</span></button>
+ 
+ <button type="button" class="auth-submit" id="sellerRazorpayPay">Pay ₹49 securely with Razorpay →</button><p class="seller-payment-hint">Your application remains subject to the existing eligibility checks, server-side payment verification and owner review.</p><small class="seller-payment-hint">Razorpay payment is verified by the server. Seller ID and dashboard still require owner approval.</small><p id="sellerPaymentResume" class="seller-payment-resume">Your application details are saved securely while you complete checkout.</p>
+ <label class="seller-consent"><input name="sellerTermsConfirm" type="checkbox" required><span>I agree to the EBOOK LEARN Seller Terms &amp; Conditions and confirm the required guardian supervision where applicable.</span></label>
+ 
  <button class="seller-step-back" type="button" data-seller-back="2">← Back</button>
  </section>
  </form><p id="sellerApplicationFeedback" class="auth-feedback" role="status"></p>

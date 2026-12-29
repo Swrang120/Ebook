@@ -173,3 +173,131 @@
 @media(max-width:420px){.seller-payment-route-tabs{gap:6px}.seller-payment-route{padding:9px 7px;font-size:11px}}
 
 .seller-intl-currency-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seller-intl-currency-tabs button{min-height:40px;border:1px solid rgba(148,163,184,.3);border-radius:11px;background:#111a35;color:#dbeafe;font-weight:750}.seller-intl-currency-tabs button.is-active{border-color:#818cf8;background:#312e81;color:#fff}.seller-intl-currency-image{display:grid;place-items:center;min-height:150px;max-height:300px;overflow:hidden;border:1px solid rgba(148,163,184,.28);border-radius:14px;background:#0b1224}.seller-intl-currency-image img{display:block;width:100%;max-height:300px;object-fit:contain}.seller-intl-currency-image img[hidden]{display:none}
+
+
+/* High-contrast color consistency for every seller registration step */
+#sellerJoinPanel.seller-application-wizard{
+  color:#f8fafc;
+  background:
+    radial-gradient(ellipse at 50% -10%,rgba(79,70,229,.22),transparent 48%),
+    linear-gradient(155deg,#151a35 0%,#0b1022 68%,#101a32 100%);
+  border-color:rgba(148,163,255,.34);
+}
+#sellerJoinPanel .seller-form-step{
+  background:linear-gradient(145deg,rgba(30,41,75,.92),rgba(15,23,48,.96));
+  border-color:rgba(148,163,255,.28);
+}
+#sellerJoinPanel .seller-form-step h5{color:#ffffff!important}
+#sellerJoinPanel .seller-form-step>p,
+#sellerJoinPanel .seller-payment-hint,
+#sellerJoinPanel .seller-payment-resume{color:#cbd5e1!important}
+#sellerJoinPanel .seller-form-step label,
+#sellerJoinPanel .seller-form-step label small{color:#eaf0ff!important}
+#sellerJoinPanel .seller-form-step input:not([type=checkbox]),
+#sellerJoinPanel .seller-form-step select,
+#sellerJoinPanel .seller-form-step textarea,
+#sellerJoinPanel #sellerInternationalRoute input{
+  background:#080f22!important;
+  color:#f8fbff!important;
+  border:1px solid #52658f!important;
+  caret-color:#a5b4fc;
+}
+#sellerJoinPanel .seller-form-step input::placeholder,
+#sellerJoinPanel .seller-form-step textarea::placeholder,
+#sellerJoinPanel #sellerInternationalRoute input::placeholder{
+  color:#9eabc5!important;
+  opacity:1;
+}
+#sellerJoinPanel .seller-form-step input:focus,
+#sellerJoinPanel .seller-form-step select:focus,
+#sellerJoinPanel .seller-form-step textarea:focus,
+#sellerJoinPanel #sellerInternationalRoute input:focus{
+  border-color:#93a7ff!important;
+  outline:0;
+  box-shadow:0 0 0 3px rgba(99,125,255,.24)!important;
+}
+#sellerJoinPanel .seller-form-step input[readonly]{
+  background:#111b35!important;
+  color:#ffffff!important;
+  border-color:#7185b4!important;
+}
+#sellerJoinPanel .seller-form-step select option{
+  background:#101a32!important;
+  color:#f8fbff!important;
+}
+#sellerJoinPanel .seller-form-step input[type=file]{
+  color:#eaf0ff!important;
+  background:#080f22!important;
+}
+#sellerJoinPanel .seller-form-step input[type=file]::file-selector-button{
+  margin-right:10px;padding:8px 11px;
+  border:1px solid #7185b4;border-radius:8px;
+  background:#26365d;color:#ffffff;font-weight:750;
+}
+#sellerJoinPanel .seller-step-back,
+#sellerJoinPanel button[data-seller-back]{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:43px;padding:10px 16px;
+  color:#ffffff!important;
+  background:#26365d!important;
+  border:1px solid #7185b4!important;
+  border-radius:12px;
+  font-weight:800;
+  box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+#sellerJoinPanel .seller-step-back:hover,
+#sellerJoinPanel button[data-seller-back]:hover{
+  background:#334879!important;border-color:#a5b4fc!important;
+}
+#sellerJoinPanel .auth-submit{
+  color:#ffffff!important;
+  background:linear-gradient(110deg,#4338ca 0%,#3158c9 55%,#5145cd)!important;
+  border:1px solid #8798ff!important;
+}
+#sellerJoinPanel .seller-consent{
+  color:#f1f5ff!important;
+  background:rgba(49,70,130,.32)!important;
+  border-color:rgba(148,163,255,.42)!important;
+}
+#sellerJoinPanel .seller-consent span{color:#f1f5ff!important}
+#sellerJoinPanel .seller-fee-notice{
+  color:#ffffff!important;
+  background:rgba(38,55,105,.62)!important;
+  border-color:#7185c5!important;
+}
+#sellerJoinPanel .seller-fee-notice span{color:#dbe6ff!important}
+#sellerJoinPanel .seller-payment-route{
+  color:#eaf0ff!important;
+  background:#172442!important;
+  border-color:#657ba9!important;
+}
+#sellerJoinPanel .seller-payment-route.is-active{
+  color:#ffffff!important;
+  background:linear-gradient(135deg,#3730a3,#244b91)!important;
+  border-color:#a5b4fc!important;
+}
+#sellerJoinPanel .seller-intl-currency-tabs button{
+  color:#eaf0ff!important;background:#172442!important;border-color:#657ba9!important;
+}
+#sellerJoinPanel .seller-intl-currency-tabs button.is-active{
+  color:#ffffff!important;background:#3730a3!important;border-color:#a5b4fc!important;
+}
+#sellerJoinPanel .seller-intl-currency-image{
+  background:#080f22!important;border-color:#657ba9!important;
+}
+#sellerJoinPanel .seller-verified-note{
+  color:#d1fae5!important;
+  background:rgba(6,95,70,.2);
+  border:1px solid rgba(52,211,153,.38);
+  border-radius:11px;padding:10px 12px;
+}
+#sellerApplicationStatus.seller-card{
+  color:#f8fafc!important;
+  background:linear-gradient(155deg,#151a35,#0b1022)!important;
+  border-color:rgba(148,163,255,.36)!important;
+}
+#sellerApplicationStatus .seller-help,
+#sellerApplicationStatus .seller-review-copy p{color:#cbd5e1!important}
+#sellerJoinPanel button:focus-visible{
+  outline:3px solid #a5b4fc!important;outline-offset:3px;
+}

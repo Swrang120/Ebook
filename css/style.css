@@ -7015,3 +7015,16 @@ body.knowledge-composer-open .mobile-bottom-nav,body.knowledge-composer-open foo
  .knowledge-studio .knowledge-tool-pill{padding:0 8px!important;font-size:10px!important}
  .knowledge-studio .knowledge-format-toolbar button{width:34px!important}
 }
+
+
+/* Composer is portaled to body, so keep live preview styles outside #community scope. */
+.knowledge-studio .knowledge-editor-wrap.banner-midnight{background:radial-gradient(ellipse at 80% 0%,#424078,#171a3b 62%,#11162b)!important}
+.knowledge-studio .knowledge-editor-wrap.banner-teal{background:linear-gradient(145deg,#153c4d,#12606a 55%,#17243d)!important}
+.knowledge-studio .knowledge-editor-wrap.banner-violet{background:linear-gradient(145deg,#25204f,#59407c 58%,#1d2b50)!important}
+.knowledge-studio .knowledge-editor-wrap.banner-slate{background:linear-gradient(145deg,#34415b,#17263e 58%,#111827)!important}
+.knowledge-studio .knowledge-editor-wrap.banner-cosmos{background:radial-gradient(circle at 72% 25%,#5266a5 0 1px,transparent 2px),radial-gradient(ellipse at 20% 10%,#313d7b,#11172d 65%)!important}
+.knowledge-studio .knowledge-editor-wrap.banner-aurora{background:linear-gradient(135deg,#1d3154,#24556a 48%,#34305f)!important}
+.knowledge-studio .knowledge-editor.text-serif{font-family:Georgia,"Times New Roman",serif!important;font-style:normal!important;text-align:left!important}
+.knowledge-studio .knowledge-editor.text-italic{font-family:Georgia,serif!important;font-style:italic!important;text-align:left!important}
+.knowledge-studio .knowledge-editor.text-center{font-family:Georgia,serif!important;font-style:italic!important;text-align:center!important}
+.knowledge-studio .knowledge-editor.text-quote{font-family:Georgia,serif!important;font-style:italic!important;text-align:left!important;border-left:3px solid #a493ff!important;padding-left:18px!important}

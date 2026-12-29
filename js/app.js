@@ -1714,7 +1714,6 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  const close=()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");document.body.classList.remove("policy-open");};
  const open=key=>{if(key==="about"){openAbout();return;}const item=policyContent[key];if(!item)return;title.textContent=item.title;body.innerHTML=item.html;modal.classList.add("open");modal.setAttribute("aria-hidden","false");document.body.classList.add("policy-open");toggle?.setAttribute("aria-expanded","false");if(submenu)submenu.setAttribute("aria-hidden","true");$("sidebarClose")?.click();$("policyClose")?.focus();};
  toggle?.addEventListener("click",()=>{const expanded=toggle.getAttribute("aria-expanded")==="true";toggle.setAttribute("aria-expanded",String(!expanded));submenu?.setAttribute("aria-hidden",String(expanded));});
- submenu?.querySelectorAll("[data-policy]").forEach(button=>button.addEventListener("click",()=>open(button.dataset.policy)));
  document.addEventListener("click",event=>{const button=event.target instanceof Element?event.target.closest("[data-policy]"):null;if(button){event.preventDefault();open(button.dataset.policy);}});
  $("ebookAboutBack")?.addEventListener("click",closeAbout);
  $("policyClose")?.addEventListener("click",close);

@@ -273,12 +273,7 @@
 
           const opt = imageOptions[selectedCurrencyIndex] || imageOptions[0];
           const detectedTool = detectPaymentTool(refVal);
-          // Only a recognizable format hint can proceed without a manual choice.
-          // A pattern is a hint, never proof of the actual payment provider.
-          const hasDetectedMethod =
-            detectedTool.startsWith("Possible PayPal") ||
-            detectedTool.startsWith("Possible bank transfer");
-          const selectedMethod = methodSelect?.value || (hasDetectedMethod ? "Not selected by user" : "");
+          const selectedMethod = methodSelect?.value || "";
           if (!selectedMethod) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = "Payment method could not be identified from this reference. Please choose it manually.";
@@ -351,6 +346,7 @@
             if (receiptName) receiptName.textContent = "";
             statusEl.style.color = "#4ade80";
             statusEl.textContent = "✓ Submitted for Admin review. Status: Pending. Your book unlocks only after an admin approves the payment; rejected requests remain locked.";
+            if (typeof window.refreshMyPurchases === "function") window.refreshMyPurchases().catch((error) => console.warn("Payment status refresh:", error));
           } catch (err) {
             statusEl.style.color = "#f87171";
             statusEl.textContent = err?.message || "Submission failed. Please try again.";

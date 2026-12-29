@@ -124,3 +124,46 @@
 @media(prefers-reduced-motion:reduce){
   #sellerWelcomePanel .seller-welcome-apply{transition:none}
 }
+
+
+/* Premium dark glass seller application wizard */
+#sellerJoinPanel.seller-application-wizard{
+  display:block;position:relative;isolation:isolate;overflow:hidden;
+  width:min(100%,560px);margin:14px auto 28px;padding:22px 16px 18px;
+  color:#f5f5ff;background:
+    radial-gradient(ellipse at 50% -10%,rgba(79,70,229,.25),transparent 48%),
+    radial-gradient(ellipse at 100% 45%,rgba(99,102,241,.12),transparent 44%),
+    linear-gradient(155deg,#14162f 0%,#0b0d1e 68%,#10132b 100%);
+  border:1px solid rgba(129,140,248,.28);border-radius:25px;
+  box-shadow:0 24px 64px rgba(3,5,22,.42),inset 0 1px rgba(255,255,255,.07);
+}
+#sellerJoinPanel[hidden],#sellerApplicationStatus[hidden]{display:none!important}
+#sellerJoinPanel *{box-sizing:border-box}
+#sellerJoinPanel .section-kicker{color:#a5b4fc;letter-spacing:1.2px;font-weight:800}
+#sellerJoinPanel h4,#sellerJoinPanel h5{color:#f8f8ff}
+#sellerJoinPanel .seller-stepper{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr;align-items:center;gap:5px;margin:20px 0;padding:13px 10px;border:1px solid rgba(165,180,252,.16);border-radius:17px;background:rgba(255,255,255,.045)}
+#sellerJoinPanel .seller-stepper>span{display:grid;justify-items:center;gap:4px;color:#a5a9c5;font-weight:800}
+#sellerJoinPanel .seller-stepper>span.active{color:#c7d2fe}
+#sellerJoinPanel .seller-stepper small{font-size:10px;color:#9ca3c9}
+#sellerJoinPanel .seller-stepper>i{height:1px;background:rgba(165,180,252,.3)}
+#sellerJoinPanel .seller-form-step{padding:17px 14px;border:1px solid rgba(165,180,252,.18);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));box-shadow:inset 0 1px rgba(255,255,255,.045)}
+#sellerJoinPanel .seller-form-step>p{color:#aeb5d4;line-height:1.55}
+#sellerJoinPanel .seller-form-step label{display:grid;gap:8px;margin:14px 0;color:#dce1ff;font-size:12px;font-weight:750}
+#sellerJoinPanel .seller-form-step label small{color:#9da5c8;font-weight:500}
+#sellerJoinPanel .seller-form-step input:not([type=checkbox]),#sellerJoinPanel .seller-form-step select,#sellerJoinPanel .seller-form-step textarea{
+ width:100%;min-height:47px;padding:12px 13px;border:1px solid rgba(165,180,252,.23);border-radius:12px;
+ background:rgba(7,10,29,.72);color:#f8faff;font:500 14px/1.45 inherit;outline:none;box-shadow:inset 0 1px 4px rgba(0,0,0,.18)
+}
+#sellerJoinPanel .seller-form-step textarea{min-height:92px;resize:vertical}
+#sellerJoinPanel .seller-form-step input:focus,#sellerJoinPanel .seller-form-step select:focus,#sellerJoinPanel .seller-form-step textarea:focus{border-color:#818cf8;box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+#sellerJoinPanel .seller-form-step select option{background:#11152e;color:#f8faff}
+#sellerJoinPanel .seller-form-step .seller-consent{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid rgba(129,140,248,.2);border-radius:13px;background:rgba(79,70,229,.09);line-height:1.5}
+#sellerJoinPanel .seller-consent input{margin:3px 0 0;accent-color:#6366f1;flex:0 0 auto}
+#sellerJoinPanel .auth-submit{width:100%;min-height:49px;border:1px solid rgba(165,180,252,.38);border-radius:13px;background:linear-gradient(110deg,#4f46e5,#6366f1 58%,#5145cd);color:#fff;font-weight:850;box-shadow:0 10px 25px rgba(79,70,229,.24)}
+#sellerJoinPanel .seller-step-back{color:#c7d2fe;background:rgba(255,255,255,.055);border:1px solid rgba(165,180,252,.2);border-radius:11px;padding:10px 13px}
+#sellerJoinPanel .seller-fee-notice{padding:14px;border:1px solid rgba(129,140,248,.24);border-radius:14px;background:rgba(79,70,229,.1);color:#dfe3ff}
+#sellerJoinPanel .seller-fee-notice span{display:block;margin-top:5px;color:#aeb5d4;font-size:12px;line-height:1.5}
+#sellerJoinPanel .seller-payment-hint,#sellerJoinPanel .seller-payment-resume{color:#aeb5d4;line-height:1.5}
+#sellerApplicationStatus.seller-card{color:#f5f5ff;background:linear-gradient(155deg,#151832,#0b0d1e);border:1px solid rgba(129,140,248,.25);border-radius:22px}
+@media(max-width:390px){#sellerJoinPanel.seller-application-wizard{padding:17px 11px;border-radius:21px}#sellerJoinPanel .seller-form-step{padding:14px 11px}}
+@media(prefers-reduced-motion:reduce){#sellerJoinPanel *{scroll-behavior:auto!important;transition:none!important}}

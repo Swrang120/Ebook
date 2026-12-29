@@ -7177,3 +7177,35 @@ body.ebook-about-open{overflow:hidden}
 .ebook-founder-role{margin:0 0 13px!important;color:#c8bcff!important;font-weight:800!important}
 .ebook-founder-copy p{margin:9px 0;color:#c1c8df;font-size:12px;line-height:1.8}
 @media(max-width:700px){.ebook-founder-section{padding:22px 13px 0}.ebook-founder-card{grid-template-columns:1fr;gap:16px;padding:20px 15px;border-radius:20px;text-align:center}.ebook-founder-photo-ring{width:126px;height:126px}.ebook-founder-copy p{font-size:11px;text-align:left}.ebook-founder-copy h2{font-size:25px}}
+
+/* Midnight-indigo orbital OTP vault + signup password strength */
+#authModal .liquid-otp-slot.input-pill{border:1px solid rgba(129,140,248,.48)!important;border-radius:13px!important;background:linear-gradient(145deg,rgba(99,102,241,.22),rgba(255,255,255,.045))!important;box-shadow:inset 0 1px rgba(255,255,255,.16),0 7px 18px rgba(2,6,23,.24)!important;transition:transform .32s,border-color .25s,box-shadow .25s!important}
+#authModal .liquid-otp-slot.input-pill.active,#authModal .liquid-otp-slot.input-pill.filled{border-color:#818cf8!important;box-shadow:0 0 0 2px rgba(99,102,241,.12),0 0 19px rgba(99,102,241,.24)!important}
+#authModal .liquid-otp-slot.input-pill span{color:#f8faff!important;text-shadow:0 0 14px rgba(129,140,248,.45)!important}
+#authModal .otp-orbit-loader{position:absolute;left:50%;top:50%;width:58px;height:58px;z-index:5;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.35)}
+#authModal .otp-orbit-ring{position:absolute;inset:2px;border:2px solid transparent;border-top-color:#a5b4fc;border-right-color:rgba(99,102,241,.65);border-radius:50%;animation:otpOrbitSpin .8s linear infinite}
+#authModal .otp-orbit-ring.ring-two{inset:9px;border-top-color:#67e8f9;border-right-color:transparent;animation-duration:1.15s;animation-direction:reverse}
+#authModal .otp-orbit-node{position:absolute;inset:-4px;border-radius:50%;border:1px dashed rgba(165,180,252,.55);animation:otpOrbitSpin 2.2s linear infinite}
+#authModal .loading-core{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5b4fc 28%,#4f46e5 72%);box-shadow:0 0 24px #818cf8,0 0 42px rgba(99,102,241,.55);animation:otpCorePulse .9s ease-in-out infinite alternate}
+#authModal .loading-core i{position:absolute;inset:-8px;border:1px solid rgba(129,140,248,.5);border-radius:50%;animation:otpPulseRing 1.2s ease-out infinite}
+#authModal .liquid-otp.is-verifying .input-pill{transform:scale(.15) rotate(160deg);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s!important}
+#authModal .liquid-otp.is-verifying .liquid-otp-canvas{opacity:0;transition:opacity .2s}
+#authModal .liquid-otp.is-verifying .otp-orbit-loader{opacity:1;transform:translate(-50%,-50%) scale(1);transition:all .35s .12s}
+#authModal .liquid-otp.is-verified .input-pill{border-color:#34d399!important;box-shadow:0 0 16px rgba(52,211,153,.35)!important}
+#authModal .liquid-otp.is-verified .otp-orbit-loader{opacity:0}
+#authModal .liquid-otp.is-verified:after{content:"✓ VERIFIED";position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%) scale(1);padding:8px 15px;border-radius:999px;background:linear-gradient(120deg,#047857,#10b981);color:#fff;font-size:10px;font-weight:900;letter-spacing:1.5px;box-shadow:0 0 26px rgba(16,185,129,.4);animation:otpVerifiedPop .45s cubic-bezier(.2,.9,.3,1.25)}
+#authModal .liquid-otp.is-invalid .input-pill{border-color:#fb7185!important;box-shadow:0 0 0 1px rgba(251,113,133,.18),0 0 17px rgba(244,63,94,.18)!important}
+#authModal .liquid-otp.shake{animation:otpVaultShake .42s ease}
+@keyframes otpOrbitSpin{to{transform:rotate(360deg)}}@keyframes otpCorePulse{to{transform:scale(1.18);filter:brightness(1.35)}}@keyframes otpPulseRing{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.8);opacity:0}}@keyframes otpVerifiedPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes otpVaultShake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+#authModal .password-strength{margin:-2px 0 13px;padding:12px 13px;border:1px solid rgba(129,140,248,.23);border-radius:13px;background:rgba(255,255,255,.045)}
+#authModal .password-strength-top{display:flex;align-items:center;justify-content:space-between;color:#e7eaff;font-size:10px}
+#authModal .password-strength-top span{font-weight:900;color:#a5b4fc;font-variant-numeric:tabular-nums}
+#authModal .password-strength-track{height:6px;margin:9px 0 10px;overflow:hidden;border-radius:99px;background:rgba(148,163,184,.18)}
+#authModal .password-strength-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#6366f1,#22c55e);box-shadow:0 0 12px rgba(99,102,241,.4);transition:width .25s}
+#authModal .password-strength-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px;margin:0;padding:0;list-style:none}
+#authModal .password-strength-checks li{position:relative;padding-left:17px;color:rgba(226,232,240,.65);font-size:9px;line-height:1.35}
+#authModal .password-strength-checks li:before{content:"○";position:absolute;left:0;color:#94a3b8;font-weight:900}
+#authModal .password-strength-checks li.passed{color:#86efac}
+#authModal .password-strength-checks li.passed:before{content:"✓";color:#34d399}
+@media(max-width:390px){#authModal .auth-otp-boxes.liquid-otp{gap:5px!important}#authModal .auth-otp-boxes.liquid-otp .input-pill{height:48px!important;border-radius:11px!important}#authModal .password-strength-checks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#authModal .liquid-otp-slot,#authModal .otp-orbit-ring,#authModal .otp-orbit-node,#authModal .loading-core,#authModal .loading-core i{animation:none!important;transition:none!important}}

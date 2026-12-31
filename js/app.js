@@ -2129,44 +2129,51 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  function chatWritable(order){return ["verified","completed"].includes(order.status)&&(!order.completed_at||Date.now()<new Date(order.completed_at).getTime()+48*3600000);}
  async function orderBooks(client,rows){
   const ids=[...new Set(rows.map(r=>r.book_id).filter(Boolean))];if(!ids.length)return new Map();
-  const {data,error}=await client.from("ebook_seller_books").select("id,title,category").in("id",ids);
+  const {data,error}=await client.from("ebook_seller_books").select("id,title,category,status").in("id",ids);
   if(error)throw error;return new Map((data||[]).map(b=>[String(b.id),b]));
  }
  function orderRow(order,book,role){
   const deadline=order.completed_at?new Date(new Date(order.completed_at).getTime()+48*3600000):null;
   const subtitle=order.status==="completed"?(deadline&&Date.now()<deadline.getTime()?"Completed · chat closes "+deadline.toLocaleString():"Completed · read-only"):"Verified · chat open";
-  return '<article class="lyrics-order-row"><div><strong>'+safe(book?.title||"Lyrics order")+'</strong><small>'+safe(subtitle)+' · Order '+safe(String(order.id).slice(0,8).toUpperCase())+'</small></div><button type="button" class="lyrics-chat-open" data-lyrics-chat="'+safe(order.id)+'" data-lyrics-title="'+safe(book?.title||"Lyrics order")+'">Open chat →</button>'+(role==="buyer"&&order.status==="verified"?'<button type="button" class="lyrics-chat-complete" data-lyrics-complete="'+safe(order.id)+'">Mark completed</button>':"")+'</article>';
+  return '<article class="lyrics-order-row"><div><strong>'+safe(book?.title||"Purchased item")+'</strong><small>'+safe(book?.category||"Digital order")+' · '+safe(subtitle)+' · Order '+safe(String(order.id).slice(0,8).toUpperCase())+'</small></div><button type="button" class="lyrics-chat-open" data-lyrics-chat="'+safe(order.id)+'" data-lyrics-title="'+safe(book?.title||"Purchased item")+'">Open private chat →</button></article>';
  }
  async function refreshBuyerOrders(){
   const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null);if(!client||!user)return;
   const host=document.getElementById("paymentHistory");if(!host)return;
-  const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at").eq("user_id",user.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
-  if(error){console.warn("Buyer Lyrics orders:",error.message);return;}
-  const booksById=await orderBooks(client,data||[]);const rows=(data||[]).filter(p=>booksById.get(String(p.book_id))?.category==="Lyrics");
   let panel=document.getElementById("buyerLyricsOrders");if(!panel){panel=document.createElement("section");panel.id="buyerLyricsOrders";panel.className="lyrics-order-panel";host.appendChild(panel);}
-  panel.innerHTML='<h4>Lyrics order conversations</h4>'+(rows.length?rows.map(p=>orderRow(p,booksById.get(String(p.book_id)),"buyer")).join(""):'<small>Your verified Lyrics orders will appear here.</small>');
+  panel.innerHTML='<h4>Verified order conversations</h4><small>Loading your verified purchases…</small>';
+  try{
+   const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at,user_id,seller_id").eq("user_id",user.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
+   if(error)throw error;
+   const booksById=await orderBooks(client,data||[]);
+   panel.innerHTML='<h4>Verified order conversations</h4>'+((data||[]).length?(data||[]).map(p=>orderRow(p,booksById.get(String(p.book_id)),"buyer")).join(""):'<small>Your verified paid orders will appear here.</small>');
+  }catch(error){console.error("Buyer verified order conversations:",error);panel.innerHTML='<h4>Verified order conversations</h4><small>Orders could not load: '+safe(error.message||"Database request failed")+'. Please refresh or contact support.</small>';}
  }
  async function refreshSellerOrders(){
-  const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null),host=document.getElementById("sellerOrderChatList");if(!client||!user||!host)return;
-  if(!sellerProfile?.id)return;
-  const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at").eq("seller_id",sellerProfile.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
-  if(error){console.warn("Seller Lyrics orders:",error.message);return;}
-  const booksById=await orderBooks(client,data||[]),rows=(data||[]).filter(p=>booksById.get(String(p.book_id))?.category==="Lyrics");
-  let panel=document.getElementById("sellerLyricsOrders");if(!panel){panel=document.createElement("section");panel.id="sellerLyricsOrders";panel.className="lyrics-order-panel";host.appendChild(panel);}
-  panel.innerHTML='<h4>Verified Lyrics orders · Buyer conversations</h4>'+(rows.length?rows.map(p=>orderRow(p,booksById.get(String(p.book_id)),"seller")).join(""):'<small>Verified Lyrics orders will appear here.</small>');
+  const host=document.getElementById("sellerOrderChatList");if(!host)return;
+  const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null);
+  if(!client||!user){host.innerHTML='<div class="seller-empty">Please sign in again to load verified buyer orders.</div>';return;}
+  if(!sellerProfile?.id){host.innerHTML='<div class="seller-empty">Your active Seller Account was not found. Complete seller activation to view buyer conversations.</div>';return;}
+  host.innerHTML='<div class="seller-empty">Checking verified paid orders…</div>';
+  try{
+   const {data,error}=await client.from("ebook_payments").select("id,book_id,status,created_at,completed_at,chat_locked_at,user_id,seller_id").eq("seller_id",sellerProfile.id).in("status",["verified","completed"]).order("created_at",{ascending:false});
+   if(error)throw error;
+   const booksById=await orderBooks(client,data||[]);
+   host.innerHTML='<section id="sellerLyricsOrders" class="lyrics-order-panel"><h4>Verified orders · Buyer conversations</h4>'+((data||[]).length?(data||[]).map(p=>orderRow(p,booksById.get(String(p.book_id)),"seller")).join(""):'<small>No verified paid orders are linked to this seller account yet.</small>')+'</section>';
+  }catch(error){console.error("Seller verified order conversations:",error);host.innerHTML='<div class="seller-empty seller-chat-load-error">Verified orders could not load: '+safe(error.message||"Database request failed")+'. Apply the seller-order read policy migration in Supabase.</div>';}
  }
- async function openChat(orderId,title){
+ async function openChat(orderId,title){ async function openChat(orderId,title){
   const client=getAnnotationClient(),user=await currentAuthUser();if(!client||!user)throw new Error("Please sign in again.");
   const {data:order,error}=await client.from("ebook_payments").select("id,user_id,seller_id,status,completed_at,chat_locked_at,book_id").eq("id",orderId).maybeSingle();
-  if(error)throw error;if(!order||!["verified","completed"].includes(order.status))throw new Error("Only a verified Lyrics order can open chat.");
-  const booksById=await orderBooks(client,[order]);if(booksById.get(String(order.book_id))?.category!=="Lyrics")throw new Error("This conversation is only for Lyrics orders.");
-  activeOrder={...order,title,userId:user.id};ensureModal();
-  document.getElementById("lyricsChatTitle").textContent=title||booksById.get(String(order.book_id))?.title||"Lyrics order";
-  document.getElementById("lyricsChatStatus").textContent=order.status==="completed"?"Completed · 48-hour support window":"Verified order · secure chat";
+  if(error)throw error;if(!order||!["verified","completed"].includes(order.status))throw new Error("Only verified paid orders can open private chat.");
+  const booksById=await orderBooks(client,[order]);
+  activeOrder={...order,title,userId:user.id,buyerId:order.user_id};ensureModal();
+  document.getElementById("lyricsChatTitle").textContent=title||booksById.get(String(order.book_id))?.title||"Purchased item";
+  document.getElementById("lyricsChatStatus").textContent=order.status==="completed"?"Completed · 48-hour support window":"Verified payment · secure private chat";
   document.getElementById("lyricsChatOverlay").hidden=false;
-  await loadMessages();
+  await loadMessages();await loadOrderRequests();
   if(chatChannel)client.removeChannel(chatChannel);
-  chatChannel=client.channel("lyrics-chat-"+orderId).on("postgres_changes",{event:"INSERT",schema:"public",table:"ebook_lyrics_order_messages",filter:"order_id=eq."+orderId},()=>loadMessages()).subscribe();
+  chatChannel=client.channel("lyrics-chat-"+orderId).on("postgres_changes",{event:"INSERT",schema:"public",table:"ebook_lyrics_order_messages",filter:"order_id=eq."+orderId},()=>{loadMessages();loadOrderRequests();}).subscribe();
  }
  async function loadMessages(){
   if(!activeOrder)return;const client=getAnnotationClient(),host=document.getElementById("lyricsChatMessages"),locked=!chatWritable(activeOrder);

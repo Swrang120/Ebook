@@ -8697,3 +8697,55 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 .seller-profile-back{border:1px solid rgba(148,163,184,.18)!important;border-bottom:1px solid rgba(148,163,184,.18)!important;background:#161B2E!important;color:#FFFFFF!important;box-shadow:none!important;text-decoration:none!important}
 .seller-profile-actions{border:0!important;box-shadow:none!important}
 @media(max-width:600px){.seller-shop-profile-card .seller-shop-logo-field{padding:15px 11px!important}.seller-shop-profile-card .seller-shop-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.seller-shop-profile-card .seller-shop-logo-option{min-height:102px!important;padding:8px 3px!important}.seller-shop-profile-card .seller-shop-logo-preview{width:62px!important;height:62px!important}.seller-identity-preview-book{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}.seller-identity-preview-cover{width:48px!important;height:66px!important}}
+
+
+/* v314 · Complete dark theme for the three-step Publish Digital Work wizard */
+#sellerPanel .seller-view[data-seller-view="submit"] #sellerSubmit{background:#161B2E!important;color:#E2E8F0!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:18px!important;padding:16px!important;box-shadow:0 14px 34px rgba(0,0,0,.2)!important}
+#sellerPanel .seller-view[data-seller-view="submit"] #sellerSubmit>h4{color:#FFFFFF!important}
+#sellerPanel .seller-view[data-seller-view="submit"] #sellerSubmit>p{color:#CBD5E1!important}
+#sellerPanel #sellerBookForm{box-sizing:border-box;width:100%!important;max-width:100%!important;margin:0!important;padding:16px!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:16px!important;background:#161B2E!important;color:#E2E8F0!important;gap:14px!important}
+#sellerPanel #sellerBookForm .seller-wizard-stepper{box-sizing:border-box;width:100%!important;margin:0 0 8px!important;padding:13px 12px!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;background:#161B2E!important;color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-wizard-step{color:#94A3B8!important}
+#sellerPanel #sellerBookForm .seller-wizard-step b{color:#94A3B8!important}
+#sellerPanel #sellerBookForm .seller-wizard-step.active,#sellerPanel #sellerBookForm .seller-wizard-step.complete{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-wizard-step.active b,#sellerPanel #sellerBookForm .seller-wizard-step.complete b{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-wizard-step>span{background:#334155!important;color:#CBD5E1!important}
+#sellerPanel #sellerBookForm .seller-wizard-step.active>span{background:#7C3AED!important;color:#FFFFFF!important;box-shadow:0 0 0 4px rgba(124,58,237,.18)!important}
+#sellerPanel #sellerBookForm .seller-wizard-step.complete>span{background:#7C3AED!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-wizard-stepper>i{background:#475569!important}
+#sellerPanel #sellerBookForm .seller-wizard-panel{min-width:0!important;color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-wizard-intro>span{color:#C4B5FD!important}
+#sellerPanel #sellerBookForm .seller-wizard-intro h5{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-wizard-intro p{color:#CBD5E1!important}
+#sellerPanel #sellerBookForm .seller-wizard-panel>label:not(.seller-consent){color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-wizard-panel label{color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-wizard-panel label small{color:#94A3B8!important}
+#sellerPanel #sellerBookForm input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),#sellerPanel #sellerBookForm select,#sellerPanel #sellerBookForm textarea{box-sizing:border-box!important;width:100%!important;min-height:46px!important;border:1px solid #334155!important;border-radius:11px!important;background:#0F1322!important;color:#FFFFFF!important;caret-color:#C4B5FD!important;color-scheme:dark!important}
+#sellerPanel #sellerBookForm input::placeholder,#sellerPanel #sellerBookForm textarea::placeholder{color:#94A3B8!important;opacity:1!important}
+#sellerPanel #sellerBookForm select option{background:#0F1322!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-char-count{color:#94A3B8!important}
+#sellerPanel #sellerBookForm .seller-earnings-preview{margin:8px 0!important;padding:16px!important;border:1px solid rgba(139,92,246,.32)!important;border-radius:14px!important;background:#1E1B4B!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-earnings-preview>div{align-items:center!important}
+#sellerPanel #sellerBookForm .seller-earnings-preview>div>span{color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-earnings-preview strong,#sellerPanel #sellerBookForm #sellerEarningsAmount{color:#FDE047!important;font-weight:900!important}
+#sellerPanel #sellerBookForm .seller-earnings-preview>small{color:#CBD5E1!important}
+#sellerPanel #sellerBookForm #sellerCommissionAmount{color:#FFFFFF!important;font-weight:850!important}
+#sellerPanel #sellerBookForm .seller-upload-dropzone{border:1.5px dashed #7C3AED!important;background:#0F1322!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-upload-dropzone b,#sellerPanel #sellerBookForm .seller-upload-dropzone>span:not(.seller-upload-icon):not(.seller-file-meter),#sellerPanel #sellerBookForm .seller-upload-dropzone small{color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-upload-icon{background:#7C3AED!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-file-meter{background:#334155!important}
+#sellerPanel #sellerBookForm .seller-file-meter i{background:#A78BFA!important}
+#sellerPanel #sellerBookForm .seller-upload-limit,#sellerPanel #sellerBookForm .seller-help,#sellerPanel #sellerBookForm .seller-preview-option{border-color:rgba(139,92,246,.25)!important;background:#0F1322!important;color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-upload-limit b,#sellerPanel #sellerBookForm .seller-preview-copy b{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-upload-limit span,#sellerPanel #sellerBookForm .seller-help,#sellerPanel #sellerBookForm .seller-preview-copy small{color:#CBD5E1!important}
+#sellerPanel #sellerBookForm .seller-preview-switch{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-preview-switch input{accent-color:#7C3AED!important}
+#sellerPanel #sellerBookForm .seller-cover-preview{color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-wizard-actions{border:0!important;background:transparent!important}
+#sellerPanel #sellerBookForm .seller-wizard-prev{border:1px solid #475569!important;background:#0F1322!important;color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-wizard-actions .auth-submit{background:#7C3AED!important;color:#FFFFFF!important;border:1px solid #8B5CF6!important}
+#sellerPanel #sellerBookForm .seller-submit-confirmation{padding:16px!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;background:#0F1322!important;color:#E2E8F0!important}
+#sellerPanel #sellerBookForm .seller-submit-confirmation h5{color:#FFFFFF!important}
+#sellerPanel #sellerBookForm .seller-submit-confirmation p,#sellerPanel #sellerBookForm .seller-submit-confirmation small{color:#CBD5E1!important}
+#sellerPanel #sellerBookForm .seller-wizard-panel[hidden],#sellerPanel #sellerBookForm .seller-submit-confirmation[hidden]{display:none!important}
+@media(max-width:600px){#sellerPanel .seller-view[data-seller-view="submit"] #sellerSubmit{padding:12px!important}#sellerPanel #sellerBookForm{padding:12px!important}#sellerPanel #sellerBookForm .seller-wizard-stepper{gap:5px;padding:11px 7px!important}#sellerPanel #sellerBookForm .seller-wizard-step{gap:4px;font-size:10px}#sellerPanel #sellerBookForm .seller-wizard-step>span{width:24px;height:24px;flex:0 0 24px}}

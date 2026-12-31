@@ -8117,3 +8117,102 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .withdrawal-day-heading small{
   color:#CBD5E1!important;
 }
+
+
+/* Seller Certificate — premium midnight / metallic gold finish. */
+#sellerPanel.seller-screen-open .seller-certificate-view .seller-card{
+ background:#0B0D17!important;color:#F8FAFC!important;
+ border:1px solid rgba(139,92,246,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-panel-head h4{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-panel-head p,
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-panel-head .section-kicker{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-certificate-view #certificateStatus{
+ background:#161B2E!important;color:#86EFAC!important;
+ border:1px solid rgba(34,197,94,.35)!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-notice,
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel{
+ background:#161B2E!important;color:#CBD5E1!important;
+ border:1px solid rgba(139,92,246,.25)!important;
+ box-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel h5{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel p,
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel li,
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel small,
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-policy-panel .section-kicker{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-certificate-view .seller-certificate-card{
+ background:linear-gradient(145deg,#172033 0%,#111827 55%,#1e1b2e 100%)!important;
+ color:#F8FAFC!important;border:1.5px solid #F59E0B!important;
+ outline:1px solid rgba(245,158,11,.22)!important;outline-offset:4px!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.28)!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .seller-certificate-card *{
+ text-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-brand-mark{
+ display:grid!important;place-items:center!important;
+ color:#FBBF24!important;background:rgba(245,158,11,.10)!important;
+ border:1.5px solid #F59E0B!important;border-radius:50%!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-brand-mark svg{
+ width:26px!important;height:26px!important;display:block!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-title{
+ color:#CBD5E1!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-id>span{
+ color:#CBD5E1!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-id strong{
+ color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-seal{
+ width:112px!important;height:112px!important;min-width:112px!important;
+ aspect-ratio:1/1!important;flex:0 0 112px!important;
+ border-radius:50%!important;box-sizing:border-box!important;
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ gap:2px!important;padding:10px!important;
+ color:#FBBF24!important;background:rgba(245,158,11,.08)!important;
+ border:2px solid #F59E0B!important;transform:none!important;
+ text-align:center!important;line-height:1.12!important;
+ font-size:10px!important;font-weight:900!important;letter-spacing:1px!important;
+ white-space:nowrap!important;overflow:hidden!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-seal span{
+ display:block!important;color:#FBBF24!important;white-space:nowrap!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-seal-star{
+ font-size:18px!important;line-height:1!important;margin-bottom:3px!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-signature-mark{
+ display:block!important;margin:3px 0 7px!important;
+ color:#FDE68A!important;font-family:"Brush Script MT","Segoe Script",cursive!important;
+ font-size:27px!important;font-style:italic!important;font-weight:600!important;
+ line-height:1.2!important;transform:rotate(-5deg)!important;
+ border-bottom:1px solid rgba(245,158,11,.5)!important;
+ width:max-content!important;max-width:100%!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-signature>span{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-signature>b:not(.certificate-signature-mark){color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-actions button{
+ color:#FFFFFF!important;background:#7C3AED!important;border:1px solid #A78BFA!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-actions .certificate-share-button{
+ background:#161B2E!important;color:#E2E8F0!important;border:1px solid rgba(139,92,246,.35)!important;
+}
+#sellerPanel.seller-screen-open .seller-certificate-view .certificate-actions small{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-menu-toggle,
+#sellerPanel.seller-screen-open .seller-certificate-view .seller-sidebar-close{
+ background:#161B2E!important;color:#FFFFFF!important;
+ border:1px solid rgba(139,92,246,.35)!important;
+}
+#sellerPanel.seller-screen-open .seller-menu-toggle span{background:#FFFFFF!important}
+@media(max-width:600px){
+ #sellerPanel.seller-screen-open .seller-certificate-view .certificate-seal{
+  width:94px!important;height:94px!important;min-width:94px!important;flex-basis:94px!important;
+ }
+ #sellerPanel.seller-screen-open .seller-certificate-view .certificate-signature-mark{font-size:23px!important}
+}

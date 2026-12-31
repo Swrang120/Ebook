@@ -1771,7 +1771,7 @@ document.addEventListener("click",async e=>{
 });
 document.querySelector('[data-account-tab="highlights"]')?.addEventListener("click",refreshMyMarks);
 if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFiltersFromUrl();if($("bookSearch"))$("bookSearch").value=new URLSearchParams(location.search).get("q")||"";updateFilterOptions();updateCatalogueFilterBar();renderChips();renderBooks();renderHeroBookCarousel(true);}catch(error){console.error("Initial catalogue render failed:",error);const grid=$("bookGrid");if(grid)grid.innerHTML='<div class="catalog-load-error" role="status">Books could not be displayed right now. Please refresh to try again.</div>';}loadMarketplaceBooks().catch(error=>{console.error("Catalogue load failed:",error);renderBooks();});if("serviceWorker"in navigator&&location.protocol!=="file:"){
- const registerEbookServiceWorker=()=>navigator.serviceWorker.register("./sw.js").catch(error=>console.warn("Offline cache registration failed:",error));
+ const registerEbookServiceWorker=()=>navigator.serviceWorker.register("./sw.js?v=338",{updateViaCache:"none"}).catch(error=>console.warn("Offline cache registration failed:",error));
  if(document.readyState==="complete")registerEbookServiceWorker();
  else addEventListener("load",registerEbookServiceWorker,{once:true});
 }

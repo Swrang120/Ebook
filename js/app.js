@@ -2266,7 +2266,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   }
   $("ebookSupportBack").focus();
  };
- openButton.addEventListener("click",openPage);
+ openButton.addEventListener("click",()=>openPage());
  $("ebookSupportBack")?.addEventListener("click",closePage);
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&page.classList.contains("open"))closePage();});
  $("supportScreenshot")?.addEventListener("change",()=>{

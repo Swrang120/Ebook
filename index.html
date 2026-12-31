@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=356",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=357",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -111,7 +111,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="/css/style.css?v=322" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=321'">
+<link rel="stylesheet" href="/css/style.css?v=323" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=321'">
 <link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=10" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="ebook-critical-visual-failsafe">

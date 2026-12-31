@@ -112,6 +112,27 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 .affiliate-seller-view .affiliate-tokens-card,.affiliate-seller-view #affiliateStoreBalance,.affiliate-seller-view #affiliateRedeemStore,.affiliate-seller-view .affiliate-activity-card,.affiliate-seller-view .affiliate-footnote,.affiliate-seller-view #affiliateRefreshIcon,.affiliate-seller-view #affiliateRewardNotice,.affiliate-seller-view #affiliateCopyCode,.affiliate-seller-view .affiliate-hint{display:none!important}
 .affiliate-seller-view .affiliate-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .affiliate-seller-view .affiliate-share-card{margin-bottom:16px}
+</style><style id="sellerDashboardContrastFix">
+#sellerPanel{color:#f7f5ff;color-scheme:dark}
+#sellerPanel .seller-dashboard-header,#sellerPanel .seller-dashboard-main,#sellerPanel .seller-card,#sellerPanel .seller-section,#sellerPanel .seller-dashboard-sidebar,#sellerPanel .seller-view{color:#f7f5ff}
+#sellerPanel .seller-card,#sellerPanel .seller-dashboard-sidebar,#sellerPanel .seller-overview-book-row,#sellerPanel .withdrawal-history-item,#sellerPanel .earning-history-item,#sellerPanel .wallet-breakdown-grid>article,#sellerPanel .wallet-bank-compact{background-color:#211d35;color:#f7f5ff;border-color:rgba(211,198,255,.2)}
+#sellerPanel h2,#sellerPanel h3,#sellerPanel h4,#sellerPanel h5,#sellerPanel b,#sellerPanel strong,#sellerPanel label,#sellerPanel .seller-nav,#sellerPanel .seller-status-pill,#sellerPanel .seller-overview-status{color:#f7f5ff}
+#sellerPanel p,#sellerPanel small,#sellerPanel .section-kicker,#sellerPanel .seller-overview-caption,#sellerPanel .withdrawal-meta,#sellerPanel .wallet-breakdown-grid span{color:#c9c4dc}
+#sellerPanel input,#sellerPanel select,#sellerPanel textarea,#sellerPanel .earning-filter-custom input{background:#171427!important;color:#fff!important;border:1px solid #766b98!important;caret-color:#fff}
+#sellerPanel input::placeholder,#sellerPanel textarea::placeholder{color:#aaa4bf!important;opacity:1}
+#sellerPanel input:focus,#sellerPanel select:focus,#sellerPanel textarea:focus{outline:2px solid #b9a2ff;outline-offset:1px;border-color:#c4adff!important}
+#sellerPanel .seller-empty,#sellerPanel .withdrawal-refund-note,#sellerPanel .withdrawal-team-note,#sellerPanel .wallet-support-note,#sellerPanel .earning-history-summary{background:#2a2441;color:#f7f5ff;border:1px solid rgba(211,198,255,.22)}
+#sellerPanel .seller-overview-status-badge,#sellerPanel .withdrawal-status{font-weight:750}
+#sellerPanel .withdrawal-status-success,#sellerPanel .seller-overview-status-badge.approved{color:#8af0bd;background:#123b2b}
+#sellerPanel .withdrawal-status-rejected,#sellerPanel .seller-overview-status-badge.rejected{color:#ffb5c3;background:#4a2030}
+#sellerPanel .withdrawal-status-pending,#sellerPanel .seller-overview-status-badge.pending{color:#ffe09a;background:#493719}
+#sellerPanel .seller-nav:hover,#sellerPanel .seller-nav.active{background:#33294e;color:#fff;border-color:#9c82db}
+#sellerPanel .wallet-income-sources{color:#eee9ff;border-color:rgba(255,255,255,.2)}
+#sellerPanel .wallet-income-sources b{color:#ffe3a2}
+#sellerPanel .auth-submit{color:#171127}
+#sellerPanel button:disabled{opacity:.58}
+#sellerPanel .withdrawal-copy-id,#sellerPanel .earning-filter-btn,#sellerPanel .earning-filter-custom button{background:#393052;color:#fff;border:1px solid #77679f}
+@media(max-width:600px){#sellerPanel .seller-dashboard-main{min-width:0}#sellerPanel .seller-card{min-width:0}#sellerPanel .seller-detail-grid>*{min-width:0}#sellerPanel .wallet-income-sources span{flex-basis:100%}}
 </style></head>
 <body class="app-loading">
 <noscript><style>body.app-loading>:not(#brandPreloader){visibility:visible!important}#brandPreloader{display:none!important}</style><p style="padding:12px 20px;text-align:center">Enable JavaScript to use book previews, sign-in and checkout. The featured catalogue is shown below.</p></noscript>

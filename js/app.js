@@ -2128,8 +2128,8 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
     border:1px solid rgba(139,92,246,.3)!important;border-radius:11px!important;
   }
   #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel{
-    margin:18px 0!important;padding:16px!important;background:#0B0D17!important;
-    border:1px solid rgba(139,92,246,.25)!important;border-radius:16px!important;color:#FFFFFF!important;
+    margin:18px 0!important;padding:16px!important;background:#161B2E!important;
+    border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;color:#FFFFFF!important;
   }
   #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel h4{
     color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:800!important;
@@ -2189,6 +2189,53 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   }
   #sellerPanel .seller-menu-toggle,#sellerPanel .seller-sidebar-close,#sellerPanel .seller-view-back{background:#161B2E!important;color:#E2E8F0!important;border:1px solid rgba(139,92,246,.28)!important;border-radius:10px!important;box-shadow:none!important}#sellerPanel .seller-menu-toggle span{background:#E2E8F0!important}
   @media(max-width:520px){.lyrics-chat-overlay{padding:0}.lyrics-chat-box{height:100%;width:100%;border-radius:0}.lyrics-order-row{align-items:stretch;flex-direction:column}.lyrics-order-row button{width:100%}.lyrics-chat-head{padding:13px}.lyrics-chat-requests{max-height:30vh}}
+  /* v315 — enforce the complete premium Buyer Conversations palette after legacy seller styles */
+  #sellerPanel{background:#0B0D17!important;color:#FFFFFF!important}
+  #sellerPanel [data-seller-view="orderChat"]{background:#0B0D17!important;color:#FFFFFF!important}
+  #sellerPanel [data-seller-view="orderChat"]>.seller-card{
+    background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:16px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .history-page-heading h4,
+  #sellerPanel [data-seller-view="orderChat"] .history-page-heading p{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+  #sellerPanel [data-seller-view="orderChat"] .history-page-heading p,
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel>small{color:#CBD5E1!important;-webkit-text-fill-color:#CBD5E1!important}
+  #sellerPanel [data-seller-view="orderChat"] .history-page-heading>.seller-status-pill{
+    background:rgba(139,92,246,.15)!important;border:1px solid #8B5CF6!important;
+    color:#E9D5FF!important;-webkit-text-fill-color:#E9D5FF!important;font-weight:700!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .seller-view-back{
+    background:#161B2E!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+    border:1px solid rgba(139,92,246,.3)!important;box-shadow:none!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-row{
+    background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;
+    padding:14px!important;margin:10px 0!important;box-shadow:0 8px 22px rgba(0,0,0,.16)!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-info>strong{
+    color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:16px!important;font-weight:800!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-status{
+    background:#064E3B!important;color:#34D399!important;-webkit-text-fill-color:#34D399!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-id{
+    background:rgba(234,204,65,.10)!important;color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-date{
+    color:#94A3B8!important;-webkit-text-fill-color:#94A3B8!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-chat-open,
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-chat-open:hover,
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-chat-open:active{
+    background:linear-gradient(110deg,#7C3AED 0%,#4F46E5 100%)!important;
+    background-image:linear-gradient(110deg,#7C3AED 0%,#4F46E5 100%)!important;
+    color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:600!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-cover{flex:0 0 58px!important;width:58px!important;height:78px!important}
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-cover img{width:100%!important;height:100%!important;object-fit:cover!important}
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-row,
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-row *{text-shadow:none}
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-row .lyrics-chat-open{min-height:42px!important;padding:10px 14px!important}
+
   `;document.head.appendChild(st);
  }
  function ensureModal(){

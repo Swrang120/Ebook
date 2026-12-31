@@ -102,9 +102,18 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="css/style.css?v=307">
+<link rel="stylesheet" href="css/style.css?v=308">
 <link rel="stylesheet" href="css/seller-onboarding-premium.css?v=8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
+<style id="ebook-critical-visual-failsafe">
+html,body{min-height:100%;margin:0;background:#101326;color:#f7f7fc}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}button,input{font:inherit}img{max-width:100%}
+svg{max-width:100%;vertical-align:middle}
+.nav-icon,.account-tab-icon,.sidebar-item-icon,.top-search-button,.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.nav-icon svg,.account-tab-icon svg,.sidebar-item-icon svg,.top-search-button svg,.icon-btn svg,.mobile-bottom-nav svg,.account-fixed-bottom-nav svg,.seller-dashboard-nav svg,a[aria-label] svg,button[aria-label] svg{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;flex:0 0 20px!important}
+.mobile-bottom-nav .nav-icon svg,.account-fixed-bottom-nav .nav-icon svg{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important}
+</style>
 <style id="razorpay-only-checkout">#manualPaymentModal.razorpay-only-checkout .payment-method-label,#manualPaymentModal.razorpay-only-checkout .payment-merchant,#manualPaymentModal.razorpay-only-checkout #paymentOpenUpi,#manualPaymentModal.razorpay-only-checkout #paymentHelpToggle,#manualPaymentModal.razorpay-only-checkout .payment-howto,#manualPaymentModal.razorpay-only-checkout #manualPaymentForm{display:none!important;visibility:hidden!important;pointer-events:none!important}#manualPaymentModal.razorpay-only-checkout .razorpay-checkout-option{display:block!important;visibility:visible!important}</style><style id="sellerAffiliateWalletStyles">
 .wallet-income-sources{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;padding-top:11px;border-top:1px solid rgba(255,255,255,.16);font-size:12px;color:inherit}
 .wallet-income-sources span{display:flex;gap:6px;align-items:center;justify-content:space-between;flex:1 1 145px;min-width:0}

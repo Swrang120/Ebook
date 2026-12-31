@@ -9056,3 +9056,198 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main #sellerSubmit .seller-wizard-panel{padding:14px!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-card{padding:16px!important}
 }
+
+
+/* SELLER UI PATCH 2 — exact live markup selectors, all seller subpages */
+#sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row,
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row{
+ background:linear-gradient(145deg,#1B2338,#151C2F)!important;
+ color:#F8FAFC!important;border:1px solid rgba(139,92,246,.25)!important;
+ border-radius:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.2)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row *,
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row *{
+ color:#E2E8F0!important;-webkit-text-fill-color:inherit;
+}
+#sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row .seller-row-main>b,
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row b{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:750!important;
+}
+#sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row .seller-row-main>small,
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row small{
+ color:#AAB7CC!important;-webkit-text-fill-color:#AAB7CC!important;
+}
+#sellerPanel .seller-dashboard-main .seller-book-metrics>span{
+ background:#111729!important;border:1px solid rgba(148,163,184,.18)!important;border-radius:12px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-book-metrics small{color:#94A3B8!important}
+#sellerPanel .seller-dashboard-main .seller-book-metrics b{color:#F8FAFC!important}
+#sellerPanel .seller-dashboard-main .seller-review-note{
+ display:block!important;background:rgba(245,158,11,.08)!important;border:1px solid rgba(245,158,11,.2)!important;
+ color:#E2E8F0!important;border-radius:10px!important;padding:9px 11px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-row-actions button,
+#sellerPanel .seller-dashboard-main .seller-book-manage-actions button{
+ background:#273252!important;color:#FFFFFF!important;border:1px solid rgba(167,139,250,.3)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-row-actions .seller-edit-button,
+#sellerPanel .seller-dashboard-main .seller-book-manage-actions .seller-edit-button{
+ background:linear-gradient(135deg,#7C3AED,#4F46E5)!important;color:#FFFFFF!important;
+}
+#sellerPanel .seller-dashboard-main .seller-book-edit-panel,
+#sellerPanel .seller-dashboard-main .seller-book-edit-form{
+ background:#111729!important;color:#F8FAFC!important;border:1px solid rgba(139,92,246,.24)!important;border-radius:14px!important;padding:14px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-book-edit-form label,
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card label{
+ color:#E2E8F0!important;font-weight:650!important;
+}
+#sellerPanel .seller-dashboard-main .seller-book-edit-form input,
+#sellerPanel .seller-dashboard-main .seller-book-edit-form select,
+#sellerPanel .seller-dashboard-main .seller-book-edit-form textarea,
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card input:not([type="file"]):not([type="hidden"]){
+ background:#0F1322!important;color:#F8FAFC!important;border:1px solid #334155!important;border-radius:12px!important;
+ -webkit-text-fill-color:#F8FAFC!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-identity-card,
+#sellerPanel .seller-dashboard-main .seller-overview-wallet-card,
+#sellerPanel .seller-dashboard-main .seller-overview-quick-stats>article{
+ background:linear-gradient(145deg,#1B2338,#151C2F)!important;
+ color:#F8FAFC!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:18px!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.18)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-identity-copy strong,
+#sellerPanel .seller-dashboard-main .seller-overview-quick-stats strong{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-identity-copy span,
+#sellerPanel .seller-dashboard-main .seller-overview-identity-copy small,
+#sellerPanel .seller-dashboard-main .seller-overview-quick-stats span{
+ color:#CBD5E1!important;-webkit-text-fill-color:#CBD5E1!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-wallet-card{
+ background:linear-gradient(125deg,#2E1065,#1E1B4B)!important;border-color:rgba(245,158,11,.28)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-wallet-copy *,
+#sellerPanel .seller-dashboard-main .seller-overview-wallet-copy strong{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+#sellerPanel .seller-dashboard-main .seller-overview-wallet-copy>strong{font-size:clamp(28px,7vw,40px)!important;font-weight:850!important}
+#sellerPanel .seller-dashboard-main .seller-overview-withdraw{
+ background:#F8FAFC!important;color:#312E81!important;border:0!important;border-radius:12px!important;font-weight:800!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-publish{
+ background:linear-gradient(135deg,#7C3AED,#4F46E5)!important;color:#FFFFFF!important;
+ border:0!important;border-radius:14px!important;font-weight:800!important;min-height:52px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-overview-books-heading h4{color:#FFFFFF!important}
+#sellerPanel .seller-dashboard-main .seller-overview-books-heading button{color:#C4B5FD!important}
+#sellerPanel .seller-dashboard-main .seller-overview-book-row .seller-overview-status-badge{
+ background:rgba(16,185,129,.14)!important;color:#6EE7B7!important;border:1px solid rgba(52,211,153,.3)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-day-group{
+ background:transparent!important;border:0!important;margin:0 0 18px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-day-heading{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;
+ color:#E2E8F0!important;padding:8px 3px 10px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-day-heading b{
+ color:#F8FAFC!important;font-weight:750!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-day-heading small{
+ color:#94A3B8!important;text-align:right!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-history-item{
+ display:flex!important;flex-direction:column!important;gap:12px!important;
+ background:linear-gradient(145deg,#1B2338,#151C2F)!important;color:#E2E8F0!important;
+ border:1px solid rgba(148,163,184,.2)!important;border-left:4px solid #8B5CF6!important;
+ border-radius:16px!important;padding:16px!important;margin:0 0 12px!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.2)!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-history-item.withdrawal-card-rejected{border-left-color:#F87171!important}
+#sellerPanel .seller-dashboard-main .withdrawal-history-item.withdrawal-card-success{border-left-color:#34D399!important}
+#sellerPanel .seller-dashboard-main .withdrawal-reference-row{display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important}
+#sellerPanel .seller-dashboard-main .withdrawal-reference{
+ display:block!important;max-width:100%!important;overflow-wrap:anywhere!important;
+ background:#0F1322!important;color:#E2E8F0!important;-webkit-text-fill-color:#E2E8F0!important;
+ border:1px solid #334155!important;border-radius:10px!important;padding:10px 12px!important;
+ font-size:12px!important;letter-spacing:.04em!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-copy-id{
+ background:#7C3AED!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+ border:0!important;border-radius:10px!important;padding:10px 14px!important;font-weight:750!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-history-top{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;flex-wrap:wrap!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-history-top>b{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:24px!important;font-weight:850!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-meta{color:#94A3B8!important;-webkit-text-fill-color:#94A3B8!important}
+#sellerPanel .seller-dashboard-main .withdrawal-status{border-radius:999px!important;padding:7px 10px!important;font-size:10px!important;font-weight:800!important}
+#sellerPanel .seller-dashboard-main .withdrawal-status-success{background:#064E3B!important;color:#6EE7B7!important}
+#sellerPanel .seller-dashboard-main .withdrawal-status-rejected{background:#450A0A!important;color:#FCA5A5!important}
+#sellerPanel .seller-dashboard-main .withdrawal-status-pending{background:#422006!important;color:#FDE68A!important}
+#sellerPanel .seller-dashboard-main .withdrawal-refund-note{
+ display:flex!important;gap:10px!important;align-items:center!important;background:rgba(6,78,59,.35)!important;
+ color:#6EE7B7!important;border:1px solid #10B981!important;border-radius:12px!important;padding:12px!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-refund-note *{color:#6EE7B7!important}
+#sellerPanel .seller-dashboard-main .withdrawal-team-note{
+ display:flex!important;gap:12px!important;align-items:flex-start!important;background:#1E293B!important;
+ border:1px solid rgba(245,158,11,.3)!important;border-radius:14px!important;padding:12px!important;
+}
+#sellerPanel .seller-dashboard-main .withdrawal-team-note b{color:#FDE047!important}
+#sellerPanel .seller-dashboard-main .withdrawal-team-note p{color:#FFFFFF!important;margin:4px 0 0!important}
+#sellerPanel .seller-dashboard-main .wallet-bank-compact{
+ display:flex!important;align-items:center!important;gap:12px!important;background:#1B2338!important;
+ color:#F8FAFC!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:15px!important;padding:14px!important;
+}
+#sellerPanel .seller-dashboard-main .wallet-bank-compact *{color:#E2E8F0!important}
+#sellerPanel .seller-dashboard-main .wallet-bank-compact strong{color:#FFFFFF!important}
+#sellerPanel .seller-dashboard-main .wallet-bank-saved{
+ margin-left:auto!important;background:#064E3B!important;color:#34D399!important;
+ border:1px solid #10B981!important;border-radius:999px!important;padding:5px 9px!important;font-weight:800!important;
+}
+#sellerPanel .seller-dashboard-main .wallet-support-note{
+ background:#1B2338!important;color:#CBD5E1!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:12px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-identity-live-preview{
+ background:#111729!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:16px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-identity-preview-card{
+ background:#1B2338!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:14px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-identity-preview-name,
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-identity-preview-book-title{color:#FFFFFF!important}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-shop-logo-field{
+ background:#111729!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-shop-logo-field legend{color:#E9D5FF!important}
+#sellerPanel .seller-dashboard-main .seller-shop-profile-card .seller-profile-actions .seller-profile-back{
+ background:#273252!important;color:#FFFFFF!important;border:1px solid rgba(167,139,250,.3)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-stat,
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-book-row{
+ background:#1B2338!important;color:#E2E8F0!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:14px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-stat strong,
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-book-copy>strong{color:#FFFFFF!important}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-stat small,
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-stat em{color:#94A3B8!important}
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-refresh,
+#sellerPanel .seller-dashboard-main .seller-view[data-seller-view="audience"] .seller-audience-manage{
+ background:#273252!important;color:#FFFFFF!important;border:1px solid rgba(167,139,250,.3)!important;
+}
+#sellerPanel .seller-dashboard-main .seller-empty{
+ background:#111729!important;color:#CBD5E1!important;border:1px dashed rgba(148,163,184,.25)!important;border-radius:14px!important;padding:18px!important;
+}
+#sellerPanel .seller-dashboard-main .seller-empty *{color:#CBD5E1!important}
+@media(max-width:520px){
+ #sellerPanel .seller-dashboard-main .withdrawal-history-item{padding:12px!important}
+ #sellerPanel .seller-dashboard-main .withdrawal-history-top>b{font-size:21px!important}
+ #sellerPanel .seller-dashboard-main .withdrawal-reference{font-size:10px!important}
+ #sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row{display:grid!important;grid-template-columns:76px minmax(0,1fr)!important;gap:12px!important}
+ #sellerPanel .seller-dashboard-main .seller-row.seller-book-manage-row .seller-row-actions{grid-column:1/-1!important;display:flex!important;flex-wrap:wrap!important}
+ #sellerPanel .seller-dashboard-main .seller-overview-identity-card{flex-wrap:wrap!important}
+ #sellerPanel .seller-dashboard-main .seller-overview-withdraw{width:100%!important}
+}

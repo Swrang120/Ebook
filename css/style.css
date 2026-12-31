@@ -7634,3 +7634,213 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 .support-delete-ticket,.support-close-ticket{margin-top:10px;padding:8px 10px;border:1px solid #a45b6b66;border-radius:9px;background:#422638;color:#ffd5df;font-size:9px;font-weight:800}.support-close-ticket{border-color:#7c88a866;background:#26314c;color:#dce7ff}
 .support-empty,.support-loading,.support-closed-note{padding:16px;color:#aab5d0;font-size:10px;line-height:1.6}.support-admin-toolbar{display:flex;flex-wrap:wrap;gap:8px}.support-admin-note{color:#9eabc8;font-size:9px;line-height:1.6}
 @media(max-width:720px){.support-ticket-layout{grid-template-columns:1fr}.support-ticket-list{max-height:250px}.support-conversation{min-height:260px}.support-stat-grid article{padding:10px}.support-stat-grid strong{font-size:19px}.ebook-support-history,.support-admin-card{margin:13px auto!important}}
+
+
+
+/* EBOOK LEARN · Seller Dashboard unified midnight glass theme */
+#sellerPanel.seller-screen-open,
+#sellerPanel:not([hidden]){
+  color:#f8fafc!important;
+  background:#0B0D17!important;
+  border:1px solid rgba(139,92,246,.22)!important;
+  overscroll-behavior:contain;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-header{border-color:rgba(148,163,184,.13)!important}
+#sellerPanel.seller-screen-open .seller-dashboard-header h2,
+#sellerPanel.seller-screen-open .seller-dashboard-main h3,
+#sellerPanel.seller-screen-open .seller-dashboard-main h4,
+#sellerPanel.seller-screen-open .seller-dashboard-main h5,
+#sellerPanel.seller-screen-open .seller-dashboard-main .history-page-heading h4,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-audience-list-head h5{
+ color:#FFFFFF!important;overflow-wrap:anywhere;word-break:normal;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-header p,
+#sellerPanel.seller-screen-open .seller-dashboard-main p,
+#sellerPanel.seller-screen-open .seller-dashboard-main small,
+#sellerPanel.seller-screen-open .seller-dashboard-main label,
+#sellerPanel.seller-screen-open .seller-dashboard-main .section-kicker,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-help,
+#sellerPanel.seller-screen-open .seller-dashboard-main .history-page-heading p,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-title-sub{
+ color:#CBD5E1!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main,
+#sellerPanel.seller-screen-open .seller-dashboard-main *{min-width:0}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view>.seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-history-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-wallet-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-certificate-view .seller-card{
+ color:#F8FAFC!important;
+ background:#161B2E!important;
+ border:1px solid rgba(139,92,246,.3)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card h4,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card h5,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card>p,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card small,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card label,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card .section-kicker{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card h4,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card h5{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid>div,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-list>div,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-history-item,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-book-row,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-order-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .wallet-breakdown-grid>article,
+#sellerPanel.seller-screen-open .seller-dashboard-main .wallet-bank-compact{
+ color:#F8FAFC!important;background:#1B2238!important;border:1px solid rgba(148,163,184,.2)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid small,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid span,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid p{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid b,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-stats-grid strong{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-empty,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-list,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-history-list{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main input:not([type=checkbox]):not([type=radio]),
+#sellerPanel.seller-screen-open .seller-dashboard-main select,
+#sellerPanel.seller-screen-open .seller-dashboard-main textarea{
+ color:#F8FAFC!important;background:#0F1426!important;border:1px solid rgba(148,163,184,.3)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main input::placeholder,
+#sellerPanel.seller-screen-open .seller-dashboard-main textarea::placeholder{color:#94A3B8!important;opacity:1}
+#sellerPanel.seller-screen-open .seller-dashboard-main a{color:#C4B5FD}
+#sellerPanel.seller-screen-open .seller-dashboard-sidebar{
+ background:linear-gradient(165deg,#151A2B,#1B2340 72%,#24264B)!important;
+ border:1px solid rgba(139,92,246,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-nav{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-nav.active{
+ color:#FFFFFF!important;background:linear-gradient(110deg,rgba(139,92,246,.36),rgba(99,102,241,.2))!important;
+ border-color:rgba(167,139,250,.38)!important;
+}
+#sellerPanel.seller-screen-open .seller-nav>span{color:#C4B5FD!important}
+#sellerPanel.seller-screen-open .seller-nav-new{color:#FCD34D!important;background:rgba(245,158,11,.12)!important;border-color:rgba(245,158,11,.35)!important}
+#sellerPanel.seller-screen-open .seller-sidebar-bottom{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-sidebar-bottom button{color:#F8FAFC!important}
+#sellerPanel.seller-screen-open .seller-overview-identity-card{
+ display:flex;align-items:center;gap:13px;min-width:0;padding:14px;
+ color:#F8FAFC!important;background:#161B2E!important;
+ border:1px solid rgba(139,92,246,.3)!important;border-radius:17px;
+ box-shadow:0 12px 28px rgba(0,0,0,.2)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-identity-copy>strong{color:#FFFFFF!important;font-size:16px;font-weight:850;overflow-wrap:anywhere}
+#sellerPanel.seller-screen-open .seller-overview-verified{font-size:0!important;color:transparent!important;line-height:1}
+#sellerPanel.seller-screen-open .seller-overview-verified .book-shop-verified{
+ display:inline-grid!important;place-items:center;width:23px;height:23px;
+ border:1px solid rgba(245,158,11,.55)!important;border-radius:50%;
+ background:linear-gradient(145deg,#FBBF24,#B7791F)!important;color:#271806!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-verified .book-shop-verified svg{width:15px;height:15px;fill:none;stroke:#271806!important}
+#sellerPanel.seller-screen-open #sellerOverviewBookCount{display:none!important}
+#sellerPanel.seller-screen-open .seller-overview-seller-id{
+ display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;
+ width:max-content;max-width:100%;margin-top:5px!important;padding:5px 9px!important;
+ border:1px solid rgba(167,139,250,.38)!important;border-radius:999px!important;
+ background:rgba(139,92,246,.14)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-seller-id>span{display:none!important}
+#sellerPanel.seller-screen-open .seller-overview-seller-id>b{color:#DDD6FE!important;font-size:11px!important;letter-spacing:.08em!important}
+#sellerPanel.seller-screen-open .seller-overview-edit{
+ flex:0 0 auto;color:#EDE9FE!important;background:rgba(139,92,246,.16)!important;
+ border:1px solid rgba(167,139,250,.4)!important;border-radius:10px!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-wallet-card{
+ color:#FFFFFF!important;border:1px solid rgba(167,139,250,.42)!important;
+ background:linear-gradient(120deg,#2E1065 0%,#1E1B4B 100%)!important;
+ box-shadow:0 14px 30px rgba(46,16,101,.32)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-wallet-copy>span,
+#sellerPanel.seller-screen-open .seller-overview-wallet-copy>small{color:#E9D5FF!important}
+#sellerPanel.seller-screen-open .seller-overview-wallet-copy>strong{color:#FFFFFF!important;font-weight:900}
+#sellerPanel.seller-screen-open .seller-overview-withdraw{
+ color:#2E1065!important;background:#FFFFFF!important;border:1px solid #DDD6FE!important;
+ border-radius:12px!important;font-weight:900!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-quick-stats article{
+ color:#F8FAFC!important;background:#161B2E!important;border:1px solid rgba(139,92,246,.26)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-quick-stats article>strong{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-overview-quick-stats article>span{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-overview-books-heading h4{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-overview-book-row{color:#F8FAFC!important;background:#1B2238!important;border:1px solid rgba(148,163,184,.2)!important}
+#sellerPanel.seller-screen-open .seller-overview-book-row>div>b{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-overview-book-row>div>small{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .seller-overview-status-badge.approved{color:#A7F3D0!important;background:rgba(16,185,129,.16)!important}
+#sellerPanel.seller-screen-open .seller-overview-status-badge.pending{color:#FDE68A!important;background:rgba(245,158,11,.16)!important}
+#sellerPanel.seller-screen-open .seller-overview-status-badge.rejected{color:#FDA4AF!important;background:rgba(244,63,94,.16)!important}
+#sellerPanel.seller-screen-open .seller-overview-status-badge.paused{color:#CBD5E1!important;background:rgba(148,163,184,.14)!important}
+#sellerPanel.seller-screen-open .wallet-balance-card{
+ color:#FFFFFF!important;background:linear-gradient(125deg,#2E1065,#1E1B4B)!important;
+ border:1px solid rgba(167,139,250,.4)!important;
+}
+#sellerPanel.seller-screen-open .wallet-balance-card strong{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .wallet-balance-card small,
+#sellerPanel.seller-screen-open .wallet-balance-card p{color:#E9D5FF!important}
+#sellerPanel.seller-screen-open .seller-audience-card>.history-page-heading,
+#sellerPanel.seller-screen-open .seller-audience-list-head{min-width:0;flex-wrap:wrap;align-items:flex-start}
+#sellerPanel.seller-screen-open .seller-audience-card>.history-page-heading>div,
+#sellerPanel.seller-screen-open .seller-audience-list-head>div{min-width:0;max-width:100%}
+#sellerPanel.seller-screen-open .seller-audience-card>.history-page-heading h4,
+#sellerPanel.seller-screen-open .seller-audience-list-head h5{
+ max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;
+}
+#sellerPanel.seller-screen-open .seller-audience-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sellerPanel.seller-screen-open .seller-audience-stat{background:linear-gradient(145deg,#1B2340,#12182B)!important}
+#sellerPanel.seller-screen-open .seller-audience-data-note{color:#CBD5E1!important;background:#12182B!important}
+#sellerPanel.seller-screen-open .seller-audience-book-row{background:#1B2238!important}
+#sellerPanel.seller-screen-open .seller-audience-book-copy,
+#sellerPanel.seller-screen-open .seller-audience-book-copy>strong{overflow-wrap:anywhere;word-break:normal}
+#sellerPanel.seller-screen-open .seller-audience-book-metrics{flex-wrap:wrap}
+#sellerPanel.seller-screen-open .seller-audience-card:before,
+#sellerPanel.seller-screen-open .seller-audience-card>.history-page-heading:before{content:none!important;display:none!important}
+#sellerPanel.seller-screen-open .seller-certificate-card{color:#F8FAFC!important}
+#sellerPanel.seller-screen-open .certificate-notice,
+#sellerPanel.seller-screen-open .certificate-policy-panel,
+#sellerPanel.seller-screen-open .certificate-copyright-note,
+#sellerPanel.seller-screen-open .certificate-agreement{color:#CBD5E1!important;background:#1B2238!important;border-color:rgba(148,163,184,.22)!important}
+#sellerPanel.seller-screen-open .certificate-details>div{background:#12182B!important;border-color:rgba(148,163,184,.2)!important}
+#sellerPanel.seller-screen-open .certificate-details small{color:#94A3B8!important}
+#sellerPanel.seller-screen-open .certificate-details b{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .earning-history-summary{background:linear-gradient(125deg,#2E1065,#1E1B4B)!important}
+#sellerPanel.seller-screen-open .earning-filter-bar,
+#sellerPanel.seller-screen-open .earning-filter-presets,
+#sellerPanel.seller-screen-open .earning-filter-custom{color:#CBD5E1!important}
+#sellerPanel.seller-screen-open .earning-filter-btn{color:#CBD5E1!important;background:#1B2238!important;border-color:rgba(148,163,184,.25)!important}
+#sellerPanel.seller-screen-open .earning-filter-btn.active{color:#FFFFFF!important;background:#4C1D95!important;border-color:#A78BFA!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:760px){
+ #sellerPanel.seller-screen-open{padding:calc(12px + env(safe-area-inset-top)) 16px calc(90px + env(safe-area-inset-bottom))!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-header{padding-left:0!important;padding-right:0!important;flex-wrap:wrap}
+ #sellerPanel.seller-screen-open .seller-dashboard-layout{width:100%;max-width:100%;display:block!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-sidebar{max-width:100%;margin-left:0;margin-right:0;scroll-padding-inline:16px}
+ #sellerPanel.seller-screen-open .seller-dashboard-main{width:100%;max-width:100%;padding:0 0 90px!important;overflow:visible!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-card{width:100%;max-width:100%;padding:16px!important}
+ #sellerPanel.seller-screen-open .seller-overview-identity-card{flex-wrap:wrap}
+ #sellerPanel.seller-screen-open .seller-overview-identity-copy{flex:1 1 140px;min-width:0}
+ #sellerPanel.seller-screen-open .seller-overview-wallet-card{flex-wrap:wrap}
+ #sellerPanel.seller-screen-open .seller-overview-withdraw{min-height:42px}
+ #sellerPanel.seller-screen-open .seller-overview-quick-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sellerPanel.seller-screen-open .seller-audience-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sellerPanel.seller-screen-open .seller-audience-list-head{display:flex;flex-wrap:wrap;align-items:flex-start}
+ #sellerPanel.seller-screen-open .seller-audience-book-row{grid-template-columns:48px minmax(0,1fr);align-items:start}
+ #sellerPanel.seller-screen-open .seller-audience-book-cover{width:48px;height:65px}
+ #sellerPanel.seller-screen-open .seller-audience-manage{grid-column:2;justify-self:start}
+ #sellerPanel.seller-screen-open .seller-dashboard-main h3,
+ #sellerPanel.seller-screen-open .seller-dashboard-main h4,
+ #sellerPanel.seller-screen-open .seller-dashboard-main h5,
+ #sellerPanel.seller-screen-open .seller-dashboard-main p,
+ #sellerPanel.seller-screen-open .seller-dashboard-main small{max-width:100%;overflow-wrap:anywhere}
+}
+@media(max-width:390px){
+ #sellerPanel.seller-screen-open .seller-audience-summary{grid-template-columns:1fr}
+ #sellerPanel.seller-screen-open .seller-overview-logo{width:48px;height:48px;flex-basis:48px}
+ #sellerPanel.seller-screen-open .seller-overview-identity-card{gap:9px;padding:12px}
+ #sellerPanel.seller-screen-open .seller-overview-edit{font-size:10px;padding:8px}
+}

@@ -8662,3 +8662,38 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .seller-view-back svg{
  color:#FFFFFF!important;fill:none!important;stroke:#FFFFFF!important;
 }
+
+
+/* v313 · Premium creator identity and avatar studio */
+.seller-shop-profile-card{max-width:760px!important}
+.seller-shop-profile-card .seller-shop-logo-field{box-sizing:border-box;width:100%;max-width:100%;margin:12px 0 18px!important;padding:18px 16px 16px!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:20px!important;background:#161B2E!important;color:#fff!important;overflow:visible!important}
+.seller-shop-profile-card .seller-shop-logo-field legend{max-width:100%;padding:0 9px!important;color:#fff!important;font-size:13px!important;font-weight:850!important;line-height:1.5!important;white-space:normal!important}
+.seller-shop-profile-card .seller-shop-logo-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important}
+.seller-shop-profile-card .seller-shop-logo-option{min-height:112px!important;padding:10px 5px!important;gap:8px!important;border:1px solid rgba(148,163,184,.18)!important;border-radius:16px!important;background:#0F1322!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important}
+.seller-shop-profile-card .seller-shop-logo-option.selected{border:2px solid #F59E0B!important;background:linear-gradient(145deg,#211A36,#0F1322)!important;box-shadow:0 0 0 2px rgba(124,58,237,.38),0 8px 22px rgba(124,58,237,.18)!important}
+.seller-shop-profile-card .seller-shop-logo-preview{width:68px!important;height:68px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;background:transparent!important;overflow:hidden!important}
+.seller-shop-profile-card .seller-shop-logo-preview svg{display:block;width:100%!important;height:100%!important;stroke:none!important}
+.seller-shop-profile-card .seller-shop-logo-option small{color:#fff!important;font-size:10px!important;font-weight:800!important;line-height:1.3!important}
+.seller-shop-profile-card .seller-custom-avatar-upload{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;margin-top:14px!important;padding:14px!important;border:1px dashed rgba(167,139,250,.55)!important;border-radius:15px!important;background:#0F1322!important;color:#fff!important}
+.seller-shop-profile-card .seller-custom-avatar-upload b,.seller-shop-profile-card .seller-custom-avatar-upload small{color:#fff!important}
+.seller-shop-profile-card .seller-custom-avatar-icon{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:13px!important;background:rgba(124,58,237,.22)!important;color:#E9D5FF!important;font-size:25px!important}
+.seller-identity-live-preview{padding:15px!important;border:1px solid rgba(139,92,246,.28)!important;border-radius:19px!important;background:linear-gradient(145deg,#17152d,#101426)!important}
+.seller-identity-preview-kicker{background:rgba(139,92,246,.2)!important;color:#E9D5FF!important;border:1px solid rgba(167,139,250,.22)!important}
+.seller-identity-preview-card{padding:14px!important;border:1px solid rgba(148,163,184,.2)!important;border-radius:16px!important;background:#161B2E!important;box-shadow:0 10px 28px rgba(0,0,0,.22)!important}
+.seller-identity-preview-brand{border-bottom-color:rgba(148,163,184,.2)!important}
+.seller-identity-preview-logo{width:44px!important;height:44px!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.16)!important;background:#0F1322!important;color:#fff!important}
+.seller-identity-preview-logo svg{width:100%!important;height:100%!important;stroke:none!important}
+.seller-identity-preview-logo img{width:100%!important;height:100%!important;object-fit:cover!important}
+.seller-identity-preview-name{color:#fff!important}
+.seller-identity-preview-brand small{color:#A5B4CF!important}
+.seller-identity-preview-book{grid-template-columns:54px minmax(0,1fr) auto!important;gap:11px!important}
+.seller-identity-preview-cover{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;width:54px!important;height:72px!important;padding:5px!important;overflow:hidden!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:6px!important;background:radial-gradient(circle at 75% 20%,#FBBF24 0 5%,transparent 6%),linear-gradient(150deg,#312E81 0%,#6D28D9 52%,#0F172A 100%)!important;color:#fff!important;box-shadow:3px 4px 8px #0007!important;text-align:center!important}
+.seller-identity-preview-cover:before{content:"✦  ✧";position:absolute;top:5px;left:0;right:0;color:#FDE68A;font-size:8px;letter-spacing:4px}
+.seller-identity-preview-cover b{margin-top:8px;color:#FDE68A!important;font-size:6px!important;letter-spacing:1.4px!important}
+.seller-identity-preview-cover strong{color:#fff!important;font-size:8px!important;line-height:1.2!important}
+.seller-identity-preview-cover small{margin-top:4px;color:#DDD6FE!important;font-size:4px!important;letter-spacing:.6px!important}
+.seller-identity-preview-book-title{color:#fff!important}
+.seller-identity-preview-price{color:#FDE68A!important;font-size:13px!important}
+.seller-profile-back{border:1px solid rgba(148,163,184,.18)!important;border-bottom:1px solid rgba(148,163,184,.18)!important;background:#161B2E!important;color:#FFFFFF!important;box-shadow:none!important;text-decoration:none!important}
+.seller-profile-actions{border:0!important;box-shadow:none!important}
+@media(max-width:600px){.seller-shop-profile-card .seller-shop-logo-field{padding:15px 11px!important}.seller-shop-profile-card .seller-shop-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}.seller-shop-profile-card .seller-shop-logo-option{min-height:102px!important;padding:8px 3px!important}.seller-shop-profile-card .seller-shop-logo-preview{width:62px!important;height:62px!important}.seller-identity-preview-book{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}.seller-identity-preview-cover{width:48px!important;height:66px!important}}

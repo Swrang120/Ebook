@@ -202,7 +202,56 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){
  #sellerPanel #sellerSidebar .seller-nav{transition:none}
 }
-</style></head>
+</style>
+<style id="sellerAllViewsContrastRepair">
+/* Consistent contrast for every Seller Dashboard view, including My Published Books and Store & Audience. */
+#sellerPanel{background:#f4f6fb!important;color:#172033!important;color-scheme:light!important}
+#sellerPanel .seller-dashboard-header,#sellerPanel .seller-dashboard-main,#sellerPanel .seller-content-area,#sellerPanel .seller-view{color:#172033!important}
+#sellerPanel .seller-dashboard-header h2,#sellerPanel .seller-dashboard-main h1,#sellerPanel .seller-dashboard-main h2,#sellerPanel .seller-dashboard-main h3,#sellerPanel .seller-dashboard-main h4,#sellerPanel .seller-dashboard-main h5{color:#18243a!important}
+#sellerPanel .seller-dashboard-header p,#sellerPanel .seller-dashboard-main p,#sellerPanel .seller-dashboard-main small,#sellerPanel .seller-dashboard-main label,#sellerPanel .seller-help,#sellerPanel .seller-overview-caption{color:#59677e!important}
+#sellerPanel .seller-dashboard-main .seller-card,#sellerPanel .seller-dashboard-main .seller-section-card,#sellerPanel .seller-dashboard-main .seller-row,#sellerPanel .seller-dashboard-main .seller-empty,#sellerPanel .seller-dashboard-main .seller-overview-book-row,#sellerPanel .seller-dashboard-main .seller-book-row,#sellerPanel .seller-dashboard-main .seller-history-row{
+ background:#fff!important;color:#18243a!important;border:1px solid #dce3ee!important;box-shadow:0 5px 18px rgba(28,43,68,.055)!important
+}
+#sellerPanel .seller-dashboard-main .seller-card h4,#sellerPanel .seller-dashboard-main .seller-card strong,#sellerPanel .seller-dashboard-main .seller-row b,#sellerPanel .seller-dashboard-main .seller-row strong,#sellerPanel .seller-dashboard-main .seller-empty b{color:#1e2b43!important}
+#sellerPanel .seller-dashboard-main .seller-card>p,#sellerPanel .seller-dashboard-main .seller-row small,#sellerPanel .seller-dashboard-main .seller-row-main small{color:#64748b!important}
+#sellerPanel .seller-dashboard-main input,#sellerPanel .seller-dashboard-main select,#sellerPanel .seller-dashboard-main textarea{
+ background:#fff!important;color:#172033!important;border:1px solid #cbd5e1!important;caret-color:#172033!important
+}
+#sellerPanel .seller-dashboard-main input::placeholder,#sellerPanel .seller-dashboard-main textarea::placeholder{color:#7b8799!important;opacity:1}
+#sellerPanel .seller-dashboard-main input:focus,#sellerPanel .seller-dashboard-main select:focus,#sellerPanel .seller-dashboard-main textarea:focus{outline:2px solid #7895e8!important;outline-offset:1px;border-color:#5876cf!important}
+#sellerPanel .seller-dashboard-main button:not(.seller-nav):not(.seller-menu-toggle):not(.seller-sidebar-close){color:#243b68}
+#sellerPanel .seller-dashboard-main .seller-row-actions button,#sellerPanel .seller-dashboard-main .seller-admin-actions button{background:#edf2ff!important;color:#284a91!important;border:1px solid #cfdbf4!important}
+#sellerPanel .seller-dashboard-main .seller-row-actions button.danger{background:#fff0f1!important;color:#a83245!important;border-color:#f3cbd1!important}
+#sellerPanel .seller-dashboard-main .seller-status-pill,#sellerPanel .seller-dashboard-main .seller-status-text{color:#34558f!important;background:#eaf0ff!important}
+#sellerPanel .seller-dashboard-main .seller-stats-grid>div{background:#fff!important;color:#1e2b43!important;border:1px solid #dce3ee!important}
+#sellerPanel .seller-dashboard-main .seller-stats-grid small{color:#64748b!important}
+#sellerPanel .seller-dashboard-main .seller-stats-grid b{color:#354c78!important}
+#sellerPanel .seller-dashboard-main .seller-premium-hero,#sellerPanel .seller-dashboard-main .seller-code-card,#sellerPanel .seller-dashboard-main .seller-overview-wallet-card{color:#fff!important}
+#sellerPanel .seller-dashboard-main .seller-premium-hero *,#sellerPanel .seller-dashboard-main .seller-code-card *{color:inherit}
+#sellerPanel .seller-dashboard-main .seller-audience-card{background:#fff!important;color:#18243a!important;border:1px solid #dce3ee!important}
+#sellerPanel .seller-dashboard-main .seller-audience-card .history-page-heading h3,#sellerPanel .seller-dashboard-main .seller-audience-list-head h5{color:#18243a!important}
+#sellerPanel .seller-dashboard-main .seller-audience-card .history-page-heading p,#sellerPanel .seller-dashboard-main .seller-audience-list-head p{color:#64748b!important}
+#sellerPanel .seller-dashboard-main .seller-audience-refresh{background:#edf2ff!important;color:#284a91!important;border:1px solid #cfdbf4!important}
+#sellerPanel .seller-dashboard-main .seller-audience-stat{background:linear-gradient(145deg,#263d70,#172747)!important;color:#fff!important}
+#sellerPanel .seller-dashboard-main .seller-audience-stat>small{color:#c4d2f4!important}
+#sellerPanel .seller-dashboard-main .seller-audience-stat>strong{color:#fff!important}
+#sellerPanel .seller-dashboard-main .seller-audience-stat>em{color:#b8c9ff!important}
+#sellerPanel .seller-dashboard-main .seller-audience-book-row{background:#f7f9fd!important;border:1px solid #dce3ee!important;color:#18243a!important}
+#sellerPanel .seller-dashboard-main .seller-audience-book-copy>strong{color:#1e2b43!important}
+#sellerPanel .seller-dashboard-main .seller-audience-book-meta{color:#64748b!important}
+#sellerPanel .seller-dashboard-main .seller-audience-book-metrics{color:#475569!important}
+#sellerPanel .seller-dashboard-main .seller-audience-manage{background:#eaf0ff!important;color:#284a91!important;border:1px solid #cfdbf4!important}
+#sellerPanel .seller-dashboard-main .seller-audience-data-note{background:#f1f5fb!important;color:#5c6b82!important;border:1px solid #dce3ee!important}
+#sellerPanel .seller-dashboard-main .seller-audience-error{color:#b4233b!important}
+#sellerPanel .seller-dashboard-main .seller-empty{color:#64748b!important}
+@media(max-width:600px){
+ #sellerPanel .seller-dashboard-main .seller-card{padding:14px!important}
+ #sellerPanel .seller-dashboard-main .seller-audience-card{min-width:0}
+ #sellerPanel .seller-dashboard-main .seller-audience-summary{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
+
+</head>
 <body class="app-loading">
 <noscript><style>body.app-loading>:not(#brandPreloader){visibility:visible!important}#brandPreloader{display:none!important}</style><p style="padding:12px 20px;text-align:center">Enable JavaScript to use book previews, sign-in and checkout. The featured catalogue is shown below.</p></noscript>
 <div id="brandPreloader" role="status" aria-live="polite">

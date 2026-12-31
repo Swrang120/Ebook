@@ -2042,7 +2042,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  async function redeemBook(bookId,button){
   if(button.disabled||button.dataset.busy==="true")return;
   const book=books.find(item=>String(item.id)===String(bookId))||null;
-  const price=Number(button.closest(".affiliate-redeem-book")?.querySelector(".affiliate-redeem-price b")?.textContent?.replace(/[^\\d.]/g,"")||0);
+  const price=Number(button.closest(".affiliate-redeem-book")?.querySelector(".affiliate-redeem-price b")?.textContent?.replace(/[^\d.]/g,"")||0);
   if(!bookId||!Number.isFinite(price)||price<=0){notify("Book details are unavailable. Refresh the store.","error");return;}
   const user=await currentAuthUser().catch(()=>null),client=getAnnotationClient();
   if(!user||!client){notify("Please sign in to redeem a book.","error");return;}

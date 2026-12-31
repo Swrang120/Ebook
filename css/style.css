@@ -7914,3 +7914,72 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #affiliateSection.affiliate-seller-view .affiliate-footnote{display:none!important;}
 #affiliateSection.affiliate-seller-view .affiliate-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
 @media(max-width:520px){#affiliateSection.affiliate-seller-view .affiliate-stats-grid{grid-template-columns:1fr 1fr;}}
+
+
+/* FINAL SELLER READABILITY HOTFIX — loaded last to override legacy theme collisions */
+#sellerPanel.seller-screen-open .seller-dashboard-header .seller-header-copy h2,
+#sellerPanel.seller-screen-open .seller-dashboard-header h2{color:#f8fafc!important;text-shadow:none!important}
+#sellerPanel.seller-screen-open .seller-dashboard-header .seller-header-copy p,
+#sellerPanel.seller-screen-open .seller-dashboard-header p{color:#d4dced!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .history-page-heading h3,
+#sellerPanel.seller-screen-open .seller-dashboard-main .history-page-heading h4,
+#sellerPanel.seller-screen-open .seller-dashboard-main .history-page-heading p{color:#f8fafc!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-day-heading b{color:#26344b!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-day-heading small{color:#526078!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item{
+ background:#fff!important;color:#172033!important;border:1px solid #d9e1ec!important;
+ box-shadow:0 5px 16px rgba(15,23,42,.08)!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-reference{
+ color:#394765!important;background:#f0f3fa!important;border-color:#d9e1ed!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-copy-id{
+ color:#fff!important;background:#334d83!important;border-color:#334d83!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-history-top>b{
+ color:#111827!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-meta{
+ color:#596579!important;font-weight:600!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-status{
+ font-weight:900!important;text-shadow:none!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-status-rejected{
+ color:#922b3a!important;background:#fff0f1!important;border-color:#f2cbd0!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-status-success{
+ color:#12633e!important;background:#e8f7ef!important;border-color:#bde5cd!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-status-pending{
+ color:#81530a!important;background:#fff5df!important;border-color:#f0dfb4!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-refund-note{
+ display:flex!important;background:#eaf7ef!important;color:#185c39!important;
+ border:1px solid #bfe3cc!important;font-weight:650!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-refund-note span{
+ color:#185c39!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-team-note{
+ background:#f4f6fb!important;color:#24334d!important;border:1px solid #d9e1ec!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-team-note b{
+ color:#34496d!important;font-weight:900!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-team-note p{
+ color:#26354b!important;font-weight:600!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .withdrawal-history-item .withdrawal-team-note-icon{
+ background:#e7edfb!important;color:#344f87!important
+}
+/* Ensure the same crisp palette on every dynamically rendered history/list item. */
+#sellerPanel.seller-screen-open .seller-dashboard-main :is(.earning-history-item,.seller-history-item,.wallet-history-item){
+ background:#fff!important;color:#172033!important;border:1px solid #d9e1ec!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main :is(.earning-history-item,.seller-history-item,.wallet-history-item) :is(b,strong,p,small,span){
+ color:#26354b!important;text-shadow:none!important;opacity:1!important
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main :is(.seller-card,.seller-row,.seller-empty) :is(h1,h2,h3,h4,h5,strong,b,label){
+ text-shadow:none!important;opacity:1!important
+}

@@ -133,6 +133,75 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 #sellerPanel button:disabled{opacity:.58}
 #sellerPanel .withdrawal-copy-id,#sellerPanel .earning-filter-btn,#sellerPanel .earning-filter-custom button{background:#393052;color:#fff;border:1px solid #77679f}
 @media(max-width:600px){#sellerPanel .seller-dashboard-main{min-width:0}#sellerPanel .seller-card{min-width:0}#sellerPanel .seller-detail-grid>*{min-width:0}#sellerPanel .wallet-income-sources span{flex-basis:100%}}
+</style><style id="sellerSidebarLightPremium">
+/* Seller workspace navigation: light surfaces with dark, readable labels. */
+#sellerPanel #sellerSidebar{
+ background:linear-gradient(180deg,#ffffff 0%,#f5f7fc 100%)!important;
+ color:#172033!important;border:1px solid #dce3ef!important;
+ box-shadow:0 18px 48px rgba(23,32,51,.10)!important;
+}
+#sellerPanel #sellerSidebar .seller-sidebar-title{
+ color:#64748b!important;border-bottom:1px solid #e5eaf2!important;
+}
+#sellerPanel #sellerSidebar .seller-sidebar-title span{color:#64748b!important;letter-spacing:.14em}
+#sellerPanel #sellerSidebar .seller-nav{
+ display:flex;align-items:center;gap:12px;width:100%;
+ min-height:46px;margin:4px 0;padding:11px 13px;
+ border:1px solid transparent!important;border-radius:12px!important;
+ background:transparent!important;color:#263247!important;
+ text-align:left;font-weight:650;line-height:1.35;
+ transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+#sellerPanel #sellerSidebar .seller-nav>span{
+ display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;
+ border-radius:9px;background:#edf2ff;color:#4356a8!important;
+ font-size:16px;font-weight:800;
+}
+#sellerPanel #sellerSidebar .seller-nav:hover{
+ background:#edf4ff!important;color:#173b72!important;border-color:#d6e5ff!important;
+ transform:translateX(2px);
+}
+#sellerPanel #sellerSidebar .seller-nav:hover>span{background:#dceaff;color:#234f9b!important}
+#sellerPanel #sellerSidebar .seller-nav.active,
+#sellerPanel #sellerSidebar .seller-nav[aria-current="page"]{
+ background:linear-gradient(100deg,#e8efff,#f1edff)!important;
+ color:#243b78!important;border:1px solid #cbd8ff!important;
+ box-shadow:inset 3px 0 #526bd4,0 3px 10px rgba(55,75,145,.07)!important;
+}
+#sellerPanel #sellerSidebar .seller-nav.active>span,
+#sellerPanel #sellerSidebar .seller-nav[aria-current="page"]>span{
+ background:#d6e2ff;color:#2849a0!important;
+}
+#sellerPanel #sellerSidebar .seller-nav em{
+ margin-left:auto;background:#e5f7ed!important;color:#147344!important;
+ border:1px solid #bde8cf;border-radius:999px;padding:3px 8px;
+ font-size:10px;font-style:normal;font-weight:800;
+}
+#sellerPanel #sellerSidebar .seller-sidebar-bottom{
+ border-top:1px solid #e5eaf2!important;color:#64748b!important;
+}
+#sellerPanel #sellerSidebar .seller-sidebar-bottom>span{color:#718096!important}
+#sellerPanel #sellerSidebar .seller-sidebar-bottom button{
+ color:#263247!important;background:#f1f5f9!important;
+ border:1px solid #dce3ed!important;border-radius:10px;
+}
+#sellerPanel #sellerSidebar .seller-sidebar-bottom button:hover{
+ background:#e5edff!important;color:#23458b!important;border-color:#c8d8ff!important;
+}
+#sellerPanel #sellerSidebar .seller-public-preview-btn{
+ background:#eaf2ff!important;color:#244b91!important;border:1px solid #cbdcff!important;
+}
+#sellerPanel #sellerSidebarClose{color:#334155!important;background:#eef2f7!important}
+#sellerPanel .seller-menu-toggle{background:#fff!important;color:#1e293b!important;border:1px solid #dbe2ec!important}
+#sellerPanel .seller-menu-toggle span{background:#334155!important}
+#sellerPanel .seller-menu-scrim{background:rgba(15,23,42,.42)!important}
+@media(max-width:760px){
+ #sellerPanel #sellerSidebar{background:#fff!important;box-shadow:12px 0 42px rgba(15,23,42,.18)!important}
+ #sellerPanel #sellerSidebar .seller-nav{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+ #sellerPanel #sellerSidebar .seller-nav{transition:none}
+}
 </style></head>
 <body class="app-loading">
 <noscript><style>body.app-loading>:not(#brandPreloader){visibility:visible!important}#brandPreloader{display:none!important}</style><p style="padding:12px 20px;text-align:center">Enable JavaScript to use book previews, sign-in and checkout. The featured catalogue is shown below.</p></noscript>

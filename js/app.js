@@ -2116,7 +2116,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   #sellerPanel [data-seller-view="orderChat"] .history-page-heading>.seller-status-pill{background:#161B2E!important;color:#C4B5FD!important;border:1px solid rgba(139,92,246,.3)!important;white-space:nowrap;flex:none;max-width:100%;margin-left:auto}
   #sellerPanel .seller-menu-toggle,#sellerPanel .seller-sidebar-close{background:#161B2E!important;color:#E2E8F0!important;border:1px solid rgba(139,92,246,.28)!important}#sellerPanel .seller-menu-toggle span{background:#E2E8F0!important}
   @media(max-width:520px){.lyrics-chat-overlay{padding:0}.lyrics-chat-box{height:100%;width:100%;border-radius:0}.lyrics-order-row{align-items:stretch;flex-direction:column}.lyrics-order-row button{width:100%}.lyrics-chat-head{padding:13px}.lyrics-chat-requests{max-height:30vh}}
-  `;document.head.appendChild(st);  `;document.head.appendChild(st);
+  `;document.head.appendChild(st);
  }
  function ensureModal(){
   styles();if(document.getElementById("lyricsChatOverlay"))return;

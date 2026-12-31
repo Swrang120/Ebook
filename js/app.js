@@ -2063,6 +2063,8 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
    if(!client||!user)throw new Error("Please sign in to view your Affiliate dashboard.");
    const result=await client.rpc("ebook_get_affiliate_summary");if(result.error)throw result.error;
    const data=result.data||{},code=String(data.referral_code||"");
+   let sellerActive=false;try{const sellerResult=await client.from("ebook_seller_profiles").select("id,status").eq("user_id",user.id).maybeSingle();if(sellerResult.error)throw sellerResult.error;sellerActive=!!sellerResult.data&&sellerResult.data.status==="active";}catch(sellerCheckError){console.warn("Seller account status could not be checked:",sellerCheckError);}
+   const accountStatus=el("affiliateAccountStatus");if(accountStatus)accountStatus.textContent=sellerActive?"Seller Account Active":"Reader Affiliate Account";
    if(!code)throw new Error("Your Affiliate ID is not ready yet. Please refresh in a moment.");
    const link=new URL(window.location.pathname,window.location.origin);link.search="";link.hash="";link.searchParams.set("ref",code);
    el("affiliateCodeDisplay").textContent=code;el("affiliateLinkInput").value=link.toString();

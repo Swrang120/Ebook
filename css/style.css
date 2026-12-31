@@ -8437,3 +8437,33 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel .seller-overview-quick-stats>article>span{
   color:#CBD5E1!important;-webkit-text-fill-color:#CBD5E1!important;
 }
+
+
+/* Seller overview book titles — premium readable title treatment.
+   Target the exact dynamic <b> title emitted inside each overview book row. */
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row>div>b,
+#sellerPanel #sellerOverviewBooksList .seller-overview-book-row>div>b,
+#sellerPanel .seller-overview-book-row>div>b{
+  display:block!important;
+  color:#F8FAFC!important;
+  -webkit-text-fill-color:#F8FAFC!important;
+  background:transparent!important;
+  background-image:none!important;
+  background-clip:border-box!important;
+  -webkit-background-clip:border-box!important;
+  opacity:1!important;
+  visibility:visible!important;
+  font-size:15px!important;
+  line-height:1.45!important;
+  font-weight:850!important;
+  letter-spacing:.1px!important;
+  text-shadow:0 1px 8px rgba(167,139,250,.18)!important;
+}
+#sellerPanel .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row>div>small,
+#sellerPanel #sellerOverviewBooksList .seller-overview-book-row>div>small,
+#sellerPanel .seller-overview-book-row>div>small{
+  color:#CBD5E1!important;
+  -webkit-text-fill-color:#CBD5E1!important;
+  opacity:1!important;
+  visibility:visible!important;
+}

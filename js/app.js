@@ -2255,6 +2255,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  loadSellerStudio=async function(){const result=await oldSellerRefresh.apply(this,arguments);await refreshSellerOrders().catch(e=>console.warn(e));return result;};
  window.addEventListener("online",()=>{refreshBuyerOrders();refreshSellerOrders();});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(!document.getElementById("lyricsChatOverlay")?.hidden)loadMessages();}});
+ styles();
  refreshTimer=setInterval(()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(activeOrder)loadMessages();}},15000);
  window.addEventListener("beforeunload",()=>{if(chatChannel)getAnnotationClient()?.removeChannel(chatChannel);clearInterval(refreshTimer);});
 })();

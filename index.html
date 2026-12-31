@@ -102,7 +102,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="css/style.css?v=295">
+<link rel="stylesheet" href="css/style.css?v=296">
 <link rel="stylesheet" href="css/seller-onboarding-premium.css?v=8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="razorpay-only-checkout">#manualPaymentModal.razorpay-only-checkout .payment-method-label,#manualPaymentModal.razorpay-only-checkout .payment-merchant,#manualPaymentModal.razorpay-only-checkout #paymentOpenUpi,#manualPaymentModal.razorpay-only-checkout #paymentHelpToggle,#manualPaymentModal.razorpay-only-checkout .payment-howto,#manualPaymentModal.razorpay-only-checkout #manualPaymentForm{display:none!important;visibility:hidden!important;pointer-events:none!important}#manualPaymentModal.razorpay-only-checkout .razorpay-checkout-option{display:block!important;visibility:visible!important}</style><style id="sellerAffiliateWalletStyles">
@@ -793,6 +793,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
   <div class="account-section-title"><div><span class="section-kicker">EBOOK LEARN · GROW TOGETHER</span><h3>Affiliate Program</h3><p class="account-help">Share your personal referral link and earn a 10% reward when a referred reader completes an eligible verified book payment.</p></div></div>
   <div id="affiliateAccountStatus" class="affiliate-account-status" role="status">Checking account type…</div>
   <div id="affiliateRewardNotice" class="affiliate-reward-notice">Earning Tokens are redeemable for eligible EBOOK LEARN books. Cash withdrawal is not available for Affiliate rewards.</div>
+  <section class="affiliate-reward-card" aria-label="Affiliate rewards"><div><span class="section-kicker">YOUR AFFILIATE REWARDS</span><h4>10% Commission Balance</h4><p>Earn from eligible verified payments made by readers you refer.</p></div><strong id="affiliateRewardBalance">ET —</strong><button type="button" id="affiliateJumpToRedeem" class="affiliate-action-btn">Redeem Books ↓</button></section>
   <div class="affiliate-share-card">
    <div class="affiliate-id-head"><div><small>YOUR UNIQUE AFFILIATE ID</small><strong id="affiliateCodeDisplay">Loading…</strong></div><button type="button" id="affiliateCopyCode" class="affiliate-action-btn">Copy ID</button></div>
    <label class="affiliate-link-label">Your personal Affiliate Link</label>
@@ -801,12 +802,12 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    <p class="affiliate-hint">New users who sign up through this link will have your affiliate ID attached to their account.</p>
   </div>
   <div class="affiliate-stats-grid affiliate-stats-premium">
-   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">↗</span><small>LINK CLICKS</small><strong id="affiliateClickCount">Not tracked</strong><span>Click analytics not enabled yet</span></article>
+   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">↗</span><small>LINK CLICKS</small><strong id="affiliateClickCount">0</strong><span>Unique referral link visits</span></article>
    <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">♙</span><small>REFERRALS</small><strong id="affiliateReferralCount">—</strong><span>Successful signups</span></article>
    <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">10%</span><small>REWARD RATE</small><strong>10%</strong><span>On eligible verified cash payments</span></article>
    <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">✦</span><small>REDEEMABLE BALANCE</small><strong id="affiliateTokenBalance">—</strong><span>Use tokens for eligible books</span></article>
   </div>
-  <section class="affiliate-store-card">
+  <section class="affiliate-store-card" id="affiliateRedeemSection">
    <div class="affiliate-store-heading"><div><span class="section-kicker">EXCLUSIVE TOKEN COLLECTION</span><h4>Token Redeem Store</h4><p>Unlock eligible books directly with your Earning Tokens. No UPI payment needed when your balance covers the full price.</p></div><span class="affiliate-store-mark">ET</span></div>
    <div class="affiliate-store-balance"><span>Available to spend</span><strong id="affiliateStoreBalance">ET —</strong></div>
    <div id="affiliateRedeemStore" class="affiliate-redeem-grid"><p class="affiliate-empty">Loading books available for token redemption…</p></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v336";
+const CACHE_NAME = "ebook-learn-offline-shell-v337";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -57,22 +57,22 @@ self.addEventListener("fetch", event => {
     || /\/seller-registration\.html$/i.test(path);
 
   if (isNavigation || isShellAsset) {
-    // Return the cached app shell immediately. The cache version is bumped
-    // with releases, so a newly installed worker already contains current files.
-    // Versioned CSS/JS URLs can reuse their pre-cached path without query strings.
+    // Network-first keeps published HTML/CSS/JS current after a release.
+    // Cached copies remain available as an offline fallback.
     event.respondWith((async () => {
-      const cached = await caches.match(request)
-        || await caches.match(isNavigation ? "./index.html" : path, { ignoreSearch: true });
-      if (cached) return cached;
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-cache" });
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(request, response.clone());
+          if (isNavigation) await cache.put("./index.html", response.clone());
+          else await cache.put(path, response.clone());
         }
         return response;
       } catch (_) {
-        return Response.error();
+        const cached = await caches.match(request)
+          || await caches.match(isNavigation ? "./index.html" : path, { ignoreSearch: true });
+        return cached || Response.error();
       }
     })());
     return;

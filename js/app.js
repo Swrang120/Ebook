@@ -1,4 +1,5 @@
-window.__EBOOK_APP_SOURCE_LOADED__=true;\nconst books=(window.EBOOK_BOOKS||[]).filter(book=>book&&book.id);let activeCategory="All",activeLanguage="All",categories=["All",...new Set(books.map(b=>b.category))],selectedBook=null,pageFlip=null,toastTimer,lastPageSoundAt=0,readerSoundEnabled=localStorage.getItem("ebook-page-sound")!=="off";const $=id=>document.getElementById(id);
+window.__EBOOK_APP_SOURCE_LOADED__=true;
+const books=(window.EBOOK_BOOKS||[]).filter(book=>book&&book.id);let activeCategory="All",activeLanguage="All",categories=["All",...new Set(books.map(b=>b.category))],selectedBook=null,pageFlip=null,toastTimer,lastPageSoundAt=0,readerSoundEnabled=localStorage.getItem("ebook-page-sound")!=="off";const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* Reliable delegated catalogue actions: card body opens details; every Buy CTA enters authenticated checkout. */
@@ -2494,4 +2495,4 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  const previousOpenPage=openPage;
  openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data}=await client?.auth.getSession();user=data?.session?.user||null;}catch{};adminCard.hidden=user?.email?.toLowerCase()!=="sboro3235@gmail.com";await loadSupportTickets();if(!adminCard.hidden)await loadAdminSupport();};
 })();
-\nwindow.__EBOOK_APP_READY__=true;\n
+window.__EBOOK_APP_READY__=true;

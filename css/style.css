@@ -8467,3 +8467,43 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
   opacity:1!important;
   visibility:visible!important;
 }
+
+
+/* FINAL seller overview book-row override.
+   The legacy seller-screen-open theme has higher selector specificity;
+   explicitly match that state so the dark card and title colors win. */
+#sellerPanel.seller-screen-open .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row,
+#sellerPanel.seller-screen-open #sellerOverviewBooksList .seller-overview-book-row,
+#sellerPanel.seller-screen-open .seller-overview-book-row{
+  background:#161B2E!important;
+  background-image:none!important;
+  color:#F8FAFC!important;
+  border:1px solid rgba(167,139,250,.38)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.28)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row>div>b,
+#sellerPanel.seller-screen-open #sellerOverviewBooksList .seller-overview-book-row>div>b,
+#sellerPanel.seller-screen-open .seller-overview-book-row>div>b{
+  color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;
+  opacity:1!important;
+  visibility:visible!important;
+  font-size:14px!important;
+  line-height:1.45!important;
+  font-weight:900!important;
+  text-shadow:0 1px 10px rgba(167,139,250,.22)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main #sellerOverviewBooksList .seller-overview-book-row>div>small,
+#sellerPanel.seller-screen-open #sellerOverviewBooksList .seller-overview-book-row>div>small,
+#sellerPanel.seller-screen-open .seller-overview-book-row>div>small{
+  color:#CBD5E1!important;
+  -webkit-text-fill-color:#CBD5E1!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+#sellerPanel.seller-screen-open #sellerOverviewBooksList .seller-overview-status-badge.approved{
+  color:#34D399!important;
+  -webkit-text-fill-color:#34D399!important;
+  background:#064E3B!important;
+  border:1px solid rgba(52,211,153,.35)!important;
+}

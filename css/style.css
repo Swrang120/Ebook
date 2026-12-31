@@ -8249,3 +8249,16 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #affiliateSection .affiliate-footnote{background:#161B2E!important;border:1px solid rgba(139,92,246,.2);border-radius:12px;padding:12px}
 #affiliateSection .affiliate-refresh-icon{background:#161B2E!important;color:#E9D5FF!important;border:1px solid rgba(139,92,246,.3)!important}
 @media(max-width:600px){#affiliateSection .affiliate-reward-card{grid-template-columns:1fr}#affiliateSection .affiliate-reward-card>strong{grid-row:2}#affiliateSection .affiliate-reward-card button{grid-column:1}#affiliateSection .affiliate-stat-card{padding-right:52px!important}}
+
+/* Seller affiliate accounts retain both redemption and wallet-backed withdrawal options. */
+#affiliateSection.affiliate-seller-view .affiliate-tokens-card,
+#affiliateSection.affiliate-seller-view .affiliate-activity-card,
+#affiliateSection.affiliate-seller-view .affiliate-footnote,
+#affiliateSection.affiliate-seller-view .affiliate-hint,
+#affiliateSection.affiliate-seller-view #affiliateStoreBalance,
+#affiliateSection.affiliate-seller-view #affiliateRedeemStore,
+#affiliateSection.affiliate-seller-view #affiliateRefreshIcon,
+#affiliateSection.affiliate-seller-view #affiliateRewardNotice,
+#affiliateSection.affiliate-seller-view #affiliateCopyCode{display:revert!important;visibility:visible!important}
+#affiliateSection.affiliate-seller-view #affiliateRedeemStore{display:grid!important}
+#affiliateSection.affiliate-seller-view #affiliateStoreBalance{display:flex!important}

@@ -1124,9 +1124,9 @@ let sellerProfile=null,sellerPayout=null;
 let sellerCertificateData=null;
 function sellerCertificateText(id,value){const el=$(id);if(el)el.textContent=value||"—";}
 async function loadSellerCertificate(){
- const notice=$("certificateNotice"),badge=$("certificateStatus"),card=$("sellerCertificateCard"),download=$("downloadSellerCertificate");
+ const notice=$("certificateNotice"),badge=$("certificateStatus"),card=$("sellerCertificateCard"),download=$("downloadSellerCertificate"),share=$("shareSellerCertificate");
  if(!notice||!badge||!card||!download)return;
- notice.hidden=false;card.hidden=true;download.disabled=true;badge.textContent="Checking status…";notice.textContent="Loading your verified seller details…";
+ notice.hidden=false;card.hidden=true;download.disabled=true;if(share)share.disabled=true;badge.textContent="Checking status…";notice.textContent="Loading your verified seller details…";
  try{
   const c=getAnnotationClient(),u=await currentAuthUser();if(!c||!u)throw new Error("Please sign in again to view your certificate.");
   const [{data:profile,error:profileError},{data:application,error:applicationError}]=await Promise.all([
@@ -1150,7 +1150,7 @@ async function loadSellerCertificate(){
   sellerCertificateText("certificateFee",fee+" · PAID");
   sellerCertificateText("certificatePayment","VERIFIED");
   sellerCertificateText("certificateValidity","VALID WHILE SELLER STATUS IS ACTIVE");
-  sellerCertificateData={sellerCode:profile.seller_code};badge.textContent="Active · Verified";notice.hidden=true;card.hidden=false;download.disabled=false;
+  sellerCertificateData={sellerCode:profile.seller_code};if(share)share.disabled=false;badge.textContent="Active · Verified";notice.hidden=true;card.hidden=false;download.disabled=false;
  }catch(error){badge.textContent="Unable to load";notice.textContent=error?.message||"Could not load certificate details. Please retry.";console.error("Seller certificate load failed:",error);}
 }
 async function downloadSellerCertificate(){
@@ -1158,12 +1158,13 @@ async function downloadSellerCertificate(){
  button.disabled=true;button.textContent="Preparing certificate…";
  try{
   if(!window.html2canvas)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";s.onload=resolve;s.onerror=()=>reject(new Error("Certificate image library could not load. Check your connection and retry."));document.head.appendChild(s);});
-  const canvas=await html2canvas(card,{scale:2,backgroundColor:"#f8f7fc",useCORS:true,logging:false});
+  const canvas=await html2canvas(card,{scale:2,backgroundColor:"#121629",useCORS:true,logging:false});
   const link=document.createElement("a");link.download="EBOOK-LEARN-Seller-Certificate-"+sellerCertificateData.sellerCode+".png";link.href=canvas.toDataURL("image/png");link.click();notify("Seller certificate downloaded successfully.");
  }catch(error){console.error(error);notify(error.message||"Could not download certificate.","error");}
- finally{button.disabled=false;button.textContent="↓ Download Certificate (PNG)";}
+ finally{button.disabled=false;button.textContent="↓ Download Certificate (PNG / PDF)";}
 }
 $("downloadSellerCertificate")?.addEventListener("click",downloadSellerCertificate);
+$("shareSellerCertificate")?.addEventListener("click",async()=>{if(!sellerCertificateData?.sellerCode)return;const url=location.origin+"/shop/"+encodeURIComponent(sellerCertificateData.sellerCode);try{if(navigator.share)await navigator.share({title:"EBOOK LEARN Seller Verification",text:"Verify this EBOOK LEARN seller profile.",url});else{await navigator.clipboard.writeText(url);notify("Verification link copied.");}}catch(error){if(error?.name!=="AbortError")notify("Could not share the verification link.","error");}});
 
 function moneyINR(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
 function sellerFeedback(message,error=false){const el=$("sellerBookFeedback");if(el){el.textContent=message;el.classList.toggle("error",error);}}

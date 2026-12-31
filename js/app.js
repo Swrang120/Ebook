@@ -2176,7 +2176,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   document.getElementById("lyricsChatOverlay").hidden=false;
   await loadMessages();await loadOrderRequests();
   if(chatChannel)client.removeChannel(chatChannel);
-  chatChannel=client.channel("lyrics-chat-"+orderId).on("postgres_changes",{event:"INSERT",schema:"public",table:"ebook_lyrics_order_messages",filter:"order_id=eq."+orderId},()=>{loadMessages();loadOrderRequests();}).subscribe();
+  chatChannel=client.channel("ebook-order-chat-"+orderId).on("postgres_changes",{event:"INSERT",schema:"public",table:"ebook_lyrics_order_messages",filter:"order_id=eq."+orderId},()=>loadMessages()).on("postgres_changes",{event:"*",schema:"public",table:"ebook_order_chat_requests",filter:"order_id=eq."+orderId},()=>loadOrderRequests()).subscribe();
  }
  async function loadOrderRequests(){
   if(!activeOrder)return;
@@ -2257,7 +2257,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  window.addEventListener("online",()=>{refreshBuyerOrders();refreshSellerOrders();});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(!document.getElementById("lyricsChatOverlay")?.hidden)loadMessages();}});
  styles();
- refreshTimer=setInterval(()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(activeOrder)loadMessages();}},15000);
+ refreshTimer=setInterval(()=>{if(!document.hidden){refreshBuyerOrders();refreshSellerOrders();if(activeOrder){loadMessages();loadOrderRequests();}}},15000);
  window.addEventListener("beforeunload",()=>{if(chatChannel)getAnnotationClient()?.removeChannel(chatChannel);clearInterval(refreshTimer);});
 })();
 

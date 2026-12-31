@@ -2164,7 +2164,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
    host.innerHTML='<section id="sellerLyricsOrders" class="lyrics-order-panel"><h4>Verified orders · Buyer conversations</h4>'+((data||[]).length?(data||[]).map(p=>orderRow(p,booksById.get(String(p.book_id)),"seller")).join(""):'<small>No verified paid orders are linked to this seller account yet.</small>')+'</section>';
   }catch(error){console.error("Seller verified order conversations:",error);host.innerHTML='<div class="seller-empty seller-chat-load-error">Verified orders could not load: '+safe(error.message||"Database request failed")+'. Apply the seller-order read policy migration in Supabase.</div>';}
  }
- async function openChat(orderId,title){ async function openChat(orderId,title){
+ async function openChat(orderId,title){
   const client=getAnnotationClient(),user=await currentAuthUser();if(!client||!user)throw new Error("Please sign in again.");
   const {data:order,error}=await client.from("ebook_payments").select("id,user_id,seller_id,status,completed_at,chat_locked_at,book_id").eq("id",orderId).maybeSingle();
   if(error)throw error;if(!order||!["verified","completed"].includes(order.status))throw new Error("Only verified paid orders can open private chat.");

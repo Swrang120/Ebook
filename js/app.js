@@ -2106,7 +2106,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  const bucket="ebook-lyrics-order-chat",maxBytes=5*1024*1024;
  let activeOrder=null,chatChannel=null,refreshTimer=null;
  const safe=s=>esc(String(s??""));
- const contactText=s=>/(?:^|\D)(?:\+?91[\s.-]?)?[6-9]\d{9}(?:\D|$)|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/|www\.|wa\.me|whatsapp|telegram|t\.me|instagram|instagr\.am|facebook|fb\.com|messenger|snapchat|discord\.gg|twitter\.com|x\.com|youtube\.com|tiktok\.com|call me|phone number|mobile number|(^|[\\s])@[a-z0-9_.]{2,30}|(?:[a-z0-9-]+\.)+(?:com|net|org|in|io|co|me|app|dev|xyz)(?:\/[^\s]*)?/i.test(String(s||""));
+ const contactText=s=>/(?:^|\D)(?:\+?91[\s.-]?)?[6-9]\d{9}(?:\D|$)|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/|www\.|wa\.me|whatsapp|telegram|t\.me|instagram|instagr\.am|facebook|fb\.com|messenger|snapchat|discord\.gg|twitter\.com|x\.com|youtube\.com|tiktok\.com|call me|phone number|mobile number|(^|[\s])@[a-z0-9_.]{2,30}|(?:[a-z0-9-]+\.)+(?:com|net|org|in|io|co|me|app|dev|xyz)(?:\/[^\s]*)?/i.test(String(s||""));
  function styles(){
   if(document.getElementById("lyricsChatStyles"))return;
   const st=document.createElement("style");st.id="lyricsChatStyles";st.textContent=`

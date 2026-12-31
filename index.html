@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=344",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=345",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -508,6 +508,50 @@ svg{max-width:100%;vertical-align:middle}
  #sellerPanel.seller-screen-open{background:#f5f7fb!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main{padding-bottom:90px!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-card{padding:15px!important}
+}
+</style>
+
+
+<style id="sellerFinanceWalletFinalContrast">
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]),
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden])>#sellerWallet{
+ background:#0B0D17!important;background-color:#0B0D17!important;color:#FFFFFF!important;color-scheme:dark!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) #sellerWallet,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-balance-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-breakdown-grid>article,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-bank-compact,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-withdraw-form,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-payout-form{
+ background:#161B2E!important;background-color:#161B2E!important;color:#FFFFFF!important;
+ border-color:rgba(148,163,184,.22)!important;box-shadow:0 10px 28px rgba(0,0,0,.22)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .seller-view-back{
+ background:#161B2E!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1px solid rgba(148,163,184,.22)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-breakdown-grid>article:first-child strong{
+ color:#34D399!important;-webkit-text-fill-color:#34D399!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-breakdown-grid>article:nth-child(2) strong{
+ color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-bank-compact :where(small,strong,b,span:not(.wallet-bank-saved)){
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-bank-compact .wallet-bank-saved{
+ background:#064E3B!important;color:#34D399!important;-webkit-text-fill-color:#34D399!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-withdraw-form input,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-payout-form input{
+ background:#0F1322!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1px solid #334155!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-withdraw-form button.auth-submit,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) .wallet-payout-form button.auth-submit{
+ background:linear-gradient(120deg,#7C3AED,#6D28D9)!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1px solid #8B5CF6!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]) :where(h4,h5,b,strong,label){
+ color:#FFFFFF!important;
 }
 </style>
 

@@ -102,7 +102,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="css/style.css?v=291">
+<link rel="stylesheet" href="css/style.css?v=292">
 <link rel="stylesheet" href="css/seller-onboarding-premium.css?v=8">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="razorpay-only-checkout">#manualPaymentModal.razorpay-only-checkout .payment-method-label,#manualPaymentModal.razorpay-only-checkout .payment-merchant,#manualPaymentModal.razorpay-only-checkout #paymentOpenUpi,#manualPaymentModal.razorpay-only-checkout #paymentHelpToggle,#manualPaymentModal.razorpay-only-checkout .payment-howto,#manualPaymentModal.razorpay-only-checkout #manualPaymentForm{display:none!important;visibility:hidden!important;pointer-events:none!important}#manualPaymentModal.razorpay-only-checkout .razorpay-checkout-option{display:block!important;visibility:visible!important}</style></head>
@@ -404,17 +404,21 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
  <button type="button" class="dashboard-metric-card dashboard-marks-metric" data-account-tab="highlights"><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span><b id="dashboardMarksCount">0</b><small>Notes &amp; bookmarks</small><em id="dashboardMarksSummary">Your reading notes appear here</em></button>
  </div><div class="dashboard-library-preview"><div class="dashboard-library-heading"><h4>Your Active Books</h4><div class="dashboard-library-actions"><button type="button" class="library-refresh-btn" data-retry-library aria-label="Refresh your active books" title="Refresh library">↻</button><button type="button" data-account-tab="purchases">View all →</button></div></div><div id="dashboardBookshelf" class="dashboard-bookshelf" aria-live="polite" aria-busy="true"><div class="library-skeleton-grid" aria-label="Loading your library"><span class="library-skeleton-card"></span><span class="library-skeleton-card"></span></div></div></div></section>
  <section class="account-section affiliate-account-section" id="affiliateSection" hidden>
-  <div class="account-section-title"><div><span class="section-kicker">EBOOK LEARN · GROW TOGETHER</span><h3>Affiliate</h3><p class="account-help">Share your personal link. When a referred reader completes a verified book payment, you earn 10% of the cash-paid amount as Earning Tokens.</p></div></div>
+  <div class="account-section-title"><div><span class="section-kicker">EBOOK LEARN · GROW TOGETHER</span><h3>Affiliate Program</h3><p class="account-help">Share your personal referral link and earn a 10% reward when a referred reader completes an eligible verified book payment.</p></div></div>
+  <div id="affiliateAccountStatus" class="affiliate-account-status" role="status">Checking account type…</div>
+  <div id="affiliateRewardNotice" class="affiliate-reward-notice">Earning Tokens are redeemable for eligible EBOOK LEARN books. Cash withdrawal is not available for Affiliate rewards.</div>
   <div class="affiliate-share-card">
    <div class="affiliate-id-head"><div><small>YOUR UNIQUE AFFILIATE ID</small><strong id="affiliateCodeDisplay">Loading…</strong></div><button type="button" id="affiliateCopyCode" class="affiliate-action-btn">Copy ID</button></div>
    <label class="affiliate-link-label">Your personal Affiliate Link</label>
    <div class="affiliate-link-row"><input id="affiliateLinkInput" type="text" readonly aria-label="Your affiliate link"><button type="button" id="affiliateCopyLink" class="affiliate-action-btn">Copy Link</button></div>
-   <button type="button" id="affiliateShareButton" class="affiliate-share-btn">↗ Share Affiliate Link</button>
+   <button type="button" id="affiliateShareButton" class="affiliate-share-btn">↗ Share Referral Link</button>
    <p class="affiliate-hint">New users who sign up through this link will have your affiliate ID attached to their account.</p>
   </div>
   <div class="affiliate-stats-grid affiliate-stats-premium">
-   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">↗</span><small>REFERRED READERS</small><strong id="affiliateReferralCount">—</strong><span>Successful signups</span></article>
-   <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">✦</span><small>EARNING TOKENS</small><strong id="affiliateTokenBalance">—</strong><span>Ready to redeem books</span></article>
+   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">↗</span><small>LINK CLICKS</small><strong id="affiliateClickCount">Not tracked</strong><span>Click analytics not enabled yet</span></article>
+   <article class="affiliate-stat-card affiliate-readers-card"><span class="affiliate-stat-icon">♙</span><small>REFERRALS</small><strong id="affiliateReferralCount">—</strong><span>Successful signups</span></article>
+   <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">10%</span><small>REWARD RATE</small><strong>10%</strong><span>On eligible verified cash payments</span></article>
+   <article class="affiliate-stat-card affiliate-tokens-card"><span class="affiliate-stat-icon">✦</span><small>REDEEMABLE BALANCE</small><strong id="affiliateTokenBalance">—</strong><span>Use tokens for eligible books</span></article>
   </div>
   <section class="affiliate-store-card">
    <div class="affiliate-store-heading"><div><span class="section-kicker">EXCLUSIVE TOKEN COLLECTION</span><h4>Token Redeem Store</h4><p>Unlock eligible books directly with your Earning Tokens. No UPI payment needed when your balance covers the full price.</p></div><span class="affiliate-store-mark">ET</span></div>
@@ -429,7 +433,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    <section id="affiliateReferralsPanel" class="affiliate-tab-panel" role="tabpanel" aria-labelledby="affiliateReferralsTab"><div id="affiliateReferralList" class="affiliate-list-body"><p class="affiliate-empty">Loading referred readers…</p></div></section>
    <section id="affiliateHistoryPanel" class="affiliate-tab-panel" role="tabpanel" aria-labelledby="affiliateHistoryTab" hidden><div id="affiliateLedgerList" class="affiliate-list-body"><p class="affiliate-empty">Loading token history…</p></div></section>
   </section>
-  <p class="affiliate-footnote">Earning Tokens are platform credits only. They cannot be withdrawn as cash or transferred to another user. They can be used only for eligible EBOOK LEARN books.</p>
+  <p class="affiliate-footnote">Affiliate rewards are platform credits, not cash. They cannot be withdrawn or transferred and can be redeemed for eligible EBOOK LEARN books.</p>
   <button type="button" id="affiliateRefreshIcon" class="affiliate-refresh-icon" aria-label="Refresh Affiliate summary" title="Refresh summary">↻</button>
  </section>
  <section class="account-section" id="highlightsSection" hidden><div class="account-section-title"><div><span class="section-kicker">YOUR READING COLLECTION</span><h3>Saved Highlights &amp; Notes</h3><p class="account-help">Lines and pages you have saved while reading.</p></div><span class="purchase-count" id="marksCount">0 saved</span></div><div id="myMarksList" class="my-marks-list"><div class="marks-empty">Loading your saved reading items…</div></div></section>

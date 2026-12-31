@@ -8216,3 +8216,36 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  }
  #sellerPanel.seller-screen-open .seller-certificate-view .certificate-signature-mark{font-size:23px!important}
 }
+
+
+/* Affiliate page midnight navy theme and reward layout */
+#affiliateSection{background:#0B0D17!important;color:#F8FAFC!important;border:1px solid rgba(148,163,184,.14)!important;border-radius:22px!important;padding:clamp(16px,3vw,28px)!important}
+#affiliateSection .account-section-title h3,#affiliateSection h4{color:#F8FAFC!important}
+#affiliateSection .account-section-title p,#affiliateSection .affiliate-hint,#affiliateSection .affiliate-footnote,#affiliateSection .affiliate-store-heading p{color:#CBD5E1!important}
+#affiliateSection .affiliate-account-status{display:inline-flex;align-items:center;background:#161B2E!important;color:#86EFAC!important;border:1px solid rgba(134,239,172,.25)!important;border-radius:999px;padding:9px 13px;font-weight:800}
+#affiliateSection .affiliate-reward-notice,#affiliateSection .affiliate-share-card,#affiliateSection .affiliate-stat-card,#affiliateSection .affiliate-store-card,#affiliateSection .affiliate-activity-card,#affiliateSection .affiliate-reward-card{background:#161B2E!important;color:#F8FAFC!important;border:1px solid rgba(139,92,246,.25)!important;box-shadow:0 12px 32px rgba(0,0,0,.2)!important}
+#affiliateSection .affiliate-reward-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 18px;margin:16px 0;padding:20px;border-radius:18px}
+#affiliateSection .affiliate-reward-card h4{margin:6px 0;font-size:17px}
+#affiliateSection .affiliate-reward-card p{margin:0;color:#CBD5E1!important;font-size:12px;line-height:1.5}
+#affiliateSection .affiliate-reward-card>strong{color:#FDE68A!important;font-size:clamp(22px,4vw,30px);white-space:nowrap}
+#affiliateSection .affiliate-reward-card button{grid-column:1/-1;width:100%;background:linear-gradient(100deg,#7C3AED,#4F46E5)!important;color:#fff!important;border:0!important}
+#affiliateSection .affiliate-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important}
+#affiliateSection .affiliate-stat-card{position:relative;min-width:0;min-height:122px;padding:20px 58px 18px 18px!important;overflow:hidden}
+#affiliateSection .affiliate-stat-card .affiliate-stat-icon{position:absolute!important;top:16px!important;right:16px!important;left:auto!important;z-index:1!important;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(124,58,237,.16);color:#C4B5FD!important;font-weight:900}
+#affiliateSection .affiliate-stat-card small{display:block;color:#CBD5E1!important}
+#affiliateSection .affiliate-stat-card strong{display:block;color:#fff!important;font-size:26px;overflow-wrap:anywhere}
+#affiliateSection .affiliate-stat-card>span:last-child{color:#AAB4C8!important}
+#affiliateSection .affiliate-share-card p,#affiliateSection .affiliate-store-card p,#affiliateSection .affiliate-list-body p{color:#CBD5E1!important}
+#affiliateSection .affiliate-store-balance{background:#0B0D17!important;border:1px solid rgba(139,92,246,.25)!important;color:#CBD5E1!important}
+#affiliateSection .affiliate-store-balance strong{color:#FDE68A!important}
+#affiliateSection .affiliate-redeem-book{background:#0B0D17!important;border:1px solid rgba(148,163,184,.18)!important;color:#F8FAFC!important}
+#affiliateSection .affiliate-redeem-info>strong,#affiliateSection .affiliate-redeem-info>span{color:#F8FAFC!important}
+#affiliateSection .affiliate-tabs{background:#0B0D17!important}
+#affiliateSection .affiliate-tab{color:#CBD5E1!important}
+#affiliateSection .affiliate-tab.active{background:#31205D!important;color:#fff!important}
+#affiliateSection .affiliate-history-row{border-color:rgba(148,163,184,.15)!important}
+#affiliateSection .affiliate-history-row strong{color:#F8FAFC!important}
+#affiliateSection .affiliate-history-row small{color:#AAB4C8!important}
+#affiliateSection .affiliate-footnote{background:#161B2E!important;border:1px solid rgba(139,92,246,.2);border-radius:12px;padding:12px}
+#affiliateSection .affiliate-refresh-icon{background:#161B2E!important;color:#E9D5FF!important;border:1px solid rgba(139,92,246,.3)!important}
+@media(max-width:600px){#affiliateSection .affiliate-reward-card{grid-template-columns:1fr}#affiliateSection .affiliate-reward-card>strong{grid-row:2}#affiliateSection .affiliate-reward-card button{grid-column:1}#affiliateSection .affiliate-stat-card{padding-right:52px!important}}

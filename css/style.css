@@ -8518,3 +8518,83 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-history-item{min-width:0!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .withdrawal-reference-row{gap:8px!important;flex-wrap:wrap!important}
 }
+
+
+/* Earning History premium fintech layout and controls — v2 */
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-summary{
+ background:linear-gradient(135deg,#2E1065 0%,#1E1B4B 100%)!important;
+ border:1px solid rgba(245,158,11,.3)!important;
+ border-radius:18px!important;padding:20px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-top:16px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown>span{
+ display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;
+ padding:11px 12px!important;border-radius:12px!important;background:rgba(15,19,34,.48)!important;border:1px solid rgba(221,214,254,.16)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown small{
+ color:#DDD6FE!important;font-size:9px!important;letter-spacing:.8px!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown b{
+ color:#FFFFFF!important;font-size:16px!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-bar{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;width:100%!important;
+ background:#161B2E!important;border:1px solid rgba(139,92,246,.2)!important;padding:13px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-presets{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:column!important;
+ flex-wrap:nowrap!important;gap:8px!important;width:100%!important;min-width:0!important;
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn{
+ min-width:0!important;width:100%!important;min-height:40px!important;padding:0 5px!important;
+ border:1px solid rgba(148,163,184,.14)!important;border-radius:999px!important;
+ background:#0F1322!important;color:#CBD5E1!important;font-size:clamp(9px,2.5vw,11px)!important;
+ box-shadow:none!important;white-space:nowrap!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn.active,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn[aria-pressed="true"]{
+ background:#7C3AED!important;color:#FFFFFF!important;border-color:#7C3AED!important;
+ box-shadow:0 5px 16px rgba(124,58,237,.28)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;width:100%!important;
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom>div{
+ display:flex!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] #earningCustomDays{
+ flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;
+ background:#0F1322!important;color:#FFFFFF!important;border:1px solid #334155!important;border-radius:10px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom button{
+ flex:0 0 auto!important;min-width:76px!important;border-radius:10px!important;background:#7C3AED!important;color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>div small{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-kind-pill{
+ display:inline-flex!important;align-items:center!important;padding:3px 7px!important;border-radius:999px!important;
+ background:#1E293B!important;color:#CBD5E1!important;font-size:9px!important;font-weight:800!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-kind-pill.affiliate{
+ background:rgba(124,58,237,.18)!important;color:#DDD6FE!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-empty-state{
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:9px!important;
+ min-height:170px!important;justify-content:center!important;padding:24px 16px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-empty-icon{
+ display:grid!important;place-items:center!important;width:54px!important;height:54px!important;
+ border-radius:16px!important;background:rgba(124,58,237,.16)!important;color:#C4B5FD!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-empty-icon svg{
+ width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;
+}
+@media(max-width:380px){
+ #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn{font-size:9px!important}
+ #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown b{font-size:14px!important}
+}

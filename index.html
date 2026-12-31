@@ -1,11 +1,12 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">\n<script id="ebook-sw-refresh-bootstrap">
+<meta charset="UTF-8">
+<script id="ebook-sw-refresh-bootstrap">
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=339",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=340",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -961,7 +962,7 @@ svg{max-width:100%;vertical-align:middle}
   "js/auth.js?v=97",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=289",
+  "js/app.js?v=290",
   "js/owner-admin.js?v=13"
  ];
  scripts.forEach((src,index)=>{
@@ -978,7 +979,7 @@ svg{max-width:100%;vertical-align:middle}
    script.onerror=()=>{
     if(!script.dataset.cdnFallback){
      script.dataset.cdnFallback="1";
-     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=289";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=290";
     }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
    };
    script.onload=()=>setTimeout(()=>{

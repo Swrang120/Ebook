@@ -111,7 +111,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="/css/style.css?v=314" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=310'">
+<link rel="stylesheet" href="/css/style.css?v=315" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=310'">
 <link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=10" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="ebook-critical-visual-failsafe">
@@ -1006,7 +1006,7 @@ svg{max-width:100%;vertical-align:middle}
   "js/auth.js?v=97",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=295",
+  "js/app.js?v=296",
   "js/owner-admin.js?v=13"
  ];
  scripts.forEach((src,index)=>{
@@ -1023,7 +1023,7 @@ svg{max-width:100%;vertical-align:middle}
    script.onerror=()=>{
     if(!script.dataset.cdnFallback){
      script.dataset.cdnFallback="1";
-     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=295";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=296";
     }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
    };
    script.onload=()=>setTimeout(()=>{

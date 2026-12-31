@@ -2244,7 +2244,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   page.classList.remove("open");page.setAttribute("aria-hidden","true");
   document.body.classList.remove("ebook-support-open");
  };
- const openPage=async()=>{
+ let openPage=async()=>{
   $("sidebarClose")?.click();
 
   page.classList.add("open");page.setAttribute("aria-hidden","false");

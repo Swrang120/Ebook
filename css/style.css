@@ -987,3 +987,74 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 #sellerPanel .seller-profile-back{background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(139,92,246,.28)!important;box-shadow:none!important;text-decoration:none!important}
 #sellerPanel .seller-profile-actions:after,#sellerPanel .seller-profile-back:after{display:none!important;content:none!important}
 @media(max-width:420px){#sellerPanel .seller-shop-profile-card .seller-shop-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}#sellerPanel .seller-shop-profile-card .seller-shop-logo-option{min-height:98px!important;padding:8px 3px!important}#sellerPanel .seller-shop-profile-card .seller-shop-logo-preview{width:50px!important;height:50px!important}}
+
+
+/* Seller Finance wallet: isolated midnight-navy premium theme. */
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]){
+  background:#0B0D17!important;color:#FFFFFF!important;color-scheme:dark!important;
+  padding:16px!important;border-radius:18px!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .seller-wallet-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .seller-card{
+  background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(148,163,184,.2)!important;
+  box-shadow:0 12px 32px rgba(0,0,0,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] :where(h1,h2,h3,h4,h5,h6,b,strong,label){
+  color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] :where(p,small,.section-kicker,.wallet-heading .seller-status-pill){
+  color:#CBD5E1!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .seller-view-back{
+  background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(148,163,184,.22)!important;
+  box-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article{
+  background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(148,163,184,.2)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article:first-child strong{
+  color:#34D399!important;-webkit-text-fill-color:#34D399!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article:nth-child(2) strong{
+  color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;font-weight:850!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article small{
+  color:#CBD5E1!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article span{
+  color:#94A3B8!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-bank-compact{
+  background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(148,163,184,.22)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-bank-compact :where(strong,b,span:not(.wallet-bank-saved),small){
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-bank-compact .wallet-bank-saved{
+  background:#064E3B!important;color:#34D399!important;-webkit-text-fill-color:#34D399!important;
+  border:1px solid rgba(52,211,153,.28)!important;border-radius:999px!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-withdraw-form{
+  background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(148,163,184,.2)!important;
+  border-radius:16px!important;padding:16px!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-withdraw-form label{
+  color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-withdraw-form input{
+  background:#0F1322!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+  border:1px solid #334155!important;caret-color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-withdraw-form input::placeholder{
+  color:#94A3B8!important;-webkit-text-fill-color:#94A3B8!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-withdraw-form button.auth-submit{
+  background:linear-gradient(120deg,#7C3AED,#6D28D9)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;border:1px solid #8B5CF6!important;
+  box-shadow:0 8px 20px rgba(124,58,237,.24)!important;
+}
+@media(max-width:600px){
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"]:not([hidden]){padding:10px!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid{gap:10px!important}
+ #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="wallet"] .wallet-breakdown-grid>article{min-width:0!important}
+}

@@ -323,6 +323,19 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
    </form>
    <section class="ebook-support-success" id="supportSuccess" hidden><span class="ebook-support-success-icon">✓</span><h2>Ticket submitted successfully</h2><p>Your request has been received. Keep this ticket number for future reference.</p><strong id="supportTicketConfirmed">#EBL-2026-0000</strong><button type="button" id="supportNewTicket">Create another ticket</button></section>
   </section>
+  <section class="ebook-support-card ebook-support-history" id="supportHistoryCard">
+   <div class="ebook-support-card-head"><div><span class="ebook-support-kicker">YOUR SUPPORT SPACE</span><h2>My Support Tickets</h2><p>Track replies and continue the same conversation.</p></div><button type="button" class="ebook-support-refresh" id="supportRefresh">↻ Refresh</button></div>
+   <div class="support-stat-grid" id="supportStats"><article><strong id="supportTotalTickets">0</strong><span>Total tickets</span></article><article><strong id="supportTotalMessages">0</strong><span>Total messages</span></article><article><strong id="supportPendingCount">0</strong><span>Awaiting reply</span></article></div>
+   <div class="support-ticket-layout"><div class="support-ticket-list-wrap"><div class="support-list-heading"><b>Ticket history</b><span id="supportTicketCount">0 tickets</span></div><div class="support-ticket-list" id="supportTicketList"><p class="support-empty">Sign in to view your support history.</p></div></div>
+    <section class="support-conversation" id="supportConversation"><div class="support-conversation-empty"><span>✉</span><b>Select a ticket</b><small>Your conversation will appear here.</small></div></section>
+   </div>
+  </section>
+  <section class="ebook-support-card support-admin-card" id="supportAdminCard" hidden>
+   <div class="ebook-support-card-head"><div><span class="ebook-support-kicker">OWNER WORKSPACE</span><h2>Support Admin Desk</h2><p>Review customer tickets and reply from EBOOK LEARN.</p></div><span class="ebook-support-shield">✓</span></div>
+   <div class="support-admin-toolbar"><button type="button" id="supportAdminRefresh">↻ Refresh Inbox</button><button type="button" id="supportGmailSync">↻ Sync Gmail Replies</button></div>
+   <p class="support-admin-note" id="supportAdminFeedback">Admin-only workspace. Gmail sync requires mailbox OAuth secrets to be configured on the server.</p>
+   <div class="support-ticket-list" id="supportAdminList"><p class="support-empty">Loading admin inbox…</p></div>
+  </section>
   <p class="ebook-support-footnote">EBOOK LEARN · READ · LEARN · GROW</p>
  </div>
 </main>

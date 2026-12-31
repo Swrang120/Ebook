@@ -2114,7 +2114,75 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   .lyrics-order-panel h4{margin:0 0 12px;color:#F8FAFC}.lyrics-order-panel>small{color:#CBD5E1}.lyrics-order-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:13px 0;border-top:1px solid rgba(148,163,184,.16)}.lyrics-order-row>div{min-width:0;flex:1}.lyrics-order-row strong,.lyrics-order-row small{display:block}.lyrics-order-row strong{color:#F8FAFC}.lyrics-order-row small{color:#AAB4C8;margin-top:4px}.lyrics-chat-open,.lyrics-chat-send,.lyrics-chat-complete,.lyrics-chat-request-btn{border:1px solid rgba(167,139,250,.28);border-radius:10px;padding:10px 14px;background:#4F46E5;color:#fff;font-weight:700}.lyrics-chat-request-btn.remove{background:#92400E;border-color:#F59E0B}
   .lyrics-chat-overlay[hidden],.lyrics-chat-compose[hidden],.lyrics-chat-closed[hidden]{display:none!important}
   .lyrics-chat-overlay{position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,.82);display:flex;align-items:center;justify-content:center;padding:14px}.lyrics-chat-box{width:min(100%,680px);height:min(88vh,760px);background:#0B0D17;color:#F8FAFC;border:1px solid rgba(139,92,246,.28);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 70px #0009}.lyrics-chat-head{padding:16px 18px;border-bottom:1px solid rgba(148,163,184,.18);display:flex;gap:12px;justify-content:space-between;align-items:center;background:#161B2E}.lyrics-chat-head strong{display:block;color:#fff}.lyrics-chat-head small{color:#CBD5E1}.lyrics-chat-close{flex:none;border:1px solid rgba(148,163,184,.2);background:#0B0D17;color:#E2E8F0;border-radius:9px;padding:8px 12px}.lyrics-chat-messages{flex:1;overflow:auto;padding:16px;background:#0B0D17}.lyrics-chat-message{max-width:88%;margin:8px 0;padding:11px 13px;background:#161B2E;color:#F8FAFC;border:1px solid rgba(148,163,184,.18);border-radius:14px;overflow-wrap:anywhere}.lyrics-chat-message.mine{margin-left:auto;background:#29204A;border-color:rgba(167,139,250,.25)}.lyrics-chat-message small{display:block;color:#AAB4C8;margin-top:6px}.lyrics-chat-message a{color:#C4B5FD}.lyrics-chat-compose{padding:12px;border-top:1px solid rgba(148,163,184,.18);display:grid;gap:8px;background:#161B2E}.lyrics-chat-compose textarea,.lyrics-chat-request-details{width:100%;min-height:68px;resize:vertical;border:1px solid rgba(148,163,184,.25);background:#0B0D17;color:#F8FAFC;border-radius:11px;padding:10px}.lyrics-chat-compose textarea::placeholder,.lyrics-chat-request-details::placeholder{color:#94A3B8}.lyrics-chat-compose-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lyrics-chat-compose input[type=file]{max-width:100%;font-size:12px;color:#CBD5E1}.lyrics-chat-note{font-size:11px;color:#AAB4C8}.lyrics-chat-closed{padding:12px;background:#302513;color:#FDE68A;font-size:13px}.lyrics-chat-requests{padding:12px;border-top:1px solid rgba(148,163,184,.18);background:#111525;max-height:32vh;overflow:auto}.lyrics-chat-requests h5{margin:0 0 8px;color:#fff}.lyrics-chat-request{padding:10px;margin:8px 0;background:#161B2E;border:1px solid rgba(139,92,246,.22);border-radius:12px}.lyrics-chat-request p,.lyrics-chat-request small{color:#CBD5E1}.lyrics-chat-request-actions{display:flex;gap:8px;flex-wrap:wrap}.lyrics-chat-request-btn:disabled{opacity:.5}
-  #sellerPanel [data-seller-view="orderChat"] .history-page-heading>.seller-status-pill{background:#161B2E!important;color:#C4B5FD!important;border:1px solid rgba(139,92,246,.3)!important;white-space:nowrap;flex:none;max-width:100%;margin-left:auto}
+  /* Premium order cards and chat controls */
+  #sellerPanel [data-seller-view="orderChat"] .history-page-heading>.seller-status-pill{
+    background:rgba(139,92,246,.15)!important;color:#E9D5FF!important;-webkit-text-fill-color:#E9D5FF!important;
+    border:1px solid #8B5CF6!important;border-radius:999px!important;padding:7px 12px!important;font-weight:700!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .seller-view-back{
+    background:#161B2E!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+    border:1px solid rgba(139,92,246,.3)!important;border-radius:11px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel{
+    margin:18px 0!important;padding:16px!important;background:#0B0D17!important;
+    border:1px solid rgba(139,92,246,.25)!important;border-radius:16px!important;color:#FFFFFF!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel h4{
+    color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:800!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-row{
+    display:flex!important;align-items:center!important;gap:13px!important;flex-wrap:wrap!important;
+    padding:14px!important;margin:10px 0!important;background:#161B2E!important;
+    border:1px solid rgba(139,92,246,.25)!important;border-radius:14px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-cover{
+    width:58px!important;height:78px!important;flex:0 0 58px!important;overflow:hidden!important;
+    border-radius:8px!important;background:#252044!important;border:1px solid rgba(167,139,250,.35)!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-cover img{
+    display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-cover-fallback{
+    color:#E9D5FF!important;font-size:24px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-info{
+    min-width:150px!important;flex:1 1 180px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-info>strong{
+    display:block!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+    font-size:16px!important;line-height:1.4!important;font-weight:800!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-meta{
+    display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;margin-top:9px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-status{
+    display:inline-flex!important;align-items:center!important;padding:5px 8px!important;border-radius:999px!important;
+    background:#064E3B!important;color:#34D399!important;-webkit-text-fill-color:#34D399!important;
+    font-size:11px!important;font-weight:800!important;border:1px solid rgba(52,211,153,.22)!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-id{
+    display:inline-flex!important;padding:5px 8px!important;border-radius:999px!important;
+    background:rgba(234,204,65,.10)!important;color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;
+    border:1px solid rgba(234,204,65,.25)!important;font-size:11px!important;font-weight:800!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-date{
+    display:block!important;margin-top:8px!important;color:#94A3B8!important;
+    -webkit-text-fill-color:#94A3B8!important;font-size:12px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-chat-open{
+    flex:0 0 auto!important;background:linear-gradient(110deg,#7C3AED 0%,#4F46E5 100%)!important;
+    background-image:linear-gradient(110deg,#7C3AED 0%,#4F46E5 100%)!important;
+    color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-weight:600!important;
+    border:1px solid rgba(196,181,253,.55)!important;border-radius:11px!important;
+    box-shadow:0 7px 18px rgba(79,70,229,.25)!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-chat-open:focus-visible{
+    outline:2px solid #C4B5FD!important;outline-offset:3px!important;
+  }
+  #sellerPanel [data-seller-view="orderChat"] .lyrics-order-panel>small{
+    color:#CBD5E1!important;-webkit-text-fill-color:#CBD5E1!important;
+  }
   #sellerPanel .seller-menu-toggle,#sellerPanel .seller-sidebar-close,#sellerPanel .seller-view-back{background:#161B2E!important;color:#E2E8F0!important;border:1px solid rgba(139,92,246,.28)!important;border-radius:10px!important;box-shadow:none!important}#sellerPanel .seller-menu-toggle span{background:#E2E8F0!important}
   @media(max-width:520px){.lyrics-chat-overlay{padding:0}.lyrics-chat-box{height:100%;width:100%;border-radius:0}.lyrics-order-row{align-items:stretch;flex-direction:column}.lyrics-order-row button{width:100%}.lyrics-chat-head{padding:13px}.lyrics-chat-requests{max-height:30vh}}
   `;document.head.appendChild(st);

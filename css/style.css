@@ -9251,3 +9251,39 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel .seller-dashboard-main .seller-overview-identity-card{flex-wrap:wrap!important}
  #sellerPanel .seller-dashboard-main .seller-overview-withdraw{width:100%!important}
 }
+
+
+/* Compact, click-to-expand premium withdrawal history cards */
+#sellerPanel .wallet-history-list{gap:9px}
+#sellerPanel .withdrawal-day-group{gap:6px}
+#sellerPanel .withdrawal-day-heading{padding:3px 2px}
+#sellerPanel .withdrawal-day-heading b{color:#aeb8d0;font-size:10px;font-weight:750}
+#sellerPanel .withdrawal-day-heading small{color:#77839d;font-size:9px}
+#sellerPanel .withdrawal-history-item{padding:0;overflow:hidden;border:1px solid #29334b;border-radius:13px;background:linear-gradient(145deg,#171f32 0%,#121a2b 100%);box-shadow:0 5px 16px #02061730;transition:border-color .18s ease,box-shadow .18s ease}
+#sellerPanel .withdrawal-history-item.is-expanded{border-color:#6550a5;box-shadow:0 8px 22px #080b1d66}
+#sellerPanel .withdrawal-summary-toggle{display:flex;width:100%;min-height:58px;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border:0;background:transparent;color:#f4f6ff;text-align:left;cursor:pointer}
+#sellerPanel .withdrawal-summary-main{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:4px}
+#sellerPanel .withdrawal-summary-main .withdrawal-reference{max-width:100%;overflow:hidden;color:#aeb9d3;font-size:10px;font-weight:750;letter-spacing:.25px;text-overflow:ellipsis;white-space:nowrap}
+#sellerPanel .withdrawal-summary-main strong{color:#f8fafc;font-size:17px;font-weight:850;letter-spacing:-.3px;line-height:1.2}
+#sellerPanel .withdrawal-summary-side{display:flex;flex:0 0 auto;align-items:center;gap:9px}
+#sellerPanel .withdrawal-summary-side .withdrawal-status{padding:5px 8px;font-size:8px;letter-spacing:.35px}
+#sellerPanel .withdrawal-expand-icon{display:grid;width:23px;height:23px;place-items:center;border:1px solid #34405b;border-radius:8px;color:#b8a7ff;font-size:16px;line-height:1;transition:transform .18s ease}
+#sellerPanel .withdrawal-history-item.is-expanded .withdrawal-expand-icon{transform:rotate(180deg)}
+#sellerPanel .withdrawal-details{padding:0 13px 12px;border-top:1px solid #29334b}
+#sellerPanel .withdrawal-details[hidden]{display:none!important}
+#sellerPanel .withdrawal-details .withdrawal-reference-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px}
+#sellerPanel .withdrawal-details .withdrawal-history-top{margin:8px 0 4px}
+#sellerPanel .withdrawal-details .withdrawal-history-top>b{color:#f8fafc;font-size:15px}
+#sellerPanel .withdrawal-details .withdrawal-meta{color:#98a5bf;font-size:10px}
+#sellerPanel .withdrawal-details .withdrawal-copy-id{border:1px solid #55448d;border-radius:8px;background:#292044;color:#d7c8ff;padding:6px 9px;font-size:9px;font-weight:800}
+#sellerPanel .withdrawal-details .withdrawal-refund-note{background:#123526;color:#8be0b0;border:1px solid #1f6041}
+#sellerPanel .withdrawal-details .withdrawal-team-note{margin-top:8px;padding:9px;border:1px solid #3d345f;border-radius:9px;background:#211c38;color:#d9d0f5}
+#sellerPanel .withdrawal-details .withdrawal-team-note p{margin:3px 0 0;color:#c3badf;font-size:10px;line-height:1.5}
+#sellerPanel .withdrawal-summary-toggle:focus-visible{outline:2px solid #a78bfa;outline-offset:-3px;border-radius:12px}
+@media(max-width:520px){
+ #sellerPanel .withdrawal-summary-toggle{min-height:54px;padding:10px 11px}
+ #sellerPanel .withdrawal-summary-main strong{font-size:16px}
+ #sellerPanel .withdrawal-summary-side{gap:6px}
+ #sellerPanel .withdrawal-summary-side .withdrawal-status{max-width:none;font-size:7px;padding:5px 6px}
+ #sellerPanel .withdrawal-details{padding:0 11px 11px}
+}

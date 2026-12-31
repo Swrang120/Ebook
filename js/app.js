@@ -2325,4 +2325,51 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
   resetTicket();page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
  });
+
+ const historyList=$("supportTicketList"),conversation=$("supportConversation"),adminCard=$("supportAdminCard"),adminList=$("supportAdminList");
+ let supportTickets=[],selectedSupportTicket="",supportAdminMode=false;
+ const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const supportCall=async(action,extra={})=>{
+  const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Support service unavailable. Please refresh.");
+  const {data,error}=await client.functions.invoke("support-center",{body:{action,...extra}});
+  if(error)throw new Error(data?.error||error.message||"Support request failed.");
+  if(!data?.ok)throw new Error(data?.error||"Support request failed.");return data;
+ };
+ const ticketState=t=>String(t.support_state||t.status||"pending").toLowerCase();
+ const stateLabel=s=>({pending:"Pending",seen:"Seen",replied:"Replied",closed:"Closed"}[s]||"Pending");
+ const renderStats=()=>{
+  const total=supportTickets.length,messages=supportTickets.reduce((n,t)=>n+Number(t.message_count||1),0),pending=supportTickets.filter(t=>["pending","seen"].includes(ticketState(t))).length;
+  $("supportTotalTickets").textContent=total;$("supportTotalMessages").textContent=messages;$("supportPendingCount").textContent=pending;$("supportTicketCount").textContent=total+" tickets";
+ };
+ const renderTicketList=(target,rows,admin=false)=>{
+  if(!rows.length){target.innerHTML='<p class="support-empty">No support tickets yet.</p>';return;}
+  target.innerHTML=rows.map(t=>'<button type="button" class="support-ticket-row '+(t.id===selectedSupportTicket?'active':'')+'" data-support-ticket="'+escapeHtml(t.id)+'"><span class="support-ticket-row-top"><b>'+escapeHtml(t.ticket_number||"Support ticket")+'</b><i class="support-state '+escapeHtml(ticketState(t))+'">'+stateLabel(ticketState(t))+'</i></span><strong>'+escapeHtml(t.subject)+'</strong><small>'+(admin?escapeHtml(t.customer_name||t.customer_email)+" · ":"")+escapeHtml(t.category||"General")+' · '+Number(t.message_count||1)+' messages</small><time>'+new Date(t.created_at).toLocaleDateString()+'</time></button>').join("");
+  target.querySelectorAll("[data-support-ticket]").forEach(button=>button.addEventListener("click",()=>openSupportConversation(button.dataset.supportTicket,admin)));
+ };
+ const loadSupportTickets=async()=>{
+  try{const data=await supportCall("list");supportTickets=data.tickets||[];renderStats();renderTicketList(historyList,supportTickets,false);}
+  catch(error){historyList.innerHTML='<p class="support-empty">'+escapeHtml(error.message)+'</p>';}
+ };
+ const openSupportConversation=async(id,admin=false)=>{
+  selectedSupportTicket=id;supportAdminMode=admin;
+  const target=admin?adminList:historyList;const rows=admin?(window.__supportAdminTickets||[]):supportTickets;renderTicketList(target,rows,admin);
+  conversation.innerHTML='<div class="support-loading">Loading conversation…</div>';
+  try{
+   if(admin)await supportCall("admin-seen",{ticketId:id});
+   const data=await supportCall("detail",{ticketId:id}),t=data.ticket;
+   conversation.innerHTML='<header class="support-conversation-head"><div><small>'+escapeHtml(t.ticket_number)+'</small><h3>'+escapeHtml(t.subject)+'</h3><span>'+escapeHtml(t.customer_email||"")+'</span></div><i class="support-state '+escapeHtml(ticketState(t))+'">'+stateLabel(ticketState(t))+'</i></header><div class="support-message-stream">'+(data.messages||[]).map(m=>'<article class="support-message '+(m.sender_type==="support"?'from-support':'from-customer')+'"><header><b>'+escapeHtml(m.sender_name|| (m.sender_type==="support"?"Support":"You"))+'</b><time>'+new Date(m.created_at).toLocaleString()+'</time></header><p>'+escapeHtml(m.body).replace(/\n/g,"<br>")+'</p></article>').join("")+'</div>'+(ticketState(t)==="closed"&&!admin?'<p class="support-closed-note">This ticket is closed. Create a new ticket if you need more help.</p>':'<form class="support-reply-form" id="supportReplyForm"><textarea id="supportReplyText" maxlength="5000" rows="3" placeholder="'+(admin?'Write a reply to the customer…':'Reply to this ticket…')+'" required></textarea><button type="submit">'+(admin?'Send Support Reply':'Send Reply')+' →</button></form>')+(admin?'<button type="button" class="support-close-ticket" id="supportCloseTicket">Close Ticket</button>':'<button type="button" class="support-delete-ticket" id="supportDeleteTicket">Delete from my history</button>');
+   const reply=$("supportReplyForm");reply?.addEventListener("submit",async e=>{e.preventDefault();const text=$("supportReplyText").value.trim();if(text.length<2)return;const btn=reply.querySelector("button");btn.disabled=true;try{await supportCall(admin?"admin-reply":"reply",{ticketId:id,message:text});await openSupportConversation(id,admin);await loadSupportTickets();if(admin)await loadAdminSupport();}catch(err){btn.disabled=false;alert(err.message);}});
+   $("supportDeleteTicket")?.addEventListener("click",async()=>{if(!confirm("Delete this ticket from your history?"))return;try{await supportCall("delete",{ticketId:id});selectedSupportTicket="";conversation.innerHTML='<div class="support-conversation-empty"><span>✓</span><b>Ticket removed</b></div>';await loadSupportTickets();}catch(err){alert(err.message);}});
+   $("supportCloseTicket")?.addEventListener("click",async()=>{if(!confirm("Close this support ticket?"))return;try{await supportCall("admin-close",{ticketId:id});await loadAdminSupport();await openSupportConversation(id,true);}catch(err){alert(err.message);}});
+  }catch(error){conversation.innerHTML='<p class="support-empty">'+escapeHtml(error.message)+'</p>';}
+ };
+ const loadAdminSupport=async()=>{
+  try{const data=await supportCall("admin-list");window.__supportAdminTickets=data.tickets||[];renderTicketList(adminList,window.__supportAdminTickets,true);}
+  catch(error){adminList.innerHTML='<p class="support-empty">'+escapeHtml(error.message)+'</p>';}
+ };
+ $("supportRefresh")?.addEventListener("click",loadSupportTickets);
+ $("supportAdminRefresh")?.addEventListener("click",loadAdminSupport);
+ $("supportGmailSync")?.addEventListener("click",async()=>{const status=$("supportAdminFeedback");status.textContent="Checking Gmail connection…";try{const result=await supportCall("gmail-sync");status.textContent="Imported "+result.imported+" Gmail replies. Skipped "+result.skipped+" messages.";await loadAdminSupport();}catch(error){status.textContent=error.message;}});
+ const previousOpenPage=openPage;
+ openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data}=await client?.auth.getSession();user=data?.session?.user||null;}catch{};adminCard.hidden=user?.email?.toLowerCase()!=="sboro3235@gmail.com";await loadSupportTickets();if(!adminCard.hidden)await loadAdminSupport();};
 })();

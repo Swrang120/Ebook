@@ -8974,7 +8974,7 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel.seller-screen-open .seller-dashboard-main .wallet-bank-details .saved{
   background:#064E3B!important;color:#34D399!important;border:1px solid #10B981!important;
 }
-#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawal-history"] .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"] .seller-card,
 #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="history"] .seller-card{
   background:#141A2B!important;
 }

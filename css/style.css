@@ -7983,3 +7983,116 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 #sellerPanel.seller-screen-open .seller-dashboard-main :is(.seller-card,.seller-row,.seller-empty) :is(h1,h2,h3,h4,h5,strong,b,label){
  text-shadow:none!important;opacity:1!important
 }
+
+
+/* EARNING HISTORY — dedicated Midnight Navy / Royal Purple theme.
+   Scoped only to Seller Dashboard's earnings view to avoid legacy light-theme collisions. */
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"]{
+  color:#F8FAFC!important;
+  color-scheme:dark!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] > .seller-card{
+  background:#0B0D17!important;
+  color:#F8FAFC!important;
+  border:1px solid rgba(139,92,246,.25)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .history-page-heading h4{
+  color:#F8FAFC!important;text-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .history-page-heading p,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .history-page-heading .section-kicker{
+  color:#CBD5E1!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] #earningHistoryCount{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  min-height:30px;padding:6px 11px!important;border-radius:999px!important;
+  background:#161B2E!important;color:#FDE68A!important;
+  border:1px solid rgba(139,92,246,.35)!important;
+  font-weight:800!important;opacity:1!important;text-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-summary{
+  background:linear-gradient(135deg,#2E1065 0%,#1E1B4B 100%)!important;
+  color:#FFFFFF!important;border:1px solid rgba(167,139,250,.35)!important;
+  box-shadow:0 12px 30px rgba(46,16,101,.28)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-summary small{
+  color:#DDD6FE!important;font-weight:850!important;letter-spacing:1.35px!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-summary strong{
+  color:#FFFFFF!important;font-size:clamp(25px,4vw,32px)!important;
+  font-weight:850!important;text-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-bar,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-presets,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom{
+  background:#161B2E!important;color:#E2E8F0!important;
+  border-color:rgba(139,92,246,.25)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-bar{
+  padding:13px!important;border:1px solid rgba(139,92,246,.25)!important;
+  border-radius:15px!important;box-shadow:none!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom label,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-custom span{
+  color:#CBD5E1!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn{
+  background:#1E293B!important;color:#E2E8F0!important;
+  border:1px solid rgba(148,163,184,.25)!important;
+  box-shadow:none!important;font-weight:750!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn.active,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn[aria-pressed="true"]{
+  background:#7C3AED!important;color:#FFFFFF!important;
+  border:1px solid #A78BFA!important;box-shadow:0 5px 16px rgba(124,58,237,.28)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] #earningApplyCustom{
+  background:#7C3AED!important;color:#FFFFFF!important;
+  border:1px solid #A78BFA!important;font-weight:850!important;
+  box-shadow:0 5px 16px rgba(124,58,237,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] #earningCustomDays{
+  background:#0B0D17!important;color:#FFFFFF!important;
+  border:1px solid rgba(167,139,250,.5)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-list{
+  background:transparent!important;color:#F8FAFC!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-list:empty:after{
+  content:"No earnings found";display:block;padding:22px 16px;
+  background:#161B2E;color:#CBD5E1;border:1px solid rgba(139,92,246,.25);
+  border-radius:14px;text-align:center;font-weight:650;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item{
+  background:#161B2E!important;color:#F8FAFC!important;
+  border:1px solid rgba(139,92,246,.25)!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.18)!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>div b{
+  color:#F8FAFC!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>div small{
+  color:#AAB6CC!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>strong{
+  color:#86EFAC!important;
+}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>strong.earning-reversed,
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-history-item>p{
+  color:#FDA4AF!important;
+}
+#sellerPanel.seller-screen-open .seller-menu-toggle,
+#sellerPanel.seller-screen-open #sellerSidebarClose{
+  background:#161B2E!important;color:#FFFFFF!important;
+  border:1px solid rgba(139,92,246,.35)!important;
+}
+#sellerPanel.seller-screen-open .seller-menu-toggle span{background:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] button:focus-visible{
+  outline:2px solid #C4B5FD!important;outline-offset:2px!important;
+}
+@media(max-width:600px){
+  #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] > .seller-card{padding:14px!important}
+  #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-presets{display:flex;flex-wrap:wrap;gap:8px!important}
+  #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn{flex:1 1 95px;min-height:42px}
+}

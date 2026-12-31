@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8">\n<script id="ebook-sw-refresh-bootstrap">
+(async()=>{
+ try{
+  if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
+  const reg=await navigator.serviceWorker.register("/sw.js?v=339",{scope:"/",updateViaCache:"none"});
+  await reg.update();
+ }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101326">
 <title>EBOOK LEARN — Digital Books in Hindi, Assamese &amp; English</title>
@@ -953,7 +961,7 @@ svg{max-width:100%;vertical-align:middle}
   "js/auth.js?v=97",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=288",
+  "js/app.js?v=289",
   "js/owner-admin.js?v=13"
  ];
  scripts.forEach((src,index)=>{
@@ -966,6 +974,20 @@ svg{max-width:100%;vertical-align:middle}
     if(!fallbackUsed){fallbackUsed=true;script.src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js";}
     else console.error("Supabase SDK could not be loaded from either CDN.");
    };
+  }else if(index===6){
+   script.onerror=()=>{
+    if(!script.dataset.cdnFallback){
+     script.dataset.cdnFallback="1";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=289";
+    }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
+   };
+   script.onload=()=>setTimeout(()=>{
+    if(!window.__EBOOK_APP_READY__){
+     console.error("EBOOK LEARN app script loaded but did not finish initialization.");
+     let notice=document.getElementById("ebook-app-init-error");
+     if(!notice){notice=document.createElement("div");notice.id="ebook-app-init-error";notice.setAttribute("role","alert");notice.style.cssText="position:fixed;z-index:999999;left:12px;right:12px;top:12px;padding:14px 16px;border-radius:14px;background:#7f1d1d;color:#fff;font:600 14px/1.45 system-ui;box-shadow:0 8px 28px #0008";notice.textContent="EBOOK LEARN could not finish loading. Please refresh once; if this continues, send this screen to support.";document.body.appendChild(notice);}
+    }
+   },1800);
   }else{
    script.onerror=()=>console.error("Application resource failed to load:",src);
   }

@@ -7433,3 +7433,31 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  .ebook-founder-story p{font-size:11px;line-height:1.75}
 }
 @media(prefers-reduced-motion:reduce){.ebook-founder-story{animation:none}.ebook-founder-details-icon{transition:none}}
+
+
+/* Seller overview: restore original light-card / dark-text contrast. */
+#sellerPanel .seller-overview-identity-card{color:#202236!important;background:linear-gradient(135deg,#fbfcff,#eef1f8)!important;border:1px solid #d8deeb!important}
+#sellerPanel .seller-overview-identity-copy>strong{color:#202236!important}
+#sellerPanel .seller-overview-verified{color:#586174!important}
+#sellerPanel .seller-overview-identity-copy>small{color:#68738a!important}
+#sellerPanel .seller-overview-seller-id{color:#3c4663!important;background:#e5e9f7!important;border-color:#c9d2ec!important}
+#sellerPanel .seller-overview-seller-id span{color:#5d6885!important}
+#sellerPanel .seller-overview-seller-id b{color:#27365e!important}
+#sellerPanel .seller-overview-edit{color:#51449a!important;background:#fff!important;border:1px solid #aaa4d2!important}
+#sellerPanel .seller-overview-wallet-card{color:#fff!important}
+#sellerPanel .seller-overview-wallet-copy>span{color:#eee9ff!important}
+#sellerPanel .seller-overview-wallet-copy>strong{color:#fff!important}
+#sellerPanel .seller-overview-wallet-copy>small{color:#e0d9f5!important}
+#sellerPanel .seller-overview-withdraw{color:#30265f!important;background:#fff!important}
+#sellerPanel .seller-overview-quick-stats article{color:#202236!important;background:linear-gradient(145deg,#fbfcff,#eef1f7)!important;border:1px solid #d8deeb!important}
+#sellerPanel .seller-overview-quick-stats article>strong{color:#202236!important}
+#sellerPanel .seller-overview-quick-stats article>span{color:#586174!important}
+#sellerPanel .seller-overview-books-heading h4{color:#f8faff!important}
+#sellerPanel .seller-overview-books-heading>button{color:#c7d2fe!important}
+#sellerPanel .seller-overview-book-row{color:#202236!important;background:linear-gradient(135deg,#fbfcff,#f0f2f8)!important;border:1px solid #d8deeb!important}
+#sellerPanel .seller-overview-book-row>div>b{color:#202236!important}
+#sellerPanel .seller-overview-book-row>div>small{color:#626d82!important}
+#sellerPanel .seller-overview-status-badge.approved{color:#176b43!important;background:#d8f3e4!important}
+#sellerPanel .seller-overview-status-badge.pending{color:#805a0a!important;background:#fff0c7!important}
+#sellerPanel .seller-overview-status-badge.rejected{color:#9b2634!important;background:#fde2e5!important}
+#sellerPanel .seller-overview-status-badge.paused{color:#50566a!important;background:#e7e9ef!important}

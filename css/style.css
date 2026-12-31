@@ -1215,7 +1215,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-empty-icon svg{width:34px!important;height:34px!important}
 #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-empty-state>b{color:#F8FAFC!important;font-size:15px!important}
 #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-empty-state>small{color:#94A3B8!important}
-#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-earning-error{color:#FCA5A5!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .seller-earning-error{color:#FCA5A5!important}
 @media(max-width:520px){
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-filter-custom{align-items:stretch!important;flex-direction:column!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-filter-custom>div{justify-content:flex-start!important}

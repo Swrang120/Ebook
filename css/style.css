@@ -8935,3 +8935,15 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-filter-custom{align-items:stretch!important;flex-direction:column!important}
  #sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="earnings"] .earning-filter-custom>div{justify-content:flex-start!important}
 }
+
+
+/* Critical icon sizing failsafe: navigation SVGs stay compact even if a theme rule is unavailable. */
+.nav-icon,.account-tab-icon,.sidebar-item-icon,.top-search-button,.icon-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.nav-icon svg,.account-tab-icon svg,.sidebar-item-icon svg,.top-search-button svg,.icon-btn svg,
+.mobile-bottom-nav svg,.account-fixed-bottom-nav svg,.seller-dashboard-nav svg,
+a[aria-label] svg,button[aria-label] svg{
+ width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;
+ max-width:20px!important;max-height:20px!important;flex:0 0 20px!important;
+}
+.mobile-bottom-nav .nav-icon svg,.account-fixed-bottom-nav .nav-icon svg{width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;max-width:22px!important;max-height:22px!important;flex-basis:22px!important}
+#brandPreloader svg{width:20px!important;height:20px!important;max-width:20px!important;max-height:20px!important}

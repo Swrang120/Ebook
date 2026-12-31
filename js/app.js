@@ -2132,13 +2132,23 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  function chatWritable(order){return ["verified","completed"].includes(order.status)&&(!order.completed_at||Date.now()<new Date(order.completed_at).getTime()+48*3600000);}
  async function orderBooks(client,rows){
   const ids=[...new Set(rows.map(r=>r.book_id).filter(Boolean))];if(!ids.length)return new Map();
-  const {data,error}=await client.from("ebook_seller_books").select("id,title,category,status").in("id",ids);
-  if(error)throw error;return new Map((data||[]).map(b=>[String(b.id),b]));
+  const {data,error}=await client.from("ebook_seller_books").select("id,title,author_name,category,cover_path,status").in("id",ids);
+  if(error)throw error;
+  return new Map((data||[]).map(b=>{
+   const cover=b.cover_path?client.storage.from("ebook-seller-covers").getPublicUrl(b.cover_path).data?.publicUrl||"": "";
+   return [String(b.id),{...b,cover_url:cover}];
+  }));
  }
  function orderRow(order,book,role){
   const deadline=order.completed_at?new Date(new Date(order.completed_at).getTime()+48*3600000):null;
-  const subtitle=order.status==="completed"?(deadline&&Date.now()<deadline.getTime()?"Completed · chat closes "+deadline.toLocaleString():"Completed · read-only"):"Verified · chat open";
-  return '<article class="lyrics-order-row"><div><strong>'+safe(book?.title||"Purchased item")+'</strong><small>'+safe(book?.category||"Digital order")+' · '+safe(subtitle)+' · Order '+safe(String(order.id).slice(0,8).toUpperCase())+'</small></div><button type="button" class="lyrics-chat-open" data-lyrics-chat="'+safe(order.id)+'" data-lyrics-title="'+safe(book?.title||"Purchased item")+'">Open private chat →</button></article>';
+  const completed=order.status==="completed";
+  const statusLabel=completed?"● Completed · Chat "+(deadline&&Date.now()<deadline.getTime()?"Open":"Read-only"):"● Verified · Chat Open";
+  const orderCode=String(order.id).slice(0,8).toUpperCase();
+  const dateValue=order.created_at?new Date(order.created_at):null;
+  const dateLabel=dateValue&&!Number.isNaN(dateValue.getTime())?dateValue.toLocaleString(undefined,{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Date unavailable";
+  const title=book?.title||"Purchased item";
+  const cover=book?.cover_url?'<img src="'+safe(book.cover_url)+'" alt="'+safe(title)+' cover" loading="lazy">':'<span class="lyrics-order-cover-fallback" aria-hidden="true">▤</span>';
+  return '<article class="lyrics-order-row"><div class="lyrics-order-cover">'+cover+'</div><div class="lyrics-order-info"><strong>'+safe(title)+'</strong><div class="lyrics-order-meta"><span class="lyrics-order-status">'+safe(statusLabel)+'</span><span class="lyrics-order-id">Order #'+safe(orderCode)+'</span></div><small class="lyrics-order-date">'+safe(dateLabel)+'</small></div><button type="button" class="lyrics-chat-open" data-lyrics-chat="'+safe(order.id)+'" data-lyrics-title="'+safe(title)+'">Open Private Chat →</button></article>';
  }
  async function refreshBuyerOrders(){
   const client=getAnnotationClient(),user=await currentAuthUser().catch(()=>null);if(!client||!user)return;

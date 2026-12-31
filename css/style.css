@@ -8598,3 +8598,67 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-filter-btn{font-size:9px!important}
  #sellerPanel.seller-screen-open .seller-view[data-seller-view="earnings"] .earning-source-breakdown b{font-size:14px!important}
 }
+
+
+
+/* Withdrawal History — final high-specificity dark theme enforcement */
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-history-item,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-history-item.withdrawal-card-success,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-history-item.withdrawal-card-rejected,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-history-item.withdrawal-card-pending{
+ background:#161B2E!important;background-color:#161B2E!important;color:#FFFFFF!important;
+ border:1px solid rgba(148,163,184,.2)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-reference,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-reference-row .withdrawal-reference{
+ background:#0F1322!important;background-color:#0F1322!important;color:#E2E8F0!important;
+ -webkit-text-fill-color:#E2E8F0!important;border:1px solid #334155!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) button.withdrawal-copy-id,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-reference-row button{
+ background:#7C3AED!important;background-color:#7C3AED!important;color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;border:1px solid #8B5CF6!important;
+ opacity:1!important;visibility:visible!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-refund-note{
+ background:rgba(6,78,59,.35)!important;background-color:rgba(6,78,59,.35)!important;
+ border:1px solid #10B981!important;color:#6EE7B7!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-refund-note *,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-refund-note span{
+ color:#6EE7B7!important;-webkit-text-fill-color:#6EE7B7!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-team-note{
+ background:#1E293B!important;background-color:#1E293B!important;
+ border:1px solid rgba(245,158,11,.3)!important;color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-team-note b,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-team-note strong,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-team-note-icon{
+ color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-team-note p{
+ color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-status-success{
+ background:#064E3B!important;background-color:#064E3B!important;color:#34D399!important;
+ -webkit-text-fill-color:#34D399!important;border:1px solid rgba(52,211,153,.25)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-status-rejected{
+ background:#450A0A!important;background-color:#450A0A!important;color:#FCA5A5!important;
+ -webkit-text-fill-color:#FCA5A5!important;border:1px solid rgba(252,165,165,.25)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .withdrawal-status-pending{
+ background:#422006!important;background-color:#422006!important;color:#FDE68A!important;
+ -webkit-text-fill-color:#FDE68A!important;border:1px solid rgba(253,230,138,.24)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) button.seller-view-back,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .seller-view-back{
+ background:#161B2E!important;background-color:#161B2E!important;color:#FFFFFF!important;
+ -webkit-text-fill-color:#FFFFFF!important;border:1px solid rgba(148,163,184,.22)!important;
+ opacity:1!important;visibility:visible!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .seller-view-back *,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view[data-seller-view="withdrawalHistory"]:not([hidden]) .seller-view-back svg{
+ color:#FFFFFF!important;fill:none!important;stroke:#FFFFFF!important;
+}

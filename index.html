@@ -111,7 +111,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="/css/style.css?v=325" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=325'">
+<link rel="stylesheet" href="/css/style.css?v=326" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=326'">
 <link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=10" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="ebook-critical-visual-failsafe">
@@ -454,6 +454,88 @@ svg{max-width:100%;vertical-align:middle}
 }
 </style>
 
+<style>
+
+/* v326 · Seller Dashboard six-section visual correction */
+#sellerPanel.seller-screen-open{background:#0B0D17!important;color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main,
+#sellerPanel.seller-screen-open .seller-section,
+#sellerPanel.seller-screen-open .seller-view{background:#0B0D17!important;color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-section-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-view>.seller-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-shop-profile-card,
+#sellerPanel.seller-screen-open .seller-dashboard-main #sellerSubmit,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-wizard-panel,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-identity-live-preview,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-audience-stat,
+#sellerPanel.seller-screen-open .seller-dashboard-main .wallet-breakdown-grid>article,
+#sellerPanel.seller-screen-open .seller-dashboard-main .wallet-bank-compact,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-row,
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-empty{
+ background:#161B2E!important;color:#FFFFFF!important;border:1px solid rgba(139,92,246,.25)!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-main .seller-overview-withdraw{
+ background:#F59E0B!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+ border:1px solid rgba(253,224,71,.35)!important;box-shadow:0 7px 20px rgba(245,158,11,.2)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-identity-card:after{display:none!important;content:none!important}
+#sellerPanel.seller-screen-open .seller-overview-identity-copy>small{display:none!important}
+#sellerPanel.seller-screen-open .seller-overview-seller-id>span{display:none!important}
+#sellerPanel.seller-screen-open .seller-overview-seller-id{grid-column:1/-1!important;grid-row:2!important;padding:7px 12px!important}
+#sellerPanel.seller-screen-open .seller-overview-identity-copy{grid-template-columns:minmax(0,1fr) auto!important}
+#sellerPanel.seller-screen-open .seller-overview-verified{grid-column:2!important;grid-row:1!important}
+#sellerPanel.seller-screen-open .seller-overview-identity-copy>strong{grid-column:1!important;grid-row:1!important}
+#sellerPanel.seller-screen-open .seller-stats-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important}
+#sellerPanel.seller-screen-open .seller-stats-grid>div{min-width:0!important;background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-stats-grid small,
+#sellerPanel.seller-screen-open .seller-stats-grid b{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-overview-wallet-card{background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open .wallet-withdraw-form label{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .wallet-withdraw-form input{background:#0B0D17!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border:1px solid rgba(139,92,246,.35)!important}
+#sellerPanel.seller-screen-open .wallet-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#sellerPanel.seller-screen-open .wallet-breakdown-grid>article{background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open #walletTotalWithdrawn{color:#34D399!important;-webkit-text-fill-color:#34D399!important;font-weight:900!important}
+#sellerPanel.seller-screen-open #walletPendingClearance{color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;font-weight:900!important}
+#sellerPanel.seller-screen-open .wallet-bank-check{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:50%!important;background:rgba(16,185,129,.16)!important;border:1px solid rgba(52,211,153,.5)!important;color:#34D399!important;font-size:16px!important;font-weight:900!important}
+#sellerPanel.seller-screen-open .wallet-bank-compact{background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open .seller-shop-logo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#sellerPanel.seller-screen-open .seller-shop-logo-option{min-height:116px!important;background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-shop-logo-option .seller-shop-logo-preview{width:84px!important;height:84px!important;overflow:hidden!important;border-radius:50%!important}
+#sellerPanel.seller-screen-open .seller-shop-logo-option .creator-avatar-art{width:100%!important;height:100%!important;transform:scale(1.2)!important;transform-origin:center!important}
+#sellerPanel.seller-screen-open .seller-shop-logo-option small{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-identity-preview-book{grid-template-columns:56px minmax(0,1fr) auto!important;align-items:start!important;gap:12px!important}
+#sellerPanel.seller-screen-open .seller-identity-preview-cover{margin-right:0!important}
+#sellerPanel.seller-screen-open .seller-identity-preview-book-title{min-width:0!important;margin-top:0!important;padding-top:2px!important;line-height:1.45!important;overflow-wrap:anywhere!important}
+#sellerPanel.seller-screen-open .seller-premium-badge.published{background:#064E3B!important;color:#34D399!important;border-color:rgba(52,211,153,.3)!important}
+#sellerPanel.seller-screen-open .seller-audience-summary{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+#sellerPanel.seller-screen-open .seller-audience-stat{min-width:0!important;background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open .seller-audience-book-list{padding-bottom:24px!important}
+#sellerPanel.seller-screen-open .seller-audience-book-row{padding-bottom:24px!important}
+#sellerPanel.seller-screen-open .seller-view[data-seller-view="submit"] #sellerSubmit{background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;box-shadow:none!important}
+#sellerPanel.seller-screen-open #sellerBookForm{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;padding:0!important}
+#sellerPanel.seller-screen-open .seller-wizard-stepper{background:#0B0D17!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open .seller-wizard-step{color:#FFFFFF!important;font-size:14px!important;font-weight:800!important}
+#sellerPanel.seller-screen-open .seller-wizard-step b,
+#sellerPanel.seller-screen-open .seller-wizard-step.active b{color:#FFFFFF!important;font-size:14px!important}
+#sellerPanel.seller-screen-open .seller-wizard-panel{background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important}
+#sellerPanel.seller-screen-open .seller-wizard-panel label{color:#FFFFFF!important}
+#sellerPanel.seller-screen-open .seller-dashboard-main button:not(.seller-overview-edit){-webkit-tap-highlight-color:transparent}
+@media(max-width:520px){
+ #sellerPanel.seller-screen-open .seller-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #sellerPanel.seller-screen-open .seller-stats-grid>div{padding:10px 6px!important}
+ #sellerPanel.seller-screen-open .seller-stats-grid small{font-size:8px!important;line-height:1.25!important}
+ #sellerPanel.seller-screen-open .seller-stats-grid b{font-size:clamp(13px,3.8vw,18px)!important}
+ #sellerPanel.seller-screen-open .seller-shop-logo-option .seller-shop-logo-preview{width:72px!important;height:72px!important}
+ #sellerPanel.seller-screen-open .seller-shop-logo-option{min-height:106px!important}
+ #sellerPanel.seller-screen-open .seller-identity-preview-book{grid-template-columns:48px minmax(0,1fr) auto!important;gap:12px!important}
+ #sellerPanel.seller-screen-open .seller-audience-summary{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #sellerPanel.seller-screen-open .seller-audience-stat{padding:10px 7px!important;min-height:130px!important}
+ #sellerPanel.seller-screen-open .seller-audience-stat>small{font-size:7px!important;letter-spacing:.25px!important;line-height:1.3!important}
+ #sellerPanel.seller-screen-open .seller-audience-stat>strong{font-size:20px!important}
+}
+
+</style>
 </head>
 <body class="app-loading">
 <noscript><style>body.app-loading>:not(#brandPreloader){visibility:visible!important}#brandPreloader{display:none!important}</style><p style="padding:12px 20px;text-align:center">Enable JavaScript to use book previews, sign-in and checkout. The featured catalogue is shown below.</p></noscript>

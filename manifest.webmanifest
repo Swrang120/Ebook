@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Ebook Library",
-  "short_name": "Ebook",
-  "description": "A mobile-first digital reading library.",
+  "name": "EBOOK LEARN",
+  "short_name": "EBOOK",
+  "description": "Discover digital books and publish your own creator shop with EBOOK LEARN.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

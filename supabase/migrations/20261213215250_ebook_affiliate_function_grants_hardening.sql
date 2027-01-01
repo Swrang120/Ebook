@@ -1,3 +1,4 @@
+
 -- Restrict affiliate and wallet RPCs to signed-in users.
 -- Trigger-only SECURITY DEFINER functions must not be callable through PostgREST.
 revoke all on function public.ebook_available_tokens(uuid) from public, anon, authenticated;

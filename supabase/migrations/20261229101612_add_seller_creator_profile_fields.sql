@@ -1,0 +1,1 @@
+alter table public.ebook_seller_applications add column if not exists primary_language text not null default 'Multiple', add column if not exists country_region text not null default 'India', add column if not exists pen_name_bio text not null default '';

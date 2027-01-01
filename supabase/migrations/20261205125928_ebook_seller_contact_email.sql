@@ -1,0 +1,1 @@
+alter table public.ebook_seller_profiles add column if not exists contact_email text not null default '';

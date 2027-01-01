@@ -1,0 +1,2 @@
+REVOKE ALL ON FUNCTION public.ebook_seller_edit_book_details(text,text,text,text,text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.ebook_seller_edit_book_details(text,text,text,text,text) TO authenticated;

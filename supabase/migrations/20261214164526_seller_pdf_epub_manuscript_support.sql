@@ -1,4 +1,3 @@
--- Extend seller manuscript formats without changing existing TXT records.
 alter table public.ebook_seller_books
  drop constraint if exists ebook_seller_books_manuscript_type_check;
 alter table public.ebook_seller_books

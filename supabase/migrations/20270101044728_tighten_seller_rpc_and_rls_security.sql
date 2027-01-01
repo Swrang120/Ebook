@@ -1,3 +1,4 @@
+
 CREATE OR REPLACE FUNCTION public.ebook_is_active_seller(p_seller_id uuid)
 RETURNS boolean
 LANGUAGE sql

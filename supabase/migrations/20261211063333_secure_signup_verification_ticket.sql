@@ -1,0 +1,1 @@
+alter table public.ebook_signup_verifications add column if not exists ticket_hash text;

@@ -1,3 +1,4 @@
+
 ALTER POLICY "Readers can like published books"
 ON public.ebook_book_likes
 WITH CHECK (

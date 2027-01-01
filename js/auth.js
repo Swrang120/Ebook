@@ -122,6 +122,7 @@ async function performLogout(){
  if(!authClient)return;
  const {error}=await authClient.auth.signOut();
  if(error){authFeedback(errorText(error),true);return;}
+ window.dispatchEvent(new Event("ebook:seller-session-reset"));try{sessionStorage.clear();}catch(_e){}try{for(const key of Object.keys(localStorage)){if(/seller|profile|wallet|account|ebook-shop-custom-avatar/i.test(key))localStorage.removeItem(key);}}catch(_e){}
  renderAuthUser(null);
  window.dispatchEvent(new Event("ebook:close-sidebar"));
  const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel");
@@ -248,7 +249,7 @@ function initAuth(){
   document.getElementById("sidebarSignOut").hidden=false;
  };
  renderAuthUser=showUser;
- if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
+ if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((event,session)=>{showUser(session?.user||null);if(session?.user&&(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"))window.dispatchEvent(new Event("ebook:auth-session-ready"));});}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.querySelectorAll('.mobile-bottom-nav a[href="#home"],.mobile-bottom-nav a[href="#books"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const dest=link.getAttribute('href')==='#books'?'books':'home';const account=document.getElementById('signedInPanel'),seller=document.getElementById('sellerPanel');account?.classList.remove('account-screen-open','account-menu-open');if(account){account.hidden=true;account.setAttribute('aria-hidden','true');}seller?.classList.remove('seller-screen-open','seller-menu-open');if(seller){seller.hidden=true;seller.removeAttribute('style');seller.setAttribute('aria-hidden','true');}document.body.classList.remove('account-screen-active','seller-screen-active');setMobileNavActive(dest);document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'});}));
  document.addEventListener("click",event=>{const link=event.target.closest('a[href="#community"],a[href="#home"],a[href="#books"]');if(!link)return;const destination=link.getAttribute("href").slice(1);event.preventDefault();const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}seller?.classList.remove("seller-screen-open","seller-menu-open");if(seller){seller.hidden=true;seller.removeAttribute("style");seller.setAttribute("aria-hidden","true");}document.body.classList.remove("account-screen-active","seller-screen-active");document.body.classList.toggle("community-screen-active",destination==="community");setMobileNavActive(destination);if(destination==="community"){window.scrollTo({top:0,behavior:"smooth"});window.dispatchEvent(new Event("ebook:community-open"));}else document.getElementById(destination)?.scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",event=>{

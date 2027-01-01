@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://swrang120.github.io",
+  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
@@ -99,10 +99,8 @@ async function signupConflict(email: string, mobile: string) {
   const legacy = await findUser(email, mobile);
   return legacy?._signupConflict || "";
 }
-function conflictResponse(kind: string) {
-  return kind === "email"
-    ? json({ code: "email_exists", error: "यह Gmail पहले से रजिस्टर्ड है। कृपया सीधे Login करें।" }, 409)
-    : json({ code: "mobile_exists", error: "यह मोबाइल नंबर पहले से किसी अकाउंट में जुड़ा हुआ है। कृपया दूसरा नंबर डालें या पुराने अकाउंट से Login करें।" }, 409);
+function conflictResponse(_kind: string) {
+  return json({ code: "account_exists", error: "This Mobile Number / Gmail is already registered. Please login." }, 409);
 }
 async function issueOtp(email: string, purpose: "signup" | "reset", payload?: string) {
   const { data: old } = await admin.from("ebook_email_otps").select("last_sent_at").eq("email", email).eq("purpose", purpose).maybeSingle();
@@ -146,10 +144,10 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405);
   const origin = req.headers.get("Origin");
-  if (origin && origin !== "https://swrang120.github.io") return json({ error: "Origin not allowed." }, 403);
+  if (origin && !new Set(["https://swrang120.github.io", "https://ebooklearn.us.cc", "https://www.ebooklearn.us.cc"]).has(origin)) return json({ error: "Origin not allowed." }, 403);
   try {
     if (!serviceRoleKey || !otpPepper || !encryptionKeyB64) throw new Error("OTP backend secrets are not configured.");
-    if (!EMAILJS_PRIVATE_KEY) throw new Error("EmailJS Private Key is missing in Supabase Edge Function secrets (EMAILJS_PRIVATE_KEY).");
+
     const body = await req.json();
     const action = String(body.action || "");
     const email = String(body.email || "").trim().toLowerCase();
@@ -171,6 +169,7 @@ Deno.serve(async (req) => {
       const conflict = await signupConflict(email, mobile);
       if (conflict) return conflictResponse(conflict);
       if (referralCode) { const { data: referrer, error } = await admin.from("ebook_referral_profiles").select("user_id").eq("referral_code", referralCode).maybeSingle(); if (error) throw error; if (!referrer) return json({ code: "invalid_referral", error: "Referral ID not found." }, 400); }
+      if (!EMAILJS_PRIVATE_KEY) throw new Error("Email OTP service is temporarily unavailable. Please try again later.");
       await issueOtp(email, "signup", JSON.stringify({ fullName, mobile, referralCode }));
       return json({ ok: true, expiresIn: 300, resendAfter: 60 });
     }

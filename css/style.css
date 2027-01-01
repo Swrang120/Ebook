@@ -9442,3 +9442,101 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
  #sellerPanel.seller-screen-open .seller-audience-stat>strong{font-size:20px!important}
 }
 
+
+
+/* v327 · Wallet dark-surface correction + refined seller status bar */
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form,
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form.is-locked{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 116px!important;align-items:end!important;
+  gap:9px!important;margin:0!important;padding:13px!important;
+  background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;
+  border-radius:17px!important;box-shadow:inset 0 1px rgba(255,255,255,.035),0 9px 24px rgba(0,0,0,.16)!important;
+  color:#FFFFFF!important;opacity:1!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form label{
+  display:grid!important;grid-column:1/-1!important;gap:8px!important;margin:0!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:11px!important;font-weight:750!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form input{
+  width:100%!important;min-width:0!important;min-height:46px!important;padding:0 13px!important;
+  background:#0B0D17!important;border:1px solid rgba(139,92,246,.32)!important;border-radius:12px!important;
+  color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;caret-color:#FFFFFF!important;
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.2)!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form input::placeholder{color:#9CA3B8!important;-webkit-text-fill-color:#9CA3B8!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form .auth-submit{
+  grid-column:1/-1!important;width:100%!important;min-height:45px!important;margin:0!important;
+  border:1px solid rgba(253,224,71,.28)!important;border-radius:12px!important;
+  background:linear-gradient(110deg,#7C3AED,#5B21B6)!important;color:#FFFFFF!important;
+  -webkit-text-fill-color:#FFFFFF!important;font-size:11px!important;font-weight:850!important;
+  box-shadow:0 7px 18px rgba(124,58,237,.22)!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form .wallet-minimum-note{grid-column:1/-1!important;color:#CBD5E1!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid>article{
+  min-width:0!important;min-height:104px!important;padding:13px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:7px!important;
+  background:#161B2E!important;border:1px solid rgba(139,92,246,.25)!important;border-radius:15px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid small{
+  color:#AEB8CC!important;-webkit-text-fill-color:#AEB8CC!important;font-size:8px!important;font-weight:850!important;letter-spacing:.8px!important;line-height:1.35!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet #walletTotalWithdrawn{color:#34D399!important;-webkit-text-fill-color:#34D399!important;font-size:21px!important;font-weight:950!important;line-height:1.2!important}
+#sellerPanel.seller-screen-open #sellerWallet #walletPendingClearance{color:#FDE047!important;-webkit-text-fill-color:#FDE047!important;font-size:21px!important;font-weight:950!important;line-height:1.2!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid article>span{color:#AAB4C8!important;-webkit-text-fill-color:#AAB4C8!important;font-size:9px!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-bank-compact{
+  min-height:68px!important;padding:12px 14px!important;gap:12px!important;
+  background:linear-gradient(120deg,#161B2E,#1A2036)!important;border:1px solid rgba(139,92,246,.28)!important;
+  border-radius:16px!important;box-shadow:inset 0 1px rgba(255,255,255,.04)!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-bank-check{
+  display:grid!important;place-items:center!important;flex:0 0 38px!important;width:38px!important;height:38px!important;
+  border-radius:13px!important;background:rgba(16,185,129,.16)!important;border:1px solid rgba(52,211,153,.42)!important;
+  color:#34D399!important;-webkit-text-fill-color:#34D399!important;font-size:21px!important;font-weight:950!important;
+  box-shadow:0 0 18px rgba(16,185,129,.1)!important;
+}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-bank-compact small{color:#AEB8CC!important;-webkit-text-fill-color:#AEB8CC!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-bank-compact strong{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:11px!important}
+#sellerPanel.seller-screen-open #sellerWallet .wallet-bank-saved{padding:6px 9px!important;border:1px solid rgba(52,211,153,.3)!important;border-radius:999px!important;background:rgba(16,185,129,.12)!important;color:#6EE7B7!important;-webkit-text-fill-color:#6EE7B7!important}
+#sellerPanel.seller-screen-open .seller-overview-status{
+  display:flex!important;align-items:center!important;gap:11px!important;min-height:49px!important;
+  padding:7px 12px!important;margin:0 0 18px!important;overflow:hidden!important;
+  background:linear-gradient(110deg,#151A2D 0%,#1A2037 55%,#17172F 100%)!important;
+  border:1px solid rgba(139,92,246,.3)!important;border-radius:16px!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.045),0 8px 22px rgba(0,0,0,.16)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-status #sellerStatus{
+  position:relative!important;display:inline-flex!important;align-items:center!important;gap:7px!important;
+  flex:0 0 auto!important;padding:8px 12px!important;border:1px solid rgba(52,211,153,.35)!important;
+  border-radius:999px!important;background:linear-gradient(135deg,rgba(16,185,129,.2),rgba(5,150,105,.1))!important;
+  color:#6EE7B7!important;-webkit-text-fill-color:#6EE7B7!important;font-size:10px!important;font-weight:850!important;
+  letter-spacing:.2px!important;box-shadow:0 0 16px rgba(16,185,129,.08)!important;
+}
+#sellerPanel.seller-screen-open .seller-overview-status #sellerStatus:before{
+  content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#34D399;box-shadow:0 0 9px rgba(52,211,153,.8)
+}
+#sellerPanel.seller-screen-open .seller-overview-status .seller-overview-caption{
+  min-width:0!important;color:#D7DDF0!important;-webkit-text-fill-color:#D7DDF0!important;
+  font-size:9px!important;font-weight:850!important;letter-spacing:2px!important;line-height:1.4!important;
+}
+#sellerPanel.seller-screen-open .seller-dashboard-header{
+  position:relative!important;overflow:hidden!important;
+  background:radial-gradient(circle at 100% 0,rgba(124,58,237,.18),transparent 42%),linear-gradient(125deg,#111729,#171B31 62%,#202044)!important;
+  border-color:rgba(139,92,246,.3)!important;border-radius:21px!important;
+  box-shadow:0 14px 32px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.05)!important;
+}
+#sellerPanel.seller-screen-open .seller-menu-toggle{
+  background:linear-gradient(145deg,#1C2340,#151A30)!important;border:1px solid rgba(167,139,250,.38)!important;
+  border-radius:16px!important;color:#FFFFFF!important;box-shadow:0 8px 22px rgba(124,58,237,.15),inset 0 1px rgba(255,255,255,.08)!important;
+}
+@media(max-width:430px){
+ #sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form{grid-template-columns:minmax(0,1fr)!important;padding:12px!important;gap:9px!important}
+ #sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form label{grid-column:1!important}
+ #sellerPanel.seller-screen-open #sellerWallet .wallet-withdraw-form .auth-submit{grid-column:1!important;min-height:44px!important}
+ #sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid{gap:8px!important}
+ #sellerPanel.seller-screen-open #sellerWallet .wallet-breakdown-grid>article{min-height:98px!important;padding:11px 9px!important}
+ #sellerPanel.seller-screen-open .seller-overview-status{gap:8px!important;padding:7px 9px!important}
+ #sellerPanel.seller-screen-open .seller-overview-status .seller-overview-caption{font-size:8px!important;letter-spacing:1.3px!important}
+}

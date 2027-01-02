@@ -512,7 +512,7 @@ const ownerSupportFields="id,ticket_number,user_id,customer_name,customer_email,
 function ownerSupportEsc(v){return esc(v);}
 function ownerSupportState(t){return String(t.support_state||t.status||"pending").toLowerCase();}
 function ownerSupportSubject(t){const subject=String(t.subject||"").trim();return !subject||subject.includes("{{ticketId}}")?String(t.category||"General")+" support request":subject;}
-function ownerSupportPreview(t){return String(t.message||"").replace(/\\s+/g," ").trim().slice(0,150);}
+function ownerSupportPreview(t){return String(t.message||"").replace(/\s+/g," ").trim().slice(0,150);}
 function renderOwnerSupportList(){
  const target=$("ownerSupportTicketList");if(!target)return;
  $("ownerSupportCount").textContent=String(ownerSupportTickets.length);

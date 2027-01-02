@@ -9987,3 +9987,5 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
 .support-admin-controls label{display:flex;align-items:center;gap:7px;color:#d5c7a4;font-size:12px}
 .support-admin-controls small{display:block;color:#aeb8c8;font-size:11px}
 #sidebarAdminSupportOpen{border-color:rgba(214,174,91,.35);color:#f3d99c}
+
+.support-cooldown-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(214,174,91,.28);border-radius:12px;background:rgba(214,174,91,.08);color:#f2d99e;font-weight:750;text-align:center}

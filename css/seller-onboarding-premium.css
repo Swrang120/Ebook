@@ -580,3 +580,38 @@ body.seller-screen-active #sellerPanel #sellerJoinPanel .seller-payment-hint{col
   #sellerPanel.seller-onboarding-only{padding:16px 12px calc(90px + env(safe-area-inset-bottom))!important}
   #sellerPanel.seller-onboarding-only #sellerWelcomePanel.seller-welcome-panel{margin:0 auto 20px!important}
 }
+
+
+/* Non-seller view: show the onboarding card only. All workspace chrome is for active sellers. */
+#sellerPanel.seller-onboarding-only .seller-dashboard-header,
+#sellerPanel.seller-onboarding-only .seller-header-actions,
+#sellerPanel.seller-onboarding-only #sellerMenuToggle,
+#sellerPanel.seller-onboarding-only .seller-menu-scrim,
+#sellerPanel.seller-onboarding-only #sellerSidebar,
+#sellerPanel.seller-onboarding-only .seller-overview-status,
+#sellerPanel.seller-onboarding-only #sellerStatus,
+#sellerPanel.seller-onboarding-only .seller-overview-caption{
+  display:none!important;
+}
+#sellerPanel.seller-onboarding-only{
+  padding:16px 12px calc(24px + env(safe-area-inset-bottom))!important;
+  background:#0A0D18!important;
+}
+#sellerPanel.seller-onboarding-only .seller-dashboard-layout{
+  display:block!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;max-width:100%!important;margin:0!important;gap:0!important;
+}
+#sellerPanel.seller-onboarding-only .seller-dashboard-main{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  padding:0!important;margin:0!important;max-height:none!important;overflow:visible!important;
+}
+#sellerPanel.seller-onboarding-only #sellerSection{
+  width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;
+}
+#sellerPanel.seller-onboarding-only #sellerWelcomePanel[hidden]{display:none!important;}
+#sellerPanel.seller-onboarding-only #sellerWelcomePanel:not([hidden]){
+  display:block!important;margin:0 auto!important;
+}
+@media(max-width:760px){
+  #sellerPanel.seller-onboarding-only{padding:12px 10px calc(28px + env(safe-area-inset-bottom))!important;}
+}

@@ -523,7 +523,6 @@ async function loadOwnerSupportTickets(){
  const {data,error}=await db.from("ebook_support_tickets").select(ownerSupportFields).is("deleted_at",null).order("created_at",{ascending:false}).limit(300);
  if(error){target.innerHTML=empty("Could not load tickets: "+error.message);return;}
  ownerSupportTickets=data||[];renderOwnerSupportList();
- if(ownerSupportSelected&&ownerSupportTickets.some(t=>t.id===ownerSupportSelected))await openOwnerSupportTicket(ownerSupportSelected,false);
 }
 async function openOwnerSupportTicket(id,refreshList=true){
  ownerSupportSelected=id;if(refreshList)renderOwnerSupportList();
@@ -544,14 +543,14 @@ async function ownerSupportAction(action){
  if(action==="block"||action==="unblock"){
   const blocked=action==="block";let q=db.from("ebook_support_tickets").update({user_blocked:blocked});
   q=t.user_id?q.eq("user_id",t.user_id):q.eq("customer_email",t.customer_email);
-  const {error}=await q;if(error)throw error;await loadOwnerSupportTickets();return;
+  const {error}=await q;if(error)throw error;await loadOwnerSupportTickets();if(ownerSupportSelected)await openOwnerSupportTicket(ownerSupportSelected,false);return;
  }
  if(action==="cooldown"){
   const seconds=Math.max(0,Math.min(86400,Math.floor(Number($("ownerSupportCooldown").value)||0)));
   patch={cooldown_seconds:seconds,cooldown_until:seconds?new Date(Date.now()+seconds*1000).toISOString():null};
  }
  const {error}=await db.from("ebook_support_tickets").update(patch).eq("id",t.id);if(error)throw error;
- await loadOwnerSupportTickets();
+ await loadOwnerSupportTickets();if(ownerSupportSelected)await openOwnerSupportTicket(ownerSupportSelected,false);
 }
 document.addEventListener("click",async e=>{
  const ticket=e.target.closest("[data-owner-support-ticket]");if(ticket){await openOwnerSupportTicket(ticket.dataset.ownerSupportTicket);return;}
@@ -566,12 +565,12 @@ document.addEventListener("submit",async e=>{
  const button=form.querySelector("button");button.disabled=true;
  try{
   const {error}=await db.from("ebook_support_messages").insert({ticket_id:t.id,sender_type:"support",sender_user_id:null,sender_name:"EBOOK LEARN Support",body:text});
-  if(error)throw error;await loadOwnerSupportTickets();
+  if(error)throw error;await loadOwnerSupportTickets();await openOwnerSupportTicket(ownerSupportSelected,false);
  }catch(err){alert("Reply failed: "+err.message);button.disabled=false;}
 });
 function startOwnerSupportRealtime(){
  if(ownerSupportRealtime)return;
- ownerSupportRealtime=db.channel("owner-support-live-chat").on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_tickets"},()=>loadOwnerSupportTickets()).on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_messages"},()=>{if(ownerSupportSelected)openOwnerSupportTicket(ownerSupportSelected,false);}).subscribe();
+ ownerSupportRealtime=db.channel("owner-support-live-chat").on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_tickets"},async()=>{await loadOwnerSupportTickets();if(ownerSupportSelected)await openOwnerSupportTicket(ownerSupportSelected,false);}).on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_messages"},()=>{if(ownerSupportSelected)openOwnerSupportTicket(ownerSupportSelected,false);}).subscribe();
  if(!ownerSupportPoll)ownerSupportPoll=setInterval(()=>{if(!$("adminViewSupportTickets")?.classList.contains("workspace-hidden"))loadOwnerSupportTickets();},12000);
 }
 

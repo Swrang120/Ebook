@@ -1163,7 +1163,7 @@ svg{max-width:100%;vertical-align:middle}
 </section></div>
 
 <div class="account-panel" id="signedInPanel" hidden>
- <header class="account-screen-header" aria-label="Account navigation"><button type="button" id="accountBackButton" class="account-back-home" aria-label="Back to overview">←</button><h2 class="account-heading" id="accountHeaderTitle">My Account</h2><button type="button" class="account-menu-toggle" id="accountMenuToggle" aria-expanded="false" aria-controls="accountSidebar" aria-label="Open dashboard menu">≡</button></header>
+ <header class="account-screen-header" aria-label="Account navigation"><button type="button" id="accountBackButton" class="account-back-home" aria-label="Back to overview">←</button><h2 class="account-heading" id="accountHeaderTitle">My Account</h2><button type="button" class="account-menu-toggle" id="accountMenuToggle" aria-expanded="false" aria-controls="accountSidebar" aria-label="Open dashboard menu">≡<span class="account-notification-dot" id="accountNotificationDot" hidden aria-label="Unread notifications"></span></button></header>
  <div class="account-user-strip" aria-hidden="true"><div class="account-avatar" id="accountAvatar">R</div><div><strong id="accountName">Reader</strong><p id="accountEmail"></p></div><span class="account-status">✓ Verified</span></div>
  <div class="account-sidebar-scrim" id="accountSidebarScrim" aria-hidden="true"></div><div class="account-workspace">
  <aside class="account-sidebar" id="accountSidebar">
@@ -1171,6 +1171,7 @@ svg{max-width:100%;vertical-align:middle}
   
   <nav class="account-tabs" aria-label="Reader dashboard">
    <div class="account-nav-group-label">MY LIBRARY</div>
+   <button class="account-tab account-notification-tab" type="button" data-account-tab="notifications"><span class="account-tab-icon" aria-hidden="true">♧</span><span class="account-nav-label">Notifications</span><span class="notification-unread-badge" id="notificationUnreadBadge" hidden>0</span></button>
    <button class="account-tab active" type="button" data-account-tab="dashboard" aria-current="page"><span class="account-tab-icon" aria-hidden="true">⌂</span><span class="account-nav-label">Overview</span></button>
    <button class="account-tab" type="button" data-account-tab="purchases"><span class="account-tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></span><span class="account-nav-label">Active Books</span><span class="sidebar-count" id="sidebarActiveBooksCount">0</span></button>
    <button class="account-tab" type="button" data-account-tab="highlights"><span class="account-tab-icon" aria-hidden="true">✦</span><span class="account-nav-label">Saved Highlights</span></button>
@@ -1189,6 +1190,7 @@ svg{max-width:100%;vertical-align:middle}
  <button type="button" class="dashboard-metric-card" data-account-tab="purchases"><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v18H6.5A2.5 2.5 0 0 1 4 18.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H12v18h5.5a2.5 2.5 0 0 0 2.5-2.5z"/></svg></span><b id="dashboardBooksCount">0</b><small>Active books</small><em>Your purchased library</em></button>
  <button type="button" class="dashboard-metric-card dashboard-marks-metric" data-account-tab="highlights"><span class="dashboard-metric-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg></span><b id="dashboardMarksCount">0</b><small>Notes &amp; bookmarks</small><em id="dashboardMarksSummary">Your reading notes appear here</em></button>
  </div><div class="dashboard-library-preview"><div class="dashboard-library-heading"><h4>Your Active Books</h4><div class="dashboard-library-actions"><button type="button" class="library-refresh-btn" data-retry-library aria-label="Refresh your active books" title="Refresh library">↻</button><button type="button" data-account-tab="purchases">View all →</button></div></div><div id="dashboardBookshelf" class="dashboard-bookshelf" aria-live="polite" aria-busy="true"><div class="library-skeleton-grid" aria-label="Loading your library"><span class="library-skeleton-card"></span><span class="library-skeleton-card"></span></div></div></div></section>
+ <section class="account-section notifications-account-section" id="notificationsSection" hidden><div class="account-section-title notification-page-heading"><div><span class="section-kicker">YOUR ACCOUNT UPDATES</span><h3>Notifications</h3><p class="account-help">Important updates about your books, purchases and seller account.</p></div><button type="button" class="notifications-mark-all" id="notificationsMarkAll">✓ Mark all as read</button></div><div class="notification-list" id="notificationList" aria-live="polite"><div class="notification-empty">Loading your notifications…</div></div></section>
  <section class="account-section affiliate-account-section" id="affiliateSection" hidden>
   <div class="account-section-title"><div><span class="section-kicker">EBOOK LEARN · GROW TOGETHER</span><h3>Affiliate Program</h3><p class="account-help">Share your personal referral link and earn a 10% reward when a referred reader completes an eligible verified book payment.</p></div></div>
   <div id="affiliateAccountStatus" class="affiliate-account-status" role="status">Checking account type…</div>
@@ -1339,7 +1341,8 @@ svg{max-width:100%;vertical-align:middle}
   "js/auth.js?v=99",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=310"
+  "js/app.js?v=310",
+  "js/notifications.js?v=1"
  ];
  scripts.forEach((src,index)=>{
   const script=document.createElement("script");

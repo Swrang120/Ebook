@@ -190,6 +190,14 @@ window.addEventListener("popstate",()=>{
  if(route==="seller"){window.EbookNavigate("seller",{history:false});return;}
  window.EbookNavigate(["home","books","community"].includes(route)?route:"home",{history:false,scroll:false});
 });
+let ownerAdminLoadPromise=null;
+function maybeLoadOwnerAdmin(user){
+ const allowed=!!user&&user.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(user.email||"").toLowerCase()==="sboro3235@gmail.com"&&user.app_metadata?.role==="admin"&&(user.app_metadata?.owner===true||user.app_metadata?.owner==="true");
+ if(!allowed||document.getElementById("owner-admin-script"))return Promise.resolve(false);
+ if(ownerAdminLoadPromise)return ownerAdminLoadPromise;
+ ownerAdminLoadPromise=new Promise((resolve,reject)=>{const script=document.createElement("script");script.id="owner-admin-script";script.src="/js/owner-admin.js?v=14";script.onload=()=>resolve(true);script.onerror=()=>{script.remove();ownerAdminLoadPromise=null;reject(new Error("Owner Admin Panel module could not be loaded."));};document.body.appendChild(script);});
+ return ownerAdminLoadPromise;
+}
 function initAuth(){
  const initialRoute=location.hash.replace(/^#/,"");const firstRoute=accountRouteRequested()?"account":(["home","books","community"].includes(initialRoute)?initialRoute:"home");if(firstRoute==="home"&&location.hash)history.replaceState({ebookView:"home"},"",new URL("./",document.baseURI).pathname);window.EbookNavigate(firstRoute,{history:false,scroll:false});
  initOtpBoxes();
@@ -249,7 +257,7 @@ function initAuth(){
   document.getElementById("sidebarSignOut").hidden=false;
  };
  renderAuthUser=showUser;
- if(authClient){authClient.auth.getSession().then(({data})=>showUser(data.session?.user||null));authClient.auth.onAuthStateChange((event,session)=>{showUser(session?.user||null);if(session?.user&&(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"))window.dispatchEvent(new Event("ebook:auth-session-ready"));});}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
+ if(authClient){authClient.auth.getSession().then(({data})=>{const user=data.session?.user||null;showUser(user);if(user)maybeLoadOwnerAdmin(user).catch(error=>console.warn(error));});authClient.auth.onAuthStateChange((event,session)=>{showUser(session?.user||null);if(session?.user){maybeLoadOwnerAdmin(session.user).catch(error=>console.warn(error));if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")window.dispatchEvent(new Event("ebook:auth-session-ready"));}else if(event==="SIGNED_OUT"&&document.getElementById("owner-admin-script"))location.reload();});}else authFeedback("Authentication library failed to load. Refresh and try again.",true);
  document.querySelectorAll('.mobile-bottom-nav a[href="#home"],.mobile-bottom-nav a[href="#books"]').forEach(link=>link.addEventListener('click',event=>{event.preventDefault();const dest=link.getAttribute('href')==='#books'?'books':'home';const account=document.getElementById('signedInPanel'),seller=document.getElementById('sellerPanel');account?.classList.remove('account-screen-open','account-menu-open');if(account){account.hidden=true;account.setAttribute('aria-hidden','true');}seller?.classList.remove('seller-screen-open','seller-menu-open');if(seller){seller.hidden=true;seller.removeAttribute('style');seller.setAttribute('aria-hidden','true');}document.body.classList.remove('account-screen-active','seller-screen-active');setMobileNavActive(dest);document.getElementById(dest)?.scrollIntoView({behavior:'smooth',block:'start'});}));
  document.addEventListener("click",event=>{const link=event.target.closest('a[href="#community"],a[href="#home"],a[href="#books"]');if(!link)return;const destination=link.getAttribute("href").slice(1);event.preventDefault();const account=document.getElementById("signedInPanel"),seller=document.getElementById("sellerPanel");account?.classList.remove("account-screen-open","account-menu-open");if(account){account.hidden=true;account.setAttribute("aria-hidden","true");}seller?.classList.remove("seller-screen-open","seller-menu-open");if(seller){seller.hidden=true;seller.removeAttribute("style");seller.setAttribute("aria-hidden","true");}document.body.classList.remove("account-screen-active","seller-screen-active");document.body.classList.toggle("community-screen-active",destination==="community");setMobileNavActive(destination);if(destination==="community"){window.scrollTo({top:0,behavior:"smooth"});window.dispatchEvent(new Event("ebook:community-open"));}else document.getElementById(destination)?.scrollIntoView({behavior:"smooth",block:"start"});});
 document.addEventListener("click",event=>{
@@ -334,11 +342,26 @@ window.EbookAuth={
  openSeller:async()=>{
   const seller=document.getElementById("sellerPanel"),account=document.getElementById("signedInPanel"),menu=document.getElementById("sellerMenuToggle");
   if(!seller||!account){console.error("Seller panel markup is missing.");openAuth();authPanel("loginPanel");authFeedback("Seller Dashboard markup is missing. Please reload the page.",true);return;}
-  // Use the stylesheet for fullscreen layout. Avoid persistent inline !important styles:
-  // those can override the hidden attribute and leave a blank overlay after navigation.
+  if(!authClient){pendingSellerAfterLogin=true;openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");authFeedback("Please sign in to open your Seller Dashboard.",true);return;}
+  let user=null;
+  try{
+   const sessionResult=await Promise.race([authClient.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Login check timed out. Check your connection and try again.")),7000))]);
+   if(sessionResult.error)throw sessionResult.error;
+   user=sessionResult.data?.session?.user||null;
+  }catch(error){
+   console.error("Seller session check failed:",error);
+   seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");seller.setAttribute("aria-hidden","true");
+   document.body.classList.remove("seller-screen-active");
+   openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");authFeedback("We could not verify your login. Please retry: "+errorText(error),true);return;
+  }
+  if(!user){
+   seller.hidden=true;seller.classList.remove("seller-screen-open","seller-menu-open");seller.setAttribute("aria-hidden","true");
+   document.body.classList.remove("seller-screen-active");
+   pendingSellerAfterLogin=true;openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");
+   authFeedback("Please sign in. Your Seller Dashboard will open automatically after login.");return;
+  }
+  renderAuthUser(user);
   seller.removeAttribute("style");
-  // Detach the Seller workspace from any transformed/hidden account wrapper. A parent
-  // stacking context can otherwise keep the fixed dashboard behind the Home page.
   if(seller.parentElement!==document.body)document.body.appendChild(seller);
   seller.hidden=false;seller.removeAttribute("hidden");seller.setAttribute("aria-hidden","false");
   seller.classList.add("seller-screen-open");seller.classList.remove("seller-menu-open");
@@ -348,34 +371,11 @@ window.EbookAuth={
   document.body.classList.remove("account-screen-active","community-screen-active");document.body.classList.add("seller-screen-active");document.body.dataset.appView="seller";if(location.hash!=="#seller")history.pushState({ebookView:"seller"},"","#seller");setMobileNavActive("seller");
   const greeting=document.getElementById("sellerGreeting"),status=document.getElementById("sellerStatus");
   if(greeting)greeting.textContent="Opening your Seller Dashboard…";
-  if(status)status.textContent="Opening workspace";
-  // Activate the Overview and start the seller workspace immediately. Do not wait
-  // for getSession() to resolve before rendering the dashboard on slower mobile networks.
+  if(status)status.textContent="Loading seller workspace";
   document.querySelector('#sellerPanel [data-seller-jump="sellerOverview"]')?.click();
-  window.dispatchEvent(new Event("ebook:seller-open"));
-  if(!authClient){
-   if(greeting)greeting.textContent="Seller Dashboard opened. Login service could not load.";
-   if(status)status.textContent="Login service unavailable";
-   console.error("Seller Studio opened without Supabase auth client.");
-   return;
-  }
-  closeAuth();
-  try{
-   const sessionResult=await Promise.race([authClient.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Login check timed out. Check your connection and try again.")),7000))]);
-   const {data,error}=sessionResult;if(error)throw error;const user=data.session?.user;
-   if(!user){
-    if(greeting)greeting.textContent="Sign in to continue to your Seller Dashboard.";
-    if(status)status.textContent="Login required";
-    pendingSellerAfterLogin=true;openAuth();document.getElementById("authGuest").hidden=false;authPanel("loginPanel");
-    authFeedback("Please sign in. Your Seller Dashboard will remain selected and open automatically after login.");
-    return;
-   }
-   renderAuthUser(user);if(greeting)greeting.textContent="Seller Dashboard is ready.";if(status)status.textContent="Workspace";
-  }catch(error){
-   console.error("Seller session check failed:",error);
-   if(greeting)greeting.textContent="Seller Dashboard is open, but the login check failed: "+errorText(error);
-   if(status)status.textContent="Connection issue";
-  }
+  closeAuth();window.dispatchEvent(new Event("ebook:seller-open"));
+  if(greeting)greeting.textContent="Seller Dashboard is ready.";
+  if(status)status.textContent="Workspace";
  },
  requireLogin:()=>{if(window.currentEbookUser)return true;showLoginRequiredCard();return false;},
  close:closeAuth,getClient:()=>authClient};

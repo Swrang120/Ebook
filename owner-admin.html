@@ -296,7 +296,7 @@ body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!im
 </div>
 <div class="admin-view workspace-hidden" id="adminViewSupportTickets">
  <section class="request-panel section owner-support-shell">
-  <div class="panel-title"><h2>💬 Live Chat Support</h2><span class="panel-caption">Direct customer conversations · database inbox</span></div>
+  <div class="panel-title"><div><h2>💬 Live Chat Support</h2><span class="panel-caption">Direct customer conversations · database inbox</span></div><div class="actions"><button type="button" class="btn secondary" id="ownerGmailSync">↻ Sync Gmail</button><span class="panel-caption" id="ownerGmailSyncResult" role="status" aria-live="polite"></span></div></div>
   <div class="owner-support-layout">
    <aside class="owner-support-inbox"><div class="owner-support-inbox-head"><b>All Tickets</b><button type="button" id="ownerSupportRefresh">↻ Refresh</button></div><div id="ownerSupportTicketList" class="owner-support-ticket-list"><div class="empty">Loading support tickets…</div></div></aside>
    <section id="ownerSupportChat" class="owner-support-chat"><div class="owner-support-placeholder"><span>✉</span><b>Select a ticket</b><small>Choose a conversation from the left to reply.</small></div></section>
@@ -519,6 +519,22 @@ function renderOwnerSupportList(){
  if(!ownerSupportTickets.length){target.innerHTML=empty("No support tickets received yet. If a customer has submitted a ticket, use Refresh Inbox or sign in again to refresh owner access.");return;}
  target.innerHTML=ownerSupportTickets.map(t=>'<button type="button" class="owner-support-ticket '+(t.id===ownerSupportSelected?'active':'')+'" data-owner-support-ticket="'+ownerSupportEsc(t.id)+'"><span class="owner-support-ticket-top"><b>'+ownerSupportEsc(t.ticket_number||"Legacy support ticket") +'</b><i class="owner-support-state '+(ownerSupportState(t)==="closed"?"closed":"") +'">'+ownerSupportEsc(ownerSupportState(t)) +'</i></span><strong>'+ownerSupportEsc(ownerSupportSubject(t))+'</strong><small>'+ownerSupportEsc(t.customer_name)+' · '+ownerSupportEsc(t.customer_email)+'</small><small>WhatsApp: '+ownerSupportEsc(t.customer_whatsapp||"Not provided")+'</small><small class="owner-support-preview">'+ownerSupportEsc(ownerSupportPreview(t)||"No initial message saved.") +'</small><time>'+new Date(t.created_at).toLocaleString()+'</time></button>').join("");
 }
+async function syncOwnerGmail(){
+ const button=$("ownerGmailSync"),status=$("ownerGmailSyncResult");
+ if(!button||button.disabled)return;
+ const label=button.textContent;button.disabled=true;button.textContent="Syncing Gmail…";status.textContent="Connecting to Gmail securely…";status.style.color="#aeb9d8";
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  const accessToken=data?.session?.access_token;if(!accessToken)throw new Error("Owner session expired. Sign in again.");
+  const response=await fetch(URL+"/functions/v1/support-center",{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+accessToken},body:JSON.stringify({action:"gmail-sync"})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.error||("Gmail sync failed (HTTP "+response.status+")."));
+  status.textContent="✓ Gmail synced · Imported: "+Number(result.imported||0)+" · Skipped: "+Number(result.skipped||0);
+  status.style.color="#69d9b0";
+  await loadOwnerSupportTickets();
+ }catch(err){status.textContent="Gmail sync failed: "+(err?.message||"Unknown error.");status.style.color="#ff9eae";}
+ finally{button.disabled=false;button.textContent=label;}
+}
 async function loadOwnerSupportTickets(){
  const target=$("ownerSupportTicketList");if(!target)return;
  const {data,error}=await db.from("ebook_support_tickets").select(ownerSupportFields).is("deleted_at",null).order("created_at",{ascending:false}).limit(300);
@@ -555,6 +571,7 @@ async function ownerSupportAction(action){
 }
 document.addEventListener("click",async e=>{
  const ticket=e.target.closest("[data-owner-support-ticket]");if(ticket){await openOwnerSupportTicket(ticket.dataset.ownerSupportTicket);return;}
+ if(e.target.closest("#ownerGmailSync")){await syncOwnerGmail();return;}
  if(e.target.closest("#ownerSupportRefresh")){await loadOwnerSupportTickets();return;}
  if(e.target.closest("[data-owner-support-close]")){const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected);if(!t)return;try{await ownerSupportAction(ownerSupportState(t)==="closed"?"reopen":"close");}catch(err){alert(err.message);}return;}
  if(e.target.closest("[data-owner-support-block]")){const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected);if(!t)return;const action=t.user_blocked?"unblock":"block";if(!confirm(action==="block"?"Block this user's support messaging?":"Unblock this user?"))return;try{await ownerSupportAction(action);}catch(err){alert(err.message);}return;}

@@ -2440,7 +2440,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   page.querySelector(".ebook-support-scroll")?.scrollTo(0,0);
   resetTicket();
   selectedImage=null;$("supportScreenshot").value="";$("supportImagePreview").hidden=true;
-  $("supportName").readOnly=false;$("supportEmail").readOnly=false;
+  $("supportName").readOnly=false;$("supportEmail").readOnly=false;$("supportWhatsapp").readOnly=false;
   const client=window.EbookAuth?.getClient?.();
   if(client){
    try{
@@ -2448,6 +2448,8 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
     if(user){
      $("supportName").value=user.user_metadata?.full_name||user.user_metadata?.name||"";
      $("supportEmail").value=user.email||"";
+     $("supportWhatsapp").value=user.user_metadata?.phone||user.user_metadata?.whatsapp||"";
+     try{const {data:contact}=await client.from("ebook_seller_applications").select("whatsapp_number").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(contact?.whatsapp_number)$("supportWhatsapp").value=contact.whatsapp_number;}catch{}
      $("supportName").readOnly=true;$("supportEmail").readOnly=true;
     }else{$("supportName").value="";$("supportEmail").value="";}
    }catch(error){console.warn("Support account details unavailable:",error);}
@@ -2489,7 +2491,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   if(!client){feedback.textContent="Support service is unavailable. Please refresh and try again.";return;}
   submit.disabled=true;submit.innerHTML="<span>Submitting securely…</span><b>↻</b>";
   try{
-   const body={ticketNumber:activeTicket,name,email,category:$("supportCategory").value,subject,message};
+   const body={ticketNumber:activeTicket,name,email,whatsapp:$("supportWhatsapp").value.trim(),category:$("supportCategory").value,subject,message};
    if(selectedImage)body.imageData=await fileAsDataUrl(selectedImage);
    const {data,error}=await client.functions.invoke("support-ticket",{body});
    if(error)throw error;
@@ -2520,7 +2522,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  const supportCall=async(action,extra={})=>{
   const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Support service unavailable. Please refresh.");
   const {data,error}=await client.functions.invoke("support-center",{body:{action,...extra}});
-  if(error)throw new Error(data?.error||error.message||"Support request failed.");
+  if(error){let detail=data?.error||error.message||"Support request failed.";try{const payload=await error.context?.json?.();detail=payload?.error||detail;}catch{}throw new Error(detail);}
   if(!data?.ok)throw new Error(data?.error||"Support request failed.");return data;
  };
  const ticketState=t=>String(t.support_state||t.status||"pending").toLowerCase();
@@ -2531,7 +2533,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  };
  const renderTicketList=(target,rows,admin=false)=>{
   if(!rows.length){target.innerHTML='<p class="support-empty">No support tickets yet.</p>';return;}
-  target.innerHTML=rows.map(t=>'<button type="button" class="support-ticket-row '+(t.id===selectedSupportTicket?'active':'')+'" data-support-ticket="'+escapeHtml(t.id)+'"><span class="support-ticket-row-top"><b>'+escapeHtml(t.ticket_number||"Support ticket")+'</b><i class="support-state '+escapeHtml(ticketState(t))+'">'+stateLabel(ticketState(t))+'</i></span><strong>'+escapeHtml(t.subject)+'</strong><small>'+(admin?escapeHtml(t.customer_name||t.customer_email)+" · ":"")+escapeHtml(t.category||"General")+' · '+Number(t.message_count||1)+' messages</small><time>'+new Date(t.created_at).toLocaleDateString()+'</time></button>').join("");
+  target.innerHTML=rows.map(t=>'<button type="button" class="support-ticket-row '+(t.id===selectedSupportTicket?'active':'')+'" data-support-ticket="'+escapeHtml(t.id)+'"><span class="support-ticket-row-top"><b>'+escapeHtml(t.ticket_number||"Support ticket")+'</b><i class="support-state '+escapeHtml(ticketState(t))+'">'+stateLabel(ticketState(t))+'</i></span><strong>'+escapeHtml(t.subject)+'</strong><small>'+(admin?escapeHtml(t.customer_name||t.customer_email)+" · "+escapeHtml(t.customer_whatsapp||"No WhatsApp")+" · ":"")+escapeHtml(t.category||"General")+' · '+Number(t.message_count||1)+' messages</small><time>'+new Date(t.created_at).toLocaleDateString()+'</time></button>').join("");
   target.querySelectorAll("[data-support-ticket]").forEach(button=>button.addEventListener("click",()=>openSupportConversation(button.dataset.supportTicket,admin)));
  };
  const loadSupportTickets=async()=>{
@@ -2546,9 +2548,12 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
    if(admin)await supportCall("admin-seen",{ticketId:id});
    const data=await supportCall("detail",{ticketId:id}),t=data.ticket;
    conversation.innerHTML='<header class="support-conversation-head"><div><small>'+escapeHtml(t.ticket_number)+'</small><h3>'+escapeHtml(t.subject)+'</h3><span>'+escapeHtml(t.customer_email||"")+'</span></div><i class="support-state '+escapeHtml(ticketState(t))+'">'+stateLabel(ticketState(t))+'</i></header><div class="support-message-stream">'+(data.messages||[]).map(m=>'<article class="support-message '+(m.sender_type==="support"?'from-support':'from-customer')+'"><header><b>'+escapeHtml(m.sender_name|| (m.sender_type==="support"?"Support":"You"))+'</b><time>'+new Date(m.created_at).toLocaleString()+'</time></header><p>'+escapeHtml(m.body).replace(/\n/g,"<br>")+'</p></article>').join("")+'</div>'+(ticketState(t)==="closed"&&!admin?'<p class="support-closed-note">This ticket is closed. Create a new ticket if you need more help.</p>':'<form class="support-reply-form" id="supportReplyForm"><textarea id="supportReplyText" maxlength="5000" rows="3" placeholder="'+(admin?'Write a reply to the customer…':'Reply to this ticket…')+'" required></textarea><button type="submit">'+(admin?'Send Support Reply':'Send Reply')+' →</button></form>')+(admin?'<button type="button" class="support-close-ticket" id="supportCloseTicket">Close Ticket</button>':'<button type="button" class="support-delete-ticket" id="supportDeleteTicket">Delete from my history</button>');
-   const reply=$("supportReplyForm");reply?.addEventListener("submit",async e=>{e.preventDefault();const text=$("supportReplyText").value.trim();if(text.length<2)return;const btn=reply.querySelector("button");btn.disabled=true;try{await supportCall(admin?"admin-reply":"reply",{ticketId:id,message:text});await openSupportConversation(id,admin);await loadSupportTickets();if(admin)await loadAdminSupport();}catch(err){btn.disabled=false;alert(err.message);}});
+   if(admin){conversation.insertAdjacentHTML("beforeend",'<div class="support-admin-controls"><div><b>'+escapeHtml(t.customer_name||"User")+'</b><small>'+escapeHtml(t.customer_email||"")+' · WhatsApp: '+escapeHtml(t.customer_whatsapp||"Not provided")+'</small></div><button type="button" id="supportCloseTicket">'+(ticketState(t)==="closed"?"Re-open Ticket":"Close Ticket")+'</button><button type="button" id="supportBlockUser">'+(t.user_blocked?"Unblock User":"Block User")+'</button><label>Hold <select id="supportCooldown"><option value="0">Off</option><option value="10">10 sec</option><option value="60">1 min</option><option value="120">2 min</option><option value="300">5 min</option><option value="600">10 min</option><option value="1800">30 min</option></select></label><button type="button" id="supportSetCooldown">Apply</button></div>');$("supportCooldown").value=String(t.cooldown_seconds||0);}
+    const reply=$("supportReplyForm");reply?.addEventListener("submit",async e=>{e.preventDefault();const text=$("supportReplyText").value.trim();if(text.length<2)return;const btn=reply.querySelector("button");btn.disabled=true;try{await supportCall(admin?"admin-reply":"reply",{ticketId:id,message:text});await openSupportConversation(id,admin);await loadSupportTickets();if(admin)await loadAdminSupport();}catch(err){btn.disabled=false;alert(err.message);}});
    $("supportDeleteTicket")?.addEventListener("click",async()=>{if(!confirm("Delete this ticket from your history?"))return;try{await supportCall("delete",{ticketId:id});selectedSupportTicket="";conversation.innerHTML='<div class="support-conversation-empty"><span>✓</span><b>Ticket removed</b></div>';await loadSupportTickets();}catch(err){alert(err.message);}});
-   $("supportCloseTicket")?.addEventListener("click",async()=>{if(!confirm("Close this support ticket?"))return;try{await supportCall("admin-close",{ticketId:id});await loadAdminSupport();await openSupportConversation(id,true);}catch(err){alert(err.message);}});
+   $("supportCloseTicket")?.addEventListener("click",async()=>{const close=ticketState(t)!=="closed";if(!confirm(close?"Close this support ticket?":"Re-open this support ticket?"))return;try{await supportCall(close?"admin-close":"admin-reopen",{ticketId:id});await loadAdminSupport();await openSupportConversation(id,true);}catch(err){alert(err.message);}});
+    $("supportBlockUser")?.addEventListener("click",async()=>{const block=!t.user_blocked;if(!confirm(block?"Block this user?":"Unblock this user?"))return;try{await supportCall(block?"admin-block":"admin-unblock",{ticketId:id});await loadAdminSupport();await openSupportConversation(id,true);}catch(err){alert(err.message);}});
+    $("supportSetCooldown")?.addEventListener("click",async()=>{try{await supportCall("admin-set-cooldown",{ticketId:id,seconds:Number($("supportCooldown").value||0)});await openSupportConversation(id,true);}catch(err){alert(err.message);}});
   }catch(error){conversation.innerHTML='<p class="support-empty">'+escapeHtml(error.message)+'</p>';}
  };
  const loadAdminSupport=async()=>{
@@ -2559,6 +2564,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  $("supportAdminRefresh")?.addEventListener("click",loadAdminSupport);
  $("supportGmailSync")?.addEventListener("click",async()=>{const status=$("supportAdminFeedback");status.textContent="Checking Gmail connection…";try{const result=await supportCall("gmail-sync");status.textContent="Imported "+result.imported+" Gmail replies. Skipped "+result.skipped+" messages.";await loadAdminSupport();}catch(error){status.textContent=error.message;}});
  const previousOpenPage=openPage;
- openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data}=await client?.auth.getSession();user=data?.session?.user||null;}catch{};adminCard.hidden=user?.email?.toLowerCase()!=="sboro3235@gmail.com";await loadSupportTickets();if(!adminCard.hidden)await loadAdminSupport();};
+ openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data}=await client?.auth.getSession();user=data?.session?.user||null;}catch{};const isAdmin=user?.email?.toLowerCase()==="sboro3235@gmail.com";adminCard.hidden=!isAdmin;let link=$("sidebarAdminSupportOpen");if(isAdmin&&!link){link=document.createElement("button");link.type="button";link.id="sidebarAdminSupportOpen";link.className="sidebar-link sidebar-support-link";link.innerHTML='<span class="sidebar-item-icon">✦</span><span class="sidebar-item-label">Support Tickets · Admin</span><span class="sidebar-chevron">›</span>';$("sidebarSupportOpen")?.after(link);link.addEventListener("click",()=>openPage());}if(link)link.hidden=!isAdmin;await loadSupportTickets();if(isAdmin)await loadAdminSupport();};
+ let poll=null;const originalConversation=openSupportConversation;openSupportConversation=async(id,admin=false)=>{await originalConversation(id,admin);if(poll)clearInterval(poll);poll=setInterval(()=>{if(page.classList.contains("open")&&selectedSupportTicket===id)originalConversation(id,admin);},5000);};
 })();
 window.__EBOOK_APP_READY__=true;

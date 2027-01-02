@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=366",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=367",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -709,14 +709,28 @@ svg{max-width:100%;vertical-align:middle}
    <div class="ebook-book-showcase" id="ebookBookShowcase" aria-label="Featured EBOOK LEARN book covers">
     <div class="ebook-book-glow" aria-hidden="true"></div>
     <div class="ebook-book-stack" role="group" aria-label="Swipe or tap a book to bring it forward">
-     <button class="ebook-showcase-book" type="button" data-book-index="0" aria-label="Show featured book one" aria-pressed="false"><img src="New%20Project%201%20%5B490F812%5D.png" alt="EBOOK LEARN premium book cover one" width="420" height="560" fetchpriority="high"></button>
-     <button class="ebook-showcase-book" type="button" data-book-index="1" aria-label="Show featured book two" aria-pressed="true"><img src="New%20Project%201%20%5B79BC62B%5D.png" alt="EBOOK LEARN premium book cover two" width="420" height="560" fetchpriority="high"></button>
-     <button class="ebook-showcase-book" type="button" data-book-index="2" aria-label="Show featured book three" aria-pressed="false"><img src="New%20Project%201%20%5B9688D0D%5D.png" alt="EBOOK LEARN premium book cover three" width="420" height="560" fetchpriority="high"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="0" aria-label="Show featured book 1" aria-pressed="true"><img src="IMG-20270102-WA0027.jpg" alt="EBOOK LEARN book cover 1" width="420" height="560" fetchpriority="high"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="1" aria-label="Show featured book 2" aria-pressed="false"><img src="IMG-20270102-WA0026.jpg" alt="EBOOK LEARN book cover 2" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="2" aria-label="Show featured book 3" aria-pressed="false"><img src="IMG-20270102-WA0023.jpg" alt="EBOOK LEARN book cover 3" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="3" aria-label="Show featured book 4" aria-pressed="false"><img src="IMG-20270102-WA0022.jpg" alt="EBOOK LEARN book cover 4" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="4" aria-label="Show featured book 5" aria-pressed="false"><img src="IMG-20270102-WA0019.jpg" alt="EBOOK LEARN book cover 5" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="5" aria-label="Show featured book 6" aria-pressed="false"><img src="IMG-20270102-WA0017.jpg" alt="EBOOK LEARN book cover 6" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="6" aria-label="Show featured book 7" aria-pressed="false"><img src="IMG-20270102-WA0013.jpg" alt="EBOOK LEARN book cover 7" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="7" aria-label="Show featured book 8" aria-pressed="false"><img src="IMG-20270102-WA0012.jpg" alt="EBOOK LEARN book cover 8" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="8" aria-label="Show featured book 9" aria-pressed="false"><img src="IMG-20270102-WA2851.jpg" alt="EBOOK LEARN book cover 9" width="420" height="560" loading="lazy"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="9" aria-label="Show featured book 10" aria-pressed="false"><img src="IMG-20270102-WA0008.jpg" alt="EBOOK LEARN book cover 10" width="420" height="560" loading="lazy"></button>
     </div>
     <div class="ebook-book-pagination" aria-label="Choose featured book">
-     <button type="button" data-book-dot="0" aria-label="Book 1" aria-current="false"></button>
-     <button type="button" data-book-dot="1" aria-label="Book 2" aria-current="true"></button>
+     <button type="button" data-book-dot="0" aria-label="Book 1" aria-current="true"></button>
+     <button type="button" data-book-dot="1" aria-label="Book 2" aria-current="false"></button>
      <button type="button" data-book-dot="2" aria-label="Book 3" aria-current="false"></button>
+     <button type="button" data-book-dot="3" aria-label="Book 4" aria-current="false"></button>
+     <button type="button" data-book-dot="4" aria-label="Book 5" aria-current="false"></button>
+     <button type="button" data-book-dot="5" aria-label="Book 6" aria-current="false"></button>
+     <button type="button" data-book-dot="6" aria-label="Book 7" aria-current="false"></button>
+     <button type="button" data-book-dot="7" aria-label="Book 8" aria-current="false"></button>
+     <button type="button" data-book-dot="8" aria-label="Book 9" aria-current="false"></button>
+     <button type="button" data-book-dot="9" aria-label="Book 10" aria-current="false"></button>
     </div>
    </div>
    <span class="ebook-about-eyebrow">READ · LEARN · CREATE</span>
@@ -1040,7 +1054,7 @@ svg{max-width:100%;vertical-align:middle}
  root.dataset.ready='true';
  const cards=[...root.querySelectorAll('[data-book-index]')];
  const dots=[...root.querySelectorAll('[data-book-dot]')];
- let active=1, startX=0, startY=0, moved=false;
+ let active=0, startX=0, startY=0, moved=false;
  const render=()=>{
   cards.forEach((card,i)=>{
    const offset=(i-active+cards.length)%cards.length;

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v378";
+const CACHE_NAME = "ebook-learn-offline-shell-v379";
 const APP_FILES = [
   "./",
   "./index.html",

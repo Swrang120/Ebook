@@ -571,7 +571,7 @@ document.addEventListener("submit",async e=>{
 function startOwnerSupportRealtime(){
  if(ownerSupportRealtime)return;
  ownerSupportRealtime=db.channel("owner-support-live-chat").on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_tickets"},async()=>{await loadOwnerSupportTickets();if(ownerSupportSelected)await openOwnerSupportTicket(ownerSupportSelected,false);}).on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_messages"},()=>{if(ownerSupportSelected)openOwnerSupportTicket(ownerSupportSelected,false);}).subscribe();
- if(!ownerSupportPoll)ownerSupportPoll=setInterval(()=>{if(!$("adminViewSupportTickets")?.classList.contains("workspace-hidden"))loadOwnerSupportTickets();},12000);
+ if(!ownerSupportPoll)ownerSupportPoll=setInterval(async()=>{if(!$("adminViewSupportTickets")?.classList.contains("workspace-hidden")){const draft=$("ownerSupportReplyText")?.value||"";await loadOwnerSupportTickets();if(ownerSupportSelected){await openOwnerSupportTicket(ownerSupportSelected,false);const input=$("ownerSupportReplyText");if(input)input.value=draft;}}},12000);
 }
 
 const adminViewIds={home:"adminViewHome",sellerRequests:"adminViewSellerRequests",bookRequests:"adminViewBookRequests",activeSellers:"adminViewActiveSellers",activated:"adminViewActivated",bookHistory:"adminViewBookHistory",earnings:"adminViewEarnings",purchases:"adminViewPurchases",withdrawals:"adminViewWithdrawals",supportTickets:"adminViewSupportTickets"};

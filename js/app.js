@@ -1847,12 +1847,22 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  <h3>Platform availability</h3><p>We may update features, moderate content, restrict accounts during security reviews, or temporarily make parts of the service unavailable for maintenance or technical reasons.</p>
  <h3>Contact and changes</h3><p>Policies may be updated as the platform evolves. The latest version displayed here applies from its publication. Continued use after an update means you accept the updated terms, to the extent permitted by law.</p>
  <div class="policy-note">Nothing in these terms limits any consumer right that cannot legally be excluded under applicable law.</div>`},
- refund:{title:"Refund Policy · Digital Books",html:`
- <p><b>After payment has been successfully verified and digital book delivery/access has been completed, no refund is available.</b> Please review the title, language, description and price before completing payment.</p>
- <h3>Only technical-failure exception</h3><p>A refund will be considered only when a technical failure or error on EBOOK LEARN’s side prevents the paid book from being delivered or accessed, or when our system causes an incorrect or duplicate charge. We will verify the transaction before deciding the remedy.</p>
- <h3>How to report an issue</h3><p>Submit a Help &amp; Support ticket with your account email, book title, payment reference and a short description of the technical issue. Never share your UPI PIN, OTP or banking password.</p>
- <h3>Legal rights</h3><p>This policy applies to the fullest extent permitted by applicable law and does not limit any refund, remedy or consumer right that applicable law requires us to provide.</p>
- <div class="policy-note">Please keep your payment reference until the book appears in your library. Never send a UPI PIN, OTP or banking password to anyone.</div>`},
+ refund:{title:"Refund & Cancellation Policy (EBOOK LEARN)",html:`
+ <p><b>Last Updated: January 2027</b></p>
+ <p>At EBOOK LEARN (ebooklearn.us.cc), we provide instant digital access to eBooks, poetry, lyrics, and creator tools. Please read this refund policy carefully before making a purchase or registering as a seller.</p>
+ <h3>1. Strict No-Refund Policy on Completed Digital Purchases</h3>
+ <ul><li>Because our products are digital and delivered instantly upon payment confirmation, all sales are final.</li><li>Once a payment is successfully completed and the digital book or creator account access is unlocked, no refunds, cancellations, or exchanges will be granted, including for change of mind, accidental purchase, or dissatisfaction after reading.</li><li>We encourage readers to use the Free Preview option, where available, before purchasing any book.</li></ul>
+ <h3>2. Exceptions: When a Refund Will Be Issued</h3>
+ <p>A full refund will only be processed if there is a verified technical fault from our side, specifically:</p>
+ <ul><li><b>Duplicate Payment:</b> You were accidentally charged more than once for the exact same order due to a payment gateway glitch.</li><li><b>Payment Deducted, Access Not Granted:</b> Your payment was successfully debited from your bank, UPI or card, our system verified the payment, but the book or seller access failed to unlock due to a technical error on EBOOK LEARN, and our support team is unable to restore access within 48 hours.</li><li><b>Corrupted / Unreadable File:</b> The purchased digital file is technically broken or completely inaccessible on our reader, and no working replacement can be provided.</li></ul>
+ <h3>3. How to Report a Technical Payment Issue</h3>
+ <p>If you experience any technical error listed above, please contact us within 7 days of the transaction through our Help &amp; Support desk on the website with:</p>
+ <ul><li>Your registered Gmail address and WhatsApp number</li><li>Order / Transaction Reference ID</li><li>A clear screenshot of the payment receipt or error message</li></ul>
+ <p>Approved refunds for verified technical issues are processed back to the original payment method within 5–7 business days.</p>
+ <h3>हिंदी सारांश (रिफंड पॉलिसी)</h3>
+ <ul><li><b>नो-रिफंड नियम:</b> चूँकि हमारी सभी किताबें डिजिटल हैं और पेमेंट होते ही तुरंत खुल जाती हैं, इसलिए एक बार पेमेंट पूरा होने और किताब/अकाउंट का एक्सेस मिलने के बाद कोई रिफंड नहीं दिया जाएगा।</li><li><b>रिफंड कब मिलेगा:</b> रिफंड केवल तभी दिया जाएगा जब हमारी वेबसाइट की तरफ से कोई तकनीकी गड़बड़ी हुई हो—जैसे पैसे कटने के बाद भी 48 घंटे के भीतर किताब न खुले, या एक ही ऑर्डर के लिए दो बार पैसे कट गए हों। ऐसी स्थिति में आप Help &amp; Support पर टिकट बनाकर अपना रिफंड प्राप्त कर सकते हैं।</li></ul>
+ <h3>Legal Rights</h3><p>This policy does not limit any refund, remedy or consumer right that applicable law requires us to provide.</p>
+ `},
  seller:{title:"Seller Policy & Complete Guide",html:`
  <h3>1. Eligibility and registration</h3><p>Seller registration is strictly limited to individuals aged <b>18 years or older</b>. Applicants must confirm that they meet this age requirement and provide accurate profile and contact details. Registration has a one-time <b>₹49 non-refundable registration fee</b>. Submit the required payment reference and evidence for review. Applications that do not meet the age requirement are not eligible for seller access.</p>
  <h3>2. Application review and approval</h3><p>Submitting an application does not create an active seller account. The registration payment and application are checked by the platform team. Seller access is enabled only after the application is approved and an active Seller ID/profile is issued. A book submission is separately reviewed; it becomes publicly available only after book approval and publication.</p>

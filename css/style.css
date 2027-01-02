@@ -10130,3 +10130,12 @@ img:not([src]),img[src=""],img[src="#"]{display:none!important}
  .support-stat-grid article{padding:10px 7px!important}
  .support-stat-grid span{font-size:8px!important}
 }
+
+
+/* Seller Shop mobile single-column layout: prevent half-width cards on phones. */
+@media (max-width: 600px){
+ #sellerStorefront .seller-store-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px!important;width:100%!important}
+ #sellerStorefront .seller-store-book-card{width:100%!important;max-width:none!important;}
+ #sellerStorefront .seller-store-book-cover{aspect-ratio:3/3.2!important;}
+ #sellerStorefront .seller-store-book-info{padding:14px!important;}
+}

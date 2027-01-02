@@ -2541,7 +2541,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   try{const data=await supportCall("list");supportTickets=data.tickets||[];renderStats();renderTicketList(historyList,supportTickets,false);}
   catch(error){historyList.innerHTML='<p class="support-empty">'+escapeHtml(error.message)+'</p>';}
  };
- const openSupportConversation=async(id,admin=false)=>{
+ let openSupportConversation=async(id,admin=false)=>{
   selectedSupportTicket=id;supportAdminMode=admin;if(supportHoldInterval){clearInterval(supportHoldInterval);supportHoldInterval=null;}
   const target=admin?adminList:historyList;const rows=admin?(window.__supportAdminTickets||[]):supportTickets;renderTicketList(target,rows,admin);
   conversation.innerHTML='<div class="support-loading">Loading conversation…</div>';

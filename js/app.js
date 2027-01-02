@@ -2518,7 +2518,8 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   }
  });
  $("supportNewTicket")?.addEventListener("click",()=>{
-  form.reset();$("supportMessage").value="";$("supportSubject").value="";
+  const savedName=$("supportName").value,savedEmail=$("supportEmail").value,savedWhatsapp=$("supportWhatsapp").value;
+  form.reset();$("supportName").value=savedName;$("supportEmail").value=savedEmail;$("supportWhatsapp").value=savedWhatsapp;
   resetTicket();page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
  });
 

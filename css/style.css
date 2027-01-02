@@ -10063,3 +10063,7 @@ img:not([src]),img[src=""],img[src="#"]{display:none!important}
 .notification-empty>span{font-size:28px;color:#d9b15b}.notification-empty b{color:#f5f2ff;font-size:15px}.notification-empty p{margin:0;font-size:12px}
 .notification-load-error{color:#fca5a5}
 @media(max-width:600px){.notification-page-heading{align-items:stretch}.notifications-mark-all{width:100%}.notification-item{gap:10px;padding:13px}.notification-type-icon{flex-basis:30px;width:30px;height:30px}}
+
+/* Main navigation notification indicator */
+.menu-trigger{position:relative!important}.menu-trigger.has-unread::after{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#e34b58;box-shadow:0 0 0 2px rgba(227,75,88,.16),0 0 10px rgba(227,75,88,.55)}
+.sidebar-notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff!important;font-size:10px;font-weight:850;margin-left:auto}.sidebar-notifications-link .sidebar-chevron{margin-left:8px}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v379";
+const CACHE_NAME = "ebook-learn-offline-shell-v380";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -9,7 +9,7 @@ const APP_FILES = [
   "./js/auth.js?v=99",
   "./js/international-payment.js",
   "./js/razorpay-payment.js",
-  "./js/app.js?v=305",
+  "./js/app.js?v=306",
   "./manifest.webmanifest",
   "./assets/app-icon.svg",
   "./assets/jeet-ya-rishta.svg",

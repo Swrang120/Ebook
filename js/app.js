@@ -2512,6 +2512,10 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
    const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;
    const user=authData?.user;if(!user?.id||!user.email)throw new Error("Please sign in before creating a support ticket.");
    if(user.email.toLowerCase()!==email.toLowerCase())throw new Error("Use the Gmail address registered to your signed-in account.");
+   const {data:existingTickets,error:ticketCheckError}=await client.from("ebook_support_tickets").select("id,status,support_state").eq("user_id",user.id).is("deleted_at",null).limit(100);
+   if(ticketCheckError)throw ticketCheckError;
+   const pendingCount=(existingTickets||[]).filter(ticket=>String(ticket.status||"").toLowerCase()!=="closed"&&String(ticket.support_state||"").toLowerCase()!=="closed").length;
+   if(pendingCount>=2)throw new Error("You already have 2 pending support tickets. Please wait until support closes at least one ticket before creating a new one.");
    const {data:created,error}=await client.from("ebook_support_tickets").insert({
     ticket_number:activeTicket,user_id:user.id,customer_name:name,customer_email:user.email.toLowerCase(),
     customer_whatsapp:$("supportWhatsapp").value.trim(),category:$("supportCategory").value,

@@ -9,15 +9,14 @@ const { readFile, writeFile } = await import("node:fs/promises");
 const existingSitemap = await readFile("sitemap.xml", "utf8").catch(() => "");
 if (existingSitemap !== payload.sitemap) await writeFile("sitemap.xml", payload.sitemap, "utf8");
 
-const escapeJson = value => String(value ?? "");
 const itemList = payload.books.map((book, index) => {
   const item = {
     "@type": ["Book", "Product"],
     "@id": book.url + "#book",
-    "name": escapeJson(book.title),
+    "name": String(book.title || "Digital Book"),
     "url": book.url,
-    "author": { "@type": "Person", "name": escapeJson(book.author || "EBOOK LEARN") },
-    "inLanguage": escapeJson(book.language || "English"),
+    "author": { "@type": "Person", "name": String(book.author || "EBOOK LEARN") },
+    "inLanguage": String(book.language || "English"),
     "offers": {
       "@type": "Offer",
       "url": book.url,
@@ -38,11 +37,11 @@ const schema = {
   ]
 };
 const indexPath = "index.html";
-let html = await readFile(indexPath, "utf8");
-const tag = '<script id="ebook-catalog-schema" type="application/ld+json">\\n' + JSON.stringify(schema, null, 2) + '\\n</script>';
-const pattern = /<script id="ebook-catalog-schema" type="application\\/ld\\+json">[\\s\\S]*?<\\/script>/;
-if (!pattern.test(html)) throw new Error("Static Book/Product JSON-LD block not found in index.html");
-html = html.replace(pattern, tag);
 const oldHtml = await readFile(indexPath, "utf8");
+const start = oldHtml.indexOf('<script id="ebook-catalog-schema" type="application/ld+json">');
+const end = oldHtml.indexOf("</script>", start);
+if (start < 0 || end < 0) throw new Error("Static Book/Product JSON-LD block not found in index.html");
+const tag = '<script id="ebook-catalog-schema" type="application/ld+json">\\n' + JSON.stringify(schema, null, 2) + '\\n</script>';
+const html = oldHtml.slice(0, start) + tag + oldHtml.slice(end + 9);
 if (oldHtml !== html) await writeFile(indexPath, html, "utf8");
 console.log("Updated sitemap and JSON-LD for " + payload.books.length + " published books.");

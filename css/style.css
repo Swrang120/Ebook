@@ -9989,3 +9989,5 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
 #sidebarAdminSupportOpen{border-color:rgba(214,174,91,.35);color:#f3d99c}
 
 .support-cooldown-note{margin:12px 0;padding:12px 14px;border:1px solid rgba(214,174,91,.28);border-radius:12px;background:rgba(214,174,91,.08);color:#f2d99e;font-weight:750;text-align:center}
+
+/* Final support UI cache revision */

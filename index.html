@@ -1011,7 +1011,7 @@ svg{max-width:100%;vertical-align:middle}
   "js/auth.js?v=99",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=305"
+  "js/app.js?v=306"
  ];
  scripts.forEach((src,index)=>{
   const script=document.createElement("script");
@@ -1027,7 +1027,7 @@ svg{max-width:100%;vertical-align:middle}
    script.onerror=()=>{
     if(!script.dataset.cdnFallback){
      script.dataset.cdnFallback="1";
-     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=305";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=306";
     }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
    };
    script.onload=()=>setTimeout(()=>{

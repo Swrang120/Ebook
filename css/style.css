@@ -9994,3 +9994,12 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
 
 /* Hide empty or failed image preview elements instead of leaving blank frames. */
 img:not([src]),img[src=""],img[src="#"]{display:none!important}
+
+/* Public, crawler-readable digital-book refund policy section. */
+.public-refund-policy{margin:22px 0 4px;padding:20px;border:1px solid rgba(124,92,246,.22);border-radius:18px;background:linear-gradient(145deg,rgba(28,32,58,.92),rgba(17,22,40,.96));color:#edf0ff}
+.public-refund-policy>span{display:block;margin-bottom:8px;color:#b9a6ff;font-size:10px;font-weight:850;letter-spacing:1.4px}
+.public-refund-policy h3{margin:0 0 12px;color:#fff;font-size:20px}
+.public-refund-policy p{margin:9px 0;color:#cbd2e7;font-size:13px;line-height:1.7}
+.public-refund-policy strong{color:#fff}
+.public-refund-policy .policy-legal-note{padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#9da9c2}
+@media(max-width:600px){.public-refund-policy{padding:16px;border-radius:15px}.public-refund-policy h3{font-size:18px}}

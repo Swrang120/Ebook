@@ -1,4 +1,40 @@
 User-agent: *
 Allow: /
+Disallow: /owner-admin.html
+Disallow: /account/
+Disallow: /seller-registration.html
+Disallow: /admin/
+Disallow: /support-admin/
+Disallow: /checkout/
+Disallow: /reader/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /owner-admin.html
+Disallow: /account/
+Disallow: /seller-registration.html
+Disallow: /admin/
+Disallow: /support-admin/
+Disallow: /checkout/
+Disallow: /reader/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /owner-admin.html
+Disallow: /account/
+Disallow: /seller-registration.html
+Disallow: /admin/
+Disallow: /support-admin/
+Disallow: /checkout/
+Disallow: /reader/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /owner-admin.html
+Disallow: /account/
+Disallow: /admin/
+Disallow: /support-admin/
+Disallow: /checkout/
+Disallow: /reader/
 
 Sitemap: https://ebooklearn.us.cc/sitemap.xml

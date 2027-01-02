@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=367",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=368",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -632,23 +632,21 @@ svg{max-width:100%;vertical-align:middle}
   <div class="hero-carousel-aura" aria-hidden="true"></div>
   <div class="hero-carousel-stage-wrap"><div class="hero-carousel-book-shadow" aria-hidden="true"></div>
    <div class="hero-art-stage" id="heroBookStage" role="group" aria-label="Interactive 3D hardcover book showcase" tabindex="0">
-    <div class="hero-art-book book-art-01 is-active" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-02" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-03" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-04" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-05" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-06" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-07" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-08" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-09" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-10" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-11" aria-hidden="true"><i></i><b></b></div>
-    <div class="hero-art-book book-art-12" aria-hidden="true"><i></i><b></b></div>
+        <div class="hero-art-book book-art-01 is-active" aria-hidden="false"><img src="IMG-20270102-WA0027.jpg" alt="EBOOK LEARN featured book cover 1" width="420" height="560" fetchpriority="high"></div>
+    <div class="hero-art-book book-art-02" aria-hidden="true"><img src="IMG-20270102-WA0026.jpg" alt="EBOOK LEARN featured book cover 2" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-03" aria-hidden="true"><img src="IMG-20270102-WA0023.jpg" alt="EBOOK LEARN featured book cover 3" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-04" aria-hidden="true"><img src="IMG-20270102-WA0022.jpg" alt="EBOOK LEARN featured book cover 4" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-05" aria-hidden="true"><img src="IMG-20270102-WA0019.jpg" alt="EBOOK LEARN featured book cover 5" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-06" aria-hidden="true"><img src="IMG-20270102-WA0017.jpg" alt="EBOOK LEARN featured book cover 6" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-07" aria-hidden="true"><img src="IMG-20270102-WA0013.jpg" alt="EBOOK LEARN featured book cover 7" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-08" aria-hidden="true"><img src="IMG-20270102-WA0012.jpg" alt="EBOOK LEARN featured book cover 8" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-09" aria-hidden="true"><img src="IMG-20270102-WA2851.jpg" alt="EBOOK LEARN featured book cover 9" width="420" height="560" loading="lazy"></div>
+    <div class="hero-art-book book-art-10" aria-hidden="true"><img src="IMG-20270102-WA0008.jpg" alt="EBOOK LEARN featured book cover 10" width="420" height="560" loading="lazy"></div>
    </div>
    <span class="hero-carousel-orbit orbit-one" aria-hidden="true"></span><span class="hero-carousel-orbit orbit-two" aria-hidden="true"></span>
   </div>
   <div class="hero-art-caption">A WORLD OF STORIES · MANY LANGUAGES</div>
-  <div class="hero-carousel-controls"><button type="button" id="heroBookPrev" aria-label="Previous hardcover design">‹</button><span id="heroBookCounter" aria-live="polite">01 / 12</span><button type="button" id="heroBookNext" aria-label="Next hardcover design">›</button></div>
+  <div class="hero-carousel-controls"><button type="button" id="heroBookPrev" aria-label="Previous hardcover design">‹</button><span id="heroBookCounter" aria-live="polite">01 / 10</span><button type="button" id="heroBookNext" aria-label="Next hardcover design">›</button></div>
   <small class="hero-carousel-hint">SWIPE OR TAP TO EXPLORE THE COLLECTION</small>
  </div>
 </section>

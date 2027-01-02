@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=373",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=374",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -111,7 +111,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 @media(prefers-reduced-motion:reduce){#brandPreloader *,#brandPreloader *:before,#brandPreloader *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
-<link rel="stylesheet" href="/css/style.css?v=339" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=339'">
+<link rel="stylesheet" href="/css/style.css?v=340" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=340'">
 <link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=12" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="ebook-critical-visual-failsafe">
@@ -761,7 +761,7 @@ svg{max-width:100%;vertical-align:middle}
    <span class="ebook-support-eyebrow">EBOOK LEARN · CUSTOMER CARE</span>
    <h1>How can we <em>help you?</em></h1>
    <p>Tell us what happened. Our support team will review your request and get back to you.</p>
-   <div class="ebook-support-ticket-preview"><span class="ebook-support-ticket-icon">✦</span><div><small>YOUR TICKET NUMBER</small><strong id="supportTicketPreview">#EBL-2026-0000</strong></div><span class="ebook-support-ticket-state">NEW REQUEST</span></div>
+   <div class="ebook-support-ticket-preview"><span class="ebook-support-ticket-icon">✦</span><div><small>YOUR TICKET NUMBER</small><strong id="supportTicketPreview">#EBL-2027-0000</strong></div><span class="ebook-support-ticket-state">NEW REQUEST</span></div>
   </section>
   <section class="ebook-support-card">
    <div class="ebook-support-card-head"><div><span class="ebook-support-kicker">SUPPORT REQUEST</span><h2>Submit a ticket</h2><p>Share the details below so we can help faster.</p></div><span class="ebook-support-shield" aria-hidden="true">✓</span></div>
@@ -778,7 +778,7 @@ svg{max-width:100%;vertical-align:middle}
     <button type="submit" class="ebook-support-submit" id="supportSubmitButton"><span>Submit Support Ticket</span><b>→</b></button>
     <p class="ebook-support-privacy">Your request and optional screenshot are securely forwarded to the EBOOK LEARN support team.</p>
    </form>
-   <section class="ebook-support-success" id="supportSuccess" hidden><span class="ebook-support-success-icon">✓</span><h2>Ticket submitted successfully</h2><p>Your request has been received. Keep this ticket number for future reference.</p><strong id="supportTicketConfirmed">#EBL-2026-0000</strong><button type="button" id="supportNewTicket">Create another ticket</button></section>
+   <section class="ebook-support-success" id="supportSuccess" hidden><span class="ebook-support-success-icon">✓</span><h2>Ticket submitted successfully</h2><p>Your request has been received. Keep this ticket number for future reference.</p><strong id="supportTicketConfirmed">#EBL-2027-0000</strong><button type="button" id="supportNewTicket">Create another ticket</button></section>
   </section>
   <section class="ebook-support-card ebook-support-history" id="supportHistoryCard">
    <div class="ebook-support-card-head"><div><span class="ebook-support-kicker">YOUR SUPPORT SPACE</span><h2>My Support Tickets</h2><p>Track replies and continue the same conversation.</p></div><button type="button" class="ebook-support-refresh" id="supportRefresh">↻ Refresh</button></div>
@@ -909,7 +909,6 @@ svg{max-width:100%;vertical-align:middle}
 <div class="owner-admin-card"><div class="owner-admin-card-head"><div><span class="section-kicker">01 · REVIEW QUEUE</span><h4>Pending Book Submissions</h4></div><span class="owner-count" id="ownerPendingBadge">0</span></div><div id="ownerAdminPending" class="owner-admin-list">Loading submissions…</div></div>
 <div class="owner-admin-card"><div class="owner-admin-card-head"><div><span class="section-kicker">02 · LIVE CATALOGUE</span><h4>Published Books</h4></div><span class="owner-count" id="ownerPublishedBadge">0</span></div><div id="ownerAdminPublished" class="owner-admin-list">Loading published books…</div></div>
 <div class="owner-admin-card"><div class="owner-admin-card-head"><div><span class="section-kicker">03 · CONTENT SAFETY</span><h4>Removed / Rejected Books</h4></div><span class="owner-count" id="ownerRemovedBadge">0</span></div><div id="ownerAdminRemoved" class="owner-admin-list">Loading removed books…</div></div>
-<div class="owner-admin-card"><div class="owner-admin-card-head"><div><span class="section-kicker">05 · INTERNATIONAL DEMO</span><h4>International Demo Pending Queue</h4><p>Session-only test requests. Simulated decisions do not verify payments or unlock books.</p></div><span class="owner-count">DEMO</span></div><div id="ownerInternationalDemoQueue" class="owner-admin-list">No demo requests in this browser session.</div></div>
 <div class="owner-admin-card"><div class="owner-admin-card-head"><div><span class="section-kicker">04 · BUYER PAYMENT RECORDS</span><h4>All Book Purchase Requests</h4><p>Pending, verified and rejected buyer submissions.</p></div><span class="owner-count" id="ownerPaymentBadge">0</span></div><div id="ownerAdminPayments" class="owner-admin-list">Loading buyer payment records…</div></div>
 </section><section class="account-section" id="profileSection" hidden><div class="account-section-title"><div><span class="section-kicker">PERSONAL DETAILS</span><h3>My Profile</h3></div></div><form id="profileForm" class="account-form"><label>Full name<input id="profileFullName" name="fullName" type="text" maxlength="80" autocomplete="name" required></label><label>Gmail address<input id="profileEmail" type="email" disabled></label><div class="profile-avatar-settings avatar-picker-card"><div class="profile-avatar-source"><strong>Profile photo</strong><label class="google-avatar-toggle"><span><strong>Use Google Profile Photo</strong><small>Google-linked accounts only. Selecting a preset avatar switches this off.</small></span><input id="showGoogleAvatar" type="checkbox" checked><i aria-hidden="true"></i></label></div><div class="preset-avatar-heading"><strong>Choose a ready-made avatar</strong><small>12 illustrated profiles · no photo upload · no image storage</small></div><div id="presetAvatarGrid" class="preset-avatar-grid avatar-grid" aria-label="Choose a profile avatar"></div><p class="preset-avatar-feedback" id="presetAvatarFeedback" role="status">Choose an avatar to use it on your posts and comments.</p></div><button class="auth-submit" type="submit" id="saveProfileButton">Save Profile <span>→</span></button><p class="account-inline-feedback" id="profileFeedback" role="status" aria-live="polite"></p></form></section>
  <section class="account-section" id="securitySection" hidden><div class="account-section-title"><div><span class="section-kicker">ACCOUNT SECURITY</span><h3>Change Password</h3></div></div><p class="account-help">Enter your current password first, then choose and confirm your new password.</p><form id="changePasswordForm" class="account-form"><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" minlength="8" required></label><label>New password<input name="newPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirm new password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required></label><button class="auth-submit" type="submit">Save New Password <span>→</span></button><p class="account-inline-feedback" id="securityFeedback" role="status" aria-live="polite"></p></form></section>
@@ -1008,11 +1007,10 @@ svg{max-width:100%;vertical-align:middle}
   "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
   "js/books.js?v=4",
-  "js/auth.js?v=98",
+  "js/auth.js?v=99",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=304",
-  "js/owner-admin.js?v=13"
+  "js/app.js?v=305"
  ];
  scripts.forEach((src,index)=>{
   const script=document.createElement("script");
@@ -1028,7 +1026,7 @@ svg{max-width:100%;vertical-align:middle}
    script.onerror=()=>{
     if(!script.dataset.cdnFallback){
      script.dataset.cdnFallback="1";
-     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=304";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=305";
     }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
    };
    script.onload=()=>setTimeout(()=>{

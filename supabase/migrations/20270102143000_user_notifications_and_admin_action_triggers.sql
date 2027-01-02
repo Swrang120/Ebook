@@ -12,7 +12,8 @@ create index if not exists user_notifications_user_created_idx on public.user_no
 create index if not exists user_notifications_unread_idx on public.user_notifications(user_id) where is_read = false;
 alter table public.user_notifications enable row level security;
 revoke all on public.user_notifications from anon, public;
-grant select, update on public.user_notifications to authenticated;
+grant select on public.user_notifications to authenticated;
+grant update(is_read) on public.user_notifications to authenticated;
 drop policy if exists "Users read own notifications" on public.user_notifications;
 create policy "Users read own notifications" on public.user_notifications for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists "Users mark own notifications read" on public.user_notifications;

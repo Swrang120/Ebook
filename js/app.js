@@ -2482,7 +2482,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
      $("supportWhatsapp").value=user.user_metadata?.phone||user.user_metadata?.whatsapp||"";
      try{const {data:contact}=await client.from("ebook_seller_applications").select("whatsapp_number").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(contact?.whatsapp_number)$("supportWhatsapp").value=contact.whatsapp_number;}catch{}
      $("supportName").readOnly=true;$("supportEmail").readOnly=true;
-    }else{$("supportName").value="";$("supportEmail").value="";}
+    }else{$("supportName").value="";$("supportEmail").value="";feedback.textContent="Please sign in to your EBOOK LEARN account before creating or viewing a support chat."; }
    }catch(error){console.warn("Support account details unavailable:",error);}
   }
   $("ebookSupportBack").focus();

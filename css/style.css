@@ -10003,3 +10003,33 @@ img:not([src]),img[src=""],img[src="#"]{display:none!important}
 .public-refund-policy strong{color:#fff}
 .public-refund-policy .policy-legal-note{padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:11px;color:#9da9c2}
 @media(max-width:600px){.public-refund-policy{padding:16px;border-radius:15px}.public-refund-policy h3{font-size:18px}}
+
+/* Smart Money ecosystem partner card and accessible modal */
+.ebook-ecosystem-section{max-width:1080px;margin:0 auto;padding:30px 22px 0}
+.ebook-ecosystem-card{position:relative;display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:9px;padding:25px 26px;border:1px solid #c9a65a;border-radius:19px;background:radial-gradient(ellipse at 90% 0%,#26365a 0%,transparent 48%),linear-gradient(135deg,#101a32,#172440 58%,#10182b);color:#f8f3e8;text-align:left;box-shadow:0 16px 38px #050a1880,inset 0 1px #ffffff16;cursor:pointer;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ebook-ecosystem-card:hover,.ebook-ecosystem-card:focus-visible{transform:translateY(-2px);border-color:#f2d48a;box-shadow:0 18px 42px #050a188c,0 0 0 3px #d6b66b22;outline:none}
+.ebook-ecosystem-kicker{color:#e4c477;font-size:9px;font-weight:900;letter-spacing:2px}
+.ebook-ecosystem-title{font:850 clamp(19px,3vw,27px)/1.2 var(--display);color:#fff7e5}
+.ebook-ecosystem-subtitle{color:#c7d0e4;font-size:12px;line-height:1.6}
+.ebook-ecosystem-cta{display:inline-flex;align-items:center;gap:9px;margin-top:7px;padding:10px 15px;border:1px solid #d7b96e;border-radius:10px;background:linear-gradient(135deg,#e9d18d,#b88c3e);color:#18223a;font-size:11px;font-weight:900}
+.smart-money-modal{width:min(720px,calc(100% - 28px));max-width:720px;max-height:min(88vh,850px);padding:0;overflow:visible;border:1px solid #c9a65a;border-radius:20px;background:#101a31;color:#edf1fb;box-shadow:0 28px 90px #000b}
+.smart-money-modal::backdrop{background:#050914c9;backdrop-filter:blur(5px)}
+.smart-money-modal-shell{position:relative;max-height:min(88vh,850px);overflow:auto;border-radius:20px;background:radial-gradient(ellipse at 100% 0%,#27385b66,transparent 42%),linear-gradient(155deg,#111d37,#10172a 65%,#151d32)}
+.smart-money-modal-x{position:sticky;z-index:2;top:10px;float:right;margin:10px 10px 0 0;width:42px;height:42px;border:1px solid #d7b96e;border-radius:12px;background:#26334c;color:#ffe7a5;font-size:21px;font-weight:900;cursor:pointer}
+.smart-money-modal-content{padding:30px clamp(18px,4vw,34px) 25px}
+.smart-money-modal-eyebrow{color:#e4c477;font-size:9px;font-weight:900;letter-spacing:2px}
+.smart-money-modal-content h2{margin:10px 48px 14px 0;color:#fff4d7;font:850 clamp(22px,4vw,30px)/1.2 var(--display)}
+.smart-money-modal-content h2 span{display:block;margin-top:7px;color:#c8d2e7;font-size:13px;font-weight:650;letter-spacing:.2px}
+.smart-money-msme-badge{display:inline-block;margin:0 0 14px;padding:9px 12px;border:1px solid #b99b57;border-radius:10px;background:#c4a55c16;color:#f0d48d;font-size:10px;font-weight:900;line-height:1.6}
+.smart-money-msme-badge span{color:#d0d8e9;font-weight:650}
+.smart-money-modal-content h3{margin:20px 0 7px;color:#f0d48d;font-size:14px;font-weight:850}
+.smart-money-modal-content p,.smart-money-modal-content li{color:#c8d1e4;font-size:12px;line-height:1.8}
+.smart-money-modal-content p{margin:0}
+.smart-money-modal-content ul{display:grid;gap:10px;margin:9px 0 0;padding-left:19px}
+.smart-money-modal-content li::marker{color:#e2c273}
+.smart-money-modal-content li strong{color:#f4dfaa}
+.smart-money-modal-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff1a}
+.smart-money-visit-btn,.smart-money-close-btn{display:inline-flex;align-items:center;justify-content:center;min-height:43px;padding:11px 15px;border-radius:10px;font-size:11px;font-weight:900;text-decoration:none;cursor:pointer}
+.smart-money-visit-btn{border:1px solid #e3c77d;background:linear-gradient(135deg,#f0d995,#bd944a);color:#17213a}
+.smart-money-close-btn{border:1px solid #74819a;background:#25334d;color:#f1f4fc}
+@media(max-width:560px){.ebook-ecosystem-section{padding:24px 15px 0}.ebook-ecosystem-card{padding:20px 17px}.smart-money-modal{width:calc(100% - 18px);max-height:91vh;border-radius:16px}.smart-money-modal-shell{max-height:91vh;border-radius:16px}.smart-money-modal-content{padding:24px 17px 20px}.smart-money-modal-content li{font-size:11px}.smart-money-modal-actions{flex-direction:column}.smart-money-visit-btn,.smart-money-close-btn{width:100%}}

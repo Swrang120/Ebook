@@ -41,7 +41,7 @@ const oldHtml = await readFile(indexPath, "utf8");
 const start = oldHtml.indexOf('<script id="ebook-catalog-schema" type="application/ld+json">');
 const end = oldHtml.indexOf("</script>", start);
 if (start < 0 || end < 0) throw new Error("Static Book/Product JSON-LD block not found in index.html");
-const tag = '<script id="ebook-catalog-schema" type="application/ld+json">\\n' + JSON.stringify(schema, null, 2) + '\\n</script>';
+const tag = '<script id="ebook-catalog-schema" type="application/ld+json">\n' + JSON.stringify(schema, null, 2) + '\n</script>';
 const html = oldHtml.slice(0, start) + tag + oldHtml.slice(end + 9);
 if (oldHtml !== html) await writeFile(indexPath, html, "utf8");
 console.log("Updated sitemap and JSON-LD for " + payload.books.length + " published books.");

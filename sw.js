@@ -1,9 +1,9 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v375";
+const CACHE_NAME = "ebook-learn-offline-shell-v376";
 const APP_FILES = [
   "./",
   "./index.html",
   "./seller-registration.html",
-  "./css/style.css?v=338",
+  "./css/style.css?v=339",
   "./css/seller-onboarding-premium.css?v=12",
   "./js/books.js?v=4",
   "./js/auth.js?v=98",

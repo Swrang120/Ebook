@@ -9625,3 +9625,46 @@ body.seller-store-open{overflow:hidden!important;background:#0b0d1e!important}
 }
 @media(max-width:380px){#sellerPanel.seller-screen-open .seller-dashboard-header{padding:13px 10px!important}#sellerPanel.seller-screen-open .seller-header-copy h2{font-size:20px!important}#sellerPanel.seller-screen-open .seller-header-copy p{max-width:205px!important}}
 @media(prefers-reduced-motion:reduce){#sellerPanel.seller-screen-open .seller-session-spinner{animation:none!important}}
+
+/* v331 · Cleaner creator identity and continuous catalogue page background */
+.book-card .book-creator-header{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;width:100%!important;min-width:0!important;min-height:52px!important;
+ padding:9px 11px!important;margin:0 0 9px!important;border:0!important;
+ border-radius:13px!important;background:transparent!important;color:#242238!important;
+ text-align:left!important;box-shadow:none!important;cursor:pointer!important;
+}
+.book-card .book-creator-header .book-shop-avatar{
+ display:grid!important;place-items:center!important;flex:0 0 42px!important;
+ width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;
+ overflow:hidden!important;border:1.5px solid rgba(124,92,220,.24)!important;
+ border-radius:50%!important;background:#eeeaf8!important;
+ box-shadow:0 3px 10px rgba(45,35,83,.12)!important;
+}
+.book-card .book-creator-header .seller-avatar-photo{
+ display:block!important;width:100%!important;height:100%!important;max-width:none!important;
+ object-fit:cover!important;object-position:center 34%!important;border-radius:50%!important;
+}
+.book-card .book-creator-header .book-shop-name{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ color:#29263b!important;font-size:13px!important;font-weight:850!important;
+ line-height:1.35!important;letter-spacing:-.12px!important;text-align:left!important;
+}
+.book-card .book-creator-header .book-shop-verified{display:none!important}
+.book-card .book-creator-header:focus-visible{outline:2px solid #8b5cf6!important;outline-offset:2px!important}
+main#home{
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ min-height:100vh!important;min-height:100dvh!important;
+ background:#F7F7FB!important;
+ padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;
+}
+body:not(.seller-screen-active):not(.account-screen-active):not(.community-screen-active){
+ min-height:100vh!important;min-height:100dvh!important;background:#F7F7FB!important;
+}
+@media(max-width:520px){
+ .book-card .book-creator-header{min-height:50px!important;gap:9px!important;padding:8px 9px!important;margin-bottom:8px!important}
+ .book-card .book-creator-header .book-shop-avatar{flex-basis:40px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important}
+ .book-card .book-creator-header .book-shop-name{font-size:12.5px!important}
+ main#home{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))!important}
+}

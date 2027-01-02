@@ -222,6 +222,8 @@ body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!im
 #adminViewHome .dashboard-queue-panel .panel-caption{font-size:11px;color:#aab5d1}
 .seller-action-bar{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
 .seller-action-bar .btn{min-height:42px;touch-action:manipulation}
+
+.owner-support-shell{min-width:0}.owner-support-layout{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;min-height:620px}.owner-support-inbox,.owner-support-chat{min-width:0;border:1px solid #34415f;border-radius:16px;background:#111a30;overflow:hidden}.owner-support-inbox-head{display:flex;align-items:center;justify-content:space-between;padding:14px;border-bottom:1px solid #2c3854;color:#f3f5ff}.owner-support-inbox-head button{border:1px solid #425273;border-radius:9px;padding:7px 10px;background:#1b2945;color:#dce5ff;font-weight:800}.owner-support-ticket-list{display:grid;gap:7px;padding:9px;max-height:580px;overflow:auto}.owner-support-ticket{display:grid;gap:5px;width:100%;text-align:left;padding:12px;border:1px solid #2d3a58;border-radius:12px;background:#151f37;color:#e8edff;cursor:pointer}.owner-support-ticket.active{border-color:#9b84ff;background:#24254b;box-shadow:inset 3px 0 #a88cff}.owner-support-ticket small,.owner-support-ticket time{color:#9daaca;font-size:11px}.owner-support-ticket strong{font-size:13px;overflow-wrap:anywhere}.owner-support-ticket-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.owner-support-ticket-top b{font-size:12px;color:#d8ccff}.owner-support-state{font-size:10px;font-weight:900;text-transform:uppercase;color:#9ce6c0}.owner-support-state.closed{color:#ffb0b0}.owner-support-chat{display:flex;flex-direction:column;min-height:620px}.owner-support-placeholder{margin:auto;display:grid;gap:10px;text-align:center;color:#a9b4d1;padding:30px}.owner-support-placeholder span{font-size:34px}.owner-support-chat-head{padding:16px;border-bottom:1px solid #2c3854;display:grid;gap:6px;background:#17223b}.owner-support-chat-head h3{margin:0;color:#f6f5ff;font-size:17px}.owner-support-chat-head small{color:#b5c0dc;overflow-wrap:anywhere}.owner-support-user-details{display:flex;gap:8px 14px;flex-wrap:wrap;color:#aebbd8;font-size:11px}.owner-support-controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid #2c3854;background:#131d34}.owner-support-controls button,.owner-support-controls label{border:1px solid #465675;border-radius:9px;padding:8px 10px;background:#202c48;color:#e9edff;font-size:11px;font-weight:800}.owner-support-controls button.danger{border-color:#8b4657;color:#ffc2c8}.owner-support-controls input{width:72px;margin-left:5px;border:1px solid #51617f;border-radius:6px;padding:5px;background:#0e172a;color:white}.owner-support-stream{padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;max-height:430px}.owner-support-message{max-width:88%;padding:11px 13px;border-radius:13px;background:#202c46;color:#e9efff;align-self:flex-start;overflow-wrap:anywhere}.owner-support-message.support{align-self:flex-end;background:linear-gradient(135deg,#493c7d,#27566a);color:white}.owner-support-message header{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#c5cde4}.owner-support-message p{margin:7px 0 0;white-space:pre-wrap;font-size:13px;line-height:1.5}.owner-support-reply{display:flex;gap:9px;padding:13px;border-top:1px solid #2c3854;background:#121c32}.owner-support-reply textarea{flex:1;min-width:0;min-height:48px;max-height:130px;resize:vertical;border:1px solid #465675;border-radius:11px;padding:11px;background:#0b1427;color:#f2f5ff}.owner-support-reply button{border:0;border-radius:10px;padding:0 18px;background:linear-gradient(135deg,#8b6cf3,#4a91a8);color:white;font-weight:900}.owner-support-closed{padding:14px;color:#ffb9bd;text-align:center;background:#3a1c2a}.owner-support-ticket-empty{padding:18px;color:#9eabc8;text-align:center}@media(max-width:850px){.owner-support-layout{grid-template-columns:1fr;min-height:0}.owner-support-ticket-list{max-height:260px}.owner-support-chat{min-height:560px}.owner-support-stream{max-height:380px}}@media(max-width:480px){.owner-support-message{max-width:96%}.owner-support-reply{flex-direction:column}.owner-support-reply button{min-height:42px}}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand">EBOOK <span>LEARN</span> <small style="color:#9ba5c2;font:500 11px 'DM Sans'">/ OWNER</small></div><span class="badge">PRIVATE CONTROL ROOM</span></header>
@@ -238,6 +240,7 @@ body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!im
 <button type="button" class="admin-nav" data-admin-view="bookHistory">📖 <span>Book History</span><b id="bookHistoryNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="withdrawals">💸 <span>Withdrawal Approval History</span><b id="withdrawalNavCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="purchases">🛍️ <span>Purchase History</span><b id="purchaseNavCount">0</b></button>
+<button type="button" class="admin-nav" data-admin-view="supportTickets">💬 <span>Support Tickets</span><b id="ownerSupportCount">0</b></button>
 <button type="button" class="admin-nav" data-admin-view="earnings">💰 <span>Seller Earnings</span></button><button type="button" class="admin-nav admin-signout" id="sidebarLogout">↪ <span>Sign out</span></button></aside><div class="heading owner-topbar"><div><div class="eyebrow">SECURE OWNER WORKSPACE</div><h1 class="title">Control Room</h1><p class="muted" id="ownerIdentity"></p></div><div class="owner-top-actions"><button type="button" class="btn secondary" id="refreshButton">↻ Refresh</button><button type="button" class="logout" id="logoutButton">Logout</button></div></div>
 <div class="stats request-summary dashboard-stats"><div class="card stat total"><small>Pending Seller Requests</small><strong id="dashboardTotalRequests">0</strong></div><div class="card stat approved"><small>Pending Book Requests</small><strong id="dashboardApprovedRequests">0</strong></div><div class="card stat rejected"><small>Pending Withdrawals</small><strong id="dashboardRejectedRequests">0</strong></div><span id="sellerTotalCount" hidden></span><span id="sellerApprovedCount" hidden></span><span id="sellerRejectedCount" hidden></span><span id="sellerApprovedTabCount" hidden></span><span id="sellerRejectedTabCount" hidden></span></div>
 <div class="admin-layout"><main class="admin-main">
@@ -291,6 +294,15 @@ body.admin-menu-open #dashboardView{filter:none!important;-webkit-filter:none!im
  
 </section>
 </div>
+<div class="admin-view workspace-hidden" id="adminViewSupportTickets">
+ <section class="request-panel section owner-support-shell">
+  <div class="panel-title"><h2>💬 Live Chat Support</h2><span class="panel-caption">Direct customer conversations · database inbox</span></div>
+  <div class="owner-support-layout">
+   <aside class="owner-support-inbox"><div class="owner-support-inbox-head"><b>All Tickets</b><button type="button" id="ownerSupportRefresh">↻ Refresh</button></div><div id="ownerSupportTicketList" class="owner-support-ticket-list"><div class="empty">Loading support tickets…</div></div></aside>
+   <section id="ownerSupportChat" class="owner-support-chat"><div class="owner-support-placeholder"><span>✉</span><b>Select a ticket</b><small>Choose a conversation from the left to reply.</small></div></section>
+  </div>
+ </section>
+</div>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -301,7 +313,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const isOwner=u=>!!u&&u.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(u.email||"").toLowerCase()==="sboro3235@gmail.com"&&!!u.email_confirmed_at;
 function view(name){["loginView","deniedView","dashboardView"].forEach(id=>$(id).classList.toggle("hidden",id!==name));}
-async function guard(){const {data,error}=await db.auth.getUser();if(error)throw error;const u=data.user;if(!u){view("loginView");return false;}if(!isOwner(u)){ $("deniedMsg").textContent="Signed in as "+(u.email||"unknown account")+". Only the verified sboro3235@gmail.com account can open this panel.";view("deniedView");return false;} $("ownerIdentity").textContent=u.email+" · Owner verified";view("dashboardView");await loadBooks();return true;}
+async function guard(){const {data,error}=await db.auth.getUser();if(error)throw error;const u=data.user;if(!u){view("loginView");return false;}if(!isOwner(u)){ $("deniedMsg").textContent="Signed in as "+(u.email||"unknown account")+". Only the verified sboro3235@gmail.com account can open this panel.";view("deniedView");return false;} $("ownerIdentity").textContent=u.email+" · Owner verified";view("dashboardView");await loadBooks();await loadOwnerSupportTickets();startOwnerSupportRealtime();return true;}
 function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
 function updateDashboardStats(){
  const s=window.__ebookSellerCounts||{pending:0},b=window.__ebookBookCounts||{pending:0},w=window.__ebookWithdrawalCounts||{pending:0};
@@ -494,8 +506,77 @@ async function setSellerStatus(btn){
 async function moderate(btn){const copyright=btn.dataset.copyright==="1",status=btn.dataset.status;const note=prompt(copyright?"Enter copyright claim / notice reference (required):":"Optional moderation note:",copyright?"Copyright claim: ":"");if(note===null)return;if(copyright&&!note.trim()){alert("A copyright reason is required.");return;}const question=status==="approved"?"Approve and publish this book?":copyright?"Confirm copyright takedown? This revokes access to the book.":"Remove this book from the public catalogue and revoke access?";if(!confirm(question))return;btn.disabled=true;try{const {data,error}=await db.rpc("ebook_admin_review_seller_book",{p_book_id:btn.dataset.id,p_status:status,p_note:note.trim()});if(error)throw error;alert(status==="approved"?"Book published.":"Book moderation completed.");await loadBooks();}catch(e){alert(e.message||"Moderation failed.");}finally{btn.disabled=false;}}
 
 // Delegated interactions for dashboard navigation, drawer and request filters.
-const adminViewIds={home:"adminViewHome",sellerRequests:"adminViewSellerRequests",bookRequests:"adminViewBookRequests",activeSellers:"adminViewActiveSellers",activated:"adminViewActivated",bookHistory:"adminViewBookHistory",earnings:"adminViewEarnings",purchases:"adminViewPurchases",withdrawals:"adminViewWithdrawals"};
-function showAdminView(name){const id=adminViewIds[name];if(!id)return;document.querySelectorAll("#dashboardView .admin-view").forEach(el=>el.classList.toggle("workspace-hidden",el.id!==id));document.querySelectorAll("#dashboardView .admin-nav[data-admin-view]").forEach(el=>el.classList.toggle("active",el.dataset.adminView===name));document.body.classList.remove("admin-menu-open");$("adminMenuToggle")?.setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"});}
+
+let ownerSupportTickets=[],ownerSupportSelected="",ownerSupportRealtime=null,ownerSupportPoll=null;
+const ownerSupportFields="id,ticket_number,user_id,customer_name,customer_email,customer_whatsapp,category,subject,message,status,support_state,created_at,replied_at,user_blocked,cooldown_seconds,cooldown_until";
+function ownerSupportEsc(v){return esc(v);}
+function ownerSupportState(t){return String(t.support_state||t.status||"pending").toLowerCase();}
+function renderOwnerSupportList(){
+ const target=$("ownerSupportTicketList");if(!target)return;
+ const openCount=ownerSupportTickets.filter(t=>ownerSupportState(t)!=="closed").length;
+ $("ownerSupportCount").textContent=String(openCount);
+ if(!ownerSupportTickets.length){target.innerHTML=empty("No support tickets received yet.");return;}
+ target.innerHTML=ownerSupportTickets.map(t=>'<button type="button" class="owner-support-ticket '+(t.id===ownerSupportSelected?'active':'')+'" data-owner-support-ticket="'+ownerSupportEsc(t.id)+'"><span class="owner-support-ticket-top"><b>'+ownerSupportEsc(t.ticket_number)+'</b><i class="owner-support-state '+(ownerSupportState(t)==="closed"?"closed":"")+'">'+ownerSupportEsc(ownerSupportState(t))+'</i></span><strong>'+ownerSupportEsc(t.subject)+'</strong><small>'+ownerSupportEsc(t.customer_name)+' · '+ownerSupportEsc(t.customer_email)+'</small><small>WhatsApp: '+ownerSupportEsc(t.customer_whatsapp||"Not provided")+'</small><time>'+new Date(t.created_at).toLocaleString()+'</time></button>').join("");
+}
+async function loadOwnerSupportTickets(){
+ const target=$("ownerSupportTicketList");if(!target)return;
+ const {data,error}=await db.from("ebook_support_tickets").select(ownerSupportFields).is("deleted_at",null).order("created_at",{ascending:false}).limit(300);
+ if(error){target.innerHTML=empty("Could not load tickets: "+error.message);return;}
+ ownerSupportTickets=data||[];renderOwnerSupportList();
+ if(ownerSupportSelected&&ownerSupportTickets.some(t=>t.id===ownerSupportSelected))await openOwnerSupportTicket(ownerSupportSelected,false);
+}
+async function openOwnerSupportTicket(id,refreshList=true){
+ ownerSupportSelected=id;if(refreshList)renderOwnerSupportList();
+ const panel=$("ownerSupportChat");panel.innerHTML='<div class="owner-support-placeholder">Loading conversation…</div>';
+ const {data:t,error:te}=await db.from("ebook_support_tickets").select(ownerSupportFields).eq("id",id).maybeSingle();
+ if(te||!t){panel.innerHTML=empty(te?.message||"Ticket not found.");return;}
+ const {data:messages,error:me}=await db.from("ebook_support_messages").select("id,sender_type,sender_name,body,created_at").eq("ticket_id",id).order("created_at",{ascending:true});
+ if(me){panel.innerHTML=empty("Could not load messages: "+me.message);return;}
+ const all=[{sender_type:"customer",sender_name:t.customer_name,body:t.message,created_at:t.created_at},...(messages||[])];
+ panel.innerHTML='<header class="owner-support-chat-head"><small>'+ownerSupportEsc(t.ticket_number)+' · '+ownerSupportEsc(t.category)+'</small><h3>'+ownerSupportEsc(t.subject)+'</h3><div class="owner-support-user-details"><span>👤 '+ownerSupportEsc(t.customer_name)+'</span><span>✉ '+ownerSupportEsc(t.customer_email)+'</span><span>WhatsApp: '+ownerSupportEsc(t.customer_whatsapp||"Not provided")+'</span></div></header><div class="owner-support-controls"><button type="button" data-owner-support-close class="'+(ownerSupportState(t)==="closed"?"":"danger")+'">'+(ownerSupportState(t)==="closed"?"↻ Re-open":"✓ Close Ticket")+'</button><button type="button" data-owner-support-block class="danger">'+(t.user_blocked?"Unblock User":"Block User")+'</button><label>Hold timer <input id="ownerSupportCooldown" type="number" min="0" max="86400" step="1" value="'+Number(t.cooldown_seconds||0)+'"> sec</label><button type="button" data-owner-support-cooldown>Apply Timer</button></div><div class="owner-support-stream" id="ownerSupportStream">'+all.map(m=>'<article class="owner-support-message '+(m.sender_type==="support"?"support":"")+'"><header><b>'+ownerSupportEsc(m.sender_name||"Customer")+'</b><time>'+new Date(m.created_at).toLocaleString()+'</time></header><p>'+ownerSupportEsc(m.body)+'</p></article>').join("")+'</div>'+(ownerSupportState(t)==="closed"?'<div class="owner-support-closed">Ticket Closed · Re-open it to continue this conversation.</div>':'<form class="owner-support-reply" id="ownerSupportReplyForm"><textarea id="ownerSupportReplyText" maxlength="5000" required placeholder="Type your reply to the customer…"></textarea><button type="submit">Send Reply →</button></form>');
+ const stream=$("ownerSupportStream");if(stream)stream.scrollTop=stream.scrollHeight;
+}
+async function ownerSupportAction(action){
+ const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected);if(!t)return;
+ let patch={};
+ if(action==="close")patch={support_state:"closed",status:"closed"};
+ if(action==="reopen")patch={support_state:"pending",status:"open"};
+ if(action==="block"||action==="unblock"){
+  const blocked=action==="block";let q=db.from("ebook_support_tickets").update({user_blocked:blocked});
+  q=t.user_id?q.eq("user_id",t.user_id):q.eq("customer_email",t.customer_email);
+  const {error}=await q;if(error)throw error;await loadOwnerSupportTickets();return;
+ }
+ if(action==="cooldown"){
+  const seconds=Math.max(0,Math.min(86400,Math.floor(Number($("ownerSupportCooldown").value)||0)));
+  patch={cooldown_seconds:seconds,cooldown_until:seconds?new Date(Date.now()+seconds*1000).toISOString():null};
+ }
+ const {error}=await db.from("ebook_support_tickets").update(patch).eq("id",t.id);if(error)throw error;
+ await loadOwnerSupportTickets();
+}
+document.addEventListener("click",async e=>{
+ const ticket=e.target.closest("[data-owner-support-ticket]");if(ticket){await openOwnerSupportTicket(ticket.dataset.ownerSupportTicket);return;}
+ if(e.target.closest("#ownerSupportRefresh")){await loadOwnerSupportTickets();return;}
+ if(e.target.closest("[data-owner-support-close]")){const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected);if(!t)return;try{await ownerSupportAction(ownerSupportState(t)==="closed"?"reopen":"close");}catch(err){alert(err.message);}return;}
+ if(e.target.closest("[data-owner-support-block]")){const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected);if(!t)return;const action=t.user_blocked?"unblock":"block";if(!confirm(action==="block"?"Block this user's support messaging?":"Unblock this user?"))return;try{await ownerSupportAction(action);}catch(err){alert(err.message);}return;}
+ if(e.target.closest("[data-owner-support-cooldown]")){try{await ownerSupportAction("cooldown");}catch(err){alert(err.message);}return;}
+});
+document.addEventListener("submit",async e=>{
+ const form=e.target.closest("#ownerSupportReplyForm");if(!form)return;e.preventDefault();
+ const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected),text=$("ownerSupportReplyText").value.trim();if(!t||text.length<2)return;
+ const button=form.querySelector("button");button.disabled=true;
+ try{
+  const {error}=await db.from("ebook_support_messages").insert({ticket_id:t.id,sender_type:"support",sender_user_id:null,sender_name:"EBOOK LEARN Support",body:text});
+  if(error)throw error;await loadOwnerSupportTickets();
+ }catch(err){alert("Reply failed: "+err.message);button.disabled=false;}
+});
+function startOwnerSupportRealtime(){
+ if(ownerSupportRealtime)return;
+ ownerSupportRealtime=db.channel("owner-support-live-chat").on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_tickets"},()=>loadOwnerSupportTickets()).on("postgres_changes",{event:"*",schema:"public",table:"ebook_support_messages"},()=>{if(ownerSupportSelected)openOwnerSupportTicket(ownerSupportSelected,false);}).subscribe();
+ if(!ownerSupportPoll)ownerSupportPoll=setInterval(()=>{if(!$("adminViewSupportTickets")?.classList.contains("workspace-hidden"))loadOwnerSupportTickets();},12000);
+}
+
+const adminViewIds={home:"adminViewHome",sellerRequests:"adminViewSellerRequests",bookRequests:"adminViewBookRequests",activeSellers:"adminViewActiveSellers",activated:"adminViewActivated",bookHistory:"adminViewBookHistory",earnings:"adminViewEarnings",purchases:"adminViewPurchases",withdrawals:"adminViewWithdrawals",supportTickets:"adminViewSupportTickets"};
+function showAdminView(name){const id=adminViewIds[name];if(!id)return;document.querySelectorAll("#dashboardView .admin-view").forEach(el=>el.classList.toggle("workspace-hidden",el.id!==id));document.querySelectorAll("#dashboardView .admin-nav[data-admin-view]").forEach(el=>el.classList.toggle("active",el.dataset.adminView===name));document.body.classList.remove("admin-menu-open");$("adminMenuToggle")?.setAttribute("aria-expanded","false");if(name==="supportTickets")loadOwnerSupportTickets();window.scrollTo({top:0,behavior:"smooth"});}
 function applyStatusFilter(selector,attr,value){document.querySelectorAll(selector).forEach(el=>{const status=(el.getAttribute(attr)||"").toLowerCase();el.classList.toggle("filter-hidden",value!=="all"&&status!==value);});}
 document.addEventListener("click",async e=>{
  const menu=e.target.closest("#adminMenuToggle");if(menu){const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);menu.setAttribute("aria-expanded",String(open));return;}

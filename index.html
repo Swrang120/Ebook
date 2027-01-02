@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=375",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=376",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -38,36 +38,142 @@
 <meta name="twitter:description" content="Explore and publish digital eBooks in Hindi, Assamese &amp; English. Instant access and interactive page-turn reader.">
 <meta name="twitter:image" content="https://ebooklearn.us.cc/ebook-whatsapp-preview.jpg">
 <meta name="twitter:image:alt" content="EBOOK MARKETPLACE — EBOOK LEARN logo">
-<script type="application/ld+json">
+<script id="ebook-catalog-schema" type="application/ld+json">
 {
-  "@context":"https://schema.org",
-  "@graph":[
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@type":"WebSite",
-      "@id":"https://ebooklearn.us.cc/#website",
-      "name":"EBOOK LEARN",
-      "url":"https://ebooklearn.us.cc/",
-      "description":"A digital eBook reading and creator marketplace featuring books in Hindi, Assamese and English.",
-      "inLanguage":["en","hi","as"],
-      "publisher":{"@id":"https://ebooklearn.us.cc/#organization"}
+      "@type": "WebSite",
+      "@id": "https://ebooklearn.us.cc/#website",
+      "name": "EBOOK LEARN",
+      "url": "https://ebooklearn.us.cc/",
+      "description": "A digital eBook reading and creator marketplace featuring books in Hindi, Assamese and English.",
+      "inLanguage": [
+        "en",
+        "hi",
+        "as"
+      ],
+      "publisher": {
+        "@id": "https://ebooklearn.us.cc/#organization"
+      }
     },
     {
-      "@type":"Organization",
-      "@id":"https://ebooklearn.us.cc/#organization",
-      "name":"EBOOK LEARN",
-      "url":"https://ebooklearn.us.cc/",
-      "logo":"https://ebooklearn.us.cc/ebook-marketplace-logo.png"
+      "@type": "Organization",
+      "@id": "https://ebooklearn.us.cc/#organization",
+      "name": "EBOOK LEARN",
+      "url": "https://ebooklearn.us.cc/",
+      "logo": "https://ebooklearn.us.cc/ebook-marketplace-logo.png"
     },
     {
-      "@type":"ItemList",
-      "@id":"https://ebooklearn.us.cc/#featured-books",
-      "name":"Featured eBooks on EBOOK LEARN",
-      "itemListOrder":"https://schema.org/ItemListUnordered",
-      "numberOfItems":3,
-      "itemListElement":[
-        {"@type":"ListItem","position":1,"item":{"@type":"Book","name":"Jeet Ya Rishta? — Hindi Edition","author":{"@type":"Person","name":"Swrang Swargiary"},"inLanguage":"hi"}},
-        {"@type":"ListItem","position":2,"item":{"@type":"Book","name":"জয় নে সম্পৰ্ক? — Assamese Edition","author":{"@type":"Person","name":"Swrang Swargiary"},"inLanguage":"as"}},
-        {"@type":"ListItem","position":3,"item":{"@type":"Book","name":"Winning or the Relationship?","author":{"@type":"Organization","name":"Ebook Learn"},"inLanguage":"en"}}
+      "@type": "ItemList",
+      "@id": "https://ebooklearn.us.cc/#published-books",
+      "name": "Published eBooks on EBOOK LEARN",
+      "numberOfItems": 4,
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "item": {
+            "@type": [
+              "Book",
+              "Product"
+            ],
+            "@id": "https://ebooklearn.us.cc/?book=har-jhagda-rishte#book",
+            "name": "Jeet Ya Rishta? — हिंदी संस्करण",
+            "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte",
+            "author": {
+              "@type": "Person",
+              "name": "Swrang Swargiary"
+            },
+            "inLanguage": "Hindi",
+            "image": "https://ebooklearn.us.cc/assets/jeet-ya-rishta.svg",
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "INR",
+              "price": "35.00",
+              "availability": "https://schema.org/InStock",
+              "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "item": {
+            "@type": [
+              "Book",
+              "Product"
+            ],
+            "@id": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-as#book",
+            "name": "জয় নে সম্পৰ্ক? — অসমীয়া সংস্কৰণ",
+            "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-as",
+            "author": {
+              "@type": "Person",
+              "name": "Swrang Swargiary"
+            },
+            "inLanguage": "Assamese",
+            "image": "https://ebooklearn.us.cc/assets/jeet-ya-rishta-assamese.svg",
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "INR",
+              "price": "45.00",
+              "availability": "https://schema.org/InStock",
+              "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-as"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "item": {
+            "@type": [
+              "Book",
+              "Product"
+            ],
+            "@id": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-en#book",
+            "name": "Winning or the Relationship?",
+            "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-en",
+            "author": {
+              "@type": "Organization",
+              "name": "EBOOK LEARN"
+            },
+            "inLanguage": "English",
+            "image": "https://ebooklearn.us.cc/assets/winning-or-relationship-english.svg",
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "INR",
+              "price": "55.00",
+              "availability": "https://schema.org/InStock",
+              "url": "https://ebooklearn.us.cc/?book=har-jhagda-rishte-en"
+            }
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": [
+              "Book",
+              "Product"
+            ],
+            "@id": "https://ebooklearn.us.cc/?book=seller-3096c010c37c4795b3ea0be83736ffba#book",
+            "name": "Toofan Ke Beech Apni Shanti",
+            "url": "https://ebooklearn.us.cc/?book=seller-3096c010c37c4795b3ea0be83736ffba",
+            "author": {
+              "@type": "Person",
+              "name": "Swrang Swargiary"
+            },
+            "inLanguage": "Hindi",
+            "image": "https://qlavjubddlihifeenhyw.supabase.co/storage/v1/object/public/ebook-seller-covers/5ffc77c7-7278-4ec9-9480-a9838fe3e389/seller-3096c010c37c4795b3ea0be83736ffba/cover.png",
+            "offers": {
+              "@type": "Offer",
+              "priceCurrency": "INR",
+              "price": "149.00",
+              "availability": "https://schema.org/InStock",
+              "url": "https://ebooklearn.us.cc/?book=seller-3096c010c37c4795b3ea0be83736ffba"
+            }
+          }
+        }
       ]
     }
   ]
@@ -542,7 +648,7 @@ svg{max-width:100%;vertical-align:middle}
 <div id="brandPreloader" role="status" aria-live="polite">
  <div class="loader-panel">
   <div class="loader-logo-box"><img src="./assets/ebook-marketplace-logo.jpg" alt="EBOOK LEARN" width="76" height="76" fetchpriority="high" decoding="async"></div>
-  <span class="loader-network-badge" role="status">Slow connection detected</span>
+  <span class="loader-network-badge" role="status" hidden aria-hidden="true"></span>
   <div id="loaderSpinner" class="loader-spinner" aria-hidden="true"></div>
   <h2 id="loaderTitle" class="loader-title">EBOOK LEARN</h2>
   <p id="loaderDesc" class="loader-desc">Preparing your digital bookshelf…</p>
@@ -751,7 +857,7 @@ svg{max-width:100%;vertical-align:middle}
    <details><summary>How do India &amp; International payments work?</summary><p>India checkout uses the available INR payment option. International buyers can choose a supported payment route or submit payment details and reference evidence for admin verification. Book access is enabled after successful verification.</p></details>
    <details><summary>How does the Affiliate Program work?</summary><p>Share your personal referral link. A 10% reward is recorded when a referred reader completes an eligible verified cash payment. For standard reader accounts, rewards are Earning Tokens for eligible book redemption, not withdrawable cash. Any seller-wallet payout is subject to seller account eligibility and the active payout rules.</p></details>
   </section>
-  <section class="ebook-about-policies"><div class="ebook-about-section-head"><span>IMPORTANT INFORMATION</span><h2>Policies &amp; Guidelines</h2><p>Clear information about privacy, purchases and creator responsibilities.</p></div><div class="ebook-policy-link-grid"><button type="button" data-policy="privacy"><b>Privacy Policy</b><span>How platform information is handled →</span></button><button type="button" data-policy="terms"><b>Terms &amp; Conditions</b><span>Rules for using EBOOK LEARN →</span></button><button type="button" data-policy="refund"><b>Refund Policy</b><span>Digital purchase information →</span></button><button type="button" data-policy="seller"><b>Seller Guidelines</b><span>Publishing, royalties and withdrawals →</span></button></div></section>
+  <section class="ebook-about-policies"><div class="ebook-about-section-head"><span>IMPORTANT INFORMATION</span><h2>Policies &amp; Guidelines</h2><p>Clear information about privacy, purchases and creator responsibilities.</p></div><div class="ebook-policy-link-grid"><button type="button" data-policy="privacy"><b>Privacy Policy</b><span>How platform information is handled →</span></button><button type="button" data-policy="terms"><b>Terms &amp; Conditions</b><span>Rules for using EBOOK LEARN →</span></button><button type="button" data-policy="refund"><b>Refund Policy</b><span>Digital purchase information →</span></button><button type="button" data-policy="seller"><b>Seller Guidelines</b><span>Publishing, royalties and withdrawals →</span></button></div><section class="public-refund-policy" id="public-refund-policy" aria-labelledby="publicRefundHeading"><span>PUBLIC POLICY · DIGITAL BOOKS</span><h3 id="publicRefundHeading">Refund Policy</h3><p><strong>After payment has been successfully verified and the digital book has been delivered by activating access in the buyer’s library, no refund is available.</strong></p><p>A refund will be considered only if a technical failure or error on EBOOK LEARN’s side prevents the purchased book from being delivered or accessed, or if our system causes an incorrect or duplicate charge. Submit a Help &amp; Support ticket with your account email, book title and payment reference so we can investigate.</p><p class="policy-legal-note">This policy does not limit any refund, remedy or consumer right that applicable law requires us to provide.</p></section></section>
   <footer class="ebook-about-footer">EBOOK LEARN <span>READ · LEARN · GROW</span></footer>
  </div>
 </main>
@@ -967,7 +1073,7 @@ svg{max-width:100%;vertical-align:middle}
 
 <div class="seller-content-area">
 <div class="seller-view seller-view-active" id="sellerOverviewView" data-seller-view="overview">
-<section class="seller-overview-identity-card"><span class="seller-overview-logo shop-logo-1" id="sellerOverviewLogo"></span><div class="seller-overview-identity-copy"><strong class="seller-overview-name-line"><span id="sellerOverviewShopName">Your Shop</span><span class="seller-overview-verified" aria-label="Verified creator" title="Verified creator"><span class="book-shop-verified"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.1 3.1L15.5 6"/></svg></span></span></strong><small id="sellerOverviewBookCount">0 Books</small><div class="seller-overview-seller-id"><span>YOUR SELLER ID</span><b id="sellerOverviewSellerId">Loading ID…</b></div></div><button type="button" class="seller-overview-edit" id="sellerOverviewEditShop" data-seller-jump="sellerProfile">Edit Shop</button></section>
+<section class="seller-overview-identity-card"><span class="seller-overview-logo shop-logo-1" id="sellerOverviewLogo"></span><div class="seller-overview-identity-copy"><strong class="seller-overview-name-line"><span id="sellerOverviewShopName">Your Shop</span><span class="seller-overview-verified" aria-label="Verified creator" title="Verified creator"><span class="book-shop-verified"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.1 3.1L15.5 6"/></svg></span></span></strong><small id="sellerOverviewBookCount">0 Books</small><div class="seller-overview-seller-id"><span>YOUR SELLER ID</span><b id="sellerOverviewSellerId">—</b></div></div><button type="button" class="seller-overview-edit" id="sellerOverviewEditShop" data-seller-jump="sellerProfile">Edit Shop</button></section>
 <section class="seller-overview-wallet-card"><div class="seller-overview-wallet-copy"><span>▣ &nbsp; Available Earnings (70% Share)</span><strong id="sellerOverviewAvailable">₹0.00</strong><small id="sellerOverviewGross">Total Sales: ₹0.00</small></div><button type="button" class="seller-overview-withdraw" data-seller-jump="sellerWallet">⇥ &nbsp; Withdraw →</button></section>
 <section class="seller-overview-quick-stats" aria-label="Seller quick stats"><article><strong id="sellerOverviewLive">0 Live</strong><span><i class="seller-stat-dot live"></i> Active</span></article><article><strong id="sellerOverviewPending">0 Pending</strong><span><i class="seller-stat-dot pending"></i> In Review</span></article><article><strong id="sellerOverviewGrossStat">₹0</strong><span>Gross Sales</span></article></section>
 <button type="button" class="seller-overview-publish" id="sellerPrimaryAction" data-seller-jump="sellerSubmit">＋ &nbsp; Publish New Digital Work</button>
@@ -987,7 +1093,7 @@ svg{max-width:100%;vertical-align:middle}
 <div class="wallet-bank-compact" id="sellerLinkedBank" hidden><span class="wallet-bank-check">✓</span><div><small>LINKED BANK ACCOUNT</small><strong id="walletBankCompactText">—</strong></div><span class="wallet-bank-saved">SAVED</span></div>
 <div id="sellerPayoutLocked" hidden class="wallet-support-note">For payout account support, submit a ticket through Help &amp; Support.</div>
 <form id="sellerPayoutForm" class="account-form wallet-payout-form" hidden><h5>Link a bank account</h5><label>Account Holder Name<input name="holder" maxlength="100" autocomplete="name" required></label><label>Bank Name<input name="bank" maxlength="100" placeholder="Example: State Bank of India" required></label><label>Bank Account Number<input name="account" inputmode="numeric" maxlength="18" autocomplete="off" required></label><label>Confirm Account Number<input name="confirm" inputmode="numeric" maxlength="18" autocomplete="off" required></label><label>IFSC Code<input name="ifsc" maxlength="11" autocapitalize="characters" autocomplete="off" required></label><label>Confirm IFSC Code<input name="confirmIfsc" maxlength="11" autocapitalize="characters" autocomplete="off" required></label><button class="auth-submit" type="submit">Save Bank Details <span>→</span></button></form>
-</div></div><div class="seller-view" data-seller-view="withdrawalHistory" hidden><div class="seller-card"><div class="history-page-heading"><div><span class="section-kicker">SELLER FINANCE</span><h4>Withdrawal History</h4><p>Track every withdrawal request, date, time and review status.</p></div><span class="seller-status-pill" id="withdrawalHistoryCount">0 requests</span></div><div id="sellerWithdrawals" class="seller-list wallet-history-list"></div></div></div><div class="seller-view" data-seller-view="earnings" hidden><div class="seller-card"><div class="history-page-heading"><div><span class="section-kicker">SELLER FINANCE</span><h4>Earning History</h4><p>Your 70% book-sale share and 10% affiliate rewards, arranged by date.</p></div><span class="seller-status-pill" id="earningHistoryCount">0 sales</span></div><div class="earning-history-summary"><small>FILTERED CREATOR EARNINGS</small><strong id="earningHistoryTotal">₹0.00</strong><div class="earning-source-breakdown"><span><small>BOOK SALES · 70%</small><b id="earningBookTotal">₹0.00</b></span><span><small>AFFILIATE · 10%</small><b id="earningAffiliateTotal">₹0.00</b></span></div></div><div class="earning-filter-bar" id="earningFilterBar" aria-label="Filter earning history"><div class="earning-filter-presets"><button type="button" class="earning-filter-btn" data-earning-range="7" aria-pressed="false">Last 7 Days</button><button type="button" class="earning-filter-btn" data-earning-range="30" aria-pressed="false">Last 30 Days</button><button type="button" class="earning-filter-btn active" data-earning-range="all" aria-pressed="true">All Time</button></div><div class="earning-filter-custom"><label for="earningCustomDays">Custom range</label><div><input id="earningCustomDays" type="number" min="1" max="30" value="14" inputmode="numeric" aria-label="Number of days, 1 to 30"><span>days</span><button type="button" id="earningApplyCustom">Apply</button></div></div></div><div id="sellerEarningHistory" class="seller-list earning-history-list"></div></div></div><div class="seller-view seller-certificate-view" data-seller-view="certificate" hidden><div class="seller-card"><div class="certificate-panel-head"><div><span class="section-kicker">CREATOR DOCUMENTS</span><h4>Your Seller Certificate</h4><p>Download your verified seller registration card.</p></div><span class="seller-status-pill" id="certificateStatus">Checking status…</span></div><div id="certificateNotice" class="certificate-notice" role="status">Loading your verified seller details…</div><div id="sellerCertificateCard" class="seller-certificate-card" hidden><div class="certificate-inner"><div class="certificate-brand"><span class="certificate-brand-mark">✦</span><div><b>EBOOK LEARN</b><small>OFFICIAL SELLER CERTIFICATE</small></div></div><div class="certificate-title">This certifies that</div><h3 id="certificateName">—</h3><div class="certificate-id"><span>Shop: <strong id="certificateStore">—</strong></span><span>Seller ID: <strong id="certificateSellerId">—</strong></span></div><div class="certificate-footer"><div class="certificate-seal" aria-label="Verified Seller"><span class="certificate-seal-star">✦</span><span>VERIFIED</span><span>SELLER</span></div><div class="certificate-signature"><span>Issued Date</span><b id="certificateDate">—</b><span>Authorized Signature</span><b class="certificate-signature-mark" aria-label="Authorized signature">Ebook Learn</b></div></div></div></div><div class="certificate-actions"><button type="button" class="auth-submit" id="downloadSellerCertificate" disabled>↓ Download Certificate (PNG / PDF)</button><button type="button" class="certificate-share-button" id="shareSellerCertificate" disabled>↗ Share Verification Link</button><small>Available while your seller account is approved and active.</small></div><div class="certificate-policy-panel"><div><span class="section-kicker">CERTIFICATE CHECK</span><h5>What a visitor can verify</h5><p>Use the Seller ID, registered name and store details on this certificate to check that the creator is an approved EBOOK LEARN seller.</p></div><ul><li>Seller name and unique Seller ID.</li><li>Registered creator store and category.</li><li>Registration date and one-time registration fee.</li><li>Registration payment verification and current account status.</li></ul><small>This certificate is an account-registration record. It does not certify, inspect or approve each individual book or other upload.</small></div></div></div></div></div></div>
+</div></div><div class="seller-view" data-seller-view="withdrawalHistory" hidden><div class="seller-card"><div class="history-page-heading"><div><span class="section-kicker">SELLER FINANCE</span><h4>Withdrawal History</h4><p>Track every withdrawal request, date, time and review status.</p></div><span class="seller-status-pill" id="withdrawalHistoryCount">0 requests</span></div><div id="sellerWithdrawals" class="seller-list wallet-history-list"></div></div></div><div class="seller-view" data-seller-view="earnings" hidden><div class="seller-card"><div class="history-page-heading"><div><span class="section-kicker">SELLER FINANCE</span><h4>Earning History</h4><p>Your 70% book-sale share and 10% affiliate rewards, arranged by date.</p></div><span class="seller-status-pill" id="earningHistoryCount">0 sales</span></div><div class="earning-history-summary"><small>FILTERED CREATOR EARNINGS</small><strong id="earningHistoryTotal">₹0.00</strong><div class="earning-source-breakdown"><span><small>BOOK SALES · 70%</small><b id="earningBookTotal">₹0.00</b></span><span><small>AFFILIATE · 10%</small><b id="earningAffiliateTotal">₹0.00</b></span></div></div><div class="earning-filter-bar" id="earningFilterBar" aria-label="Filter earning history"><div class="earning-filter-presets"><button type="button" class="earning-filter-btn" data-earning-range="7" aria-pressed="false">Last 7 Days</button><button type="button" class="earning-filter-btn" data-earning-range="30" aria-pressed="false">Last 30 Days</button><button type="button" class="earning-filter-btn active" data-earning-range="all" aria-pressed="true">All Time</button></div><div class="earning-filter-custom"><label for="earningCustomDays">Custom range</label><div><input id="earningCustomDays" type="number" min="1" max="30" value="14" inputmode="numeric" aria-label="Number of days, 1 to 30"><span>days</span><button type="button" id="earningApplyCustom">Apply</button></div></div></div><div id="sellerEarningHistory" class="seller-list earning-history-list"></div></div></div><div class="seller-view seller-certificate-view" data-seller-view="certificate" hidden><div class="seller-card"><div class="certificate-panel-head"><div><span class="section-kicker">CREATOR DOCUMENTS</span><h4>Your Seller Certificate</h4><p>Download your verified seller registration card.</p></div><span class="seller-status-pill" id="certificateStatus">Account status</span></div><div id="certificateNotice" class="certificate-notice" role="status">Loading your verified seller details…</div><div id="sellerCertificateCard" class="seller-certificate-card" hidden><div class="certificate-inner"><div class="certificate-brand"><span class="certificate-brand-mark">✦</span><div><b>EBOOK LEARN</b><small>OFFICIAL SELLER CERTIFICATE</small></div></div><div class="certificate-title">This certifies that</div><h3 id="certificateName">—</h3><div class="certificate-id"><span>Shop: <strong id="certificateStore">—</strong></span><span>Seller ID: <strong id="certificateSellerId">—</strong></span></div><div class="certificate-footer"><div class="certificate-seal" aria-label="Verified Seller"><span class="certificate-seal-star">✦</span><span>VERIFIED</span><span>SELLER</span></div><div class="certificate-signature"><span>Issued Date</span><b id="certificateDate">—</b><span>Authorized Signature</span><b class="certificate-signature-mark" aria-label="Authorized signature">Ebook Learn</b></div></div></div></div><div class="certificate-actions"><button type="button" class="auth-submit" id="downloadSellerCertificate" disabled>↓ Download Certificate (PNG / PDF)</button><button type="button" class="certificate-share-button" id="shareSellerCertificate" disabled>↗ Share Verification Link</button><small>Available while your seller account is approved and active.</small></div><div class="certificate-policy-panel"><div><span class="section-kicker">CERTIFICATE CHECK</span><h5>What a visitor can verify</h5><p>Use the Seller ID, registered name and store details on this certificate to check that the creator is an approved EBOOK LEARN seller.</p></div><ul><li>Seller name and unique Seller ID.</li><li>Registered creator store and category.</li><li>Registration date and one-time registration fee.</li><li>Registration payment verification and current account status.</li></ul><small>This certificate is an account-registration record. It does not certify, inspect or approve each individual book or other upload.</small></div></div></div></div></div></div>
 </section></main></div>
 
 </div>
@@ -1007,11 +1113,11 @@ svg{max-width:100%;vertical-align:middle}
  const scripts=[
   "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
-  "js/books.js?v=4",
+  "js/books.js?v=5",
   "js/auth.js?v=99",
   "js/international-payment.js?v=14",
   "js/razorpay-payment.js?v=1",
-  "js/app.js?v=306"
+  "js/app.js?v=307"
  ];
  scripts.forEach((src,index)=>{
   const script=document.createElement("script");
@@ -1027,7 +1133,7 @@ svg{max-width:100%;vertical-align:middle}
    script.onerror=()=>{
     if(!script.dataset.cdnFallback){
      script.dataset.cdnFallback="1";
-     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=306";
+     script.src="https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/js/app.js?v=307";
     }else console.error("EBOOK LEARN app failed on primary and CDN paths.");
    };
    script.onload=()=>setTimeout(()=>{

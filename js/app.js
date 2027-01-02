@@ -2448,7 +2448,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  if(!page||!openButton||!form)return;
  const $=id=>document.getElementById(id);
  const preview=$("supportTicketPreview"),feedback=$("supportFeedback"),submit=$("supportSubmitButton");
- let selectedImage=null,activeTicket="";
+ let activeTicket="";
  const makeTicket=()=>{
   const year=new Date().getFullYear();
   const bytes=new Uint32Array(1);crypto.getRandomValues(bytes);
@@ -2470,7 +2470,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   document.body.classList.add("ebook-support-open");
   page.querySelector(".ebook-support-scroll")?.scrollTo(0,0);
   resetTicket();
-  selectedImage=null;$("supportScreenshot").value="";$("supportImagePreview").hidden=true;
+  
   $("supportName").readOnly=false;$("supportEmail").readOnly=false;$("supportWhatsapp").readOnly=false;
   const client=window.EbookAuth?.getClient?.();
   if(client){
@@ -2509,33 +2509,30 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   $("supportUploadTitle").textContent="Add a screenshot or photo";
   $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
  });
- const fileAsDataUrl=file=>new Promise((resolve,reject)=>{
-  const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Screenshot could not be read."));reader.readAsDataURL(file);
- });
  form.addEventListener("submit",async event=>{
   event.preventDefault();feedback.textContent="";
   const name=$("supportName").value.trim(),email=$("supportEmail").value.trim();
   const subject=$("supportSubject").value.trim(),message=$("supportMessage").value.trim();
   if(name.length<2||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){feedback.textContent="Enter your name and a valid contact email.";return;}
   if(subject.length<3||message.length<10){feedback.textContent="Add a clear subject and a message with at least 10 characters.";return;}
-  const client=window.EbookAuth?.getClient?.();
-  if(!client){feedback.textContent="Support service is unavailable. Please refresh and try again.";return;}
-  submit.disabled=true;submit.innerHTML="<span>Submitting securely…</span><b>↻</b>";
+  const client=window.EbookAuth?.getClient?.();if(!client){feedback.textContent="Please sign in to create a support chat.";return;}
+  submit.disabled=true;submit.innerHTML="<span>Creating secure chat…</span><b>↻</b>";
   try{
-   const body={ticketNumber:activeTicket,name,email,whatsapp:$("supportWhatsapp").value.trim(),category:$("supportCategory").value,subject,message};
-   if(selectedImage)body.imageData=await fileAsDataUrl(selectedImage);
-   const {data,error}=await client.functions.invoke("support-ticket",{body});
+   const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;
+   const user=authData?.user;if(!user?.id||!user.email)throw new Error("Please sign in before creating a support ticket.");
+   if(user.email.toLowerCase()!==email.toLowerCase())throw new Error("Use the Gmail address registered to your signed-in account.");
+   const {data:created,error}=await client.from("ebook_support_tickets").insert({
+    ticket_number:activeTicket,user_id:user.id,customer_name:name,customer_email:user.email.toLowerCase(),
+    customer_whatsapp:$("supportWhatsapp").value.trim(),category:$("supportCategory").value,
+    subject,message,status:"open",support_state:"pending"
+   }).select("id,ticket_number").single();
    if(error)throw error;
-   if(!data?.ok||!data.ticketNumber)throw new Error(data?.error||"Ticket could not be submitted.");
-   activeTicket=data.ticketNumber;
-   $("supportTicketConfirmed").textContent=activeTicket;
-   preview.textContent=activeTicket;
+   activeTicket=created.ticket_number;$("supportTicketConfirmed").textContent=activeTicket;preview.textContent=activeTicket;
    form.hidden=true;$("supportSuccess").hidden=false;
-   await loadSupportTickets();const created=supportTickets.find(t=>t.ticket_number===activeTicket);if(created)await openSupportConversation(created.id,false);
+   await loadSupportTickets();await openSupportConversation(created.id,false);
    page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
   }catch(error){
-   const detail=error?.context?.error||error?.message||"Please try again.";
-   feedback.textContent=detail;
+   feedback.textContent=error?.message||"Ticket could not be submitted. Please try again.";
    submit.disabled=false;submit.innerHTML="<span>Submit Support Ticket</span><b>→</b>";
   }
  });
@@ -2552,10 +2549,33 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  let supportTickets=[],selectedSupportTicket="",supportAdminMode=false,supportHoldInterval=null;
  const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
  const supportCall=async(action,extra={})=>{
-  const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Support service unavailable. Please refresh.");
-  const {data,error}=await client.functions.invoke("support-center",{body:{action,...extra}});
-  if(error){let detail=data?.error||error.message||"Support request failed.";try{const payload=await error.context?.json?.();detail=payload?.error||detail;}catch{}throw new Error(detail);}
-  if(!data?.ok)throw new Error(data?.error||"Support request failed.");return data;
+  const client=window.EbookAuth?.getClient?.();if(!client)throw new Error("Please sign in to use live support.");
+  const {data:authData,error:authError}=await client.auth.getUser();if(authError)throw authError;
+  const user=authData?.user;if(!user?.id)throw new Error("Please sign in to use live support.");
+  if(action==="list"){
+   const {data:tickets,error}=await client.from("ebook_support_tickets").select("id,ticket_number,user_id,customer_name,customer_email,customer_whatsapp,category,subject,message,status,support_state,created_at,replied_at,last_seen_at,user_blocked,cooldown_seconds,cooldown_until").eq("user_id",user.id).is("deleted_at",null).order("created_at",{ascending:false}).limit(100);
+   if(error)throw error;const ids=(tickets||[]).map(t=>t.id);let counts={};
+   if(ids.length){const {data:messages,error:me}=await client.from("ebook_support_messages").select("ticket_id").in("ticket_id",ids);if(me)throw me;for(const m of messages||[])counts[m.ticket_id]=(counts[m.ticket_id]||0)+1;}
+   return {ok:true,tickets:(tickets||[]).map(t=>({...t,message_count:(counts[t.id]||0)+1}))};
+  }
+  const ticketId=extra.ticketId;if(!ticketId)throw new Error("Ticket not found.");
+  const {data:ticket,error:te}=await client.from("ebook_support_tickets").select("id,ticket_number,user_id,customer_email,customer_name,customer_whatsapp,category,subject,message,status,support_state,created_at,deleted_at,user_blocked,cooldown_seconds,cooldown_until").eq("id",ticketId).eq("user_id",user.id).is("deleted_at",null).maybeSingle();
+  if(te)throw te;if(!ticket)throw new Error("Ticket not found.");
+  if(action==="detail"){
+   const {data:messages,error}=await client.from("ebook_support_messages").select("id,sender_type,sender_name,body,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true});
+   if(error)throw error;
+   return {ok:true,ticket,messages:[{id:"original-"+ticket.id,sender_type:"customer",sender_name:ticket.customer_name,body:ticket.message,created_at:ticket.created_at},...(messages||[])]};
+  }
+  if(action==="reply"){
+   if(ticket.support_state==="closed"||ticket.status==="closed")throw new Error("Ticket Closed. Please contact support to reopen it.");
+   if(ticket.user_blocked)throw new Error("Messaging is disabled for this account. Please contact support by email.");
+   if(ticket.cooldown_until&&new Date(ticket.cooldown_until).getTime()>Date.now())throw new Error("Please wait until the message hold timer ends.");
+   const message=String(extra.message||"").trim().slice(0,5000);if(message.length<2)throw new Error("Write a message before sending.");
+   const senderName=String(user.user_metadata?.full_name||user.user_metadata?.name||ticket.customer_name||"Customer").slice(0,80);
+   const {error}=await client.from("ebook_support_messages").insert({ticket_id:ticket.id,sender_type:"customer",sender_user_id:user.id,sender_name:senderName,body:message});
+   if(error)throw error;return {ok:true};
+  }
+  throw new Error("Unsupported support action.");
  };
  const ticketState=t=>String(t.support_state||t.status||"pending").toLowerCase();
  const stateLabel=s=>({pending:"Pending",seen:"Seen",replied:"Replied",closed:"Closed"}[s]||"Pending");
@@ -2598,7 +2618,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  $("supportAdminRefresh")?.addEventListener("click",loadAdminSupport);
  $("supportGmailSync")?.addEventListener("click",async()=>{const status=$("supportAdminFeedback");status.textContent="Checking Gmail connection…";try{const result=await supportCall("gmail-sync");status.textContent="Imported "+result.imported+" Gmail replies. Skipped "+result.skipped+" messages.";await loadAdminSupport();}catch(error){status.textContent=error.message;}});
  const previousOpenPage=openPage;
- openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data,error}=await client?.auth.getUser();if(error)throw error;user=data?.user||null;}catch{};const isAdmin=user?.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&user?.email?.toLowerCase()==="sboro3235@gmail.com"&&user?.app_metadata?.role==="admin"&&(user?.app_metadata?.owner===true||user?.app_metadata?.owner==="true");adminCard.hidden=!isAdmin;let link=$("sidebarAdminSupportOpen");if(isAdmin&&!link){link=document.createElement("button");link.type="button";link.id="sidebarAdminSupportOpen";link.className="sidebar-link sidebar-support-link";link.innerHTML='<span class="sidebar-item-icon">✦</span><span class="sidebar-item-label">Support Tickets · Admin</span><span class="sidebar-chevron">›</span>';$("sidebarSupportOpen")?.after(link);link.addEventListener("click",()=>openPage());}if(link)link.hidden=!isAdmin;await loadSupportTickets();if(isAdmin)await loadAdminSupport();};
+ openPage=async()=>{await previousOpenPage();const client=window.EbookAuth?.getClient?.();let user=null;try{const {data,error}=await client?.auth.getUser();if(error)throw error;user=data?.user||null;}catch{};const isAdmin=user?.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&user?.email?.toLowerCase()==="sboro3235@gmail.com"&&user?.app_metadata?.role==="admin"&&(user?.app_metadata?.owner===true||user?.app_metadata?.owner==="true");adminCard.hidden=true;let link=$("sidebarAdminSupportOpen");if(link)link.hidden=true;await loadSupportTickets();};
  let poll=null;const originalConversation=openSupportConversation;openSupportConversation=async(id,admin=false)=>{await originalConversation(id,admin);if(poll)clearInterval(poll);poll=setInterval(()=>{if(page.classList.contains("open")&&selectedSupportTicket===id)originalConversation(id,admin);},5000);};
 })();
 document.addEventListener("error",event=>{const image=event.target;if(!(image instanceof HTMLImageElement))return;const source=image.getAttribute("src");if(!source||!source.trim()||image.naturalWidth===0){image.hidden=true;const preview=image.closest(".seller-cover-preview,.seller-receipt-preview,.ebook-support-image-preview,.ebook-intl-slot-preview");if(preview)preview.hidden=true;}},true);

@@ -9813,3 +9813,7 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
 
 /* Keep only the active cover and its two neighboring covers visible in the 10-book carousel. */
 .ebook-showcase-book:not(.is-front):not(.is-left):not(.is-right){opacity:0;visibility:hidden;pointer-events:none;}
+
+/* Home hero carousel now displays the ten uploaded real book covers. */
+.hero-book-carousel .hero-art-book img{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;z-index:1!important;border-radius:inherit!important;}
+.hero-book-carousel .hero-art-book i,.hero-book-carousel .hero-art-book b{display:none!important;}

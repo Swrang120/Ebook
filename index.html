@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=364",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=365",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -943,7 +943,7 @@ svg{max-width:100%;vertical-align:middle}
 
 <div class="seller-content-area">
 <div class="seller-view seller-view-active" id="sellerOverviewView" data-seller-view="overview">
-<section class="seller-overview-identity-card"><span class="seller-overview-logo shop-logo-1" id="sellerOverviewLogo"></span><div class="seller-overview-identity-copy"><strong id="sellerOverviewShopName">Your Shop</strong><span class="seller-overview-verified"><span class="book-shop-verified"><svg viewBox="0 0 20 20"><path d="m5 10 3.1 3.1L15.5 6"/></svg></span> Verified E-Book Creator</span><small id="sellerOverviewBookCount">0 Books</small><div class="seller-overview-seller-id"><span>YOUR SELLER ID</span><b id="sellerOverviewSellerId">Loading ID…</b></div></div><button type="button" class="seller-overview-edit" id="sellerOverviewEditShop" data-seller-jump="sellerProfile">Edit Shop</button></section>
+<section class="seller-overview-identity-card"><span class="seller-overview-logo shop-logo-1" id="sellerOverviewLogo"></span><div class="seller-overview-identity-copy"><strong class="seller-overview-name-line"><span id="sellerOverviewShopName">Your Shop</span><span class="seller-overview-verified" aria-label="Verified creator" title="Verified creator"><span class="book-shop-verified"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3.1 3.1L15.5 6"/></svg></span></span></strong><small id="sellerOverviewBookCount">0 Books</small><div class="seller-overview-seller-id"><span>YOUR SELLER ID</span><b id="sellerOverviewSellerId">Loading ID…</b></div></div><button type="button" class="seller-overview-edit" id="sellerOverviewEditShop" data-seller-jump="sellerProfile">Edit Shop</button></section>
 <section class="seller-overview-wallet-card"><div class="seller-overview-wallet-copy"><span>▣ &nbsp; Available Earnings (70% Share)</span><strong id="sellerOverviewAvailable">₹0.00</strong><small id="sellerOverviewGross">Total Sales: ₹0.00</small></div><button type="button" class="seller-overview-withdraw" data-seller-jump="sellerWallet">⇥ &nbsp; Withdraw →</button></section>
 <section class="seller-overview-quick-stats" aria-label="Seller quick stats"><article><strong id="sellerOverviewLive">0 Live</strong><span><i class="seller-stat-dot live"></i> Active</span></article><article><strong id="sellerOverviewPending">0 Pending</strong><span><i class="seller-stat-dot pending"></i> In Review</span></article><article><strong id="sellerOverviewGrossStat">₹0</strong><span>Gross Sales</span></article></section>
 <button type="button" class="seller-overview-publish" id="sellerPrimaryAction" data-seller-jump="sellerSubmit">＋ &nbsp; Publish New Digital Work</button>

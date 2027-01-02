@@ -579,12 +579,23 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("submit",async e=>{
  const form=e.target.closest("#ownerSupportReplyForm");if(!form)return;e.preventDefault();
- const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected),text=$("ownerSupportReplyText").value.trim();if(!t||text.length<2)return;
- const button=form.querySelector("button");button.disabled=true;
+ const t=ownerSupportTickets.find(x=>x.id===ownerSupportSelected),field=$("ownerSupportReplyText"),text=field?.value.trim();if(!t||!text||text.length<2)return;
+ const button=form.querySelector("button");button.disabled=true;const original=button.textContent;button.textContent="Sending…";
  try{
+  // Refresh the owner JWT so current app_metadata owner/admin claims are present for RLS.
+  const refreshed=await db.auth.refreshSession();if(refreshed.error)throw refreshed.error;
+  const session=refreshed.data?.session,user=session?.user;
+  if(!session?.access_token||!user)throw new Error("Owner session expired. Sign out and sign in again.");
+  const email=String(user.email||"").toLowerCase();
+  if(email!=="sboro3235@gmail.com"||user.app_metadata?.role!=="admin"||user.app_metadata?.owner!==true){
+   throw new Error("This account does not have the required Owner Admin permissions. Sign out and sign in with the authorised Owner Admin account.");
+  }
   const {error}=await db.from("ebook_support_messages").insert({ticket_id:t.id,sender_type:"support",sender_user_id:null,sender_name:"EBOOK LEARN Support",body:text});
-  if(error)throw error;await loadOwnerSupportTickets();await openOwnerSupportTicket(ownerSupportSelected,false);
- }catch(err){alert("Reply failed: "+err.message);button.disabled=false;}
+  if(error)throw error;
+  field.value="";
+  await openOwnerSupportTicket(t.id,false);
+ }catch(err){alert("Reply failed: "+(err.message||"Please retry."));}
+ finally{button.disabled=false;button.textContent=original;}
 });
 function startOwnerSupportRealtime(){
  if(ownerSupportRealtime)return;

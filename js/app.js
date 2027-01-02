@@ -2539,6 +2539,8 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   const ticketId=extra.ticketId;if(!ticketId)throw new Error("Ticket not found.");
   const {data:ticket,error:te}=await client.from("ebook_support_tickets").select("id,ticket_number,user_id,customer_email,customer_name,customer_whatsapp,category,subject,message,status,support_state,created_at,deleted_at,user_blocked,cooldown_seconds,cooldown_until").eq("id",ticketId).eq("user_id",user.id).is("deleted_at",null).maybeSingle();
   if(te)throw te;if(!ticket)throw new Error("Ticket not found.");
+  const {data:holds,error:holdError}=await client.from("ebook_support_tickets").select("cooldown_until").eq("user_id",user.id).gt("cooldown_until",new Date().toISOString()).order("cooldown_until",{ascending:false}).limit(1);
+  if(holdError)throw holdError;if(holds?.[0]?.cooldown_until)ticket.cooldown_until=holds[0].cooldown_until;
   if(action==="detail"){
    const {data:messages,error}=await client.from("ebook_support_messages").select("id,sender_type,sender_name,body,created_at").eq("ticket_id",ticket.id).order("created_at",{ascending:true});
    if(error)throw error;

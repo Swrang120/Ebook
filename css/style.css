@@ -10191,3 +10191,16 @@ img:not([src]),img[src=""],img[src="#"]{display:none!important}
  #sellerStorefront .seller-store-grid{grid-template-columns:minmax(0,1fr)!important}
  #sellerStorefront .seller-store-book-actions{grid-template-columns:1fr 1fr!important}
 }
+
+
+/* Separate Help & Support screens: one active panel at a time */
+.ebook-support-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:7px;margin:18px 0 20px;border:1px solid rgba(157,153,224,.2);border-radius:17px;background:rgba(8,14,30,.72);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.ebook-support-tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#b8c4df;font-size:12px;font-weight:750;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease}
+.ebook-support-tab>span{font-size:17px;line-height:1}
+.ebook-support-tab.active{border-color:rgba(177,164,255,.38);background:linear-gradient(110deg,#6d5bd5,#4e6fd4);color:#fff;box-shadow:0 7px 20px rgba(75,82,196,.24)}
+.ebook-support-view[hidden],.ebook-support-tabs[hidden]{display:none!important}
+.ebook-support-view{min-width:0;animation:supportViewIn .22s ease both}
+@keyframes supportViewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+#supportSubmitView .ebook-support-hero{margin-top:0}
+#supportHistoryView .ebook-support-history{margin-top:0}
+@media(max-width:480px){.ebook-support-tabs{gap:6px;padding:5px}.ebook-support-tab{min-height:46px;padding:9px 7px;font-size:10px;gap:5px}.ebook-support-tab>span{font-size:15px}}

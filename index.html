@@ -934,7 +934,49 @@ svg{max-width:100%;vertical-align:middle}
    <article class="ebook-feature-card"><div class="ebook-feature-art ebook-art-creator"><div class="ebook-dashboard-preview"><small>CREATOR DASHBOARD</small><b>₹ Earnings</b><strong>70%</strong><span>YOUR ROYALTY</span><div class="ebook-dashboard-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><footer><span>Sales</span><span>Wallet</span><span>Books</span></footer></div><span class="ebook-creator-chip">✦ Creator Studio</span></div><div class="ebook-feature-copy"><span class="ebook-feature-number">03 · FOR CREATORS</span><h3>Creator Studio · 70% Royalty</h3><p>Authors and poets can create a seller account and publish eligible books. Earn 70% on each eligible sale and request a bank withdrawal when your available balance reaches ₹100.</p><div class="ebook-feature-tags"><span>Publish</span><span>70% Share</span><span>₹100 Payout Threshold</span></div></div></article>
    <article class="ebook-feature-card ebook-about-affiliate-card"><div class="ebook-feature-art ebook-art-affiliate"><div class="ebook-affiliate-preview"><small>REFER · EARN</small><strong>10%</strong><span>REWARD RATE</span><b>Affiliate Program</b><i>✦ Share your link</i></div></div><div class="ebook-feature-copy"><span class="ebook-feature-number">04 · FOR READERS &amp; SELLERS</span><h3>Affiliate Program · 10% Referral Reward</h3><p>Share your personal referral link. When someone joins through your link and completes an eligible verified book payment, the referrer earns a 10% reward on the eligible cash-paid amount. Standard reader accounts receive Earning Tokens that can be redeemed for eligible books; these tokens are not cash and cannot be withdrawn or transferred. Seller-wallet payout handling is subject to the active seller payout system and its eligibility checks.</p><div class="ebook-feature-tags"><span>10% Reward</span><span>Personal Referral Link</span><span>Redeem Eligible Books</span></div></div></article>
   </section>
-  <section class="ebook-about-faq" id="faq" aria-labelledby="ebookFaqHeading">
+  <section class="ebook-ecosystem-section" aria-labelledby="ebookEcosystemTitle">
+ <button class="ebook-ecosystem-card" type="button" data-smart-money-open aria-haspopup="dialog" aria-controls="smartMoneyPartnerModal">
+  <span class="ebook-ecosystem-kicker">OUR ECOSYSTEM PARTNER</span>
+  <span class="ebook-ecosystem-title" id="ebookEcosystemTitle">Smart Money Learning Platform</span>
+  <span class="ebook-ecosystem-subtitle">Learn Digital Skills &amp; Work Opportunities</span>
+  <span class="ebook-ecosystem-cta">Explore Details <span aria-hidden="true">→</span></span>
+ </button>
+</section>
+<dialog class="smart-money-modal" id="smartMoneyPartnerModal" aria-labelledby="smartMoneyModalTitle">
+ <div class="smart-money-modal-shell">
+  <button class="smart-money-modal-x" type="button" data-smart-money-close aria-label="Close Smart Money details">✕</button>
+  <div class="smart-money-modal-content">
+   <span class="smart-money-modal-eyebrow">OUR ECOSYSTEM PARTNER</span>
+   <h2 id="smartMoneyModalTitle">Smart Money Learning Platform <span>(Learn • Grow • Be Smart)</span></h2>
+   <div class="smart-money-msme-badge">✦ Govt. Registered MSME <span>(UDYAM-AS-08-0029426 • Assam, India)</span></div>
+   <h3>About Smart Money</h3>
+   <p>Smart Money Learning Platform is an Assam-based digital skill academy and online work ecosystem created to help students, beginners, homemakers, and creators learn practical digital skills from scratch and explore verified online work opportunities.</p>
+   <h3>Key Highlights &amp; Features</h3>
+   <ul>
+    <li><strong>Structured Learning Packages (6 Tiers):</strong> Courses ranging from ₹289 (Smart Launchpad — 2 Courses) to ₹10,997 (All Access — 23 Courses), covering Digital Basics, Canva &amp; Graphic Design, Social Media, Content Creation, and AI Tools.</li>
+    <li><strong>8 Practical Skill &amp; Work Roles:</strong> Guidance and task opportunities in Content &amp; Script Writing, Video Editing, Graphic Design, Data Entry &amp; Analysis, Music &amp; Audio Creation, Website Development, Social Media Management, and AI Content Assistance.</li>
+    <li><strong>Creator &amp; Career Opportunities:</strong> Dedicated portals to Join as an Editor, Hire an Editor, or Apply to Join the Team.</li>
+    <li><strong>30-Day Refund Commitment:</strong> Active package members receive learning guidance and assigned work opportunities, backed by a 30-day refund commitment if no approved work earnings are credited (subject to eligibility and verification terms).</li>
+    <li><strong>Affiliate &amp; Referral Program:</strong> Tiered referral rewards ranging from 30% to 85% on eligible package referrals.</li>
+   </ul>
+   <div class="smart-money-modal-actions">
+    <a class="smart-money-visit-btn" href="https://smart-money-learning-platform.web.app/" target="_blank" rel="noopener noreferrer">Visit Smart Money Website ↗</a>
+    <button class="smart-money-close-btn" type="button" data-smart-money-close>✕ Close</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+<script>
+(()=> {
+ const modal=document.getElementById("smartMoneyPartnerModal");
+ if(!modal||modal.dataset.smartMoneyReady==="true")return;
+ modal.dataset.smartMoneyReady="true";
+ document.querySelectorAll("[data-smart-money-open]").forEach(button=>button.addEventListener("click",()=>{if(!modal.open)modal.showModal();}));
+ modal.querySelectorAll("[data-smart-money-close]").forEach(button=>button.addEventListener("click",()=>modal.close()));
+ modal.addEventListener("click",event=>{if(event.target===modal)modal.close();});
+})();
+</script>
+<section class="ebook-about-faq" id="faq" aria-labelledby="ebookFaqHeading">
  <div class="ebook-about-section-head"><span>HELP CENTER · QUICK ANSWERS</span><h2 id="ebookFaqHeading">Frequently Asked Questions</h2><p>Find clear answers about reading, payments, creators, earnings and support.</p></div>
  <details open><summary>What is EBOOK LEARN?</summary><p>EBOOK LEARN (ebooklearn.us.cc) is a multi-language digital bookshelf and creator marketplace founded by Santiram Swargiary (Govt. Registered MSME: UDYAM-AS-08-0029426, Assam, India). It brings readers, writers, poets, and independent creators together on one platform to read, listen to, create, and sell digital books.</p></details>
 <details><summary>Which languages are supported on EBOOK LEARN?</summary><p>EBOOK LEARN supports digital books, poetry, and song lyrics in multiple languages, including Hindi, Assamese, English, Bodo, Bengali, Nepali, Urdu, and more.</p></details>

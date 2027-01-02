@@ -28,6 +28,18 @@ Disallow: /support-admin/
 Disallow: /checkout/
 Disallow: /reader/
 
+User-agent: Google-Extended
+Allow: /
+Disallow: /owner-admin.html
+Disallow: /account/
+Disallow: /admin/
+Disallow: /support-admin/
+Disallow: /checkout/
+Disallow: /reader/
+
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: Googlebot
 Allow: /
 Disallow: /owner-admin.html

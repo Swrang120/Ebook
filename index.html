@@ -1086,6 +1086,11 @@ svg{max-width:100%;vertical-align:middle}
 <main class="ebook-support-page" id="ebookSupportPage" aria-hidden="true">
  <header class="ebook-support-header"><button type="button" id="ebookSupportBack" class="ebook-support-back">← <span>Back</span></button><strong>Help &amp; Support</strong><span class="ebook-support-header-spacer" aria-hidden="true"></span></header>
  <div class="ebook-support-scroll">
+  <nav class="ebook-support-tabs" aria-label="Support sections">
+   <button type="button" class="ebook-support-tab active" id="supportShowSubmit" aria-controls="supportSubmitView" aria-pressed="true"><span>＋</span> Submit a ticket</button>
+   <button type="button" class="ebook-support-tab" id="supportShowHistory" aria-controls="supportHistoryView" aria-pressed="false"><span>▤</span> My Support Tickets</button>
+  </nav>
+  <div id="supportSubmitView" class="ebook-support-view">
   <section class="ebook-support-hero">
    <span class="ebook-support-eyebrow">EBOOK LEARN · CUSTOMER CARE</span>
    <h1>How can we <em>help you?</em></h1>
@@ -1109,6 +1114,8 @@ svg{max-width:100%;vertical-align:middle}
    </form>
    <section class="ebook-support-success" id="supportSuccess" hidden><span class="ebook-support-success-icon">✓</span><h2>Ticket submitted successfully</h2><p>Your request has been received. Keep this ticket number for future reference.</p><strong id="supportTicketConfirmed">#EBL-2027-0000</strong><button type="button" id="supportNewTicket">Create another ticket</button></section>
   </section>
+  </div>
+  <div id="supportHistoryView" class="ebook-support-view" hidden>
   <section class="ebook-support-card ebook-support-history" id="supportHistoryCard">
    <div class="ebook-support-card-head"><div><span class="ebook-support-kicker">YOUR SUPPORT SPACE</span><h2>My Support Tickets</h2><p>Track replies and continue the same conversation.</p></div><button type="button" class="ebook-support-refresh" id="supportRefresh">↻ Refresh</button></div>
    <div class="support-stat-grid" id="supportStats"><article><strong id="supportTotalTickets">0</strong><span>Total tickets</span></article><article><strong id="supportTotalMessages">0</strong><span>Total messages</span></article><article><strong id="supportPendingCount">0</strong><span>Awaiting reply</span></article></div>
@@ -1122,6 +1129,7 @@ svg{max-width:100%;vertical-align:middle}
    <p class="support-admin-note" id="supportAdminFeedback">Admin-only workspace. Gmail sync requires mailbox OAuth secrets to be configured on the server.</p>
    <div class="support-ticket-list" id="supportAdminList"><p class="support-empty">Loading admin inbox…</p></div>
   </section>
+  </div>
   <p class="ebook-support-footnote">EBOOK LEARN · READ · LEARN · GROW</p>
  </div>
 </main>

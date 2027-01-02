@@ -706,7 +706,19 @@ svg{max-width:100%;vertical-align:middle}
  <header class="ebook-about-header"><button type="button" id="ebookAboutBack" class="ebook-about-back">← <span>Back</span></button><strong>About EBOOK LEARN</strong><span class="ebook-about-header-spacer" aria-hidden="true"></span></header>
  <div class="ebook-about-scroll">
   <section class="ebook-about-hero">
-   <div class="ebook-about-logo-wrap"><div class="ebook-about-logo-orbit"></div><img src="assets/ebook-marketplace-logo.jpg" alt="EBOOK LEARN logo" width="88" height="88"></div>
+   <div class="ebook-book-showcase" id="ebookBookShowcase" aria-label="Featured EBOOK LEARN book covers">
+    <div class="ebook-book-glow" aria-hidden="true"></div>
+    <div class="ebook-book-stack" role="group" aria-label="Swipe or tap a book to bring it forward">
+     <button class="ebook-showcase-book" type="button" data-book-index="0" aria-label="Show featured book one" aria-pressed="false"><img src="New%20Project%201%20%5B490F812%5D.png" alt="EBOOK LEARN premium book cover one" width="420" height="560" fetchpriority="high"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="1" aria-label="Show featured book two" aria-pressed="true"><img src="New%20Project%201%20%5B79BC62B%5D.png" alt="EBOOK LEARN premium book cover two" width="420" height="560" fetchpriority="high"></button>
+     <button class="ebook-showcase-book" type="button" data-book-index="2" aria-label="Show featured book three" aria-pressed="false"><img src="New%20Project%201%20%5B9688D0D%5D.png" alt="EBOOK LEARN premium book cover three" width="420" height="560" fetchpriority="high"></button>
+    </div>
+    <div class="ebook-book-pagination" aria-label="Choose featured book">
+     <button type="button" data-book-dot="0" aria-label="Book 1" aria-current="false"></button>
+     <button type="button" data-book-dot="1" aria-label="Book 2" aria-current="true"></button>
+     <button type="button" data-book-dot="2" aria-label="Book 3" aria-current="false"></button>
+    </div>
+   </div>
    <span class="ebook-about-eyebrow">READ · LEARN · CREATE</span>
    <h1>Your Multi-Language Digital Bookshelf <em>&amp; Creator Studio</em></h1>
    <p>Discover stories, listen and learn, create beautiful writing, and publish your own digital books.</p>
@@ -1019,6 +1031,40 @@ svg{max-width:100%;vertical-align:middle}
   }
   document.body.appendChild(script);
  });
+})();
+</script>
+<script>
+(() => {
+ const root=document.getElementById('ebookBookShowcase');
+ if(!root || root.dataset.ready==='true') return;
+ root.dataset.ready='true';
+ const cards=[...root.querySelectorAll('[data-book-index]')];
+ const dots=[...root.querySelectorAll('[data-book-dot]')];
+ let active=1, startX=0, startY=0, moved=false;
+ const render=()=>{
+  cards.forEach((card,i)=>{
+   const offset=(i-active+cards.length)%cards.length;
+   card.classList.toggle('is-front',offset===0);
+   card.classList.toggle('is-left',offset===cards.length-1);
+   card.classList.toggle('is-right',offset===1);
+   card.setAttribute('aria-pressed',String(offset===0));
+   card.style.zIndex=String(offset===0?3:2);
+  });
+  dots.forEach((dot,i)=>dot.setAttribute('aria-current',String(i===active)));
+ };
+ const go=(index)=>{active=(index+cards.length)%cards.length;render();};
+ cards.forEach((card,i)=>card.addEventListener('click',()=>go(i)));
+ dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));
+ root.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY;moved=false;},{passive:true});
+ root.addEventListener('pointerup',e=>{
+  const dx=e.clientX-startX,dy=e.clientY-startY;
+  if(Math.abs(dx)>34 && Math.abs(dx)>Math.abs(dy)){moved=true;go(active+(dx<0?1:-1));}
+ },{passive:true});
+ root.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){e.preventDefault();go(active+1);}
+  if(e.key==='ArrowLeft'){e.preventDefault();go(active-1);}
+ });
+ render();
 })();
 </script>
 </body></html>

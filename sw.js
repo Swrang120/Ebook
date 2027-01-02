@@ -1,16 +1,15 @@
-const CACHE_NAME = "ebook-learn-offline-shell-v377";
+const CACHE_NAME = "ebook-learn-offline-shell-v378";
 const APP_FILES = [
   "./",
   "./index.html",
   "./seller-registration.html",
-  "./css/style.css?v=339",
+  "./css/style.css?v=340",
   "./css/seller-onboarding-premium.css?v=12",
   "./js/books.js?v=4",
-  "./js/auth.js?v=98",
+  "./js/auth.js?v=99",
   "./js/international-payment.js",
   "./js/razorpay-payment.js",
-  "./js/app.js?v=304",
-  "./js/owner-admin.js",
+  "./js/app.js?v=305",
   "./manifest.webmanifest",
   "./assets/app-icon.svg",
   "./assets/jeet-ya-rishta.svg",

@@ -2490,25 +2490,6 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  openButton.addEventListener("click",()=>openPage());
  $("ebookSupportBack")?.addEventListener("click",closePage);
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&page.classList.contains("open"))closePage();});
- $("supportScreenshot")?.addEventListener("change",()=>{
-  const file=$("supportScreenshot").files?.[0];
-  if(!file){selectedImage=null;$("supportImagePreview").hidden=true;return;}
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>3*1024*1024){
-   $("supportScreenshot").value="";selectedImage=null;feedback.textContent="Choose a JPG, PNG or WebP image up to 3 MB.";return;
-  }
-  selectedImage=file;
-  $("supportImageThumb").src=URL.createObjectURL(file);
-  $("supportImageName").textContent=file.name;
-  $("supportImagePreview").hidden=false;
-  $("supportUploadTitle").textContent="Screenshot selected";
-  $("supportUploadHint").textContent="Tap to replace the selected image";
- });
- $("supportImageRemove")?.addEventListener("click",()=>{
-  if($("supportImageThumb").src.startsWith("blob:"))URL.revokeObjectURL($("supportImageThumb").src);
-  selectedImage=null;$("supportScreenshot").value="";$("supportImagePreview").hidden=true;
-  $("supportUploadTitle").textContent="Add a screenshot or photo";
-  $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
- });
  form.addEventListener("submit",async event=>{
   event.preventDefault();feedback.textContent="";
   const name=$("supportName").value.trim(),email=$("supportEmail").value.trim();
@@ -2539,7 +2520,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  $("supportNewTicket")?.addEventListener("click",()=>{
   form.reset();$("supportMessage").value="";$("supportSubject").value="";
   if($("supportImageThumb").src.startsWith("blob:"))URL.revokeObjectURL($("supportImageThumb").src);
-  selectedImage=null;$("supportImagePreview").hidden=true;
+  selectedImage=null;
   $("supportUploadTitle").textContent="Add a screenshot or photo";
   $("supportUploadHint").textContent="JPG, PNG or WebP · Up to 3 MB";
   resetTicket();page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});

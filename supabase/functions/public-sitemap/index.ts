@@ -29,8 +29,8 @@ Deno.serve(async (request: Request) => {
     if (!url || !key) throw new Error("Sitemap service credentials are not configured.");
     const db = createClient(url, key, { auth:{ autoRefreshToken:false, persistSession:false } });
     const [platformResult, bookResult] = await Promise.all([
-      db.from("ebook_platform_books").select("book_id,active").eq("active",true),
-      db.from("ebook_seller_books").select("id,seller_id,cover_path,published_at,status").in("status",["approved","sold"]).is("archived_at",null).order("published_at",{ascending:false})
+      db.from("ebook_platform_books").select("book_id,title,price,active").eq("active",true),
+      db.from("ebook_seller_books").select("id,seller_id,title,author_name,language,price,category,cover_path,published_at,status").in("status",["approved","sold"]).is("archived_at",null).order("published_at",{ascending:false})
     ]);
     if (platformResult.error) throw platformResult.error;
     if (bookResult.error) throw bookResult.error;
@@ -41,25 +41,32 @@ Deno.serve(async (request: Request) => {
       if (sellers.error) throw sellers.error;
       activeSellerIds = new Set((sellers.data||[]).filter(s=>["active","approved","verified"].includes(String(s.status||"").toLowerCase())).map(s=>String(s.id)));
     }
-    const urls: Array<{loc:string;lastmod:string;image?:string}> = [
-      {loc:SITE+"/",lastmod:new Date().toISOString().slice(0,10)}
-    ];
+    const today=new Date().toISOString().slice(0,10);
+    const urls: Array<{loc:string;lastmod:string;image?:string}> = [{loc:SITE+"/",lastmod:today}];
+    const seoBooks: Array<{id:string;title:string;author:string;price:number;language:string;image?:string;url:string;status:string;publishedAt:string}> = [];
     for (const row of platformResult.data||[]) {
       const id=String(row.book_id||"");
       if (!id) continue;
       const image=platformCovers[id] ? SITE+platformCovers[id] : SITE+"/ebook-marketplace-logo.png";
-      urls.push({loc:SITE+"/?book="+encodeURIComponent(id),lastmod:new Date().toISOString().slice(0,10),image});
+      const bookUrl=SITE+"/?book="+encodeURIComponent(id);
+      urls.push({loc:bookUrl,lastmod:today,image});
+      seoBooks.push({id,title:String(row.title||id),author:"EBOOK LEARN",price:Number(row.price||0),language:id.endsWith("-as")?"Assamese":id.endsWith("-en")?"English":"Hindi",image,url:bookUrl,status:"approved",publishedAt:today});
     }
     for (const book of bookResult.data||[]) {
       if (!activeSellerIds.has(String(book.seller_id))) continue;
       const id=String(book.id||"");
       if (!id) continue;
       const image=book.cover_path ? url+"/storage/v1/object/public/"+COVER_BUCKET+"/"+String(book.cover_path).split("/").map(encodeURIComponent).join("/") : undefined;
-      urls.push({loc:SITE+"/?book="+encodeURIComponent(id),lastmod:dateOnly(book.published_at),image});
+      const bookUrl=SITE+"/?book="+encodeURIComponent(id);
+      urls.push({loc:bookUrl,lastmod:dateOnly(book.published_at),image});
+      seoBooks.push({id,title:String(book.title||id),author:String(book.author_name||"EBOOK LEARN"),price:Number(book.price||0),language:String(book.language||"English"),image,url:bookUrl,status:String(book.status||"approved"),publishedAt:dateOnly(book.published_at)});
     }
     const xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'+
       urls.map(item=>'  <url><loc>'+xmlEscape(item.loc)+'</loc><lastmod>'+item.lastmod+'</lastmod>'+(item.image?'<image:image><image:loc>'+xmlEscape(item.image)+'</image:loc></image:image>':'')+'</url>').join("\n")+
       '\n</urlset>\n';
+    if(new URL(request.url).searchParams.get("format")==="json"){
+      return new Response(JSON.stringify({sitemap:xml,books:seoBooks}),{status:200,headers:{...headers,"Content-Type":"application/json; charset=utf-8"}});
+    }
     return new Response(xml,{status:200,headers});
   } catch (error) {
     console.error("Public sitemap generation failed:",error);

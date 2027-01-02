@@ -2460,6 +2460,15 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   form.hidden=false;$("supportSuccess").hidden=true;feedback.textContent="";
   submit.disabled=false;submit.innerHTML="<span>Submit Support Ticket</span><b>→</b>";
  };
+ const setSupportView=view=>{
+  const showHistory=view==="history";
+  $("supportSubmitView").hidden=showHistory;$("supportHistoryView").hidden=!showHistory;
+  $("supportShowSubmit").classList.toggle("active",!showHistory);$("supportShowHistory").classList.toggle("active",showHistory);
+  $("supportShowSubmit").setAttribute("aria-pressed",String(!showHistory));$("supportShowHistory").setAttribute("aria-pressed",String(showHistory));
+  page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
+ };
+ $("supportShowSubmit")?.addEventListener("click",()=>setSupportView("submit"));
+ $("supportShowHistory")?.addEventListener("click",async()=>{setSupportView("history");await loadSupportTickets();});
  const closePage=()=>{
   page.classList.remove("open");page.setAttribute("aria-hidden","true");
   document.body.classList.remove("ebook-support-open");
@@ -2470,7 +2479,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
   page.classList.add("open");page.setAttribute("aria-hidden","false");
   document.body.classList.add("ebook-support-open");
   page.querySelector(".ebook-support-scroll")?.scrollTo(0,0);
-  resetTicket();
+  resetTicket();setSupportView("submit");
   
   $("supportName").readOnly=false;$("supportEmail").readOnly=false;$("supportWhatsapp").readOnly=false;
   const client=window.EbookAuth?.getClient?.();
@@ -2511,8 +2520,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
    if(error)throw error;
    activeTicket=created.ticket_number;$("supportTicketConfirmed").textContent=activeTicket;preview.textContent=activeTicket;
    form.hidden=true;$("supportSuccess").hidden=false;
-   await loadSupportTickets();await openSupportConversation(created.id,false);
-   page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
+   await loadSupportTickets();await openSupportConversation(created.id,false);setSupportView("history");
   }catch(error){
    feedback.textContent=error?.message||"Ticket could not be submitted. Please try again.";
    submit.disabled=false;submit.innerHTML="<span>Submit Support Ticket</span><b>→</b>";
@@ -2521,7 +2529,7 @@ if($("year"))$("year").textContent=new Date().getFullYear();try{readCatalogueFil
  $("supportNewTicket")?.addEventListener("click",()=>{
   const savedName=$("supportName").value,savedEmail=$("supportEmail").value,savedWhatsapp=$("supportWhatsapp").value;
   form.reset();$("supportName").value=savedName;$("supportEmail").value=savedEmail;$("supportWhatsapp").value=savedWhatsapp;
-  resetTicket();page.querySelector(".ebook-support-scroll")?.scrollTo({top:0,behavior:"smooth"});
+  resetTicket();setSupportView("submit");
  });
 
  const historyList=$("supportTicketList"),conversation=$("supportConversation"),adminCard=$("supportAdminCard"),adminList=$("supportAdminList");

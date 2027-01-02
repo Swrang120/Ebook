@@ -313,7 +313,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,
 const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const isOwner=u=>!!u&&u.id==="5ffc77c7-7278-4ec9-9480-a9838fe3e389"&&String(u.email||"").toLowerCase()==="sboro3235@gmail.com"&&!!u.email_confirmed_at;
 function view(name){["loginView","deniedView","dashboardView"].forEach(id=>$(id).classList.toggle("hidden",id!==name));}
-async function guard(){const {data,error}=await db.auth.getUser();if(error)throw error;const u=data.user;if(!u){view("loginView");return false;}if(!isOwner(u)){ $("deniedMsg").textContent="Signed in as "+(u.email||"unknown account")+". Only the verified sboro3235@gmail.com account can open this panel.";view("deniedView");return false;} $("ownerIdentity").textContent=u.email+" · Owner verified";view("dashboardView");await loadBooks();await loadOwnerSupportTickets();startOwnerSupportRealtime();return true;}
+async function guard(){const {data,error}=await db.auth.getUser();if(error)throw error;let u=data.user;if(!u){view("loginView");return false;}if(!isOwner(u)){ $("deniedMsg").textContent="Signed in as "+(u.email||"unknown account")+". Only the verified sboro3235@gmail.com account can open this panel.";view("deniedView");return false;}/* Refresh the owner JWT so current app_metadata admin claims are applied to Support RLS policies. */const {data:refreshed,error:refreshError}=await db.auth.refreshSession();if(refreshError)throw new Error("Owner session refresh failed: "+refreshError.message+". Please sign in again.");if(refreshed?.user)u=refreshed.user;if(!isOwner(u)){view("deniedView");return false;} $("ownerIdentity").textContent=u.email+" · Owner verified";view("dashboardView");await loadBooks();await loadOwnerSupportTickets();startOwnerSupportRealtime();return true;}
 function empty(msg){return '<div class="empty">'+esc(msg)+'</div>'}
 function updateDashboardStats(){
  const s=window.__ebookSellerCounts||{pending:0},b=window.__ebookBookCounts||{pending:0},w=window.__ebookWithdrawalCounts||{pending:0};
@@ -511,12 +511,13 @@ let ownerSupportTickets=[],ownerSupportSelected="",ownerSupportRealtime=null,own
 const ownerSupportFields="id,ticket_number,user_id,customer_name,customer_email,customer_whatsapp,category,subject,message,status,support_state,created_at,replied_at,user_blocked,cooldown_seconds,cooldown_until";
 function ownerSupportEsc(v){return esc(v);}
 function ownerSupportState(t){return String(t.support_state||t.status||"pending").toLowerCase();}
+function ownerSupportSubject(t){const subject=String(t.subject||"").trim();return !subject||subject.includes("{{ticketId}}")?String(t.category||"General")+" support request":subject;}
+function ownerSupportPreview(t){return String(t.message||"").replace(/\\s+/g," ").trim().slice(0,150);}
 function renderOwnerSupportList(){
  const target=$("ownerSupportTicketList");if(!target)return;
- const openCount=ownerSupportTickets.filter(t=>ownerSupportState(t)!=="closed").length;
- $("ownerSupportCount").textContent=String(openCount);
- if(!ownerSupportTickets.length){target.innerHTML=empty("No support tickets received yet.");return;}
- target.innerHTML=ownerSupportTickets.map(t=>'<button type="button" class="owner-support-ticket '+(t.id===ownerSupportSelected?'active':'')+'" data-owner-support-ticket="'+ownerSupportEsc(t.id)+'"><span class="owner-support-ticket-top"><b>'+ownerSupportEsc(t.ticket_number)+'</b><i class="owner-support-state '+(ownerSupportState(t)==="closed"?"closed":"")+'">'+ownerSupportEsc(ownerSupportState(t))+'</i></span><strong>'+ownerSupportEsc(t.subject)+'</strong><small>'+ownerSupportEsc(t.customer_name)+' · '+ownerSupportEsc(t.customer_email)+'</small><small>WhatsApp: '+ownerSupportEsc(t.customer_whatsapp||"Not provided")+'</small><time>'+new Date(t.created_at).toLocaleString()+'</time></button>').join("");
+ $("ownerSupportCount").textContent=String(ownerSupportTickets.length);
+ if(!ownerSupportTickets.length){target.innerHTML=empty("No support tickets received yet. If a customer has submitted a ticket, use Refresh Inbox or sign in again to refresh owner access.");return;}
+ target.innerHTML=ownerSupportTickets.map(t=>'<button type="button" class="owner-support-ticket '+(t.id===ownerSupportSelected?'active':'')+'" data-owner-support-ticket="'+ownerSupportEsc(t.id)+'"><span class="owner-support-ticket-top"><b>'+ownerSupportEsc(t.ticket_number||"Legacy support ticket") +'</b><i class="owner-support-state '+(ownerSupportState(t)==="closed"?"closed":"") +'">'+ownerSupportEsc(ownerSupportState(t)) +'</i></span><strong>'+ownerSupportEsc(ownerSupportSubject(t))+'</strong><small>'+ownerSupportEsc(t.customer_name)+' · '+ownerSupportEsc(t.customer_email)+'</small><small>WhatsApp: '+ownerSupportEsc(t.customer_whatsapp||"Not provided")+'</small><small class="owner-support-preview">'+ownerSupportEsc(ownerSupportPreview(t)||"No initial message saved.") +'</small><time>'+new Date(t.created_at).toLocaleString()+'</time></button>').join("");
 }
 async function loadOwnerSupportTickets(){
  const target=$("ownerSupportTicketList");if(!target)return;

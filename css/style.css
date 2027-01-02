@@ -9980,3 +9980,10 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
  #sellerStorefront .seller-store-grid{gap:11px!important}
  #sellerStorefront .seller-store-profile{padding-left:12px!important;padding-right:12px!important}
 }
+
+/* Live support desk controls */
+.support-admin-controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0;padding:12px;border:1px solid rgba(214,174,91,.24);border-radius:14px;background:rgba(255,255,255,.035)}
+.support-admin-controls button,.support-admin-controls select{min-height:38px;padding:0 12px;border:1px solid rgba(214,174,91,.34);border-radius:10px;background:#171d2c;color:#f4e4bd;font-weight:750}
+.support-admin-controls label{display:flex;align-items:center;gap:7px;color:#d5c7a4;font-size:12px}
+.support-admin-controls small{display:block;color:#aeb8c8;font-size:11px}
+#sidebarAdminSupportOpen{border-color:rgba(214,174,91,.35);color:#f3d99c}

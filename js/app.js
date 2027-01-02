@@ -341,7 +341,7 @@ function showBook(id){selectedBook=books.find(b=>String(b.id)===String(id));if(!
  const like=$("bookDetailWishlist"),liked=myBookLikes.has(String(book.id));if(like){like.dataset.bookLike=String(book.id);like.classList.toggle("liked",liked);like.setAttribute("aria-pressed",String(liked));like.setAttribute("aria-label",liked?"Remove from wishlist":"Add to wishlist");}
  const price="₹"+Number(book.price||0).toLocaleString("en-IN");$("modalPrice").textContent=price;
  const previewBtn=$("previewBook"),categoryAllowsPreview=bookSupportsFreePreview(book);
- if(previewBtn){previewBtn.hidden=!categoryAllowsPreview||(!!book.sellerBook&&!book.previewEnabled);previewBtn.disabled=!categoryAllowsPreview||!!book.comingSoon||(!!book.sellerBook&&(!book.previewPages||!book.previewPages.length));previewBtn.textContent="Free Preview";previewBtn.title=!categoryAllowsPreview?"Free preview is not available":book.sellerBook&&!book.previewEnabled?"Seller has disabled free preview":"";}
+ if(previewBtn){previewBtn.hidden=!categoryAllowsPreview||!Array.isArray(book.previewPages)||!book.previewPages.length;previewBtn.disabled=!categoryAllowsPreview||!!book.comingSoon;previewBtn.textContent="Free Preview";previewBtn.title=!categoryAllowsPreview?"Free preview is not available":book.sellerBook&&!book.previewEnabled?"Seller has disabled free preview":"";}
  const buy=$("buyBook");buy.disabled=!!book.comingSoon||!!book.soldOut;buy.innerHTML=(book.soldOut?"Sold Out":book.comingSoon?"Coming soon":"Buy Now · "+price)+' <span>→</span>';
  $("bookModal").classList.add("open");$("bookModal").setAttribute("aria-hidden","false");document.body.classList.add("book-details-open");
  const scroller=document.querySelector(".book-details-scroll");if(scroller)scroller.scrollTop=0;

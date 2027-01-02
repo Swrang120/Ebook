@@ -6,7 +6,7 @@
 (async()=>{
  try{
   if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  const reg=await navigator.serviceWorker.register("/sw.js?v=368",{scope:"/",updateViaCache:"none"});
+  const reg=await navigator.serviceWorker.register("/sw.js?v=369",{scope:"/",updateViaCache:"none"});
   await reg.update();
  }catch(error){console.warn("EBOOK LEARN service-worker refresh:",error);}
 })();
@@ -112,7 +112,7 @@ body.app-loading>:not(#brandPreloader),body.app-network-blocked>:not(#brandPrelo
 .book-grid[aria-busy="true"]{min-height:220px}
 </style>
 <link rel="stylesheet" href="/css/style.css?v=329" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/style.css?v=329'">
-<link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=10" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
+<link rel="stylesheet" href="/css/seller-onboarding-premium.css?v=11" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/gh/Swrang120/Ebook@main/css/seller-onboarding-premium.css?v=9'">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/css/page-flip.min.css">
 <style id="ebook-critical-visual-failsafe">
 html,body{min-height:100%;margin:0;background:#101326;color:#f7f7fc}
@@ -947,7 +947,7 @@ svg{max-width:100%;vertical-align:middle}
       <circle cx="91" cy="17" r="5" fill="#BCA9F3"/><circle cx="20" cy="78" r="3" fill="#A99AE8"/>
     </svg>
   </div>
-  <h3 class="eb-premium-heading" id="sellerWelcomeHeading">Publish E-Books.<br>Earn 70% Royalty.</h3>
+  <h3 class="eb-premium-heading" id="sellerWelcomeHeading">Publish E-Books.<br><span class="eb-premium-gold-text">Earn 70% Royalty.</span></h3>
   <p class="eb-premium-description">Bring your original digital work to EBOOK LEARN. Publish eBooks, poetry and lyrics, then follow eligible sales from one Creator Studio.</p>
   <div class="eb-premium-status"><i aria-hidden="true"></i><span>No Seller Account Active</span></div>
   <div class="eb-premium-benefits">

@@ -10204,3 +10204,11 @@ img:not([src]),img[src=""],img[src="#"]{display:none!important}
 #supportSubmitView .ebook-support-hero{margin-top:0}
 #supportHistoryView .ebook-support-history{margin-top:0}
 @media(max-width:480px){.ebook-support-tabs{gap:6px;padding:5px}.ebook-support-tab{min-height:46px;padding:9px 7px;font-size:10px;gap:5px}.ebook-support-tab>span{font-size:15px}}
+
+
+/* Close an opened support message without closing/deleting the ticket */
+.support-conversation-head{align-items:flex-start!important}
+.support-conversation-head-actions{display:flex!important;align-items:center!important;gap:9px!important;flex-shrink:0!important}
+.support-conversation-dismiss{display:grid!important;place-items:center!important;width:34px!important;height:34px!important;padding:0!important;border:1px solid rgba(171,184,218,.25)!important;border-radius:11px!important;background:linear-gradient(145deg,#263451,#17223a)!important;color:#eaf0ff!important;font-size:23px!important;line-height:1!important;cursor:pointer!important}
+.support-conversation-dismiss:active{transform:scale(.94)}
+@media(max-width:480px){.support-conversation-head-actions{gap:6px!important}.support-conversation-dismiss{width:32px!important;height:32px!important}.support-conversation-head{gap:8px!important}}

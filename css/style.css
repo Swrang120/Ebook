@@ -9810,3 +9810,6 @@ body:not(.seller-screen-active):not(.account-screen-active):not(.community-scree
 @media(prefers-reduced-motion:reduce){
  .ebook-showcase-book,.ebook-book-pagination button{transition:none}
 }
+
+/* Keep only the active cover and its two neighboring covers visible in the 10-book carousel. */
+.ebook-showcase-book:not(.is-front):not(.is-left):not(.is-right){opacity:0;visibility:hidden;pointer-events:none;}

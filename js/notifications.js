@@ -7,9 +7,11 @@
  const typeIcon={success:"✓",warning:"⚠",error:"!",gold:"✦",info:"i"};
  function updateBadge(){
   const count=rows.filter(row=>!row.is_read).length;
-  const badge=$("notificationUnreadBadge"),dot=$("accountNotificationDot");
+  const badge=$("notificationUnreadBadge"),dot=$("accountNotificationDot"),sidebarBadge=$("sidebarNotificationBadge"),menu=$("menuTrigger");
   if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;}
   if(dot)dot.hidden=count===0;
+  if(sidebarBadge){sidebarBadge.textContent=count>99?"99+":String(count);sidebarBadge.hidden=count===0;}
+  if(menu){menu.classList.toggle("has-unread",count>0);menu.setAttribute("aria-label",count?"Open navigation menu, "+count+" unread notifications":"Open navigation menu");}
  }
  function render(){
   const host=$("notificationList");if(!host)return;

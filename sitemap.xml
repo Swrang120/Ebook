@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://ebooklearn.us.cc/</loc>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://ebooklearn.us.cc/</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://ebooklearn.us.cc/?book=har-jhagda-rishte</loc><lastmod>2027-01-02</lastmod><image:image><image:loc>https://ebooklearn.us.cc/assets/jeet-ya-rishta.svg</image:loc></image:image></url>
+  <url><loc>https://ebooklearn.us.cc/?book=har-jhagda-rishte-as</loc><lastmod>2027-01-02</lastmod><image:image><image:loc>https://ebooklearn.us.cc/assets/jeet-ya-rishta-assamese.svg</image:loc></image:image></url>
+  <url><loc>https://ebooklearn.us.cc/?book=har-jhagda-rishte-en</loc><lastmod>2027-01-02</lastmod><image:image><image:loc>https://ebooklearn.us.cc/assets/winning-or-relationship-english.svg</image:loc></image:image></url>
+  <url><loc>https://ebooklearn.us.cc/?book=seller-3096c010c37c4795b3ea0be83736ffba</loc><lastmod>2027-01-02</lastmod><image:image><image:loc>https://qlavjubddlihifeenhyw.supabase.co/storage/v1/object/public/ebook-seller-covers/5ffc77c7-7278-4ec9-9480-a9838fe3e389/seller-3096c010c37c4795b3ea0be83736ffba/cover.png</image:loc></image:image></url>
 </urlset>
